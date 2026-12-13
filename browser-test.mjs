@@ -49,28 +49,47 @@ try {
   assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
   assert(await evaluate('getComputedStyle(document.querySelector("nav.tabBar")).display==="none"'));
   await evaluate("(()=>{const el=document.querySelector('#playerName');el.value='Player';el.dispatchEvent(new Event('input',{bubbles:true}));})()");
-  await click('onbNext');await until("document.querySelector('#playerProfession')!==null");
-  await evaluate("(()=>{const el=document.querySelector('#playerProfession');el.value='Student';el.dispatchEvent(new Event('change',{bubbles:true}));})()");
-  await click('onbNext');await until("document.querySelector('#experience')!==null");
-  await evaluate("(()=>{const el=document.querySelector('#experience');el.value='Beginner';el.dispatchEvent(new Event('change',{bubbles:true}));})()");
-  await click('onbNext');await click('onbFinish');
+  async function input(id,value){await evaluate("(()=>{const el=document.getElementById("+JSON.stringify(id)+");el.value="+JSON.stringify(value)+";el.dispatchEvent(new Event('input',{bubbles:true}));})()")}
+  await input('learnerAge','14');await input('schoolClass','8');
+  await click('onbNext');await until("document.querySelector('#firstTopic')!==null");
+  await input('firstTopic','class-8-practice');
+  await click('onbNext');await until("document.querySelector('.reviewGrid')!==null");
+  assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+  await click('onbFinish');
   await until("document.querySelector('#onboardCelebrate')!==null");
-  await click('onbEnterHub');
-  await until("document.querySelectorAll('.modeCard').length===3");
+  await click('onbEnterHub');await until("document.querySelector('.chapterPage')!==null");await click('home');
+  await until("document.querySelectorAll('.modeCard').length===2");
   await until("document.querySelector('#appTour')!==null");
   for(const width of [320,768]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:700,mobile:true,deviceScaleFactor:1});
-    for(const [i,selector] of ['.heroCopy [data-act=continue]','.heroCopy [data-act=expert]','.modeCard[data-act=practice]','nav [data-act=achievements]'].entries()){
+    for(const [i,selector] of ['.heroCopy [data-act=continue]','.modeCard[data-act=daily]','.modeCard[data-act=endless]','nav [data-act=achievements]'].entries()){
       if(i)await click('tourNext');
-      await until("(()=>{const r=document.querySelector('#tourRing').getBoundingClientRect(),t=document.querySelector("+JSON.stringify(selector)+").getBoundingClientRect(),c=document.querySelector('#appTour').getBoundingClientRect();return Math.abs(r.top-t.top+3)<1&&Math.abs(r.left-t.left+3)<1&&c.top>=0&&c.bottom<=innerHeight+1&&(c.bottom<=t.top||c.top>=t.bottom)})()");
+      await until("(()=>{const r=document.querySelector('#tourRing').getBoundingClientRect(),t=document.querySelector("+JSON.stringify(selector)+").getBoundingClientRect(),c=document.querySelector('#appTour').getBoundingClientRect();return Math.abs(r.top-t.top+4)<1&&Math.abs(r.left-t.left+4)<1&&c.top>=0&&c.bottom<=innerHeight+1&&(c.bottom<=t.top||c.top>=t.bottom)})()");
     }
     for(let i=0;i<3;i++)await click('tourPrev');
   }
   await click('tourFinish');
+  for(const width of [320,375,400,1280]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:800,mobile:false,deviceScaleFactor:1});
+    assert(await evaluate(`(()=>{
+      const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+      const name=rect('.topBar .brandWordmark'),stats=rect('.topBar .stats'),sound=rect('.topBar [data-act=mute]');
+      return name.right+4<=stats.left && stats.right<=sound.left && sound.right<=innerWidth && sound.height>=44;
+    })()`),'Header spacing at '+width);
+  }
+  for(const width of [375,1280]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:800,mobile:false,deviceScaleFactor:1});
+    await click('learn');
+    await click('chapter:class-8-applied');
+    assert.equal(await evaluate("document.querySelector('.chapterPage h1').textContent"),'Reading a scale drawing');
+    assert(await evaluate("document.querySelector('#chapterExamples').innerText.includes('3 m')"));
+    assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    await click('home');
+  }
   for (const width of [320,375,650,768,1024,1440]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height:800,mobile:false,deviceScaleFactor:1});
-    for(const page of ['home','worlds','practice','endless','daily','settings','achievements']){
-      if(['practice','endless','daily'].includes(page))await click('home');
+    for(const page of ['home','worlds','endless','daily','settings','achievements']){
+      if(['endless','daily'].includes(page))await click('home');
       await click(page);
       assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'),page+' overflow at '+width);
       if(page==='settings'){
@@ -89,14 +108,9 @@ try {
   }
   await send('Emulation.setDeviceMetricsOverride',{width:360,height:780,mobile:true,deviceScaleFactor:1});
   await send('Emulation.setDeviceMetricsOverride',{width:320,height:700,mobile:true,deviceScaleFactor:1});
-  await click('practice');
-  await evaluate("const category=document.querySelector('#category');category.value='3';category.dispatchEvent(new Event('change',{bubbles:true}))");
-  await evaluate("const mechanic=document.querySelector('#mechanic');mechanic.value='1';mechanic.dispatchEvent(new Event('change',{bubbles:true}))");
-  await click('difficulty:3');await click('guided:0');await click('begin');
-  if(await evaluate('document.querySelector("dialog").open'))await click('resume');
-  assert(await evaluate("document.querySelectorAll('.logicClues li').length>=2"));
-  assert(await evaluate("[...document.querySelectorAll('.wordBoard .tile')].every(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1 && parseFloat(getComputedStyle(el).fontSize)>=16)"));
-  assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+  await click('home');
+  await evaluate("document.querySelector('[data-act=learn]').click()");
+  await click('learn');
   await click('home');
   await click('continue');await until("document.querySelector('dialog[open]')!==null");
   await click('example:3');assert.match(await evaluate('document.querySelector("#demoFeedback").textContent'),/Count/);
@@ -109,11 +123,11 @@ try {
     if(height>width)assert(layout.top<0 && layout.bottom>0,JSON.stringify(layout));
     console.log('Level 1 '+width+'x'+height,layout);
   }
-  await click('rules');assert.match(await evaluate('document.querySelector("dialog").innerText'),/three stars/);
+  await click('rules');assert.match(await evaluate('document.querySelector("dialog").innerText'),/three stars|3\u2605/i);
   await click('resume');await click('hint');assert.match(await evaluate('document.querySelector(".hintBox").innerText'),/change from|equal jumps/);
   const answer=await evaluate("fetch('./campaign.json').then(r=>r.json()).then(c=>c[0].puzzle.answer[0])");
   await evaluate("[...document.querySelectorAll('.choice')].find(el=>el.textContent==="+JSON.stringify(answer)+").click()");
-  await until("document.querySelector('dialog[open]')?.textContent.includes('Puzzle complete!')");
+  await until("document.querySelector('dialog[open]')?.textContent.includes('Level 1 complete')");
   assert.equal(await evaluate("JSON.parse(localStorage.getItem('mindfinity.v1')).stars[1]"),2);
   assert.match(await evaluate('document.querySelector("dialog").innerText'),/1-day streak/);
   for(const [width,height] of [[320,568],[740,360]]){
@@ -136,18 +150,18 @@ try {
   await selectMap('mapMechanic',2);
   assert(await evaluate("[...document.querySelectorAll('.levels button')].every(el=>el.title==='Target Trail') && document.querySelector('.levels button')!==null"));
   assert.equal(await evaluate("document.querySelector('.mapPlay').textContent"),mapPlay);
-  await selectMap('mapWorld',1);
+  await click('browseSections');await click('world:1');
   assert.match(await evaluate("document.querySelector('.mapLock').textContent"),/Complete Level 100/);
   assert(await evaluate("document.querySelectorAll('.levels button:disabled').length===20 && document.querySelector('#mapMechanic').value==='-1'"));
   await evaluate("document.querySelector('.mapPlay').click()");
   await until("document.querySelector('.topTitle')?.textContent==='Level 2'");
   await click('worlds');await click('home');
   assert(await evaluate("document.querySelectorAll('.streakStrip li').length===7 && document.querySelectorAll('.streakStrip .hit').length===1"));
-  for (const [title, category, mechanic] of [['Missing Numbers',0,0],['Target Trail',0,2],['Domino Trail',6,0]]) {
-    await click('practice');
-    for (const [id,value] of [['category',category],['mechanic',mechanic]]) {
-      await evaluate(`{const select=document.getElementById('${id}');select.value='${value}';select.dispatchEvent(new Event('change',{bubbles:true}))}`);
-    }
+  for (const [title, worldIdx, mechanicIdx] of [['Missing Numbers',0,0],['Target Trail',0,2],['Domino Trail',6,0]]) {
+    await click('worlds');
+    await click('browseSections');await click('world:'+worldIdx);
+    await selectMap('mapMechanic',mechanicIdx);
+    await evaluate("document.querySelector('.mapPractice').click()");
     await click('guided:0');await click('begin');
     if(await evaluate('document.querySelector("dialog").open'))await click('resume');
     assert.equal(await evaluate("document.querySelector('.hud h1').textContent"),title);
@@ -184,11 +198,11 @@ try {
   await until("document.querySelector('h1').textContent==='Progress'");
   const tree=await send('Accessibility.getFullAXTree');
   assert(tree.nodes.some(n=>n.role.value==='progressbar' && n.name.value==='First Step progress'));
-  assert.match(await evaluate('document.querySelector("main").innerText'),/Reward collected/);
+  assert.match(await evaluate('document.querySelector("main").innerText'),/Earned/);
   await click('settings');
   await until("document.querySelectorAll('.setRow').length===8");
   await click('setSub:preferences');
-  await until("document.querySelectorAll('.themeCard').length===5");
+  await until("document.querySelectorAll('[data-act^=\"appearance:\"]').length===3");
   await click('appearance:dark');
   await until("document.body.classList.contains('theme-midnight')");
   await click('appearance:light');
@@ -204,6 +218,41 @@ try {
   await send('Page.reload');await until("document.querySelector('[data-act=continue]')?.textContent.includes('Continue playing')");
   await click('continue');await until("document.querySelector('.topTitle')?.textContent.includes('Level 2')");
   assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+  // Check the adult campaign through the same onboarding flow as a new installation.
+  await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+  await evaluate("localStorage.clear()");
+  await send('Page.reload');await until("document.querySelector('#onboardWizard')!==null");
+  await input('playerName','Exam learner');await input('learnerAge','23');
+  await evaluate("document.querySelector('input[name=prepGoal][value=placement]').click()");
+  await evaluate("document.querySelector('input[name=prepTrack][value=campus]').click()");
+  await click('onbNext');await click('onbNext');await click('onbFinish');await click('onbEnterHub');
+  await click('home');await click('tourFinish');await click('settings');await click('setSub:profile');
+  await evaluate("document.querySelector('input[name=prepGoal][value=competitive]').click()");
+  assert.equal(await evaluate("document.querySelector('#prepTrack').value"),'');
+  await input('prepTrack','bank');await click('settingsBack');
+  assert.match(await evaluate("document.querySelector('[data-act=\"setSub:profile\"]').textContent"),/Banking/);
+  await click('learn');
+  assert.match(await evaluate("document.querySelector('.learnTop').textContent"),/Banking/);
+  assert(await evaluate("!!document.querySelector('[data-act=\"chapter:prep-accounts\"]')"));
+  await click('worlds');
+  assert.equal(await evaluate("document.querySelector('.mapSummary h1').textContent"),'Arithmetic and problem solving');
+  await click('browseSections');
+  assert.equal(await evaluate("new Set([...document.querySelectorAll('.sectionEntry strong')].map(el=>el.textContent)).size"),12);
+  await click('world:11');
+  assert.equal(await evaluate("document.querySelector('.mapSummary h1').textContent"),'Vocabulary and spoken English');
+  await click('browseSections');await click('closeSections');
+  await evaluate("document.querySelector('.mapPlay').click()");await until("document.querySelector('.examOptions')!==null");
+  if(await evaluate('document.querySelector("dialog").open'))await click('resume');
+  const question=await evaluate("import('./prep-curriculum.js').then(m=>m.examWorldQuestion(0,0))");
+  for(const width of [320,375,640,1280]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:width===640?400:800,mobile:false,deviceScaleFactor:1});
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.examOption'),b=>b.lastElementChild.textContent)"),question.choices);
+    assert(await evaluate("document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('.examOption')].every(b=>b.clientHeight>=44 && b.scrollWidth<=b.clientWidth)"));
+  }
+  await click('choice:'+((question.ans+1)%question.choices.length));
+  assert.match(await evaluate("document.querySelector('.hintBox').textContent"),/Try another answer/);
+  await click('choice:'+question.ans);await until("document.querySelector('dialog[open]')?.textContent.includes('Level 1 complete')");
+  console.log('Adult campaign subject, full answer controls, retry feedback and scoring passed.');
   assert.deepEqual(errors,[]);console.log('Chrome passed onboarding, rules, hint, scoring, mobile-width layout and offline reload into level 2.');
 } finally {clearTimeout(timeout);socket?.close();chrome.kill()}
 

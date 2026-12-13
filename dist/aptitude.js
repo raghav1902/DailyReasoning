@@ -1,12 +1,15 @@
+import {pathLessons} from './path-lessons.js';
+import {prepChapters} from './prep-curriculum.js';
+import {learningPath} from './learning-paths.js';
 /* Aptitude Curriculum Hub: 25 Chapters × 3 Progressive Levels (75 Levels / 225 ★) + 25 SVG Diagrams + Dynamic Generators */
 import { quantChapters } from './aptitude-quant.js';
 import { otherChapters } from './aptitude-other.js';
 
 export const aptitudePillars = [
   { id: 'quant',  name: 'Quantitative Math',  short: 'Quant',  skillId: 'math',   color: '#244e3d', desc: 'Numbers, arithmetic, interest, mixtures, algebra, geometry & mensuration.' },
-  { id: 'logic',  name: 'Logical Reasoning',  short: 'Logic',  skillId: 'logic',  color: '#0d9488', desc: 'Series, clocks, calendars, coding, directions, seating, syllogisms & data sufficiency.' },
-  { id: 'verbal', name: 'Verbal Ability',     short: 'Verbal', skillId: 'words',  color: '#b45309', desc: 'Synonyms, analogies, grammar, para-jumbles & reading comprehension.' },
-  { id: 'visual', name: 'Visual & Data',      short: 'Visual', skillId: 'visual', color: '#be185d', desc: 'Mirrors, rotations, painted cubes, tables, pie charts & sum grids.' }
+  { id: 'logic',  name: 'Logical Reasoning',  short: 'Logic',  skillId: 'logic',  color: '#145a52', desc: 'Series, clocks, calendars, coding, directions, seating, syllogisms & data sufficiency.' },
+  { id: 'verbal', name: 'Verbal Ability',     short: 'Verbal', skillId: 'words',  color: '#9a4606', desc: 'Synonyms, analogies, grammar, para-jumbles & reading comprehension.' },
+  { id: 'visual', name: 'Visual & Data',      short: 'Visual', skillId: 'visual', color: '#9a1b4d', desc: 'Mirrors, rotations, painted cubes, tables, pie charts & sum grids.' }
 ];
 
 export const levelTiers = [
@@ -19,6 +22,11 @@ export const aptitudeChapters = [...quantChapters, ...otherChapters].map(ch => (
   ...ch,
   drills: ch.levels[1]
 }));
+
+const allById = new Map([...aptitudeChapters,...pathLessons,...prepChapters].map(ch=>[ch.id,ch]));
+export function curriculum(player) {
+  return (learningPath(player)?.ids || []).map(id=>allById.get(id)).filter(Boolean);
+}
 
 const svgWrap = (inner, label) =>
   '<svg class="lessonSvg" viewBox="0 0 320 112" role="img" aria-label="' + label + '">' + inner + '</svg>';
@@ -418,6 +426,7 @@ function gcd(a, b) {
 export function buildLevelDrill(chapterId, tier = 1, attempt = 0) {
   const ch = chapterById(chapterId);
   const t = [1, 2, 3].includes(Number(tier)) ? Number(tier) : 1;
+  if (ch.bank) return Array.from({length:5},(_,i)=>ch.bank[((attempt*3+t-1)*5+i)%ch.bank.length]);
   const base = ch.levels[t] || ch.levels[1];
   if (!attempt) return base.map(q => ({ ...q }));
   const seed = (attempt * 7919) + (t * 313) + ch.id.split('').reduce((s, c) => s + c.charCodeAt(0), 0);
@@ -434,26 +443,39 @@ export function buildLevelDrill(chapterId, tier = 1, attempt = 0) {
   return questions;
 }
 
+export function buildChapterQuiz(id,seed=Date.now()) {
+  const ch=allById.get(id);
+  if(!ch) return [];
+  const pool=ch.bank ? [...ch.bank] : [...new Map(Object.values(ch.levels).flat().map(q=>[q.q,q])).values()];
+  const random=rngFor(seed);
+  for(let i=pool.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  return pool.slice(0,10);
+}
+
 export function buildChapterDrill(chapterId, attempt = 0) {
   return buildLevelDrill(chapterId, 1, attempt);
 }
 
-export function buildMixedAptitudeQuiz(seed = 1) {
+export function buildMixedAptitudeQuiz(seed = 1, chapters = aptitudeChapters) {
   const rand = rngFor(seed);
-  const byPillar = aptitudePillars.map(p => chaptersForPillar(p.id));
-  const first = pickFrom(byPillar[0], rand);
-  const picks = [
-    first,
-    pickFrom(byPillar[0].filter(ch => ch !== first), rand),
-    pickFrom(byPillar[1], rand),
-    pickFrom(byPillar[2], rand),
-    pickFrom(byPillar[3], rand)
-  ];
-  return picks.map((ch, idx) => {
+  const picks = [...chapters];
+  if (!picks.length) return [];
+  for (let i = picks.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [picks[i],picks[j]] = [picks[j],picks[i]];
+  }
+  const seen = new Set();
+  return Array.from({length:5}, (_,idx) => {
+    const ch = picks[idx % picks.length];
     const tier = idx % 2 === 0 ? 2 : 1;
     const dyn = generateDynamicQuestion(ch.id, tier, 0, seed + idx * 31);
     const pool = ch.levels[tier] || ch.levels[1];
-    const q = dyn || pool[Math.floor(rand() * pool.length)];
+    const unused = pool.filter(q=>!seen.has(q.q));
+    const q = dyn && !seen.has(dyn.q) ? dyn : pickFrom(unused.length ? unused : pool,rand);
+    seen.add(q.q);
     return { ...q, topicTitle: ch.title, chapterId: ch.id, skillId: ch.skillId };
   });
 }
@@ -463,17 +485,17 @@ function pickFrom(arr, rand) {
 }
 
 export function chapterById(id) {
-  return aptitudeChapters.find(c => c.id === id) || aptitudeChapters[0];
+  return allById.get(id) || aptitudeChapters[0];
 }
 
 export function chaptersForPillar(pillarId) {
   return pillarId === 'all' ? aptitudeChapters : aptitudeChapters.filter(c => c.pillar === pillarId);
 }
 
-export function recommendedChapterForSkill(skillId, readMap = {}, drillsMap = {}) {
-  const matches = aptitudeChapters.filter(c => c.skillId === skillId);
-  if (!matches.length) return aptitudeChapters[0];
-  return matches.find(c => !readMap[c.id] || !(drillsMap[c.id]?.best >= 4)) || matches[0];
+export function recommendedChapterForSkill(skillId, readMap = {}, drillsMap = {}, chapters = aptitudeChapters, levelsMap = {}) {
+  const matches = chapters.filter(c => c.skillId === skillId);
+  if (!matches.length) return chapters[0];
+  return matches.find(c => !readMap[c.id] || (!(drillsMap[c.id]?.best >= 4) && !(levelsMap[levelKey(c.id, 1)]?.best >= 4))) || matches[0];
 }
 
 export function levelKey(chapterId, tier) {
@@ -482,6 +504,9 @@ export function levelKey(chapterId, tier) {
 
 export function ensureAptitudeState(state) {
   state.aptitude ??= { read: {}, bookmarks: {}, drills: {}, levels: {} };
+  state.aptitude.completed ??= {};
+  state.aptitude.notes ??= {};
+  state.aptitude.quizBest ??= {};
   state.aptitude.read ??= {};
   state.aptitude.bookmarks ??= {};
   state.aptitude.drills ??= {};
@@ -509,13 +534,14 @@ export function starsForDrill(score, total = 5, tier = 1, sec = 0) {
 
 export function aptitudeSummary(state) {
   const apt = ensureAptitudeState(state);
-  const total = aptitudeChapters.length;
+  const chapters = curriculum(state.player);
+  const total = chapters.length;
   const totalLevels = total * 3;
   const maxStars = totalLevels * 3;
-  const readCount = aptitudeChapters.filter(c => apt.read[c.id]).length;
-  const bookmarkCount = aptitudeChapters.filter(c => apt.bookmarks[c.id]).length;
+  const readCount = chapters.filter(c => apt.completed[c.id]).length;
+  const bookmarkCount = chapters.filter(c => apt.bookmarks[c.id]).length;
   let levelsCleared = 0, starsEarned = 0;
-  for (const ch of aptitudeChapters) {
+  for (const ch of chapters) {
     for (const t of [1, 2, 3]) {
       const rec = apt.levels[levelKey(ch.id, t)];
       const legacyPass = t === 1 && !rec && (apt.drills[ch.id]?.best || 0) >= 3;
@@ -524,6 +550,25 @@ export function aptitudeSummary(state) {
       starsEarned += st;
     }
   }
-  const drillsPassed = aptitudeChapters.filter(c => (apt.drills[c.id]?.best || 0) >= 3 || (apt.levels[levelKey(c.id, 1)]?.stars || 0) > 0).length;
+  const drillsPassed = chapters.filter(c => (apt.drills[c.id]?.best || 0) >= 3 || (apt.levels[levelKey(c.id, 1)]?.stars || 0) > 0).length;
   return { total, totalLevels, maxStars, readCount, bookmarkCount, drillsPassed, levelsCleared, starsEarned };
+}
+
+export function aptitudeSkillBreakdown(state, chapters = curriculum(state.player)) {
+  const apt = ensureAptitudeState(state);
+  const bySkill = {};
+  for (const ch of chapters) {
+    const sid = ch.skillId || 'math';
+    bySkill[sid] ??= { starsEarned: 0, maxStars: 0, levelsCleared: 0, totalLevels: 0 };
+    for (const t of [1, 2, 3]) {
+      const rec = apt.levels[levelKey(ch.id, t)];
+      const legacyPass = t === 1 && !rec && (apt.drills[ch.id]?.best || 0) >= 3;
+      const st = rec ? (rec.stars || 0) : (legacyPass ? (apt.drills[ch.id].best >= 5 ? 3 : apt.drills[ch.id].best >= 4 ? 2 : 1) : 0);
+      bySkill[sid].totalLevels++;
+      bySkill[sid].maxStars += 3;
+      if (st > 0) bySkill[sid].levelsCleared++;
+      bySkill[sid].starsEarned += st;
+    }
+  }
+  return bySkill;
 }

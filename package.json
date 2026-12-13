@@ -1,11 +1,12 @@
-﻿{
+{
     "name": "mindfinity",
     "version": "1.0.0",
     "private": true,
     "type": "module",
     "scripts": {
         "generate": "node validate.mjs --write",
-        "test": "node validate.mjs && node controller-test.mjs && node offline-test.mjs",
+        "validate:content": "node validate-content.mjs",
+        "test": "node validate.mjs && node validate-content.mjs && node controller-test.mjs && node offline-test.mjs && node features-analytics-test.mjs",
         "start": "node serve.mjs",
         "cap:sync": "npx cap sync android",
         "cap:open": "npx cap open android"

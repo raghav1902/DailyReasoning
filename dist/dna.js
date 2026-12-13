@@ -1,3 +1,5 @@
+import {isAdultPrepLearner} from './world-data.js';
+
 /* Mind DNA: six-dimensional gameplay skill profile (non-clinical learning mirror). */
 
 export const dnaSkills = [
@@ -9,7 +11,16 @@ export const dnaSkills = [
   { id: 'memory', name: 'Memory & Strategy',   short: 'Memory', worlds: [4, 6, 7, 8, 9], icon: 'tree',   color: '#16a34a' }
 ];
 
-export const skillForWorld = world => dnaSkills.find(s => s.worlds.includes(world)) || dnaSkills[0];
+// Adult exam worlds (18+) map each 100-question subject set to its matching skill axis.
+const adultWorldSkills = ['math', 'logic', 'math', 'math', 'words', 'math', 'math', 'visual', 'math', 'math', 'words', 'words'];
+
+export const skillForWorld = (world, state = null) => {
+  if (isAdultPrepLearner(state)) {
+    const sid = adultWorldSkills[world] || 'math';
+    return dnaSkills.find(s => s.id === sid) || dnaSkills[0];
+  }
+  return dnaSkills.find(s => s.worlds.includes(world)) || dnaSkills[0];
+};
 
 const emptyStat = () => ({ solved: 0, clean: 0, zeroErr: 0, stars: 0, starN: 0, diffSum: 0, fast: 0, score: 0, lastDay: '' });
 
@@ -21,18 +32,34 @@ export function ensureDna(state) {
   return state.dna;
 }
 
-/** Backfill a baseline Mind DNA estimate from legacy campaign stars/clean solves if telemetry is empty. */
-function seedFromCampaign(state, skill) {
+/** Backfill a baseline Mind DNA estimate from legacy campaign stars or aptitude progress if telemetry is empty. */
+function seedFromCampaign(state, skill, chapters = []) {
   let solved = 0, stars = 0, clean = 0, diffSum = 0;
   for (const [idStr, st] of Object.entries(state.stars || {})) {
     const id = Number(idStr);
     const w = Math.floor((id - 1) / 100);
-    if (!skill.worlds.includes(w)) continue;
+    if (skillForWorld(w, state).id !== skill.id) continue;
     solved++;
     stars += st;
     if (state.clean?.[idStr]) clean++;
     const local = (id - 1) % 100;
     diffSum += Math.min(3, 1 + Math.floor((local + w * 3) / 38));
+  }
+  const aptLevels = state.aptitude?.levels || {};
+  const aptDrills = state.aptitude?.drills || {};
+  for (const ch of chapters) {
+    if (ch.skillId !== skill.id) continue;
+    for (const tier of [1, 2, 3]) {
+      const rec = aptLevels[ch.id + ':' + tier];
+      const legacy = tier === 1 && !rec && (aptDrills[ch.id]?.best || 0) >= 3 ? aptDrills[ch.id] : null;
+      const st = rec ? (rec.stars || 0) : (legacy ? (legacy.best >= 5 ? 3 : legacy.best >= 4 ? 2 : 1) : 0);
+      if (st > 0) {
+        solved++;
+        stars += st;
+        if (st >= 2) clean++;
+        diffSum += tier;
+      }
+    }
   }
   if (!solved) return emptyStat();
   const estZeroErr = Math.round(solved * Math.min(1, 0.55 + (stars / (solved * 3)) * 0.35));
@@ -52,9 +79,22 @@ export function computeSkillScore(stat) {
   return Math.max(0, Math.min(100, Math.round(raw)));
 }
 
+function updateDnaTrends(state, dna, date) {
+  const scores = snapshotScores(state);
+  const totalTracked = dnaSkills.reduce((sum, s) => sum + (dna.skills[s.id]?.solved || 0), 0);
+  if (totalTracked >= 6 && dna.baseline?.scoreVersion !== 2) {
+    dna.baseline = { scoreVersion: 2, date: date || '', scores };
+  }
+  const lastSnap = dna.history.at(-1);
+  if (totalTracked >= 3 && (!lastSnap || (date && lastSnap.date !== date && daysBetween(lastSnap.date, date) >= 5))) {
+    dna.history.push({ date: date || '', scores });
+    if (dna.history.length > 8) dna.history.shift();
+  }
+}
+
 export function recordDnaSolve(state, { world, difficulty = 1, mode = 'adventure', stars = 3, hints = 0, errors = 0, sec = 30, profile = 'learner', date = '' }) {
   const dna = ensureDna(state);
-  const skill = skillForWorld(world);
+  const skill = skillForWorld(world, state);
   let bucket = dna.skills[skill.id];
   if (bucket.solved === 0 && Object.keys(state.stars || {}).length > 0) {
     const seeded = seedFromCampaign(state, skill);
@@ -73,17 +113,7 @@ export function recordDnaSolve(state, { world, difficulty = 1, mode = 'adventure
   bucket.lastDay = date || bucket.lastDay;
   bucket.score = computeSkillScore(bucket);
   dna.skills[skill.id] = bucket;
-
-  const scores = snapshotScores(state);
-  const totalTracked = dnaSkills.reduce((sum, s) => sum + (dna.skills[s.id]?.solved || 0), 0);
-  if (totalTracked >= 6 && dna.baseline?.scoreVersion !== 2) {
-    dna.baseline = { scoreVersion: 2, date: date || '', scores };
-  }
-  const lastSnap = dna.history.at(-1);
-  if (totalTracked >= 3 && (!lastSnap || (date && lastSnap.date !== date && daysBetween(lastSnap.date, date) >= 5))) {
-    dna.history.push({ date: date || '', scores });
-    if (dna.history.length > 8) dna.history.shift();
-  }
+  updateDnaTrends(state, dna, date);
   return dna;
 }
 
@@ -106,12 +136,7 @@ export function recordAptitudeDrill(state, { skillId = 'math', score = 0, total 
   bucket.lastDay = date || bucket.lastDay;
   bucket.score = computeSkillScore(bucket);
   dna.skills[skill.id] = bucket;
-
-  const scores = snapshotScores(state);
-  const totalTracked = dnaSkills.reduce((sum, s) => sum + (dna.skills[s.id]?.solved || 0), 0);
-  if (totalTracked >= 6 && dna.baseline?.scoreVersion !== 2) {
-    dna.baseline = { scoreVersion: 2, date: date || '', scores };
-  }
+  updateDnaTrends(state, dna, date);
   return dna;
 }
 
@@ -121,21 +146,21 @@ function daysBetween(a, b) {
   return Number.isFinite(ta) && Number.isFinite(tb) ? Math.round((tb - ta) / 86400000) : 99;
 }
 
-export function snapshotScores(state) {
+export function snapshotScores(state, chapters = []) {
   const out = {};
   for (const s of dnaSkills) {
     const raw = state.dna?.skills?.[s.id];
-    const stat = raw && raw.solved > 0 ? raw : seedFromCampaign(state, s);
+    const stat = raw && raw.solved > 0 ? raw : seedFromCampaign(state, s, chapters);
     out[s.id] = computeSkillScore(stat);
   }
   return out;
 }
 
-export function analyzeDna(state) {
-  const scores = snapshotScores(state);
+export function analyzeDna(state, chapters = []) {
+  const scores = snapshotScores(state, chapters);
   const items = dnaSkills.map(s => {
     const raw = state.dna?.skills?.[s.id];
-    const stat = raw && raw.solved > 0 ? raw : seedFromCampaign(state, s);
+    const stat = raw && raw.solved > 0 ? raw : seedFromCampaign(state, s, chapters);
     return { ...s, stat, score: scores[s.id] };
   });
   const active = items.filter(x => x.stat.solved > 0);

@@ -1,11 +1,11 @@
 {
-  "name": "Mindfinity · Aptitude & Brain Training",
-  "short_name": "Mindfinity",
+  "name": "DailyReasoning · Aptitude & Brain Training",
+  "short_name": "DailyReasoning",
   "description": "Offline aptitude chapters, formulas, quick drills & 1,200 brain puzzles.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f4f7",
+  "background_color": "#f6f4ed",
   "theme_color": "#244e3d",
   "icons": [
     {

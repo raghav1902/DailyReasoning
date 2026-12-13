@@ -1,0 +1,36 @@
+{
+  "hotspots": [
+    {
+      "label": "action()",
+      "risk": 0.49,
+      "type": "FUNCTION"
+    },
+    {
+      "label": "renderSettingsView()",
+      "risk": 0.463,
+      "type": "FUNCTION"
+    },
+    {
+      "label": "renderGame()",
+      "risk": 0.379,
+      "type": "FUNCTION"
+    },
+    {
+      "label": "boardClue()",
+      "risk": 0.28,
+      "type": "FUNCTION"
+    },
+    {
+      "label": "chapterDiagram()",
+      "risk": 0.229,
+      "type": "FUNCTION"
+    }
+  ],
+  "blast_radius": {
+    "map()": 110,
+    "action()": 79,
+    "home()": 26,
+    "shuffled()": 23,
+    "btn()": 21
+  }
+}

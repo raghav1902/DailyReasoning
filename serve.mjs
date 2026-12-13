@@ -29,7 +29,7 @@ const host=process.argv[2]||process.env.HOST||'127.0.0.1';
 const port=Number(process.argv[3]||process.env.PORT||4173);
 server.listen(port,host,()=>{
   const p=server.address().port;
-  console.log('Mindfinity at http://'+(host==='0.0.0.0'?'127.0.0.1':host)+':'+p);
+  console.log('DailyReasoning at http://'+(host==='0.0.0.0'?'127.0.0.1':host)+':'+p);
   if(host==='0.0.0.0'){
     for(const list of Object.values(os.networkInterfaces())){
       for(const info of list||[])if(info.family==='IPv4'&&!info.internal)console.log('Network URL: http://'+info.address+':'+p);

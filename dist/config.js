@@ -1,7 +1,7 @@
 /* Central release metadata & in-app configuration (no invented external links). */
 
 export const appConfig = {
-  appName: 'Mindfinity',
+  appName: 'DailyReasoning',
   packageId: 'com.hyperbytestudios.mindfinity',
   developerName: 'HyperByte Studios',
   copyrightYear: '2026',
@@ -23,20 +23,18 @@ export const appConfig = {
       notes: [
         '1,200 offline puzzles across 12 worlds and 84 mechanics',
         'Skill breakdown, mistake review, and daily streak tracking',
-        'Display presets, custom board themes, and local reminders'
+        'Display presets, light/dark appearance, and local reminders'
       ]
     }
   ],
   faqs: [
-    ['How do stars, hints, and coins work?', 'Clean solves earn up to 3★ (+5 coins per new best star in Campaign). You start with 3 free hints; earn more via rewarded ads or the Store.'],
-    ['How do Aptitude Chapters and Drills work?', 'Open the Learn tab to read short concept guides, save key formulas, study solved examples, and take 5-question practice drills offline.'],
-    ['What is the Skill Breakdown?', 'It tracks your puzzle accuracy, hint use, difficulty, and speed across 6 skill areas for personal reference.'],
-    ['Where is my progress saved?', 'Your profile, stars, coins, and completed levels are saved locally on this device.'],
-    ['Does Mindfinity work offline?', 'Yes. All 1,200 levels, generators, audio, and saves work offline without an account.'],
-    ['How do reminders and quiet hours work?', 'Reminders use local device notifications. If a reminder falls inside Quiet Hours, it waits until Quiet Hours end.']
+    ['How do stars, hints, and coins work?', 'Earn up to 3★ per level (+5 coins per new star). Every player starts with 3 free hints, and coins can unlock extra hints or Streak Shields in the Wallet.'],
+    ['How do Lessons and Quizzes work?', 'Open Lessons to study concise concept notes, formulas, worked examples, 5-question drills, and 10-question chapter quizzes offline.'],
+    ['What does Skill Breakdown measure?', 'It summarizes your accuracy, hint independence, difficulty, and pace across six reasoning areas for personal reference.'],
+    ['Where is my progress saved?', 'All profiles, stars, streaks, notes, and preferences are stored locally on this device and work completely offline.']
   ],
   permissionsAudit: [
-    { name: 'INTERNET', status: 'Declared by Capacitor WebView container', note: 'Required by Android WebView container metadata; Mindfinity makes zero analytics, ad, or remote API requests during use.' },
+    { name: 'INTERNET', status: 'Declared by Capacitor WebView container', note: 'Required by Android WebView container metadata; DailyReasoning makes zero analytics, ad, or remote API requests during use.' },
     { name: 'VIBRATE', status: 'Optional UX', note: 'Powers tactile haptic feedback on moves and wins when enabled in Preferences.' },
     { name: 'POST_NOTIFICATIONS', status: 'Optional (Android 13+ runtime prompt)', note: 'Requested only if you enable Daily Challenge or Brain Workout reminders in Notifications.' },
     { name: 'RECEIVE_BOOT_COMPLETED & WAKE_LOCK', status: 'Local Notification plugin', note: 'Restores scheduled local reminders across device reboots without exact-alarm privileges (SCHEDULE_EXACT_ALARM removed).' }

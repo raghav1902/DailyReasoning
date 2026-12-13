@@ -5,7 +5,7 @@ import {pathStep,complexStep} from './late.js';
 export {supportsNotes,nextHole,sampleSolution};
 
 /**
- * Pure game-session controller for Mindfinity.
+ * Pure game-session controller for DailyReasoning.
  * Owns board state transitions, hint progression, session snapshots, and completion scoring
  * without touching DOM, timers, audio, or browser storage.
  */
@@ -17,7 +17,9 @@ export function newBoard(p){
 }
 
 export function computeElapsed(game,now=Date.now()){
- return game.elapsed+(game.paused||game.finished?0:now-game.start);
+ if(!game)return 0;
+ const raw=(Number(game.elapsed)||0)+(game.paused||game.finished?0:Math.max(0,now-(Number(game.start)||now)));
+ return Number.isFinite(raw)&&raw>=0?raw:0;
 }
 
 export const MAX_MISTAKES=3;
@@ -82,7 +84,9 @@ export function computeHint(game,state,free=false){
   game.hints++;
   game.hintStage=stage;
  }
- if(!state.settings.smartHints&&!free){
+ if(p.rule==='examQuestion'&&!state.settings.smartHints&&!free){
+  game.hint=p.clue;
+ }else if(!state.settings.smartHints&&!free){
   game.mark=valid?index:-1;
   game.hint='Smart hints are off — look at the highlighted tile.';
  }else{
@@ -116,17 +120,19 @@ function clearPeerNotes(p,b,h,value){
 }
 
 export function applyBoardMove(game,state,kind,i){
+ if(!game||!game.puzzle||!game.board||!Number.isInteger(i)||i<0)return {handled:false};
  const p=game.puzzle,b=game.board;
  let won=false;
  if(p.kind==='fill'){
   if(kind==='tile'){
-   if(p.tiles[i]!==null)return {handled:false};
+   if(i>=p.tiles.length||p.tiles[i]!==null)return {handled:false};
    const h=p.tiles.slice(0,i).filter(x=>x===null).length;
    if(b.filled[h]==null&&b.selected!==h){b.selected=h;game.hintStage=0;game.mark=-1;game.hint=''}
    return {handled:true,renderOnly:true};
   }
-  if(kind!=='choice')return {handled:false};
+  if(kind!=='choice'||!Array.isArray(p.choices)||i>=p.choices.length)return {handled:false};
   const h=b.selected>=0?b.selected:nextHole(p,b),value=p.choices[i];
+  if(h<0||h>=p.answer.length)return {handled:false};
   if(game.notesMode&&supportsNotes(p)&&b.filled[h]==null){
    game.history.push(structuredClone(b));
    if(game.history.length>100)game.history.shift();
@@ -138,7 +144,7 @@ export function applyBoardMove(game,state,kind,i){
    else delete b.notes[h];
    return {handled:true,noteUpdated:true};
   }
-  if(value!==p.answer[h])return {handled:true,error:'Try another tile. '+p.clue};
+  if(value!==p.answer[h])return {handled:true,error:(p.rule==='examQuestion'?'Try another answer. ':'Try another tile. ')+p.clue};
   recordHistory(game);
   b.filled[h]=value;
   if(b.notes){
@@ -150,6 +156,7 @@ export function applyBoardMove(game,state,kind,i){
   return {handled:true,won};
  }
  if(kind!=='tile')return {handled:false};
+ if(p.kind!=='manipulate'&&i>=b.tiles.length)return {handled:false};
  if(p.kind==='sequence'||p.kind==='memory'){
   if(i!==p.answer[b.route.length])return {handled:true,error:'Try that step again. '+p.clue};
   recordHistory(game);
@@ -217,6 +224,7 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
  const stars=starsFor(game);
  let coins=0;
  const sec=Math.round(game.elapsed/1000);
+ state.stars??={};state.clean??={};state.days??={};state.playedDays??={};state.badges??={};
  recordDnaSolve(state,{world:game.world,difficulty:game.difficulty||1,mode:game.mode,stars,hints:game.hints,errors:game.errors,sec,profile:state.profile||'learner',date:today});
  const masteredReview=recordMistake(state,{world:game.world,mechanic:game.mechanic,stars,hints:game.hints,errors:game.errors,mode:game.mode,date:today});
  if(game.mode==='adventure'){
@@ -242,7 +250,7 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
   }
   state.workout[today]=cur;
  }
- if(game.mode==='practice')state.practice++;
+ if(game.mode==='practice')state.practice=(Number(state.practice)||0)+1;
  state.stats??={...defaultsStats};
  state.stats.solved=(state.stats.solved||0)+1;
  state.stats.totalTime=(state.stats.totalTime||0)+sec;
@@ -257,6 +265,6 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
  for(const [name,,goal,value,,reward=15] of badges){
   if(value()>=goal&&!state.badges[name]){state.badges[name]=true;coins+=reward;earned.push(name)}
  }
- state.coins+=coins;
+ state.coins=Math.max(0,Math.floor(Number(state.coins)||0))+coins;
  return {stars,coins,sec,masteredReview,firstToday,earned};
 }

@@ -1,10 +1,142 @@
 /* Multi-profile local state management & safe legacy save migration. */
 
+export const chapterPassScore = 6;
+function chapterProgress(apt) {
+  const entries = obj => Object.entries(obj || {});
+  const quizBest = Object.fromEntries(entries(apt?.quizBest).filter(([,n])=>Number.isInteger(n) && n>=0 && n<=10));
+  const completed = Object.fromEntries(entries(apt?.completed).filter(([id,done])=>done===true && quizBest[id]>=chapterPassScore));
+  const notes = Object.fromEntries(entries(apt?.notes).filter(([,v])=>typeof v==='string').map(([id,v])=>[id,v.slice(0,4000)]));
+  return {quizBest,completed,notes};
+}
+
 export const PROFILE_KEYS = [
   'experience', 'profile', 'player', 'dailySolved', 'stars', 'clean', 'coins', 'hintBalance', 'adsRemoved', 'adCounter',
   'practice', 'days', 'playedDays', 'streakShields', 'shieldedDays', 'workout', 'dna', 'mistakes', 'badges', 'aptitude',
+  'questionBookmarks', 'reviewQueue', 'topicStats', 'offlineMeta', 'analyticsMeta',
   'last', 'theme', 'unlockedThemes', 'stats', 'settings', 'seen', 'session'
 ];
+
+const isPlainObj = v => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+const clampInt = (v, min, max, fallback = min) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.floor(n))) : fallback;
+};
+const clampNum = (v, min, max, fallback) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+};
+const isDateLabel = k => /^\d{4}-\d{2}-\d{2}$/.test(String(k));
+const sanitizeTimeStr = (v, fallback) => /^\d{2}:\d{2}$/.test(String(v || '')) ? String(v) : fallback;
+
+function sanitizeStars(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const id = Number(k);
+    const st = Number(v);
+    if (Number.isInteger(id) && id >= 1 && id <= 1200 && Number.isInteger(st) && st >= 1 && st <= 3) {
+      out[String(id)] = st;
+    }
+  }
+  return out;
+}
+
+function sanitizeBoolMap(raw, keyFilter = null) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (v && (!keyFilter || keyFilter(k))) out[k] = true;
+  }
+  return out;
+}
+
+function sanitizeDaysMap(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!isDateLabel(k) || !v || typeof v !== 'object') continue;
+    out[k] = {
+      stars: clampInt(v.stars, 1, 3, 1),
+      moves: clampInt(v.moves, 0, 9999, 0)
+    };
+  }
+  return out;
+}
+
+function sanitizeDailySolved(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (isDateLabel(k)) out[k] = clampInt(v, 0, 9999, 0);
+  }
+  return out;
+}
+
+function sanitizeQuestionMap(raw, isReview = false) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  const entries = Object.entries(raw).slice(0, 200);
+  for (const [k, v] of entries) {
+    if (!isPlainObj(v) || typeof v.q !== 'string' || !Array.isArray(v.choices) || v.choices.length < 2) continue;
+    const choices = v.choices.slice(0, 6).map(c => String(c).slice(0, 500));
+    const ans = clampInt(v.ans, 0, choices.length - 1, 0);
+    const item = {
+      id: String(v.id || k).slice(0, 120),
+      sourceType: String(v.sourceType || 'aptitude').slice(0, 32),
+      chapterId: v.chapterId ? String(v.chapterId).slice(0, 64) : null,
+      tier: clampInt(v.tier, 1, 3, 1),
+      world: Number.isInteger(Number(v.world)) ? clampInt(v.world, 0, 11, 0) : null,
+      mechanic: v.mechanic != null ? String(v.mechanic).slice(0, 32) : null,
+      topic: String(v.topic || 'General').slice(0, 80),
+      q: v.q.slice(0, 2000),
+      choices,
+      ans,
+      explain: typeof v.explain === 'string' ? v.explain.slice(0, 2000) : ''
+    };
+    if (isReview) {
+      item.missedCount = clampInt(v.missedCount, 1, 99, 1);
+      item.lastMissedAt = clampInt(v.lastMissedAt, 0, 9999999999999, 0);
+      item.lastWrongIdx = Number.isInteger(Number(v.lastWrongIdx)) ? clampInt(v.lastWrongIdx, 0, choices.length - 1, 0) : null;
+    } else {
+      item.savedAt = clampInt(v.savedAt, 0, 9999999999999, 0);
+    }
+    out[String(k).slice(0, 120)] = item;
+  }
+  return out;
+}
+
+function sanitizeTopicStats(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw).slice(0, 250)) {
+    if (!isPlainObj(v)) continue;
+    const attempts = clampInt(v.attempts, 0, 999999, 0);
+    const correct = clampInt(v.correct, 0, attempts, 0);
+    out[String(k).slice(0, 100)] = {
+      attempts,
+      correct,
+      totalMs: clampInt(v.totalMs, 0, 999999999, 0),
+      lastAt: clampInt(v.lastAt, 0, 9999999999999, 0),
+      category: String(v.category || 'aptitude').slice(0, 32),
+      label: String(v.label || k).slice(0, 80)
+    };
+  }
+  return out;
+}
+
+function sanitizeSettings(raw, baseSettings) {
+  const s = { ...baseSettings, ...(isPlainObj(raw) ? raw : {}) };
+  s.fontScale = clampNum(s.fontScale, 0.85, 1.5, baseSettings.fontScale);
+  s.effectsVolume = clampInt(s.effectsVolume, 0, 100, baseSettings.effectsVolume);
+  s.musicVolume = clampInt(s.musicVolume, 0, 100, baseSettings.musicVolume);
+  s.ttsRate = clampNum(s.ttsRate, 0.6, 1.6, baseSettings.ttsRate);
+  s.appearance = ['light', 'dark', 'system'].includes(s.appearance) ? s.appearance : baseSettings.appearance;
+  s.colorVision = ['none', 'deut', 'trit'].includes(s.colorVision) ? s.colorVision : 'none';
+  s.notifTime = sanitizeTimeStr(s.notifTime, baseSettings.notifTime);
+  s.quietStart = sanitizeTimeStr(s.quietStart, baseSettings.quietStart);
+  s.quietEnd = sanitizeTimeStr(s.quietEnd, baseSettings.quietEnd);
+  return s;
+}
 
 export const learningGoals = [
   { id: 'aptitude', label: 'Aptitude & Exam Prep', desc: 'Study chapters, formulas and timed drills.' },
@@ -94,7 +226,7 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
       profession: '',
       learningGoal: 'balanced',
       focusWorld: 0,
-      startAt: 'campaign',
+      startAt: 'lesson',
       ageGroup: 'adult',
       avatar: 'stars',
       dailyGoal: 3,
@@ -118,7 +250,12 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     dna: { skills: {}, baseline: null, history: [] },
     mistakes: {},
     badges: {},
-    aptitude: { read: {}, bookmarks: {}, drills: {}, levels: {} },
+    aptitude: { ...chapterProgress(), read: {}, bookmarks: {}, drills: {}, levels: {} },
+    questionBookmarks: {},
+    reviewQueue: {},
+    topicStats: {},
+    offlineMeta: { updatedAt: 0, mutationSeq: 0, pendingQueue: [] },
+    analyticsMeta: { firstOpenAt: 0, firstLearningAt: 0, onboardStartedAt: 0, sessionCount: 0, debug: false },
     last: 1,
     theme: 'classic',
     lastLightTheme: 'classic',
@@ -190,61 +327,68 @@ export function sanitizeJsonValue(val, depth = 0) {
 }
 
 export function sanitizeBackupPayload(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  if (!raw.stars || typeof raw.stars !== 'object' || Array.isArray(raw.stars)) return null;
+  if (!isPlainObj(raw) || !isPlainObj(raw.stars)) return null;
   const clean = sanitizeJsonValue(raw);
-  if (clean.coins != null) clean.coins = Math.max(0, Math.min(1000000, Math.floor(Number(clean.coins) || 0)));
-  if (clean.hintBalance != null) clean.hintBalance = Math.max(0, Math.min(999, Math.floor(Number(clean.hintBalance) || 0)));
+  clean.stars = sanitizeStars(clean.stars);
+  if (clean.clean != null) clean.clean = sanitizeBoolMap(clean.clean, k => Number.isInteger(Number(k)) && Number(k) >= 1 && Number(k) <= 1200);
+  if (clean.coins != null) clean.coins = clampInt(clean.coins, 0, 1000000, 0);
+  if (clean.last != null) clean.last = clampInt(clean.last, 1, 1200, 1);
+  if (clean.practice != null) clean.practice = clampInt(clean.practice, 0, 1000000, 0);
+  if (clean.hintBalance != null) clean.hintBalance = clampInt(clean.hintBalance, 0, 999, 0);
   if (clean.adsRemoved != null) clean.adsRemoved = Boolean(clean.adsRemoved);
-  if (clean.adCounter != null) clean.adCounter = Math.max(0, Math.min(20, Math.floor(Number(clean.adCounter) || 0)));
-  if (clean.streakShields != null) clean.streakShields = Math.max(0, Math.min(3, Math.floor(Number(clean.streakShields) || 0)));
-  if (clean.settings && typeof clean.settings === 'object') {
-    const numClamp = (v, min, max, fallback) => {
-      const n = Number(v);
-      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
-    };
-    if (clean.settings.fontScale != null) clean.settings.fontScale = numClamp(clean.settings.fontScale, 0.85, 1.5, 1);
-    if (clean.settings.effectsVolume != null) clean.settings.effectsVolume = numClamp(clean.settings.effectsVolume, 0, 100, 45);
-    if (clean.settings.musicVolume != null) clean.settings.musicVolume = numClamp(clean.settings.musicVolume, 0, 100, 20);
-    if (clean.settings.ttsRate != null) clean.settings.ttsRate = numClamp(clean.settings.ttsRate, 0.6, 1.6, 1);
+  if (clean.adCounter != null) clean.adCounter = clampInt(clean.adCounter, 0, 20, 0);
+  if (clean.streakShields != null) clean.streakShields = clampInt(clean.streakShields, 0, 3, 0);
+  if (clean.days != null) clean.days = sanitizeDaysMap(clean.days);
+  if (clean.playedDays != null) clean.playedDays = sanitizeBoolMap(clean.playedDays, isDateLabel);
+  if (clean.shieldedDays != null) clean.shieldedDays = sanitizeBoolMap(clean.shieldedDays, isDateLabel);
+  if (clean.dailySolved != null) clean.dailySolved = sanitizeDailySolved(clean.dailySolved);
+  if (clean.questionBookmarks != null) clean.questionBookmarks = sanitizeQuestionMap(clean.questionBookmarks, false);
+  if (clean.reviewQueue != null) clean.reviewQueue = sanitizeQuestionMap(clean.reviewQueue, true);
+  if (clean.topicStats != null) clean.topicStats = sanitizeTopicStats(clean.topicStats);
+  if (clean.settings && isPlainObj(clean.settings)) {
+    if (clean.settings.fontScale != null) clean.settings.fontScale = clampNum(clean.settings.fontScale, 0.85, 1.5, 1);
+    if (clean.settings.effectsVolume != null) clean.settings.effectsVolume = clampInt(clean.settings.effectsVolume, 0, 100, 45);
+    if (clean.settings.musicVolume != null) clean.settings.musicVolume = clampInt(clean.settings.musicVolume, 0, 100, 20);
+    if (clean.settings.ttsRate != null) clean.settings.ttsRate = clampNum(clean.settings.ttsRate, 0.6, 1.6, 1);
+    if (clean.settings.appearance != null && !['light', 'dark', 'system'].includes(clean.settings.appearance)) clean.settings.appearance = 'light';
   }
-  if (clean.player && typeof clean.player === 'object') {
+  if (clean.player && isPlainObj(clean.player)) {
     const validGoals = new Set(['aptitude', 'balanced', 'brain']);
     if (!validGoals.has(clean.player.learningGoal)) clean.player.learningGoal = 'balanced';
+    if (clean.player.dailyGoal != null) clean.player.dailyGoal = [1, 3, 5].includes(Number(clean.player.dailyGoal)) ? Number(clean.player.dailyGoal) : 3;
   }
-  if (clean.aptitude && typeof clean.aptitude === 'object') {
-    const normFlags = obj => (obj && typeof obj === 'object' && !Array.isArray(obj))
-      ? Object.fromEntries(Object.entries(obj).filter(([, v]) => Boolean(v)).map(([k]) => [k, true]))
-      : {};
+  if (clean.aptitude && isPlainObj(clean.aptitude)) {
+    const normFlags = obj => sanitizeBoolMap(obj);
     const normDrills = obj => {
-      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+      if (!isPlainObj(obj)) return {};
       const out = {};
       for (const [k, v] of Object.entries(obj)) {
-        if (!v || typeof v !== 'object') continue;
+        if (!isPlainObj(v)) continue;
         out[k] = {
-          best: Math.max(0, Math.min(5, Math.floor(Number(v.best) || 0))),
-          attempts: Math.max(0, Math.min(9999, Math.floor(Number(v.attempts) || 0))),
+          best: clampInt(v.best, 0, 5, 0),
+          attempts: clampInt(v.attempts, 0, 9999, 0),
           lastDay: typeof v.lastDay === 'string' ? v.lastDay.slice(0, 10) : ''
         };
       }
       return out;
     };
     const normLevels = obj => {
-      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+      if (!isPlainObj(obj)) return {};
       const out = {};
       for (const [k, v] of Object.entries(obj)) {
-        if (!v || typeof v !== 'object') continue;
+        if (!isPlainObj(v)) continue;
         out[k] = {
-          stars: Math.max(0, Math.min(3, Math.floor(Number(v.stars) || 0))),
-          best: Math.max(0, Math.min(5, Math.floor(Number(v.best) || 0))),
-          attempts: Math.max(0, Math.min(9999, Math.floor(Number(v.attempts) || 0))),
-          bestTime: v.bestTime == null ? null : Math.max(0, Math.min(3600, Math.floor(Number(v.bestTime) || 0))),
+          stars: clampInt(v.stars, 0, 3, 0),
+          best: clampInt(v.best, 0, 5, 0),
+          attempts: clampInt(v.attempts, 0, 9999, 0),
+          bestTime: v.bestTime == null ? null : clampInt(v.bestTime, 0, 3600, 0),
           lastDay: typeof v.lastDay === 'string' ? v.lastDay.slice(0, 10) : ''
         };
       }
       return out;
     };
     clean.aptitude = {
+      ...chapterProgress(clean.aptitude),
       read: normFlags(clean.aptitude.read),
       bookmarks: normFlags(clean.aptitude.bookmarks),
       drills: normDrills(clean.aptitude.drills),
@@ -256,51 +400,86 @@ export function sanitizeBackupPayload(raw) {
 
 export function migrateState(raw, dateStr, defaultReduced = false) {
   const base = buildDefaultState(dateStr, defaultReduced);
-  if (!raw || typeof raw !== 'object') {
+  if (!isPlainObj(raw)) {
     base.profiles.list.p1 = extractProfileSnapshot(base, base);
     return base;
   }
+  const safePlayer = isPlainObj(raw.player) ? raw.player : {};
+  const safeStats = isPlainObj(raw.stats) ? raw.stats : {};
+  const safeStars = sanitizeStars(raw.stars);
+  const safeDays = sanitizeDaysMap(raw.days);
   const merged = {
     ...base,
     ...raw,
     schemaVersion: 2,
     player: {
       ...base.player,
-      ...raw.player,
-      learningGoal: ['aptitude', 'balanced', 'brain'].includes(raw.player?.learningGoal) ? raw.player.learningGoal : base.player.learningGoal,
-      onboardingDone: Boolean(raw.player?.onboardingDone ?? (raw.experience && ((raw.player?.name || '').trim() || raw.player?.dob || Object.keys(raw.stars || {}).length > 0))),
-      tourDone: Boolean(raw.player?.tourDone),
-      joinedAt: raw.player?.joinedAt || dateStr
+      ...safePlayer,
+      name: typeof safePlayer.name === 'string' ? safePlayer.name.slice(0, 24) : base.player.name,
+      dailyGoal: [1, 3, 5].includes(Number(safePlayer.dailyGoal)) ? Number(safePlayer.dailyGoal) : base.player.dailyGoal,
+      focusWorld: clampInt(safePlayer.focusWorld, 0, 11, 0),
+      learningGoal: ['aptitude', 'balanced', 'brain'].includes(safePlayer.learningGoal) ? safePlayer.learningGoal : base.player.learningGoal,
+      onboardingDone: Boolean(safePlayer.onboardingDone ?? (raw.experience && ((safePlayer.name || '').trim() || safePlayer.dob || Object.keys(safeStars).length > 0))),
+      tourDone: Boolean(safePlayer.tourDone),
+      joinedAt: typeof safePlayer.joinedAt === 'string' && safePlayer.joinedAt ? safePlayer.joinedAt : dateStr
     },
-    dailySolved: { ...raw.dailySolved },
-    stars: { ...raw.stars },
-    clean: { ...raw.clean },
-    days: { ...raw.days },
-    hintBalance: raw.hintBalance == null ? 3 : Math.max(0, Math.min(999, Math.floor(Number(raw.hintBalance) || 0))),
+    dailySolved: sanitizeDailySolved(raw.dailySolved),
+    stars: safeStars,
+    clean: sanitizeBoolMap(raw.clean, k => Number.isInteger(Number(k)) && Number(k) >= 1 && Number(k) <= 1200),
+    coins: clampInt(raw.coins, 0, 1000000, 0),
+    last: clampInt(raw.last, 1, 1200, 1),
+    practice: clampInt(raw.practice, 0, 1000000, 0),
+    days: safeDays,
+    hintBalance: raw.hintBalance == null ? 3 : clampInt(raw.hintBalance, 0, 999, 0),
     adsRemoved: Boolean(raw.adsRemoved),
-    adCounter: Math.max(0, Math.min(20, Math.floor(Number(raw.adCounter) || 0))),
-    shieldedDays: { ...raw.shieldedDays },
-    streakShields: Math.max(0, Math.min(3, Math.floor(Number(raw.streakShields) || 0))),
-    workout: { ...raw.workout },
+    adCounter: clampInt(raw.adCounter, 0, 20, 0),
+    shieldedDays: sanitizeBoolMap(raw.shieldedDays, isDateLabel),
+    streakShields: clampInt(raw.streakShields, 0, 3, 0),
+    workout: isPlainObj(raw.workout) ? structuredClone(raw.workout) : {},
     dna: {
-      skills: { ...raw.dna?.skills },
-      baseline: raw.dna?.baseline || null,
-      history: Array.isArray(raw.dna?.history) ? structuredClone(raw.dna.history) : []
+      skills: isPlainObj(raw.dna?.skills) ? structuredClone(raw.dna.skills) : {},
+      baseline: isPlainObj(raw.dna?.baseline) ? structuredClone(raw.dna.baseline) : null,
+      history: Array.isArray(raw.dna?.history) ? structuredClone(raw.dna.history.slice(-16)) : []
     },
-    mistakes: { ...raw.mistakes },
-    badges: { ...raw.badges },
+    mistakes: isPlainObj(raw.mistakes) ? structuredClone(raw.mistakes) : {},
+    badges: sanitizeBoolMap(raw.badges),
     aptitude: {
-      read: { ...raw.aptitude?.read },
-      bookmarks: { ...raw.aptitude?.bookmarks },
-      drills: raw.aptitude?.drills && typeof raw.aptitude.drills === 'object' ? structuredClone(raw.aptitude.drills) : {},
-      levels: raw.aptitude?.levels && typeof raw.aptitude.levels === 'object' ? structuredClone(raw.aptitude.levels) : {}
+      ...chapterProgress(raw.aptitude),
+      read: sanitizeBoolMap(raw.aptitude?.read),
+      bookmarks: sanitizeBoolMap(raw.aptitude?.bookmarks),
+      drills: isPlainObj(raw.aptitude?.drills) ? structuredClone(raw.aptitude.drills) : {},
+      levels: isPlainObj(raw.aptitude?.levels) ? structuredClone(raw.aptitude.levels) : {}
     },
-    unlockedThemes: { ...base.unlockedThemes, ...raw.unlockedThemes, midnight: true },
-    stats: { ...base.stats, ...raw.stats },
-    settings: { ...base.settings, ...raw.settings }
+    questionBookmarks: sanitizeQuestionMap(raw.questionBookmarks, false),
+    reviewQueue: sanitizeQuestionMap(raw.reviewQueue, true),
+    topicStats: sanitizeTopicStats(raw.topicStats),
+    offlineMeta: {
+      updatedAt: clampInt(raw.offlineMeta?.updatedAt, 0, 9999999999999, 0),
+      mutationSeq: clampInt(raw.offlineMeta?.mutationSeq, 0, 999999999, 0),
+      pendingQueue: Array.isArray(raw.offlineMeta?.pendingQueue) ? raw.offlineMeta.pendingQueue.slice(-100) : []
+    },
+    analyticsMeta: {
+      firstOpenAt: clampInt(raw.analyticsMeta?.firstOpenAt, 0, 9999999999999, 0),
+      firstLearningAt: clampInt(raw.analyticsMeta?.firstLearningAt, 0, 9999999999999, 0),
+      onboardStartedAt: clampInt(raw.analyticsMeta?.onboardStartedAt, 0, 9999999999999, 0),
+      sessionCount: clampInt(raw.analyticsMeta?.sessionCount, 0, 999999, 0),
+      debug: Boolean(raw.analyticsMeta?.debug)
+    },
+    unlockedThemes: { ...base.unlockedThemes, ...(isPlainObj(raw.unlockedThemes) ? raw.unlockedThemes : {}), midnight: true },
+    stats: {
+      solved: clampInt(safeStats.solved, 0, 1000000, 0),
+      totalTime: clampInt(safeStats.totalTime, 0, 999999999, 0),
+      bestTime: safeStats.bestTime == null ? null : clampInt(safeStats.bestTime, 0, 86400, 0),
+      endless: clampInt(safeStats.endless, 0, 1000000, 0),
+      daily: clampInt(safeStats.daily, 0, 1000000, 0)
+    },
+    settings: sanitizeSettings(raw.settings, base.settings),
+    seen: sanitizeBoolMap(raw.seen)
   };
-  merged.playedDays = { ...(raw.playedDays || Object.fromEntries(Object.keys(merged.days).map(k => [k, true]))) };
-  if (merged.settings.largeText && (!raw.settings || raw.settings.fontScale == null)) {
+  merged.playedDays = isPlainObj(raw.playedDays)
+    ? sanitizeBoolMap(raw.playedDays, isDateLabel)
+    : Object.fromEntries(Object.keys(safeDays).map(k => [k, true]));
+  if (merged.settings.largeText && (!isPlainObj(raw.settings) || raw.settings.fontScale == null)) {
     merged.settings.fontScale = 1.15;
   }
   if (!raw.settings?.appearance && (merged.theme === 'midnight' || merged.theme === 'neon')) {
@@ -309,14 +488,14 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
   }
 
   // Ensure multi-profile envelope exists & active profile matches top-level state.
-  const rawProf = raw.profiles && typeof raw.profiles === 'object' ? raw.profiles : {};
-  const list = rawProf.list && typeof rawProf.list === 'object' ? structuredClone(rawProf.list) : {};
+  const rawProf = isPlainObj(raw.profiles) ? raw.profiles : {};
+  const list = isPlainObj(rawProf.list) ? structuredClone(rawProf.list) : {};
   const activeId = rawProf.activeId && typeof rawProf.activeId === 'string' ? rawProf.activeId : 'p1';
-  const order = Array.isArray(rawProf.order) && rawProf.order.length ? [...new Set(rawProf.order.filter(Boolean))] : Object.keys(list);
+  const order = Array.isArray(rawProf.order) && rawProf.order.length ? [...new Set(rawProf.order.filter(id => typeof id === 'string' && id))] : Object.keys(list);
   if (!order.includes(activeId)) order.unshift(activeId);
   list[activeId] = extractProfileSnapshot(merged, base);
   for (const id of order) {
-    if (!list[id]) list[id] = extractProfileSnapshot(base, base);
+    if (!isPlainObj(list[id])) list[id] = extractProfileSnapshot(base, base);
   }
   merged.profiles = { activeId, order, list };
   return merged;
@@ -337,26 +516,49 @@ export function applySnapshot(state, snap, dateStr, defaultReduced = false) {
   }
   state.player = {
     ...base.player,
-    ...state.player,
+    ...(isPlainObj(state.player) ? state.player : {}),
     learningGoal: ['aptitude', 'balanced', 'brain'].includes(state.player?.learningGoal) ? state.player.learningGoal : base.player.learningGoal,
     onboardingDone: Boolean(state.player?.onboardingDone),
     tourDone: Boolean(state.player?.tourDone),
     joinedAt: state.player?.joinedAt || dateStr
   };
-  state.settings = { ...base.settings, ...state.settings };
+  state.stars = sanitizeStars(state.stars);
+  state.clean = sanitizeBoolMap(state.clean);
+  state.coins = clampInt(state.coins, 0, 1000000, 0);
+  state.last = clampInt(state.last, 1, 1200, 1);
+  state.playedDays = sanitizeBoolMap(state.playedDays, isDateLabel);
+  state.shieldedDays = sanitizeBoolMap(state.shieldedDays, isDateLabel);
+  state.days = sanitizeDaysMap(state.days);
+  state.settings = sanitizeSettings(state.settings, base.settings);
   state.aptitude = {
-    read: { ...state.aptitude?.read },
-    bookmarks: { ...state.aptitude?.bookmarks },
-    drills: state.aptitude?.drills && typeof state.aptitude.drills === 'object' ? structuredClone(state.aptitude.drills) : {},
-    levels: state.aptitude?.levels && typeof state.aptitude.levels === 'object' ? structuredClone(state.aptitude.levels) : {}
+    ...chapterProgress(state.aptitude),
+    read: sanitizeBoolMap(state.aptitude?.read),
+    bookmarks: sanitizeBoolMap(state.aptitude?.bookmarks),
+    drills: isPlainObj(state.aptitude?.drills) ? structuredClone(state.aptitude.drills) : {},
+    levels: isPlainObj(state.aptitude?.levels) ? structuredClone(state.aptitude.levels) : {}
+  };
+  state.questionBookmarks = sanitizeQuestionMap(state.questionBookmarks, false);
+  state.reviewQueue = sanitizeQuestionMap(state.reviewQueue, true);
+  state.topicStats = sanitizeTopicStats(state.topicStats);
+  state.offlineMeta = {
+    updatedAt: clampInt(state.offlineMeta?.updatedAt, 0, 9999999999999, 0),
+    mutationSeq: clampInt(state.offlineMeta?.mutationSeq, 0, 999999999, 0),
+    pendingQueue: Array.isArray(state.offlineMeta?.pendingQueue) ? state.offlineMeta.pendingQueue.slice(-100) : []
+  };
+  state.analyticsMeta = {
+    firstOpenAt: clampInt(state.analyticsMeta?.firstOpenAt, 0, 9999999999999, 0),
+    firstLearningAt: clampInt(state.analyticsMeta?.firstLearningAt, 0, 9999999999999, 0),
+    onboardStartedAt: clampInt(state.analyticsMeta?.onboardStartedAt, 0, 9999999999999, 0),
+    sessionCount: clampInt(state.analyticsMeta?.sessionCount, 0, 999999, 0),
+    debug: Boolean(state.analyticsMeta?.debug)
   };
   state.dna = {
-    skills: { ...state.dna?.skills },
-    baseline: state.dna?.baseline || null,
+    skills: isPlainObj(state.dna?.skills) ? structuredClone(state.dna.skills) : {},
+    baseline: isPlainObj(state.dna?.baseline) ? state.dna.baseline : null,
     history: Array.isArray(state.dna?.history) ? state.dna.history : []
   };
-  state.unlockedThemes = { ...base.unlockedThemes, ...state.unlockedThemes, midnight: true };
-  state.stats = { ...base.stats, ...state.stats };
+  state.unlockedThemes = { ...base.unlockedThemes, ...(isPlainObj(state.unlockedThemes) ? state.unlockedThemes : {}), midnight: true };
+  state.stats = { ...base.stats, ...(isPlainObj(state.stats) ? state.stats : {}) };
 }
 
 export function switchLocalProfile(state, targetId, dateStr, defaultReduced = false) {
@@ -410,4 +612,108 @@ export function deleteLocalProfile(state, targetId, dateStr, defaultReduced = fa
   }
   syncActiveIntoRegistry(state, dateStr, defaultReduced);
   return true;
+}
+
+/**
+ * Records a lightweight mutation envelope for offline durability and conflict resolution.
+ */
+export function recordOfflineMutation(state, kind = 'state_save', now = Date.now()) {
+  if (!state || typeof state !== 'object') return;
+  state.offlineMeta ??= { updatedAt: 0, mutationSeq: 0, pendingQueue: [] };
+  state.offlineMeta.mutationSeq = (Number(state.offlineMeta.mutationSeq) || 0) + 1;
+  state.offlineMeta.updatedAt = Math.max(Number(state.offlineMeta.updatedAt) || 0, Number(now) || Date.now());
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  if (isOffline) {
+    state.offlineMeta.pendingQueue ??= [];
+    state.offlineMeta.pendingQueue.push({
+      seq: state.offlineMeta.mutationSeq,
+      kind: String(kind || 'state_save').slice(0, 32),
+      ts: state.offlineMeta.updatedAt
+    });
+    if (state.offlineMeta.pendingQueue.length > 100) {
+      state.offlineMeta.pendingQueue = state.offlineMeta.pendingQueue.slice(-100);
+    }
+  }
+}
+
+export function acknowledgeOfflineQueue(state) {
+  if (!state?.offlineMeta?.pendingQueue?.length) return 0;
+  const count = state.offlineMeta.pendingQueue.length;
+  state.offlineMeta.pendingQueue = [];
+  return count;
+}
+
+/**
+ * Deterministic non-destructive merge between two snapshots of the same profile
+ * (e.g. concurrent tab storage update or offline state reconciliation).
+ * Monotonic achievements/stars/streaks/bookmarks are unioned/maxed; newer timestamp wins for settings.
+ */
+export function mergeProfileStates(localState, incomingState) {
+  if (!isPlainObj(localState)) return incomingState;
+  if (!isPlainObj(incomingState)) return localState;
+  const localTs = Number(localState.offlineMeta?.updatedAt) || 0;
+  const incTs = Number(incomingState.offlineMeta?.updatedAt) || 0;
+  const newer = incTs > localTs ? incomingState : localState;
+  const older = incTs > localTs ? localState : incomingState;
+
+  const merged = structuredClone(newer);
+  // Union stars (keep max per level)
+  merged.stars = { ...sanitizeStars(older.stars) };
+  for (const [k, v] of Object.entries(sanitizeStars(newer.stars))) {
+    merged.stars[k] = Math.max(merged.stars[k] || 0, v);
+  }
+  merged.clean = { ...sanitizeBoolMap(older.clean), ...sanitizeBoolMap(newer.clean) };
+  merged.playedDays = { ...sanitizeBoolMap(older.playedDays, isDateLabel), ...sanitizeBoolMap(newer.playedDays, isDateLabel) };
+  merged.shieldedDays = { ...sanitizeBoolMap(older.shieldedDays, isDateLabel), ...sanitizeBoolMap(newer.shieldedDays, isDateLabel) };
+  merged.days = { ...sanitizeDaysMap(older.days), ...sanitizeDaysMap(newer.days) };
+  merged.badges = { ...sanitizeBoolMap(older.badges), ...sanitizeBoolMap(newer.badges) };
+  merged.unlockedThemes = { ...older.unlockedThemes, ...newer.unlockedThemes, midnight: true };
+  merged.last = Math.max(clampInt(older.last, 1, 1200, 1), clampInt(newer.last, 1, 1200, 1));
+  merged.coins = Math.max(clampInt(older.coins, 0, 1000000, 0), clampInt(newer.coins, 0, 1000000, 0));
+
+  // Merge aptitude progress monotonically
+  const oldApt = older.aptitude || {};
+  const newApt = newer.aptitude || {};
+  const quizBest = { ...(oldApt.quizBest || {}) };
+  for (const [k, v] of Object.entries(newApt.quizBest || {})) {
+    quizBest[k] = Math.max(quizBest[k] || 0, Number(v) || 0);
+  }
+  const completed = { ...(oldApt.completed || {}), ...(newApt.completed || {}) };
+  const levels = { ...(oldApt.levels || {}) };
+  for (const [k, v] of Object.entries(newApt.levels || {})) {
+    const prev = levels[k];
+    if (!prev) levels[k] = structuredClone(v);
+    else levels[k] = {
+      stars: Math.max(prev.stars || 0, v.stars || 0),
+      best: Math.max(prev.best || 0, v.best || 0),
+      attempts: Math.max(prev.attempts || 0, v.attempts || 0),
+      bestTime: prev.bestTime == null ? v.bestTime : (v.bestTime == null ? prev.bestTime : Math.min(prev.bestTime, v.bestTime)),
+      lastDay: (v.lastDay || '') > (prev.lastDay || '') ? v.lastDay : prev.lastDay
+    };
+  }
+  merged.aptitude = {
+    ...newApt,
+    quizBest,
+    completed,
+    bookmarks: incTs > localTs ? { ...(newApt.bookmarks || {}) } : { ...(oldApt.bookmarks || {}) },
+    notes: { ...(oldApt.notes || {}), ...(newApt.notes || {}) },
+    levels
+  };
+
+  // Preserve bookmarks & reviewQueue by newest timestamp when keys collide
+  merged.questionBookmarks = sanitizeQuestionMap({ ...(older.questionBookmarks || {}), ...(newer.questionBookmarks || {}) }, false);
+  merged.reviewQueue = sanitizeQuestionMap({ ...(older.reviewQueue || {}), ...(newer.reviewQueue || {}) }, true);
+
+  // Merge topicStats cumulatively by max attempts per topic
+  const tStats = sanitizeTopicStats(older.topicStats);
+  for (const [k, v] of Object.entries(sanitizeTopicStats(newer.topicStats))) {
+    if (!tStats[k] || v.attempts >= tStats[k].attempts) tStats[k] = v;
+  }
+  merged.topicStats = tStats;
+  merged.offlineMeta = {
+    updatedAt: Math.max(localTs, incTs),
+    mutationSeq: Math.max(Number(localState.offlineMeta?.mutationSeq) || 0, Number(incomingState.offlineMeta?.mutationSeq) || 0),
+    pendingQueue: Array.isArray(newer.offlineMeta?.pendingQueue) ? newer.offlineMeta.pendingQueue.slice(-100) : []
+  };
+  return merged;
 }

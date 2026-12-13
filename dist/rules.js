@@ -34,9 +34,9 @@ export function starsFor(game) {
 
 export function ruleText(game) {
   const p = game.puzzle;
-  const text = [p.objective, controls[p.kind]];
+  const text = [p.objective, p.rule==='examQuestion'?'Select the answer that best fits the question.':controls[p.kind]];
   if (p.limit) text.push('Each step uses one move. Undo restores that move.');
-  text.push('Keyboard shortcuts: H for Hint, N for Notes (on grid puzzles), Z or U for Undo, Esc for Pause.');
+  text.push(p.rule==='examQuestion'?'Keyboard shortcuts: Use the number keys to choose an answer, H for Hint, or Esc for Pause.':'Keyboard shortcuts: H for Hint, N for Notes (on grid puzzles), Z or U for Undo, Esc for Pause.');
   if (game.mode === 'practice') {
     text.push('Practice is unscored with unlimited tries, free hints, and sample solutions.');
   } else {
@@ -195,6 +195,11 @@ export function nextIndex(p, b) {
 }
 
 export function stepHintText(p, b, index, stage) {
+  if (p.rule === 'examQuestion') {
+    if (stage === 3) return 'The correct answer is ' + p.clues[p.choices.indexOf(p.answer[0])] + '.';
+    if (stage === 2) return 'Rule out ' + p.clues[p.choices.findIndex(letter => letter !== p.answer[0])] + '.';
+    return p.clue;
+  }
   let text = boardClue(p, b, index);
   if (p.title === 'Missing Numbers') {
     if (stage === 2) return 'Use the same jump between every pair of neighboring tiles.';

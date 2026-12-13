@@ -168,7 +168,7 @@ Mindfinity's manifest (`android/app/src/main/AndroidManifest.xml`), Capacitor pl
 | `POST_NOTIFICATIONS` | `@capacitor/local-notifications` | Optional Android 13+ runtime permission requested **only** if the player toggles Daily/Workout reminders on. |
 | `RECEIVE_BOOT_COMPLETED` / `WAKE_LOCK` | `@capacitor/local-notifications` | Re-registers local reminders after reboot without exact alarms (`SCHEDULE_EXACT_ALARM` explicitly removed via `tools:node="remove"`). |
 
-- **Android Auto-Backup Note:** `android:allowBackup="true"` is declared in `AndroidManifest.xml` (standard Android OS device backup behavior if enabled by the user at OS level); documented transparently in both **Privacy & Data** and `dist/privacy.html`.
+- **Android Auto-Backup Note:** `android:allowBackup="false"` is declared in `AndroidManifest.xml` so local game saves and entitlements stay strictly on-device and are not exposed via Android ADB/cloud backups; documented transparently in both **Privacy & Data** and `dist/privacy.html`.
 - **Pre-Launch Play Store Placeholders (`dist/config.js`):** `supportEmail`, `websiteUrl`, and `playStoreUrl` remain intentionally blank (`''`) rather than fabricated. Update `dist/config.js` and `dist/privacy.html` before public store submission (see [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md)).
 
 ---

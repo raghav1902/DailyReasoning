@@ -1,6 +1,6 @@
 {
   "appId": "com.hyperbytestudios.mindfinity",
-  "appName": "Mindfinity",
+  "appName": "DailyReasoning",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {
