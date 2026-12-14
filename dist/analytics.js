@@ -79,24 +79,24 @@ export const EVENT_SCHEMA = {
     status: ['started', 'extended', 'maintained', 'recovered', 'shielded', 'broken']
   },
   ad_requested: {
-    ad_type: ['rewarded_hint', 'rewarded_coins', 'rewarded_streak', 'interstitial'],
+    ad_type: ['rewarded_hint', 'rewarded_streak', 'interstitial'],
     placement: 'string'
   },
   ad_shown: {
-    ad_type: ['rewarded_hint', 'rewarded_coins', 'rewarded_streak', 'interstitial'],
+    ad_type: ['rewarded_hint', 'rewarded_streak', 'interstitial'],
     placement: 'string'
   },
   ad_dismissed: {
-    ad_type: ['rewarded_hint', 'rewarded_coins', 'rewarded_streak', 'interstitial'],
+    ad_type: ['rewarded_hint', 'rewarded_streak', 'interstitial'],
     placement: 'string'
   },
   ad_rewarded: {
-    ad_type: ['rewarded_hint', 'rewarded_coins', 'rewarded_streak'],
+    ad_type: ['rewarded_hint', 'rewarded_streak'],
     placement: 'string',
     reward_amount: 'number'
   },
   ad_error: {
-    ad_type: ['rewarded_hint', 'rewarded_coins', 'rewarded_streak', 'interstitial'],
+    ad_type: ['rewarded_hint', 'rewarded_streak', 'interstitial'],
     placement: 'string',
     error_code: 'string'
   },

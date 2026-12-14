@@ -10,7 +10,7 @@ function chapterProgress(apt) {
 }
 
 export const PROFILE_KEYS = [
-  'experience', 'profile', 'player', 'dailySolved', 'stars', 'clean', 'coins', 'hintBalance', 'adsRemoved', 'adCounter',
+  'experience', 'profile', 'player', 'dailySolved', 'stars', 'clean', 'hintBalance', 'adsRemoved', 'adCounter',
   'practice', 'days', 'playedDays', 'streakShields', 'shieldedDays', 'workout', 'dna', 'mistakes', 'badges', 'aptitude',
   'questionBookmarks', 'reviewQueue', 'topicStats', 'offlineMeta', 'analyticsMeta',
   'last', 'theme', 'unlockedThemes', 'stats', 'settings', 'seen', 'session'
@@ -130,7 +130,7 @@ function sanitizeSettings(raw, baseSettings) {
   s.effectsVolume = clampInt(s.effectsVolume, 0, 100, baseSettings.effectsVolume);
   s.musicVolume = clampInt(s.musicVolume, 0, 100, baseSettings.musicVolume);
   s.ttsRate = clampNum(s.ttsRate, 0.6, 1.6, baseSettings.ttsRate);
-  s.appearance = ['light', 'dark', 'system'].includes(s.appearance) ? s.appearance : baseSettings.appearance;
+  s.appearance = ['light', 'dark', 'neon', 'system'].includes(s.appearance) ? s.appearance : baseSettings.appearance;
   s.colorVision = ['none', 'deut', 'trit'].includes(s.colorVision) ? s.colorVision : 'none';
   s.notifTime = sanitizeTimeStr(s.notifTime, baseSettings.notifTime);
   s.quietStart = sanitizeTimeStr(s.quietStart, baseSettings.quietStart);
@@ -237,7 +237,6 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     dailySolved: {},
     stars: {},
     clean: {},
-    coins: 0,
     hintBalance: 3,
     adsRemoved: false,
     adCounter: 0,
@@ -331,7 +330,7 @@ export function sanitizeBackupPayload(raw) {
   const clean = sanitizeJsonValue(raw);
   clean.stars = sanitizeStars(clean.stars);
   if (clean.clean != null) clean.clean = sanitizeBoolMap(clean.clean, k => Number.isInteger(Number(k)) && Number(k) >= 1 && Number(k) <= 1200);
-  if (clean.coins != null) clean.coins = clampInt(clean.coins, 0, 1000000, 0);
+  delete clean.coins;
   if (clean.last != null) clean.last = clampInt(clean.last, 1, 1200, 1);
   if (clean.practice != null) clean.practice = clampInt(clean.practice, 0, 1000000, 0);
   if (clean.hintBalance != null) clean.hintBalance = clampInt(clean.hintBalance, 0, 999, 0);
@@ -350,7 +349,7 @@ export function sanitizeBackupPayload(raw) {
     if (clean.settings.effectsVolume != null) clean.settings.effectsVolume = clampInt(clean.settings.effectsVolume, 0, 100, 45);
     if (clean.settings.musicVolume != null) clean.settings.musicVolume = clampInt(clean.settings.musicVolume, 0, 100, 20);
     if (clean.settings.ttsRate != null) clean.settings.ttsRate = clampNum(clean.settings.ttsRate, 0.6, 1.6, 1);
-    if (clean.settings.appearance != null && !['light', 'dark', 'system'].includes(clean.settings.appearance)) clean.settings.appearance = 'light';
+    if (clean.settings.appearance != null && !['light', 'dark', 'neon', 'system'].includes(clean.settings.appearance)) clean.settings.appearance = 'light';
   }
   if (clean.player && isPlainObj(clean.player)) {
     const validGoals = new Set(['aptitude', 'balanced', 'brain']);
@@ -426,7 +425,6 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
     dailySolved: sanitizeDailySolved(raw.dailySolved),
     stars: safeStars,
     clean: sanitizeBoolMap(raw.clean, k => Number.isInteger(Number(k)) && Number(k) >= 1 && Number(k) <= 1200),
-    coins: clampInt(raw.coins, 0, 1000000, 0),
     last: clampInt(raw.last, 1, 1200, 1),
     practice: clampInt(raw.practice, 0, 1000000, 0),
     days: safeDays,
@@ -483,7 +481,7 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
     merged.settings.fontScale = 1.15;
   }
   if (!raw.settings?.appearance && (merged.theme === 'midnight' || merged.theme === 'neon')) {
-    merged.settings.appearance = 'dark';
+    merged.settings.appearance = merged.theme === 'neon' ? 'neon' : 'dark';
     merged.lastDarkTheme = merged.theme;
   }
 
@@ -497,6 +495,8 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
   for (const id of order) {
     if (!isPlainObj(list[id])) list[id] = extractProfileSnapshot(base, base);
   }
+  delete merged.coins;
+  for (const snapshot of Object.values(list)) if (isPlainObj(snapshot)) delete snapshot.coins;
   merged.profiles = { activeId, order, list };
   return merged;
 }
@@ -524,7 +524,8 @@ export function applySnapshot(state, snap, dateStr, defaultReduced = false) {
   };
   state.stars = sanitizeStars(state.stars);
   state.clean = sanitizeBoolMap(state.clean);
-  state.coins = clampInt(state.coins, 0, 1000000, 0);
+  delete state.coins;
+  state.hintBalance = clampInt(state.hintBalance, 0, 999, 3);
   state.last = clampInt(state.last, 1, 1200, 1);
   state.playedDays = sanitizeBoolMap(state.playedDays, isDateLabel);
   state.shieldedDays = sanitizeBoolMap(state.shieldedDays, isDateLabel);
@@ -669,7 +670,7 @@ export function mergeProfileStates(localState, incomingState) {
   merged.badges = { ...sanitizeBoolMap(older.badges), ...sanitizeBoolMap(newer.badges) };
   merged.unlockedThemes = { ...older.unlockedThemes, ...newer.unlockedThemes, midnight: true };
   merged.last = Math.max(clampInt(older.last, 1, 1200, 1), clampInt(newer.last, 1, 1200, 1));
-  merged.coins = Math.max(clampInt(older.coins, 0, 1000000, 0), clampInt(newer.coins, 0, 1000000, 0));
+  delete merged.coins;
 
   // Merge aptitude progress monotonically
   const oldApt = older.aptitude || {};

@@ -4,12 +4,12 @@
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {
-    "backgroundColor": "#f9f9fc",
+    "backgroundColor": "#f4f6f5",
     "allowMixedContent": false
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#f9f9fc"
+    "backgroundColor": "#f4f6f5"
   },
   "server": {
     "androidScheme": "https"

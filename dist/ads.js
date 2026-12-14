@@ -1,61 +1,14 @@
-/* AdMob + In-App Purchase bridge:
+/* AdMob bridge:
  * Uses @capacitor-community/admob on Android when configured in config.js,
  * and reports unavailability when the native bridge is absent. */
 import { track } from './analytics.js';
 
-export const HINT_AD_REWARD = 2;
+export const HINT_AD_REWARD = 1;
 export const INTERSTITIAL_LEVEL_MIN = 5;
 export const INTERSTITIAL_FREQUENCY = 3;
 export const MIN_INTERSTITIAL_INTERVAL_MS = 90000;
 
 let lastInterstitialAt = 0;
-
-export const STORE_PACKS = [
-  {
-    id: 'starter',
-    title: 'Starter Bundle',
-    price: '₹99',
-    badge: 'Bundle',
-    desc: 'No forced ads + 500 coins, 25 hints, and 3 shields',
-    coins: 500,
-    hints: 25,
-    shields: 3,
-    removeAds: true
-  },
-  {
-    id: 'remove_ads',
-    title: 'Remove Ads',
-    price: '₹149',
-    badge: 'Ad-Free',
-    desc: 'Remove interstitial ads + 10 bonus hints',
-    coins: 0,
-    hints: 10,
-    shields: 0,
-    removeAds: true
-  },
-  {
-    id: 'hints_25',
-    title: '25 Hints',
-    price: '₹49',
-    badge: '',
-    desc: '25 extra hints for any puzzle',
-    coins: 0,
-    hints: 25,
-    shields: 0,
-    removeAds: false
-  },
-  {
-    id: 'coins_500',
-    title: '500 Coins',
-    price: '₹49',
-    badge: '',
-    desc: '500 coins for hints and streak shields',
-    coins: 500,
-    hints: 0,
-    shields: 0,
-    removeAds: false
-  }
-];
 
 export function isLocalPreview() {
   const cap = typeof window !== 'undefined' ? window.Capacitor : null;
@@ -64,10 +17,6 @@ export function isLocalPreview() {
   return ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 }
 
-export function isBillingConfigured() {
-  const cap = typeof window !== 'undefined' ? window.Capacitor : null;
-  return Boolean(cap?.Plugins?.Billing || cap?.Plugins?.Purchases);
-}
 
 async function configureAdMobPrivacy(AdMob, childDirected) {
   if (!AdMob || typeof AdMob.setRequestConfiguration !== 'function') return;
@@ -85,20 +34,32 @@ export async function showRewardedAd({ adUnitId = '', childDirected = false, adT
   const AdMob = cap?.Plugins?.AdMob;
   track('ad_requested', { ad_type: adType, placement });
 
-  if (AdMob && adUnitId && typeof AdMob.prepareRewardVideoAd === 'function') {
-    let rewardEarned = typeof AdMob.addListener !== 'function';
-    let listener = null;
+  if (globalThis.navigator?.onLine !== false && AdMob && adUnitId && typeof AdMob.prepareRewardVideoAd === 'function') {
+    let rewardEarned = false;
+    let shown = false;
+    const listeners = [];
+    const markShown = () => {
+      if (shown) return;
+      shown = true;
+      track('ad_shown', { ad_type: adType, placement });
+    };
     try {
       await configureAdMobPrivacy(AdMob, childDirected);
+      let dismissed;
+      const closed = new Promise(resolve => { dismissed = resolve; });
       if (typeof AdMob.addListener === 'function') {
-        listener = await AdMob.addListener('onRewardedVideoAdReward', () => {
+        listeners.push(await AdMob.addListener('onRewardedVideoAdShowed', markShown));
+        listeners.push(await AdMob.addListener('onRewardedVideoAdReward', () => {
           rewardEarned = true;
-        });
+        }));
+        listeners.push(await AdMob.addListener('onRewardedVideoAdDismissed', () => dismissed({})));
+        listeners.push(await AdMob.addListener('onRewardedVideoAdFailedToShow', error => dismissed({ error })));
       }
       await AdMob.prepareRewardVideoAd({ adId: adUnitId, ...(childDirected ? { npa: true } : {}) });
-      track('ad_shown', { ad_type: adType, placement });
-      const result = await AdMob.showRewardVideoAd();
-      if (result && (result.amount > 0 || result.type)) rewardEarned = true;
+      const result = await Promise.race([AdMob.showRewardVideoAd(), closed]);
+      if (result?.error) throw result.error;
+      markShown();
+      if (result?.amount > 0) rewardEarned = true;
       if (rewardEarned) {
         track('ad_rewarded', { ad_type: adType, placement, reward_amount: rewardAmount });
       } else {
@@ -107,9 +68,9 @@ export async function showRewardedAd({ adUnitId = '', childDirected = false, adT
       return { rewarded: rewardEarned, simulated: false };
     } catch (err) {
       track('ad_error', { ad_type: adType, placement, error_code: String(err?.code || err?.message || 'load_failed').slice(0, 48) });
-      return { rewarded: false, simulated: false };
+      return { rewarded: false, error: true, simulated: false };
     } finally {
-      try { await listener?.remove?.(); } catch {}
+      await Promise.allSettled(listeners.map(async listener => listener?.remove?.()));
     }
   }
 
@@ -159,17 +120,4 @@ export async function showInterstitialAd({ adUnitId = '', childDirected = false,
 
   track('ad_error', { ad_type: 'interstitial', placement, error_code: 'sdk_unavailable' });
   return { shown: false, simulated: false };
-}
-
-export function applyStorePack(packId, state) {
-  const pack = STORE_PACKS.find(p => p.id === packId);
-  if (!pack || !state) return { ok: false, reason: 'not_found' };
-  if (pack.removeAds && pack.id === 'remove_ads' && state.adsRemoved) {
-    return { ok: false, reason: 'already_owned', pack };
-  }
-  if (pack.coins) state.coins = Math.max(0, Math.floor(Number(state.coins) || 0)) + pack.coins;
-  if (pack.hints) state.hintBalance = Math.max(0, Math.floor(Number(state.hintBalance) || 0)) + pack.hints;
-  if (pack.shields) state.streakShields = Math.min(3, Math.max(0, Math.floor(Number(state.streakShields) || 0)) + pack.shields);
-  if (pack.removeAds) state.adsRemoved = true;
-  return { ok: true, pack, simulated: true };
 }

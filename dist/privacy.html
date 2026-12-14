@@ -28,12 +28,12 @@
         <p style="margin:0;line-height:1.6">DailyReasoning is an offline-first brain puzzle and learning app for all ages. DailyReasoning has no user accounts, no developer-operated tracking servers, and stores all puzzle progress locally on your device. When optional AdMob ads or Google Play Billing packs are enabled in release builds, those Google Play Services handle ad delivery and purchase verification under Google’s privacy terms.</p>
 
         <h2 style="margin:8px 0 0">2. On-Device Profile &amp; Gameplay Data</h2>
-        <p style="margin:0;line-height:1.6">Your display name, age, study plan, daily goal, and gameplay state (stars, coins, streaks, unlocked themes, Mind DNA skill profile, recent mistake queue, and notification/accessibility preferences) are stored locally in browser/WebView storage under key <code>mindfinity.v1</code>, alongside offline bundle caching via Service Worker Cache Storage.</p>
+        <p style="margin:0;line-height:1.6">Your display name, age, study plan, daily goal, and gameplay state (stars, hint credits, streaks, unlocked themes, Mind DNA skill profile, question bookmarks, mistake review queue, topic accuracy stats, and notification/accessibility preferences) are stored locally in browser/WebView storage under key <code>mindfinity.v1</code>, alongside offline bundle caching via Service Worker Cache Storage. A strictly local non-PII diagnostic ring buffer (up to 200 performance and learning events) is stored under <code>mindfinity.analytics.v1</code> without personal identifiers, never transmitted off-device, and can be inspected or cleared in <strong>Settings &rarr; Privacy &amp; Data</strong>.</p>
 
         <h2 style="margin:8px 0 0">3. Android Auto Backup &amp; Permissions Audit</h2>
         <p style="margin:0;line-height:1.6">The Android manifest declares <code>android:allowBackup="false"</code> so local game saves and entitlements are not exposed via Android ADB/cloud backups. Permissions in <code>AndroidManifest.xml</code> are limited to:</p>
         <ul style="margin:0;padding-left:18px;line-height:1.6">
-          <li><strong>INTERNET:</strong> Declared for the Capacitor local WebView container (no external tracking or ad calls).</li>
+          <li><strong>INTERNET:</strong> Declared for the Capacitor local WebView container (zero remote analytics or tracking calls during offline play; optional AdMob SDK requests apply only if release ad IDs are enabled).</li>
           <li><strong>VIBRATE:</strong> Used for optional move/win haptic feedback when Haptics is enabled.</li>
           <li><strong>POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED &amp; WAKE_LOCK:</strong> Used strictly to schedule and restore optional on-device Daily/Workout reminders when enabled.</li>
         </ul>

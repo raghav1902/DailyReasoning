@@ -57,7 +57,7 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
   const done = totalDone, rank = rankTitleFor(done);
 
   if (!sub) {
-    const appLabel = s.appearance === 'dark' ? 'Dark' : s.appearance === 'system' ? 'System' : 'Light';
+    const appLabel = s.appearance === 'neon' ? 'Neon' : s.appearance === 'dark' ? 'Dark' : s.appearance === 'system' ? 'System' : 'Light';
     const reminderTimes = [
       s.notifDaily && 'Daily at ' + effectiveReminderTime(s).time,
       s.notifStreakSaver && 'Streak at ' + (notifPlan?.saverTime || '20:00')
@@ -87,6 +87,7 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
     ];
     return '<div class="settings settingsIndex">'  +
       '<h1 class="pageTitle">Settings</h1>' +
+      '<section class="studyBanner"><div class="studyCopy"><strong>'+esc(learningPath(pl)?.label || 'My study plan')+'</strong><small>'+esc(pl.name || 'Learner')+'</small></div><button class="primary" data-act="learn">Continue learning</button></section>' +
       '<div class="setCardList">' +
       groups.map(([key, ic, summary]) =>
         '<button class="setRow" data-act="setSub:' + key + '">' +
@@ -122,9 +123,10 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
     return '<div class="settings settingsPage">' +
       '<h1 class="pageTitle">Appearance and sound</h1>' +
       '<section class="settingsGroup"><h2>Appearance</h2><div class="panel">' +
-        '<div class="field">Theme mode<div class="seg threeCol">' +
+        '<div class="field">Theme mode<div class="seg twoCol">' +
           btn('appearance:light', 'Light', 'sun', (s.appearance || 'light') === 'light' ? 'on' : '') +
           btn('appearance:dark', 'Dark', 'moon', s.appearance === 'dark' ? 'on' : '') +
+          btn('appearance:neon', 'Neon', 'moon', s.appearance === 'neon' ? 'on' : '') +
           btn('appearance:system', 'System', 'sliders', s.appearance === 'system' ? 'on' : '') +
         '</div><small class="muted">System mode follows your device light or dark theme automatically.</small></div>' +
       '</div></section>' +
@@ -208,7 +210,7 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
         (debugOn ? '<div class="actions">' + btn('openAnalyticsInspector', 'Inspect local events', 'sliders', 'secondary') + '</div>' : '') +
       '</div></section>' +
       '<section class="settingsGroup"><h2>Privacy &amp; Terms</h2><div class="panel legalAcc">' +
-        '<details><summary>Privacy Policy</summary><p>All puzzle progress, stats, reminders, and profile data stay locally on your device with zero tracking or external data collection.</p><p><a href="' + appConfig.privacyPolicyPath + '" target="_blank" rel="noopener">Open full Privacy Policy</a></p></details>' +
+        '<details><summary>Privacy Policy</summary><p>All puzzle progress, stats, reminders, and profile data stay locally on your device with zero tracking or external data collection.</p><p><a href="' + appConfig.privacyPolicyPath + '" target="_blank" rel="noopener noreferrer">Open full Privacy Policy</a></p></details>' +
         '<details><summary>Terms of Use</summary><p>Provided offline for personal learning and practice. Clearing browser or app storage removes progress saved on this device.</p></details>' +
         '<details><summary>Open Source Licences</summary><ul class="cleanList">' + licRows + '</ul></details>' +
       '</div></section>' +
@@ -251,7 +253,7 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
         '<div class="kvRow"><span>Copyright</span><strong>© ' + esc(appConfig.copyrightYear + ' ' + appConfig.developerName) + '</strong></div>' +
         (appConfig.supportEmail ? '<div class="kvRow"><span>Support email</span><strong><a href="mailto:' + esc(appConfig.supportEmail) + '">' + esc(appConfig.supportEmail) + '</a></strong></div>' : '') +
         (appConfig.websiteUrl ? '<div class="kvRow"><span>Website</span><strong><a href="' + esc(appConfig.websiteUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(appConfig.websiteUrl) + '</a></strong></div>' : '') +
-        '<div class="kvRow"><span>Privacy Policy</span><strong><a href="' + appConfig.privacyPolicyPath + '" target="_blank" rel="noopener">View policy</a></strong></div>' +
+        '<div class="kvRow"><span>Privacy Policy</span><strong><a href="' + appConfig.privacyPolicyPath + '" target="_blank" rel="noopener noreferrer">View policy</a></strong></div>' +
       '</div></section>' +
       (appConfig.playStoreUrl ? '<section class="settingsGroup"><h2>Links</h2><div class="panel"><div class="actionList">' +
         actionRow('rateApp', 'Rate DailyReasoning', 'star') +

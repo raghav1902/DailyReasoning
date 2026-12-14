@@ -88,6 +88,6 @@ export function getAdultWorldLevelOverride(id, state) {
     kind:'fill',rule:'examQuestion',columns:1,tiles:[null],choices,answer:[choices[q.ans]],
     title:q.topic,objective:q.q,optionText:q.choices,clues:q.choices.map((option,i)=>choices[i]+'. '+option),
     clue:'Compare each option with the conditions in the question.',
-    explanation:q.explain+' · '+q.source
+    explanation:q.explain, questionSource:q.source, sourceLabel:q.sourceLabel
   }};
 }

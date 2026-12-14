@@ -1,4 +1,4 @@
-const CACHE = 'mindfinity-campaign-v1.0.80';
+const CACHE = 'mindfinity-campaign-v1.0.89';
 const assets = [
   './prep-questions.js', './prep-curriculum.js', './track-questions.js',
   './', './index.html', './privacy.html', './manifest.webmanifest', './app.js', './analytics.js', './learning-engine.js', './aptitude.js', './learning-paths.js', './path-lessons.js', './extra-lessons.js', './world-data.js', './aptitude-quant.js', './aptitude-other.js', './controller.js', './ui.js', './dna.js', './config.js', './ads.js', './profiles.js', './settings-ui.js', './notifications.js', './early.js', './late.js',

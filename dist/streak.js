@@ -1,5 +1,4 @@
 // Use UTC only to compare civil date labels. The caller supplies the player's local date.
-export const SHIELD_COST = 50;
 export const MAX_SHIELDS = 3;
 
 export function dayNumber(label) {
@@ -79,15 +78,6 @@ export function reconcileStreakShields(state, today) {
   return gapDays;
 }
 
-export function buyStreakShield(state) {
-  const current = Math.max(0, Math.floor(Number(state?.streakShields) || 0));
-  if (current >= MAX_SHIELDS) return { ok: false, reason: 'max', shields: current, coins: state?.coins || 0 };
-  const coins = Math.max(0, Math.floor(Number(state?.coins) || 0));
-  if (coins < SHIELD_COST) return { ok: false, reason: 'coins', shields: current, coins };
-  state.coins = coins - SHIELD_COST;
-  state.streakShields = current + 1;
-  return { ok: true, shields: state.streakShields, coins: state.coins };
-}
 
 /**
  * Checks if the player missed exactly yesterday (1-day gap) and had an active streak

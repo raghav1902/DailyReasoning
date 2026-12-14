@@ -77,8 +77,8 @@ for(const item of campaign){const key=item.world+'/'+item.mechanic;visited.add(k
 const before=Object.keys(api.state.stars).length;
 api.configure('practice',0,0);assert.match(element('#main').innerHTML,/Guided practice/);api.setup.guided=false;api.begin();await solve();assert.equal(api.state.practice,1);assert.equal(Object.keys(api.state.stars).length,before);
 api.configure('endless',-1);assert.match(element('#main').innerHTML,/Relaxed/);api.begin();await solve();
-api.configure('daily');api.begin();const first=api.game.puzzle;await solve();const balance=api.state.coins;
-api.configure('daily');api.begin();assert.deepEqual(api.game.puzzle,first);await solve();assert.equal(api.state.coins,balance);assert.equal(Object.keys(api.state.days).length,1);
+api.configure('daily');api.begin();const first=api.game.puzzle;await solve();const firstRecord=structuredClone(api.state.days);
+api.configure('daily');api.begin();assert.deepEqual(api.game.puzzle,first);await solve();assert.deepEqual(api.state.days,firstRecord);assert.equal(Object.keys(api.state.days).length,1);
 const item=campaign.find(x=>x.puzzle.kind==='fill'&&x.puzzle.answer.length>1);
 api.startGame('adventure',item);await click('choice',item.puzzle.choices.indexOf(item.puzzle.answer[0]));assert.equal(api.game.board.filled.length,1);api.action('undo');assert.equal(api.game.board.filled.length,0);
 await click('choice',item.puzzle.choices.indexOf(item.puzzle.answer[0]));api.action('quitGame');api.startGame('adventure',item);assert.equal(api.game.board.filled.length,0);
@@ -167,32 +167,23 @@ assert.equal(streakInfo(history,'2024-03-03').best,3);
 assert.equal(streakInfo({'2025-12-31':true,'2026-01-01':true},'2026-01-01').current,2);
 function localLabel(offset){const d=new Date();d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 api.state.playedDays=Object.fromEntries([-2,-1].map(offset=>[localLabel(offset),true]));
-api.startGame('practice',sample);const oldCoins=api.state.coins;await solve();
-assert.equal(api.state.coins,oldCoins+25);assert(api.state.badges['Three in a Row']);
-api.startGame('practice',sample);await solve();assert.equal(api.state.coins,oldCoins+25);
+api.startGame('practice',sample);await solve();
+assert.equal('coins' in api.state,false);assert(api.state.badges['Three in a Row']);
+api.startGame('practice',sample);await solve();assert.equal('coins' in api.state,false);
 assert.equal(Object.keys(api.state.playedDays).length,3);
 assert.equal(JSON.parse(saved.get('mindfinity.v1')).playedDays[localLabel(0)],true);
-console.log('Leap day, year boundary, missed day, best streak, same-day replay and one-time milestone payout passed.');
-const {reconcileStreakShields,buyStreakShield,SHIELD_COST,MAX_SHIELDS}=await import('./dist/streak.js');
-const shieldState={coins:120,streakShields:0,playedDays:{'2026-12-01':true,'2026-12-02':true},shieldedDays:{}};
-assert.equal(buyStreakShield(shieldState).ok,true);
-assert.equal(shieldState.coins,120-SHIELD_COST);
+console.log('Leap day, year boundary, missed day, best streak, same-day replay and milestone badge passed.');
+const {reconcileStreakShields}=await import('./dist/streak.js');
+const shieldState={streakShields:1,playedDays:{'2026-12-01':true,'2026-12-02':true},shieldedDays:{}};
 assert.equal(shieldState.streakShields,1);
 assert.equal(reconcileStreakShields(shieldState,'2026-12-04'),1);
 assert.equal(shieldState.shieldedDays['2026-12-03'],true);
 assert.equal(shieldState.streakShields,0);
 assert.equal(streakInfo(shieldState.playedDays,'2026-12-04',shieldState.shieldedDays).current,3);
 // Do not waste 1 shield on a 3-day gap where streak cannot be saved
-const gapState={coins:100,streakShields:1,playedDays:{'2026-12-01':true},shieldedDays:{}};
+const gapState={streakShields:1,playedDays:{'2026-12-01':true},shieldedDays:{}};
 assert.equal(reconcileStreakShields(gapState,'2026-12-05'),0);
 assert.equal(gapState.streakShields,1);
-// Respect MAX_SHIELDS cap
-gapState.coins=500;
-assert.equal(buyStreakShield(gapState).ok,true);
-assert.equal(buyStreakShield(gapState).ok,true);
-assert.equal(gapState.streakShields,MAX_SHIELDS);
-assert.equal(buyStreakShield(gapState).reason,'max');
-console.log('Streak Shield purchase, auto-protection, gap guard and cap passed.');
 // Verify combined 3-hint pool across levels and Watch-Ad gate when empty
 const {computeHint:checkHint}=await import('./dist/controller.js');
 api.state.hintBalance=3;
@@ -212,23 +203,16 @@ const {canRecoverStreak}=await import('./dist/streak.js');
 assert.equal(canRecoverStreak({'2026-12-03':true},{},'2026-12-05').canRecover,true);
 assert.equal(canRecoverStreak({'2026-12-03':true},{},'2026-12-05').missedDay,'2026-12-04');
 assert.equal(canRecoverStreak({'2026-12-02':true},{},'2026-12-05').canRecover,false);
-const {shouldTriggerInterstitial,applyStorePack}=await import('./dist/ads.js');
-const adState={adsRemoved:false,adCounter:0,coins:0,hintBalance:0,streakShields:0};
+const {shouldTriggerInterstitial}=await import('./dist/ads.js');
+const adState={adsRemoved:false,adCounter:0,hintBalance:0,streakShields:0};
 assert.equal(shouldTriggerInterstitial({mode:'daily',id:0},adState),false);
 assert.equal(shouldTriggerInterstitial({mode:'adventure',id:5},adState),false);
 assert.equal(shouldTriggerInterstitial({mode:'adventure',id:6},adState),false);
 assert.equal(shouldTriggerInterstitial({mode:'adventure',id:7},adState),false);
 assert.equal(shouldTriggerInterstitial({mode:'adventure',id:8},adState),true);
 assert.equal(adState.adCounter,0);
-const packRes=applyStorePack('starter',adState);
-assert.equal(packRes.ok,true);
-assert.equal(adState.coins,500);
-assert.equal(adState.hintBalance,25);
-assert.equal(adState.streakShields,3);
-assert.equal(adState.adsRemoved,true);
+adState.adsRemoved=true;
 assert.equal(shouldTriggerInterstitial({mode:'adventure',id:12},adState),false);
-assert.equal(applyStorePack('remove_ads',adState).reason,'already_owned');
-console.log('Streak recovery, controlled interstitials and Store packs passed.');
 
 // Verify Settings subpages, legacy migration, multi-profile switching/deletion, quiet hours & central config
 const {migrateState,createLocalProfile,switchLocalProfile,deleteLocalProfile}=await import('./dist/profiles.js');
@@ -238,7 +222,7 @@ const legacy={experience:'Pro',stars:{1:3,2:2},coins:75,days:{'2026-12-01':{star
 const migrated=migrateState(legacy,'2026-12-05',false);
 assert.equal(migrated.schemaVersion,2);
 assert.equal(migrated.stars[1],3);
-assert.equal(migrated.coins,75);
+assert.equal(migrated.coins,undefined);
 assert.equal(migrated.playedDays['2026-12-01'],true);
 assert.equal(migrated.player.joinedAt,'2026-12-05');
 assert.equal(migrated.settings.fontScale,1.15);
@@ -273,7 +257,7 @@ assert.equal(api.state.stars[50],keepStar);
 const {sanitizeBackupPayload}=await import('./dist/profiles.js');
 const poisoned=JSON.parse('{"stars":{"1":3},"coins":-50,"__proto__":{"polluted":true},"settings":{"fontScale":99,"effectsVolume":-10}}');
 const cleaned=sanitizeBackupPayload(poisoned);
-assert.equal(cleaned.coins,0);
+assert.equal(cleaned.coins,undefined);
 assert.equal(Object.hasOwn(cleaned,'__proto__'),false);
 assert.equal(({}).polluted,undefined);
 assert.equal(cleaned.settings.fontScale,1.5);
@@ -318,12 +302,10 @@ assert.equal(planSolved.notifications.some(n=>n.id===103),false);
 
 // Security & economy loophole regressions
 api.state.settings.tutorial=false;
-const coinsBeforeWorkout=api.state.coins;
 api.action('workout:0');await solve();
-const coinsAfterFirstWorkout=api.state.coins;
-assert(coinsAfterFirstWorkout>coinsBeforeWorkout);
+const workoutProgress=structuredClone(api.state.workout);
 api.action('workout:0');await solve();
-assert.equal(api.state.coins,coinsAfterFirstWorkout,'Replaying completed workout step must not farm coins');
+assert.deepEqual(api.state.workout,workoutProgress);
 
 delete api.state.unlockedThemes.midnight;
 delete api.state.unlockedThemes.neon;
@@ -340,20 +322,13 @@ api.configure('endless',-1);api.setup.difficulty=2;api.begin();assert.equal(api.
 api.action('another');assert.notEqual(api.game.mechanic,'expert','Endless mixed Round 2 must advance instead of locking into Expert Cross Sums');
 api.action('setSub:gameplay');assert.doesNotMatch(element('#main').innerHTML,/Auto-save &amp; resume/);
 
-api.state.coins=40;api.state.hintBalance=1;api.action('buyHintCoins');
-assert.equal(api.state.coins,20);assert.equal(api.state.hintBalance,3);
-
-const coinsBeforeStore=api.state.coins;
-api.action('buyPack:starter');
-assert.equal(api.state.coins,coinsBeforeStore,'Unconfigured Play Billing must not grant free store packs');
-
 const {showRewardedAd}=await import('./dist/ads.js');
 const adRes=await showRewardedAd({adUnitId:''});
 assert.equal(adRes.rewarded,false);
 assert.equal(adRes.unavailable,true);
 
 api.state.profile='kids';
-api.action('openStore');
+api.action('rateApp');
 assert.match(api.dialog.innerHTML,/Ask a Parent or Guardian/);
 api.state.profile='learner';
 
@@ -487,8 +462,7 @@ api.action('chapter:percentages');
 assert.equal(aptitudeSummary(api.state).totalLevels,45);
 assert.equal(aptitudeSummary(api.state).maxStars,135);
 
-// Pass Level 1 (+10 coins, 3 stars) -> unlocks Level 2; retrying must not farm coins
-const coinsBeforeDrill=api.state.coins;
+// Pass Level 1 (3 stars) -> unlocks Level 2
 api.action('startDrill:percentages:1');
 for(const q of api.drillSession.questions){
  api.action('drillAns:'+q.ans);
@@ -496,7 +470,7 @@ for(const q of api.drillSession.questions){
 }
 assert.match(element('#main').innerHTML,/5 \/ 5 \(100%\)/);
 assert.match(element('#main').innerHTML,/drillStatsRow/);
-assert.equal(api.state.coins,coinsBeforeDrill+10,'First passing Level 1 drill should award +10 coins');
+assert.equal(Object.hasOwn(api.state,'coins'),false);
 assert.equal(aptitudeSummary(api.state).levelsCleared,1);
 assert.equal(aptitudeSummary(api.state).starsEarned,3);
 
@@ -505,18 +479,18 @@ for(const q of api.drillSession.questions){
  api.action('drillAns:'+q.ans);
  api.action('drillNext');
 }
-assert.equal(api.state.coins,coinsBeforeDrill+10,'Retrying passed Level 1 drill must not award repeat coins');
+assert.equal(Object.hasOwn(api.state,'coins'),false);
 
-// Pass Level 2 (+15 coins, 3 stars) -> unlocks Level 3
+// Pass Level 2 (3 stars) -> unlocks Level 3
 api.action('startDrill:percentages:2');
 for(const q of api.drillSession.questions){
  api.action('drillAns:'+q.ans);
  api.action('drillNext');
 }
-assert.equal(api.state.coins,coinsBeforeDrill+25,'First passing Level 2 drill should award +15 coins');
+assert.equal(Object.hasOwn(api.state,'coins'),false);
 assert.equal(aptitudeSummary(api.state).levelsCleared,2);
 
-// Start Level 3 (timed 4-minute speed drill when relaxedMode is off, +25 coins on pass)
+// Start Level 3 (timed 4-minute speed drill when relaxedMode is off)
 api.state.settings.relaxedMode=false;
 api.action('startDrill:percentages:3');
 assert.equal(api.drillSession.timed,true,'Level 3 drill must enable timer');
@@ -525,7 +499,7 @@ for(const q of api.drillSession.questions){
  api.action('drillAns:'+q.ans);
  api.action('drillNext');
 }
-assert.equal(api.state.coins,coinsBeforeDrill+50,'First passing Level 3 drill should award +25 coins');
+assert.equal(Object.hasOwn(api.state,'coins'),false);
 assert.equal(aptitudeSummary(api.state).levelsCleared,3);
 assert.equal(aptitudeSummary(api.state).starsEarned,9);
 

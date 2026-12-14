@@ -3,9 +3,9 @@ import { ageFromDob, ageGroupFromAge, effectiveReminderTime } from './profiles.j
 export { ageFromDob, ageGroupFromAge };
 
 const DAILY_HOOKS = [
-  (name, focus) => [`${name}, today’s ${focus} puzzle is ready`, 'Solve today’s Daily Challenge for +25 coins.'],
+  (name, focus) => [`${name}, today’s ${focus} puzzle is ready`, 'Solve today’s Daily Challenge.'],
   (name, focus) => [`Daily puzzle ready, ${name}`, `Play a quick ${focus} round to keep your streak going.`],
-  (name) => [`3-round workout ready, ${name}`, 'Memory, Words, and Logic — finish all 3 for +30 coins.'],
+  (name) => [`3-round workout ready, ${name}`, 'Memory, Words, and Logic — finish all 3.'],
   (name, focus, rank) => [`${rank} ${name}`, `Try a ${focus} round today.`]
 ];
 
@@ -36,7 +36,7 @@ export function buildNotificationPlan({ state, todaySolved = false, streakCount 
 
   if (s.notifWorkout) {
     const title = 'Daily Workout';
-    const body = `${name}, 3 quick rounds across Memory, Words & Logic (+30 coins).`;
+    const body = `${name}, 3 quick rounds across Memory, Words & Logic.`;
     notifications.push({
       id: 102,
       title,

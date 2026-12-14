@@ -1,18 +1,36 @@
 import {spawn} from 'node:child_process';
-import {mkdtemp} from 'node:fs/promises';
+import {mkdtemp, rm, readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 
 const origin = 'http://localhost:4173';
+let localServer = null;
+try {
+  await fetch(origin, {signal: AbortSignal.timeout(800)});
+} catch {
+  localServer = spawn(process.execPath, [fileURLToPath(new URL('./serve.mjs', import.meta.url))], {
+    windowsHide: true,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error('Local server start timed out')), 5000);
+    localServer.stdout.on('data', chunk => {
+      if (String(chunk).includes('DailyReasoning at')) { clearTimeout(timer); resolve(); }
+    });
+    localServer.once('exit', code => { clearTimeout(timer); reject(Error('Local server exited: ' + code)); });
+  });
+}
+
 const profile = await mkdtemp(path.join(tmpdir(), 'mindfinity-qa-'));
 const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new','--disable-gpu','--disable-background-networking','--no-first-run',
   '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
 ], {windowsHide:true,stdio:['ignore','ignore','pipe']});
-const timeout = setTimeout(()=>{chrome.kill();process.exit(1)},45000);
-let socket;
+const timeout = setTimeout(()=>{chrome.kill();localServer?.kill();process.exit(1)},60000);
+let socket, sendRef = null;
 try {
   const endpoint = await new Promise((resolve,reject)=>{
     let log='';
@@ -32,6 +50,7 @@ try {
   function send(method,params={}) {
     const id=++serial;return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}))});
   }
+  sendRef = send;
   async function evaluate(expression) {
     const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
     if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
@@ -77,9 +96,15 @@ try {
       return name.right+4<=stats.left && stats.right<=sound.left && sound.right<=innerWidth && sound.height>=44;
     })()`),'Header spacing at '+width);
   }
+  if(process.env.DOM_PROBE_PATH)await evaluate(await readFile(process.env.DOM_PROBE_PATH,'utf8'));
   for(const width of [375,1280]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:800,mobile:false,deviceScaleFactor:1});
     await click('learn');
+    if(process.env.DOM_PROBE_PATH){
+      const probe=await evaluate('window.unslopProbe({minTarget:40})');
+      assert.deepEqual(probe.small,[],'Study hub touch targets at '+width);
+      assert.deepEqual(probe.noName,[],'Study hub accessible names at '+width);
+    }
     await click('chapter:class-8-applied');
     assert.equal(await evaluate("document.querySelector('.chapterPage h1').textContent"),'Reading a scale drawing');
     assert(await evaluate("document.querySelector('#chapterExamples').innerText.includes('3 m')"));
@@ -88,10 +113,14 @@ try {
   }
   for (const width of [320,375,650,768,1024,1440]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height:800,mobile:false,deviceScaleFactor:1});
-    for(const page of ['home','worlds','endless','daily','settings','achievements']){
+    for(const page of ['home','learn','worlds','endless','daily','settings','achievements']){
       if(['endless','daily'].includes(page))await click('home');
       await click(page);
       assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'),page+' overflow at '+width);
+      for(const theme of ['theme-midnight','theme-neon']){
+        const fits=await evaluate(`(()=>{const body=document.body,original=body.className;body.classList.add('${theme}');const fits=document.documentElement.scrollWidth<=innerWidth;body.className=original;return fits})()`);
+        assert(fits,page+' overflow in '+theme+' at '+width);
+      }
       if(page==='settings'){
         for(const sub of ['profile','preferences','gameplay','notifications','accessibility','privacy','help','about']){
           await click('setSub:'+sub);
@@ -130,6 +159,7 @@ try {
   await until("document.querySelector('dialog[open]')?.textContent.includes('Level 1 complete')");
   assert.equal(await evaluate("JSON.parse(localStorage.getItem('mindfinity.v1')).stars[1]"),2);
   assert.match(await evaluate('document.querySelector("dialog").innerText'),/1-day streak/);
+  assert.doesNotMatch(await evaluate('document.querySelector("dialog").innerText'),/coins/i);
   for(const [width,height] of [[320,568],[740,360]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
     assert(await evaluate("(()=>{const el=document.querySelector('dialog [data-act=next]'),r=el.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()"));
@@ -178,7 +208,32 @@ try {
           document.querySelector('.feedbackSlot').getBoundingClientRect().height===0;
       })()`),title+' board-to-controls gap at '+width);
     }
-    await click('hint');
+    if(title==='Domino Trail'){
+      await click('hint');
+      assert.match(await evaluate('document.querySelector("dialog").innerText'),/Rewarded ads are unavailable/);
+      await click('closeHint');
+      await evaluate(`import('./config.js').then(({appConfig})=>{
+        appConfig.admobRewardedHintId='test';
+        let attempt=0;
+        window.Capacitor={Plugins:{AdMob:{
+          prepareRewardVideoAd:async()=>{if(++attempt===2)throw Error('network')},
+          showRewardVideoAd:async()=>attempt===3?{amount:1}:undefined
+        }}};
+      })`);
+      await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+      await click('hint');
+      assert.match(await evaluate('document.querySelector("dialog").innerText'),/offline/);
+      await click('closeHint');
+      await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+      for(const message of ['Ad closed','Ad unavailable']){
+        await click('hint');await click('watchHintAd');
+        await until("!document.querySelector('dialog').open");
+        assert((await evaluate("document.querySelector('#toast').textContent")).includes(message));
+        assert.equal(await evaluate("document.querySelector('.hintBox')"),null);
+      }
+      await click('hint');await click('watchHintAd');await until("document.querySelector('.hintBox')!==null");
+      assert.equal(await evaluate("JSON.parse(localStorage.getItem('mindfinity.v1')).hintBalance"),0);
+    }else await click('hint');
     if(title==='Missing Numbers'){
       assert.equal(await evaluate("document.querySelectorAll('.jumpEndpoint').length"),2);
       assert.match(await evaluate("document.querySelector('.blankProgress').textContent"),/Blank 1 of/);
@@ -202,7 +257,9 @@ try {
   await click('settings');
   await until("document.querySelectorAll('.setRow').length===8");
   await click('setSub:preferences');
-  await until("document.querySelectorAll('[data-act^=\"appearance:\"]').length===3");
+  await until("document.querySelectorAll('[data-act^=\"appearance:\"]').length===4");
+  await click('appearance:neon');
+  await until("document.body.classList.contains('theme-neon')");
   await click('appearance:dark');
   await until("document.body.classList.contains('theme-midnight')");
   await click('appearance:light');
@@ -213,6 +270,30 @@ try {
   await until("document.querySelector('#fbDiag')!==null");
   assert.equal(await evaluate("document.querySelector('#fbDiag').checked"),false);
   await click('resume');
+  await click('settingsBack');
+  await click('setSub:notifications');
+  await until("document.querySelector('[data-setting=\"notifWorkout\"]')!==null");
+  assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+  await click('settingsBack');
+  await click('setSub:privacy');
+  await evaluate("(()=>{const el=document.querySelector('[data-act-toggle=\"toggleAnalyticsDebug\"]');el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await until("document.querySelector('[data-act=\"openAnalyticsInspector\"]')!==null");
+  await click('openAnalyticsInspector');
+  await until("document.querySelector('dialog[open]')!==null");
+  await click('resume');
+  await click('learn');
+  await until("document.querySelectorAll('.learnModeSeg [role=\"tab\"]').length===4");
+  assert.equal(await evaluate("document.querySelector('.learnModeSeg [aria-selected=\"true\"]').dataset.act"),'learnTab:chapters');
+  await click('learnTab:review');
+  assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+  await click('learnTab:saved');
+  assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+  await click('learnTab:chapters');
+  await click('startMixedQuiz');
+  await until("document.querySelector('h1.drillQ')!==null");
+  assert.equal(await evaluate("document.querySelectorAll('h1').length"),1);
+  await click('bookmarkCurQ');
+  assert.equal(await evaluate("document.querySelector('[data-act=\"bookmarkCurQ\"]').getAttribute('aria-pressed')"),'true');
   await click('home');
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await send('Page.reload');await until("document.querySelector('[data-act=continue]')?.textContent.includes('Continue playing')");
@@ -244,17 +325,43 @@ try {
   await evaluate("document.querySelector('.mapPlay').click()");await until("document.querySelector('.examOptions')!==null");
   if(await evaluate('document.querySelector("dialog").open'))await click('resume');
   const question=await evaluate("import('./prep-curriculum.js').then(m=>m.examWorldQuestion(0,0))");
-  for(const width of [320,375,640,1280]){
+  assert.equal(await evaluate("document.querySelector('.questionSourceBadge').textContent"),question.sourceLabel);
+  assert.equal(await evaluate("document.querySelector('.questionSourceBadge').title"),question.source);
+  for(const width of [320,375,430,640,1280]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:width===640?400:800,mobile:false,deviceScaleFactor:1});
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.examOption'),b=>b.lastElementChild.textContent)"),question.choices);
+    assert(await evaluate("document.querySelector('.questionSourceBadge').getBoundingClientRect().right <= innerWidth"));
     assert(await evaluate("document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('.examOption')].every(b=>b.clientHeight>=44 && b.scrollWidth<=b.clientWidth)"));
   }
   await click('choice:'+((question.ans+1)%question.choices.length));
   assert.match(await evaluate("document.querySelector('.hintBox').textContent"),/Try another answer/);
   await click('choice:'+question.ans);await until("document.querySelector('dialog[open]')?.textContent.includes('Level 1 complete')");
+  await evaluate("document.querySelector('.conceptNote summary').click()");
+  assert(await evaluate("document.querySelectorAll('.methodSteps li').length >= 3"));
+  assert.equal(await evaluate("document.querySelector('.methodSteps').textContent"),question.explain);
+  for(const width of [320,375,430,1280]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:800,mobile:false,deviceScaleFactor:1});
+    assert(await evaluate("Array.from(document.querySelectorAll('dialog[open],.conceptNote,.methodSteps li')).every(el=>el.scrollWidth<=el.clientWidth)"));
+  }
   console.log('Adult campaign subject, full answer controls, retry feedback and scoring passed.');
   assert.deepEqual(errors,[]);console.log('Chrome passed onboarding, rules, hint, scoring, mobile-width layout and offline reload into level 2.');
-} finally {clearTimeout(timeout);socket?.close();chrome.kill()}
+} finally {
+  clearTimeout(timeout);
+  try {
+    if (sendRef && socket?.readyState === WebSocket.OPEN) {
+      await Promise.race([sendRef('Browser.close'), new Promise(r => setTimeout(r, 1500))]);
+    }
+  } catch {}
+  try { socket?.close(); } catch {}
+  try {
+    if (chrome.exitCode === null) {
+      await Promise.race([once(chrome, 'exit'), new Promise(r => setTimeout(r, 1000))]);
+      if (chrome.exitCode === null) chrome.kill();
+    }
+  } catch {}
+  try { localServer?.kill(); } catch {}
+  await rm(profile, {recursive: true, force: true}).catch(() => {});
+}
 
 
 

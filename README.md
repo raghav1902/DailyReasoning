@@ -1,8 +1,8 @@
-# Mindfinity
+# DailyReasoning (Mindfinity)
 
-**Mindfinity** is an offline-first, all-ages brain training, puzzle, and aptitude study app featuring a **1,200-level campaign** across **12 worlds**, **84 puzzle mechanics**, a **25-chapter Aptitude Study Hub** (`75` levels), a personalized 6-axis **Mind DNA** skill profile, **Learn From Mistakes** targeted practice, **Five-Minute Mind** daily brain workouts, multiple local profiles, an **8-section Android Settings** hub, and a Capacitor Android wrapper (`com.hyperbytestudios.mindfinity`).
+**DailyReasoning** (package `com.hyperbytestudios.mindfinity` in `mindfinity/`) is an offline-first, all-ages brain training, puzzle, and aptitude study app featuring a **1,200-level campaign** across **12 worlds**, **84 puzzle mechanics**, an age- and goal-personalized **Lessons & Aptitude Study Hub** (`64` chapters across school classes 1–12, placement, and exam prep tracks), a personalized 6-axis **Mind DNA** skill profile, **Adaptive Weak-Topic Drills**, **Question Bookmarks & Mistake Review Queue**, **Post-Session Diagnostic Summaries**, an **8-section Android Settings** hub, and a Capacitor Android wrapper.
 
-Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Seniors (50+)**, Mindfinity runs **100% offline** with **zero analytics/tracking SDKs**, **zero accounts**, and **zero required backend dependencies** (optional AdMob IDs in `dist/config.js` remain empty `''` out of the box so local and pre-launch builds run ad-free).
+Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Seniors (50+)**, DailyReasoning runs **100% offline** with **zero remote analytics/tracking SDKs**, **zero accounts**, and **zero required backend dependencies** (optional AdMob IDs in `dist/config.js` remain empty `''` out of the box so local and pre-launch builds run ad-free).
 
 ---
 
@@ -10,7 +10,7 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 
 1. [Core Highlights & Play Modes](#core-highlights--play-modes)
 2. [12 Worlds, Brain Skills & 84 Mechanics](#12-worlds-brain-skills--84-mechanics)
-3. [Aptitude Study Hub (25 Chapters / 75 Levels)](#aptitude-study-hub-25-chapters--75-levels)
+3. [Aptitude Study Hub (25 Core Chapters / 75 Levels)](#aptitude-study-hub-25-core-chapters--75-levels)
 4. [Mind DNA & Learn From Mistakes](#mind-dna--learn-from-mistakes)
 5. [Android Settings Architecture (8 Sections)](#android-settings-architecture-8-sections)
 6. [Data Storage, Multi-Profile Schema & Safe Migration](#data-storage-multi-profile-schema--safe-migration)
@@ -25,16 +25,11 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 ## Core Highlights & Play Modes
 
 - **Adventure Campaign (`1,200` Levels / `3,600 ★`):** 12 themed worlds of 100 levels each, deterministically seeded and solver-verified (`dist/campaign.json`). Filter world levels by mechanic, star rating, or clean no-hint clears.
-- **Daily Brain Workout (Five-Minute Mind):** A crisp 3-stage daily routine (**Memory → Words → Logic**) designed for quick 5-minute sessions, awarding `+30` bonus coins on daily completion.
-- **Daily Challenge & Monthly Calendar:** One deterministic seeded puzzle per calendar date (`+25` coins), streak calculation (`dist/streak.js`), 7-day activity tracker, and interactive calendar history.
+- **Daily Brain Workout (Five-Minute Mind):** A crisp 3-stage daily routine (**Memory → Words → Logic**) designed for quick 5-minute sessions.
+- **Daily Challenge & Monthly Calendar:** One deterministic seeded puzzle per calendar date, streak calculation (`dist/streak.js`), 7-day activity tracker, and interactive calendar history.
 - **Practice Mode:** Pick any world category and specific mechanic in **Guided** mode (rule explanations + smart hints) or **Independent** mode. Includes **Learn From Mistakes**, an automated review queue built from mechanics where the player needed extra moves, mistakes, or hints.
 - **Endless & Expert Sums:** Mixed or category-focused endless runs (**Relaxed** or **Timed**), plus Expert **Cross Sums** and **Constraint Lineup** generators (`dist/expert.js`).
-- **5 Unlockable Board Themes + Adaptive Dark Mode:**
-  - **Classic Light** (free — warm cream paper and forest ink)
-  - **Pastel Mint** (`25` coins)
-  - **Warm Paper** (`25` coins)
-  - **Midnight Dark** (free — high-contrast charcoal-forest night mode)
-  - **Neon Arcade** (`60` coins)
+- **Appearance:** Classic Light, Midnight Dark, and Neon Arcade are available in Settings.
   - Preferences also support **Light**, **Dark**, and **System** (`prefers-color-scheme`) theme switching with native Android Status Bar sync (`@capacitor/status-bar`).
 - **Mobile-First Smooth Gameplay, Premium Typography & Rich Board Visuals:**
   - Self-hosted **Outfit** (display) and **Plus Jakarta Sans** (UI) `.woff2` fonts (`dist/fonts/`) with proportional mobile heading spacing so puzzle titles stay crisp on every screen size.
@@ -42,12 +37,10 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
   - Zero-flicker incremental tile/SVG updates during drag and tap moves (no jarring board flashes or layout shakes).
   - Custom inline SVG analog clocks (`Clock & Time`), layered color tube visuals (`Water Sort` / `Tower Sort`), tactile audio chimes (`AudioContext`), native Capacitor haptics (`@capacitor/haptics`), keyboard shortcuts, and offline challenge links (`#c=...`).
 - **Streak Shield, Streak Recovery & Shareable Result Cards (`dist/streak.js`, `dist/app.js`):**
-  - **Streak Shield (`50` coins, max `3`):** Automatically protects missed gap days when enough shields are held without wasting shields on unrecoverable gaps.
+  - **Streak Shield (saved shields):** Automatically protects missed gap days when enough shields are held without wasting shields on unrecoverable gaps.
   - **1-Day Streak Recovery:** Watch a short rewarded ad on Home to recover a streak broken by a single missed day.
   - **Unique Shareable Result Card:** Win modal renders a dark-indigo gradient summary card with Wordle-style blocks, stars, and streak count — supporting 1-tap **Share Result** (text) and **Save Card** (`900×500` PNG download/share).
-- **Optional Monetization Hook, Hint Pool & Store (`dist/ads.js`, `dist/config.js`, `dist/controller.js`):**
-  - **Combined 3 Free Hints Pool:** Players start with `3` free hints total across non-practice modes. When `admobRewardedHintId` is configured in `dist/config.js`, refilling unlocks `+2` hints via Rewarded Ad; when left blank (`''`), **Hint · Ad** prompts stay hidden.
-  - **2× Coins on Win & Interstitials:** Optional Rewarded Ad / Store hooks (`Starter Bundle`, `Remove Ads Pack`, `25 Hints Bundle`, `500 Coins Pack`) stay dormant unless store/AdMob IDs are configured for release builds.
+- **Hints:** Each profile starts with three shared credits. A completed rewarded ad reveals one additional hint. Ad-free and offline builds allow continued play after credits run out.
 - **Validated 4-Step Onboarding Wizard:** Enforces valid Display Name, Profession/Stage selection, and Skill Level calibration before advancing.
 
 ---
@@ -71,7 +64,9 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 
 ---
 
-## Aptitude Study Hub (25 Chapters / 75 Levels)
+## Aptitude Study Hub (25 Core Chapters / 75 Levels)
+
+Includes `25` core chapters (`75` levels / `225 ★`), alongside `64` total curriculum chapters and `2,749` distinct exam-bank questions across school classes, placements, and competitive exam tracks:
 
 Implemented across `dist/aptitude.js`, `dist/aptitude-quant.js`, and `dist/aptitude-other.js` inside the **Learn** tab (`view === 'learn'`):
 
@@ -81,7 +76,7 @@ Implemented across `dist/aptitude.js`, `dist/aptitude-quant.js`, and `dist/aptit
   - **Verbal Ability (`verbal`):** Words & Relations, Spot the Error & Grammar, Para-Jumbles, Reading Comprehension (including multi-paragraph passages).
   - **Visual & Data (`visual`):** Spatial Visualization & Data Interpretation (linked from the Learn hub alongside Visual chapters).
 - **Interactive Chapter Reader & 3-Tier Practice:**
-  - Every chapter pairs an approachable concept explanation, custom inline SVG diagram (`chapterDiagram()`), worked examples, and common exam traps with 3 progressive tiers: **L1 · Basics** (Untimed, `+10` coins), **L2 · Exam** (Untimed, `+15` coins), and **L3 · Speed** (4-minute target, `+25` coins) — `225 ★` total.
+  - Every chapter pairs an approachable concept explanation, custom inline SVG diagram (`chapterDiagram()`), worked examples, and common exam traps with 3 progressive tiers: **L1 · Basics** (Untimed), **L2 · Exam** (Untimed), and **L3 · Speed** (4-minute target) — `225 ★` total.
 
 ---
 
@@ -104,10 +99,9 @@ Implemented in `dist/settings-ui.js` and wired into `dist/app.js` and `dist/styl
 1. **Player Profile (`sub: 'profile'`)**
    - Edit Display Name, Avatar icon (`6` choices), Date of Birth (editable via **Change date of birth**), Age Group (`Kids (<13)`, `Teen (13–17)`, `Adult (18–49)`, `Senior (50+)`), Skill Level (`Beginner`, `Intermediate`, `Pro`, `Skip`), and Daily Goal (`1 / 3 / 5` puzzles per day). Changing Age Group updates your profile tag cleanly without overwriting your existing comfort/accessibility toggles.
    - Displays earned Brain Rank (from *Curious Beginner* up to *Mindfinity Grandmaster*), campaign level progress, star count, and joining date (`joinedAt`).
-   - **On-Device Progress (`dist/profiles.js`):** Saves campaign progress, coins, streaks, Mind DNA, and settings locally on the device (`mindfinity.v1`) with schema migration support.
+   - **On-Device Progress (`dist/profiles.js`):** Saves campaign progress, hint credits, streaks, Mind DNA, and settings locally on the device (`mindfinity.v1`) with schema migration support.
 2. **Preferences (`sub: 'preferences'`)**
    - **Theme Mode:** Light, Dark (`theme-midnight`), or System (follows device OS dark/light preference live).
-   - **Board Theme Shop:** Preview and unlock/equip any of the 5 board themes using in-game coins.
    - **Typography & Motion:** Font Scale (`0.9×` Small, `1.0×` Normal, `1.15×` Large, `1.3×` XL) via CSS `--fontScale`, plus **Reduced animations** (`body.reduced`).
    - **Audio & Haptics:** Master Mute, Sound Effects toggle + `0–100%` volume slider, Background Music toggle + `0–100%` volume slider, and Tactile Haptics (`@capacitor/haptics` + Web Vibration API fallback).
 3. **Gameplay (`sub: 'gameplay'`)**
@@ -124,16 +118,16 @@ Implemented in `dist/settings-ui.js` and wired into `dist/app.js` and `dist/styl
    - **Text-to-Speech (`SpeechSynthesis`):** Voice read-aloud toggle + adjustable **Reading speed** slider (`0.75×`–`1.35×`).
    - One-tap comfort mode presets: **Kids Mode** (`kids`), **Learner / Standard** (`adult`), and **Senior Comfort Mode** (`elder`).
 6. **Privacy & Data (`sub: 'privacy'`)**
-   - Live local storage overview (KB used, profile count, cached Service Worker files).
-   - Export/Restore JSON backups (`mindfinity-backup.json`) supporting both v1 single-profile and v2 multi-profile saves.
-   - Expandable **Legal & Transparency** accordions covering Privacy Policy (links to standalone `dist/privacy.html`), Children's Privacy, Terms of Use, Learning Disclaimer, Audited Android Permissions, and Open Source Licences.
-   - Confirmation-guarded actions to clear offline cache, reset settings to defaults, reset current profile progress, or wipe all local data & profiles.
+   - Live local storage size & offline mutation queue status (`mindfinity.v1` + `mindfinity.analytics.v1`).
+   - Opt-in **Developer diagnostics mode** + **Local Analytics Inspector** (`dist/analytics.js`, strictly non-PII on-device ring buffer of up to 200 events).
+   - Expandable **Privacy & Terms** accordions covering Privacy Policy (links to standalone `dist/privacy.html`), Terms of Use, and Open Source Licences.
+   - Confirmation-guarded **Reset settings to defaults** control (preserves stars, hint credits, Mind DNA, and study progress).
 7. **Help & Support (`sub: 'help'`)**
    - **Replay onboarding** launcher, **Gameplay controls & shortcuts** modal, and **Help Centre & FAQ** accordion.
    - **Feedback & Developer Support (`Contact developer`, `Report a bug`, `Report a puzzle`, `Suggest a feature`):** Opens an interactive composer that generates an optional diagnostic report (app version, active board theme, viewport dimensions, and level count—excluding personal names) which is previewed and attached **only** after explicit user opt-in checkbox approval.
 8. **About (`sub: 'about'`)**
    - Live Android package metadata via Capacitor `App.getInfo()` (`dist/config.js` `readRuntimeAppInfo()`) with graceful Web/PWA fallback (`v1.0.0`, Build `1`).
-   - Changelog history, Release Config completeness check (highlighting unconfigured `supportEmail`, `websiteUrl`, `playStoreUrl` cleanly without inventing fake links), and actions for Rate, Share, Check Updates, and Fullscreen toggle.
+   - Developer attribution, copyright year, offline **Privacy Policy** viewer link (`./privacy.html`), and optional `supportEmail`, `websiteUrl`, **Rate DailyReasoning**, and **Share app** actions shown automatically once populated in `dist/config.js`.
 
 ---
 
@@ -147,12 +141,12 @@ Implemented in `dist/settings-ui.js` and wired into `dist/app.js` and `dist/styl
     "activeId": "p1",
     "order": ["p1", "p2"],
     "list": {
-      "p1": { "player": { ... }, "stars": { ... }, "coins": 50, "settings": { ... }, "dna": { ... } }
+      "p1": { "player": { ... }, "stars": { ... }, "hintBalance": 3, "settings": { ... }, "dna": { ... } }
     }
   }
   ```
 - **Safe Legacy Migration (`migrateStore()` & `migrateLoadedData()`):**
-  - Existing v1 single-profile saves (`stars`, `coins`, `settings`, `unlockedThemes`, `dna`) are automatically upgraded in-place into `profiles.list.p1` without losing a single star, coin, unlocked theme, or streak day.
+  - Existing v1 single-profile saves (`stars`, `coins`, `settings`, `unlockedThemes`, `dna`) are automatically upgraded in-place into `profiles.list.p1` while preserving stars, hint credits, unlocked themes, and streaks. Legacy coin balances are discarded.
   - Restoring an older v1 JSON export into a multi-profile v2 installation imports/restores cleanly into the active profile while validating JSON structure and sanitizing numeric/boolean settings fields.
 
 ---
@@ -169,7 +163,7 @@ Mindfinity's manifest (`android/app/src/main/AndroidManifest.xml`), Capacitor pl
 | `RECEIVE_BOOT_COMPLETED` / `WAKE_LOCK` | `@capacitor/local-notifications` | Re-registers local reminders after reboot without exact alarms (`SCHEDULE_EXACT_ALARM` explicitly removed via `tools:node="remove"`). |
 
 - **Android Auto-Backup Note:** `android:allowBackup="false"` is declared in `AndroidManifest.xml` so local game saves and entitlements stay strictly on-device and are not exposed via Android ADB/cloud backups; documented transparently in both **Privacy & Data** and `dist/privacy.html`.
-- **Pre-Launch Play Store Placeholders (`dist/config.js`):** `supportEmail`, `websiteUrl`, and `playStoreUrl` remain intentionally blank (`''`) rather than fabricated. Update `dist/config.js` and `dist/privacy.html` before public store submission (see [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md)).
+- **Pre-Launch Play Store Placeholders (`dist/config.js`):** `supportEmail`, `websiteUrl`, `playStoreUrl`, and `privacyPolicyUrl` remain intentionally blank (`''`) rather than fabricated. Update `dist/config.js` and host `dist/privacy.html` before public store submission (see [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md)).
 
 ---
 
@@ -234,10 +228,12 @@ Run the core test suite from `mindfinity/`:
 npm test
 ```
 
-Runs 3 checks sequentially:
+Runs 5 checks sequentially:
 1. `node validate.mjs` — Regenerates all 1,200 seeded puzzles, verifies solver solvability and uniqueness across 84 mechanics, and validates integrity against `dist/campaign.json`.
-2. `node controller-test.mjs` — Replays all 1,200 campaign solutions and tests UI controller state flows: Home, Worlds, Daily Challenge, Practice, Daily Workout, Aptitude Learn hub, Progress/Mind DNA, Multi-profile creation/switching/deletion, Legacy v1 backup migration, Settings persistence, Accessibility & Color Vision states, Quiet Hours calculation, and Destructive data wipe guards.
-3. `node offline-test.mjs` — Verifies every file listed in `dist/sw.js` exists and caches cleanly for offline play (`35` precached assets).
+2. `node validate-content.mjs` — Validates all 64 chapters, 13 study tracks, worked examples vs quiz uniqueness, formatting/encoding sanity, and all 1,200 adult exam world questions.
+3. `node controller-test.mjs` — Replays all 1,200 campaign solutions and tests UI controller state flows: Home, Worlds, Daily Challenge, Practice, Daily Workout, Aptitude Learn hub, Progress/Mind DNA, Multi-profile creation/switching/deletion, Legacy v1 backup migration, Settings persistence, Accessibility & Color Vision states, and Quiet Hours calculation.
+4. `node offline-test.mjs` — Verifies every file listed in `dist/sw.js` exists and caches cleanly for offline play (`44` precached entries including `./`).
+5. `node features-analytics-test.mjs` — Tests corrupt `localStorage` recovery, privacy-safe non-PII analytics sanitization & retention/funnel helpers, offline cross-tab merge, adaptive weak-topic drills, question bookmarks, mistake review queue, post-session diagnostic summaries, ad gating, and Settings diagnostics UI.
 
 ### Browser End-to-End & Responsive Checks
 
@@ -273,7 +269,7 @@ Mindfinity ships with Capacitor `^9.0.0` (`@capacitor/core`, `@capacitor/android
    ```sh
    npm run cap:open
    ```
-3. **Complete Release Configuration:** Follow [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md) for setting `supportEmail`, `websiteUrl`, and `playStoreUrl` in `dist/config.js`, hosting `dist/privacy.html`, signing your release `.aab`, and running Google Play closed testing.
+3. **Complete Release Configuration:** Follow [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md) for running `npm run release:check` (`node release-check.mjs --strict` after filling `dist/config.js`), setting `supportEmail`, `websiteUrl`, `playStoreUrl`, and `privacyPolicyUrl`, hosting `dist/privacy.html`, signing your release `.aab`, and running Google Play closed testing.
 
 ---
 
@@ -285,17 +281,26 @@ mindfinity/
 │   ├── index.html             # App shell & animated launch splash SVG
 │   ├── privacy.html           # Detailed offline privacy, permissions & backup policy
 │   ├── manifest.webmanifest   # PWA metadata, theme color & app icons
-│   ├── sw.js                  # Service Worker offline precache (35 assets)
-│   ├── style.css              # Responsive mobile-first styles, 5 themes & accessibility CSS
+│   ├── sw.js                  # Service Worker offline precache (44 entries)
+│   ├── style.css              # Responsive mobile-first styles, themes & accessibility CSS
 │   ├── app.js                 # Core router, state store, audio/haptics & game loop
+│   ├── analytics.js           # Privacy-safe local event buffer (zero PII) & funnel helpers
+│   ├── learning-engine.js     # Weak-topic drills, question bookmarks, review queue & diagnostics
 │   ├── controller.js          # Game/session controller helpers & hint/reward handlers
-│   ├── aptitude.js            # 25-chapter Aptitude Study Hub metadata, SVGs & level builder
-│   ├── aptitude-quant.js      # 14 Quantitative Math chapters & question banks
-│   ├── aptitude-other.js      # 11 Logic, Verbal & Data chapters & question banks
+│   ├── aptitude.js            # Study Hub chapter builder, SVG diagrams & dynamic drills
+│   ├── aptitude-quant.js      # Quantitative Math chapters & question banks
+│   ├── aptitude-other.js      # Logic, Verbal & Visual chapters & question banks
+│   ├── learning-paths.js      # Age & goal-based school/exam track routing
+│   ├── path-lessons.js        # School class & study-track lesson modules
+│   ├── extra-lessons.js       # Supplementary lesson modules
+│   ├── world-data.js          # Adult prep world overrides & mechanic mapping
+│   ├── prep-curriculum.js     # Exam prep world curriculum & question routing
+│   ├── prep-questions.js      # Exam prep question bank (2,375 questions)
+│   ├── track-questions.js     # Track-specific question bank (374 questions)
 │   ├── ads.js                 # Optional AdMob / store hook adapter (dormant when IDs blank)
 │   ├── notifications.js       # Local daily/streak reminder scheduling & quiet-hours shift
 │   ├── config.js              # Central release metadata, FAQs, permission audit & App.getInfo()
-│   ├── profiles.js            # Multi-profile storage, v1→v2 migration & JSON backup sanitization
+│   ├── profiles.js            # Multi-profile storage, v1→v2 migration, offline queue & merge
 │   ├── settings-ui.js         # Grouped Android Settings hub & 8 subpages
 │   ├── dna.js                 # Mind DNA 6-axis skill scoring, trend snapshots & SVG radar chart
 │   ├── ui.js                  # World definitions, warm color tints & crisp SVG icon set
@@ -306,6 +311,7 @@ mindfinity/
 │   ├── rules.js               # Move budgets, star grading & contextual Smart Hints
 │   ├── streak.js              # Daily play streak & streak shield calculation
 │   ├── campaign.json          # Pre-validated 1,200-level campaign dataset
+│   ├── tide-pool.ogg          # Self-hosted ambient background track
 │   ├── fonts/                 # Self-hosted Outfit & Plus Jakarta Sans .woff2 fonts
 │   └── art/                   # SVG hero & mode illustrations
 ├── android/                   # Capacitor Android native project (Gradle, Manifest, mipmaps)
@@ -315,8 +321,11 @@ mindfinity/
 ├── DEVELOPMENT.md             # Developer architecture & workflow notes
 ├── serve.mjs                  # Zero-dependency local & LAN HTTP static server
 ├── validate.mjs               # 1,200-level campaign generator & solver validator
+├── validate-content.mjs       # Chapter, track, and question-bank content validator
+├── release-check.mjs          # Package identity, manifest, build & store-asset readiness audit
 ├── controller-test.mjs        # Automated controller, Settings & migration test suite
 ├── offline-test.mjs           # Service Worker cache manifest integrity test
+├── features-analytics-test.mjs # Hardening, adaptive learning, bookmarks & analytics tests
 ├── browser-test.mjs           # Headless Chrome responsive & E2E browser verification
 ├── responsive-test.cjs        # Multi-viewport responsive layout audit
 ├── cross-browser-test.cjs     # Cross-viewport interaction checks

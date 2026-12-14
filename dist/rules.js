@@ -38,14 +38,12 @@ export function ruleText(game) {
   if (p.limit) text.push('Each step uses one move. Undo restores that move.');
   text.push(p.rule==='examQuestion'?'Keyboard shortcuts: Use the number keys to choose an answer, H for Hint, or Esc for Pause.':'Keyboard shortcuts: H for Hint, N for Notes (on grid puzzles), Z or U for Undo, Esc for Pause.');
   if (game.mode === 'practice') {
-    text.push('Practice is unscored with unlimited tries, free hints, and sample solutions.');
+    text.push('Practice is unscored with unlimited tries, and sample solutions.');
   } else {
     text.push('You have 3 tries per puzzle — 3 mistakes end the round. Earn 3★ with zero mistakes, zero hints, and at most ' + moveLimit(p) + ' moves.');
     if (p.kind === 'pairs') text.push('A mismatched pair counts as two reveals. Exploring a pair does not count as a mistake.');
-    if (game.mode === 'adventure') text.push('Each new best star earns 5 coins. Finishing a world for the first time adds 100 coins.');
-    if (game.mode === 'daily') text.push('The first completion of today’s puzzle earns 25 coins.');
-    text.push('You start with three free hints. When your hint balance reaches zero, watch a rewarded ad or visit the Store to refill.');
   }
+  text.push('Your profile starts with three hint credits. When they run out, a completed rewarded ad reveals one hint where ads are available.');
   return text;
 }
 

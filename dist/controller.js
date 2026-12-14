@@ -76,11 +76,9 @@ export function computeHint(game,state,free=false){
   return {valid:false,changedState:false};
  }
  if(!free){
-  if(game.mode!=='practice'){
-   const avail=state.hintBalance==null?3:Math.max(0,Math.floor(Number(state.hintBalance)||0));
-   if(avail<=0)return {valid:false,needAd:true,changedState:false};
-   state.hintBalance=avail-1;
-  }
+  const avail=state.hintBalance==null?3:Math.max(0,Math.floor(Number(state.hintBalance)||0));
+  if(avail<=0)return {valid:false,needAd:true,changedState:false};
+  state.hintBalance=avail-1;
   game.hints++;
   game.hintStage=stage;
  }
@@ -222,22 +220,18 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
  game.elapsed=computeElapsed(game,now);
  game.finished=true;
  const stars=starsFor(game);
- let coins=0;
  const sec=Math.round(game.elapsed/1000);
  state.stars??={};state.clean??={};state.days??={};state.playedDays??={};state.badges??={};
  recordDnaSolve(state,{world:game.world,difficulty:game.difficulty||1,mode:game.mode,stars,hints:game.hints,errors:game.errors,sec,profile:state.profile||'learner',date:today});
  const masteredReview=recordMistake(state,{world:game.world,mechanic:game.mechanic,stars,hints:game.hints,errors:game.errors,mode:game.mode,date:today});
  if(game.mode==='adventure'){
   const previous=state.stars[game.id]||0;
-  coins=Math.max(0,stars-previous)*5;
   state.stars[game.id]=Math.max(stars,previous);
   if(!game.hints)state.clean[game.id]=true;
-  if(!previous&&game.id%100===0)coins+=100;
   state.last=unlockedFn();
   state.session=null;
  }
  if(game.mode==='daily'&&!state.days[game.date]){
-  coins=25;
   state.days[game.date]={stars,moves:game.board.moves};
  }
  if(game.mode==='workout'){
@@ -246,7 +240,6 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
   const nextDone=Math.max(cur.done,game.workoutStep+1);
   if(nextDone>cur.done){
    cur.done=nextDone;
-   if(cur.done>=3&&!cur.bonus){cur.bonus=true;coins+=30}else coins+=5;
   }
   state.workout[today]=cur;
  }
@@ -262,9 +255,8 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
  state.dailySolved??={};
  state.dailySolved[today]=(state.dailySolved[today]||0)+1;
  const earned=[];
- for(const [name,,goal,value,,reward=15] of badges){
-  if(value()>=goal&&!state.badges[name]){state.badges[name]=true;coins+=reward;earned.push(name)}
+ for(const [name,,goal,value] of badges){
+  if(value()>=goal&&!state.badges[name]){state.badges[name]=true;earned.push(name)}
  }
- state.coins=Math.max(0,Math.floor(Number(state.coins)||0))+coins;
- return {stars,coins,sec,masteredReview,firstToday,earned};
+ return {stars,sec,masteredReview,firstToday,earned};
 }

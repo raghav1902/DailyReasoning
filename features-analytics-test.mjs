@@ -105,7 +105,7 @@ const badMigrated = migrateState([1, 2, 3], '2026-12-13');
 assert.equal(badMigrated.schemaVersion, 2);
 const outOfRange = migrateState({ stars: { 1: 99, 9999: 3, bad: 2 }, coins: -50, last: 9999, playedDays: 'bad' }, '2026-12-13');
 assert.deepEqual(outOfRange.stars, {});
-assert.equal(outOfRange.coins, 0);
+assert.equal(outOfRange.coins, undefined);
 assert.equal(outOfRange.last, 1200);
 assert.deepEqual(outOfRange.playedDays, {});
 
@@ -127,7 +127,7 @@ const merged = mergeProfileStates(localSnap, incomingSnap);
 assert.equal(merged.stars['1'], 3);
 assert.equal(merged.stars['2'], 3);
 assert.equal(merged.stars['3'], 1);
-assert.equal(merged.coins, 80);
+assert.equal(merged.coins, undefined);
 assert.equal(merged.playedDays['2026-12-12'], true);
 assert.equal(merged.playedDays['2026-12-13'], true);
 assert(merged.questionBookmarks['q:a'] && merged.questionBookmarks['q:b'], 'Bookmarks from both offline/tab edits must be preserved');
@@ -173,6 +173,13 @@ assert(analytics.getEvents().some(e => e.event === 'weak_topic_drill_started'), 
 api.action('startBookmarkDrill');
 assert.equal(api.drillSession.kind, 'bookmark_drill');
 
+api.state.hintBalance=1;
+api.action('hint');
+assert.equal(api.drillSession.hintedIndex,api.drillSession.index);
+assert.match(element('#main').innerHTML,/Rule out option/);
+api.action('hint');
+assert.equal(api.state.hintBalance,0);
+
 // 6. Verify Respectful Ad Gating
 const { shouldTriggerInterstitial } = await import('./dist/ads.js');
 assert.equal(shouldTriggerInterstitial({ mode: 'adventure', id: 10 }, { adsRemoved: false, adCounter: 2 }, { isAnswering: true }), false);
@@ -188,3 +195,18 @@ assert(element('#main').innerHTML.includes('toggleAnalyticsDebug'), 'Privacy set
 assert.doesNotMatch(element('#main').innerHTML, /resetConfirm|deleteAllConfirm|clearCacheConfirm|Restore backup/);
 
 console.log('All Phase 1-4 feature, hardening, offline-merge, ad-gating & analytics tests passed!');
+
+const {showRewardedAd}=await import('./dist/ads.js');
+for(const [outcome,expected] of [
+  ['reward',['ad_requested','ad_shown','ad_rewarded']],
+  ['dismiss',['ad_requested','ad_shown','ad_dismissed']],
+  ['error',['ad_requested','ad_error']]
+]){
+  window.Capacitor={Plugins:{AdMob:{
+    prepareRewardVideoAd:async()=>{if(outcome==='error')throw Error('load_failed')},
+    showRewardVideoAd:async()=>outcome==='reward'?{amount:1}:undefined
+  }}};
+  const result=await showRewardedAd({adUnitId:'test-unit',placement:outcome});
+  assert.equal(result.rewarded,outcome==='reward');
+  assert.deepEqual(analytics.getEvents().filter(e=>e.props.placement===outcome).map(e=>e.event),expected);
+}

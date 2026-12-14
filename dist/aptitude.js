@@ -13,9 +13,9 @@ export const aptitudePillars = [
 ];
 
 export const levelTiers = [
-  { tier: 1, name: 'Foundation',     short: 'L1 · Basics',  desc: 'Untimed · Core rules & direct questions',     timed: false, parSec: 0,   reward: 10 },
-  { tier: 2, name: 'Exam Standard',  short: 'L2 · Exam',    desc: 'Untimed · Apply the method to exam-style problems',      timed: false, parSec: 0,   reward: 15 },
-  { tier: 3, name: 'Speed & Tricky', short: 'L3 · Speed',   desc: 'Multi-step problems · 4-minute target', timed: true,  parSec: 240, reward: 25 }
+  { tier: 1, name: 'Foundation',     short: 'L1 · Basics',  desc: 'Untimed · Core rules & direct questions',     timed: false, parSec: 0 },
+  { tier: 2, name: 'Exam Standard',  short: 'L2 · Exam',    desc: 'Untimed · Apply the method to exam-style problems',      timed: false, parSec: 0 },
+  { tier: 3, name: 'Speed & Tricky', short: 'L3 · Speed',   desc: 'Multi-step problems · 4-minute target', timed: true,  parSec: 240 }
 ];
 
 export const aptitudeChapters = [...quantChapters, ...otherChapters].map(ch => ({
@@ -320,14 +320,14 @@ function generateDynamicQuestion(chId, tier, slot, seed) {
     const rem = exp % 4 || 4;
     const u = Math.pow(base, rem) % 10;
     const cs = makeChoiceSet(String(u), ['1', '3', '7', '9', '2', '4', '6', '8'], rand);
-    return { q: `What is the unit digit of ${base}^${exp}?`, ...cs, explain: `Cycle of ${base} has period 4. ${exp} ÷ 4 gives remainder ${exp % 4 || 0} (power ${rem}), so unit digit is ${u}.` };
+    return { q: `What is the unit digit of ${base}^${exp}?`, ...cs, explain: `Unit digits of ${base} repeat every 4 powers. Dividing ${exp} by 4 leaves remainder ${exp % 4 || 0} (so use the ${rem}th power in the cycle), giving unit digit ${u}.` };
   }
   if (chId === 'hcf-lcm' && slot === 0) {
     const h = pick([4, 6, 8, 12]), m1 = pick([2, 3, 5]), m2 = pick([3, 4, 7]);
     if (m1 !== m2) {
       const a = h * m1, b = h * m2, g = gcd(a, b), l = (a * b) / g;
       const cs = makeChoiceSet(String(b), [String(b + h), String(Math.max(h, b - h)), String(b + 2 * h)], rand);
-      return { q: `HCF and LCM of two numbers are ${g} and ${l}. If one number is ${a}, find the other.`, ...cs, explain: `(${g} × ${l}) / ${a} = ${b}.` };
+      return { q: `HCF and LCM of two numbers are ${g} and ${l}. If one number is ${a}, find the other.`, ...cs, explain: `For any two numbers, HCF × LCM = product of the numbers. So the other number = (${g} × ${l}) ÷ ${a} = ${b}.` };
     }
   }
   if (chId === 'percentages') {
@@ -336,49 +336,49 @@ function generateDynamicQuestion(chId, tier, slot, seed) {
       const base = pick([120, 160, 200, 240, 320, 400]);
       const val = (pct * base) / 100;
       const cs = makeChoiceSet(String(val), [String(val - 8), String(val + 6), String(val + 12)], rand);
-      return { q: `What is ${pct}% of ${base}?`, ...cs, explain: `${pct}% of ${base} = (${pct} × ${base}) / 100 = ${val}.` };
+      return { q: `What is ${pct}% of ${base}?`, ...cs, explain: `${pct}% means ${pct} per 100, so ${pct}% of ${base} = (${pct} × ${base}) ÷ 100 = ${val}. (Shortcut: 10% is ${base / 10}, 5% is ${base / 20}.)` };
     }
     if (slot === 0 && tier === 2) {
       const a = pick([10, 20, 30]);
       const net = (a * a) / 100;
       const cs = makeChoiceSet(`${net}% decrease`, ['No change', `${a}% decrease`, `${net}% increase`], rand);
-      return { q: `A price rises by ${a}% and then drops by ${a}%. What is the net change?`, ...cs, explain: `Successive +${a}% and −${a}% yields a net loss of (${a}² / 100)% = ${net}% decrease.` };
+      return { q: `A price rises by ${a}% and then drops by ${a}%. What is the net change?`, ...cs, explain: `The ${a}% drop applies to the higher post-rise price, not the original base. Successive +${a}% and −${a}% always gives a net loss of (${a}² ÷ 100)% = ${net}% decrease.` };
     }
   }
   if (chId === 'profit-loss' && slot === 0) {
     const cp = pick([400, 500, 600, 800]), pct = pick([15, 20, 25, 30]);
     const sp = cp + (cp * pct) / 100;
     const cs = makeChoiceSet(`${pct}%`, [`${pct - 5}%`, `${pct + 5}%`, `${pct + 10}%`], rand);
-    return { q: `An item bought for ₹${cp} is sold for ₹${sp}. What is the profit percentage?`, ...cs, explain: `Profit = ₹${sp - cp} on ₹${cp} cost → (${sp - cp}/${cp}) × 100 = ${pct}%.` };
+    return { q: `An item bought for ₹${cp} is sold for ₹${sp}. What is the profit percentage?`, ...cs, explain: `Always measure profit on Cost Price (₹${cp}): Profit = ₹${sp - cp}, so profit % = (${sp - cp} ÷ ${cp}) × 100 = ${pct}%.` };
   }
   if (chId === 'interest' && slot === 0) {
     const p = pick([2000, 3000, 4000, 5000]), r = pick([5, 6, 8, 10]), t = pick([2, 3]);
     const si = (p * r * t) / 100;
     const cs = makeChoiceSet(`₹${si}`, [`₹${si - 40}`, `₹${si + 40}`, `₹${si + 80}`], rand);
-    return { q: `Find the simple interest on ₹${p.toLocaleString('en-IN')} at ${r}% p.a. for ${t} years.`, ...cs, explain: `SI = (${p} × ${r} × ${t}) / 100 = ₹${si}.` };
+    return { q: `Find the simple interest on ₹${p.toLocaleString('en-IN')} at ${r}% p.a. for ${t} years.`, ...cs, explain: `Simple interest adds the same ${r}% of the principal each year: SI = (P × R × T) ÷ 100 = (${p} × ${r} × ${t}) ÷ 100 = ₹${si}.` };
   }
   if (chId === 'ratios' && slot === 0) {
     const a = pick([2, 3, 4]), b = pick([5, 7]), k = pick([20, 30, 40, 50]);
     const total = (a + b) * k, larger = Math.max(a, b) * k;
     const cs = makeChoiceSet(String(larger), [String(Math.min(a, b) * k), String(larger + k), String(larger - 20), String(total + k)], rand);
-    return { q: `Divide ${total} in the ratio ${a} : ${b}. What is the larger share?`, ...cs, explain: `Total parts = ${a + b}. 1 part = ${k}. Larger = ${Math.max(a, b)} × ${k} = ${larger}.` };
+    return { q: `Divide ${total} in the ratio ${a} : ${b}. What is the larger share?`, ...cs, explain: `Add the ratio parts (${a} + ${b} = ${a + b}) to find the value of 1 part: ${total} ÷ ${a + b} = ${k}. Multiply by the larger share (${Math.max(a, b)}): ${Math.max(a, b)} × ${k} = ${larger}.` };
   }
   if (chId === 'averages' && slot === 0) {
     const start = pick([10, 12, 16, 20]), step = pick([3, 4, 6]);
     const nums = [0, 1, 2, 3, 4].map(i => start + i * step), mid = nums[2];
     const cs = makeChoiceSet(String(mid), [String(mid - step), String(mid + step), String(mid + 2)], rand);
-    return { q: `What is the average of ${nums.slice(0, 4).join(', ')}, and ${nums[4]}?`, ...cs, explain: `Evenly spaced by ${step}, so the middle value (${mid}) is the average.` };
+    return { q: `What is the average of ${nums.slice(0, 4).join(', ')}, and ${nums[4]}?`, ...cs, explain: `Because the numbers increase by a constant step (+${step}), pairs equidistant from the ends balance at the exact middle value: ${mid}.` };
   }
   if (chId === 'tsd' && slot === 0) {
     const mps = pick([10, 15, 20, 25, 30]), kmh = (mps * 18) / 5;
     const cs = makeChoiceSet(`${mps} m/s`, [`${mps - 3} m/s`, `${mps + 3} m/s`, `${mps + 5} m/s`], rand);
-    return { q: `Convert ${kmh} km/h into metres per second (m/s).`, ...cs, explain: `${kmh} × (5 / 18) = ${mps} m/s.` };
+    return { q: `Convert ${kmh} km/h into metres per second (m/s).`, ...cs, explain: `1 km/h = 1,000 m ÷ 3,600 s = 5/18 m/s. Multiply ${kmh} × (5/18) = ${mps} m/s (remember: smaller unit m/s uses 5 on top).` };
   }
   if (chId === 'time-work' && slot === 0) {
     const [a, b] = pick([[10, 15], [12, 24], [15, 30], [20, 30]]);
     const ans = (a * b) / (a + b);
     const cs = makeChoiceSet(`${ans} days`, [`${ans - 2} days`, `${ans + 2} days`, `${ans + 4} days`], rand);
-    return { q: `A finishes a job in ${a} days and B in ${b} days. Working together, how many days will they take?`, ...cs, explain: `(${a} × ${b}) / (${a} + ${b}) = ${ans} days.` };
+    return { q: `A finishes a job in ${a} days and B in ${b} days. Working together, how many days will they take?`, ...cs, explain: `Add their daily work rates (1/${a} + 1/${b}) instead of averaging days: combined time = (${a} × ${b}) ÷ (${a} + ${b}) = ${ans} days.` };
   }
   if (chId === 'mixtures' && slot === 0 && tier >= 2) {
     const c = pick([20, 30]), d = pick([50, 60]), m = pick([35, 40]);
@@ -387,32 +387,32 @@ function generateDynamicQuestion(chId, tier, slot, seed) {
       const rStr = `${(d - m) / g} : ${(m - c) / g}`;
       const rev = `${(m - c) / g} : ${(d - m) / g}`;
       const cs = makeChoiceSet(rStr, [rev === rStr ? '2 : 5' : rev, '1 : 2', '3 : 4', '4 : 5', '5 : 6'], rand);
-      return { q: `In what ratio should ₹${c}/kg and ₹${d}/kg rice be mixed to get a ₹${m}/kg blend?`, ...cs, explain: `Alligation: (${d} − ${m}) : (${m} − ${c}) = ${d - m} : ${m - c} = ${rStr}.` };
+      return { q: `In what ratio should ₹${c}/kg and ₹${d}/kg rice be mixed to get a ₹${m}/kg blend?`, ...cs, explain: `By alligation, the cheaper quantity matches (dear − mean) and the dearer matches (mean − cheap): (${d} − ${m}) : (${m} − ${c}) = ${d - m} : ${m - c} = ${rStr}.` };
     }
   }
   if (chId === 'algebra' && slot === 0 && tier >= 2) {
     const k = pick([3, 4, 5, 6, 7]);
     const val = k * k - 2;
     const cs = makeChoiceSet(String(val), [String(k * k), String(k * k + 2), String(val - 4)], rand);
-    return { q: `If x + 1/x = ${k}, find x² + 1/x².`, ...cs, explain: `x² + 1/x² = ${k}² − 2 = ${k * k} − 2 = ${val}.` };
+    return { q: `If x + 1/x = ${k}, find x² + 1/x².`, ...cs, explain: `Squaring both sides gives x² + 2(x)(1/x) + 1/x² = ${k}². Subtract the cross term 2: x² + 1/x² = ${k}² − 2 = ${k * k} − 2 = ${val}.` };
   }
   if (chId === 'mensuration' && slot === 0) {
     const r = pick([7, 14]);
     const area = (22 / 7) * r * r;
     const cs = makeChoiceSet(`${area} cm²`, [`${area / 2} cm²`, `${area + 44} cm²`, `${area - 22} cm²`], rand);
-    return { q: `Find the area of a circle of radius ${r} cm (use π = 22/7).`, ...cs, explain: `(22/7) × ${r} × ${r} = ${area} cm².` };
+    return { q: `Find the area of a circle of radius ${r} cm (use π = 22/7).`, ...cs, explain: `Area of a circle = πr². Substituting r = ${r} gives (22/7) × ${r} × ${r} = ${area} cm² (check that you square r, not double it).` };
   }
   if (chId === 'number-series' && slot === 0) {
     const a = pick([3, 5, 7, 9]), d = pick([6, 7, 8, 9]);
     const seq = [0, 1, 2, 3].map(i => a + i * d), ansVal = a + 4 * d;
     const cs = makeChoiceSet(String(ansVal), [String(ansVal - 2), String(ansVal + 2), String(ansVal + d)], rand);
-    return { q: `Find the next number: ${seq.join(', ')}, ?`, ...cs, explain: `Each step adds ${d}: ${seq[3]} + ${d} = ${ansVal}.` };
+    return { q: `Find the next number: ${seq.join(', ')}, ?`, ...cs, explain: `Write the gaps between consecutive terms: every step adds +${d}, so ${seq[3]} + ${d} = ${ansVal}.` };
   }
   if (chId === 'clocks-calendars' && slot === 0) {
     const h = pick([2, 4, 5, 7, 8]), m = pick([10, 20, 40]);
     const raw = Math.abs(30 * h - 5.5 * m), ang = raw > 180 ? 360 - raw : raw;
     const cs = makeChoiceSet(`${ang}°`, [`${Math.abs(ang - 15)}°`, `${ang + 10}°`, `${ang + 20}°`], rand);
-    return { q: `What is the smaller angle between clock hands at ${h}:${m}?`, ...cs, explain: `|30×${h} − 5.5×${m}| = ${raw}°${raw > 180 ? ` → 360 − ${raw} = ${ang}°` : ''}.` };
+    return { q: `What is the smaller angle between clock hands at ${h}:${m}?`, ...cs, explain: `The hour hand moves 30° per hour and 0.5° per minute while the minute hand moves 6° per minute, giving |30×${h} − 5.5×${m}| = ${raw}°${raw > 180 ? ` (smaller angle = 360° − ${raw}° = ${ang}°)` : ''}.` };
   }
   return null;
 }
