@@ -310,8 +310,8 @@ function syncBadges(){
  return earned;
 }
 function nav(){
- const tab=page==='worlds'?'worlds':(page==='learn'||page==='chapter'||page==='drill')?'learn':page==='achievements'?'achievements':'home';
- $('nav').innerHTML=[['home','Home','home'],['learn','Lessons','book'],['worlds',isAdultExamMode(state)?'Aptitude':'Logic Lab','map'],['achievements','Progress','award']].map(([a,t,i])=>btn(a,t,i,tab===a?'active':'')).join('');
+ const tab=page==='worlds'?'worlds':(page==='learn'||page==='chapter'||page==='drill')?'learn':page==='achievements'?'achievements':page==='settings'?'settings':'home';
+ $('nav').innerHTML=[['home','Home','home'],['learn','Lessons','book'],['worlds',isAdultExamMode(state)?'Aptitude':'Logic Lab','map'],['achievements','Progress','award'],['settings','Settings','gear']].map(([a,t,i])=>btn(a,t,i,tab===a?'active':'')).join('');
  $('nav').querySelector?.('.active')?.setAttribute('aria-current','page');
  const bw=$('.brandWrap');
  if(page==='game'&&game){
@@ -341,8 +341,8 @@ function nav(){
   if(bw)bw.innerHTML='<button class="brand" data-act="home" aria-label="DailyReasoning home"><img src="./icon.svg" alt=""><span class="brandWordmark"><span class="brandDaily">Daily</span><span class="brandReasoning">Reasoning</span></span></button>';
   const pName=(state.player?.name||'').trim()||'Profile';
   const pInit=esc(pName.charAt(0).toUpperCase());
-  const acctBtn='<button class="pill accountPill" data-act="openAccountMenu" aria-label="Profile and account menu" title="Profile &amp; Log out"><span class="accountAvatar" aria-hidden="true">'+pInit+'</span><span class="accountName">'+esc(pName)+'</span></button>';
-  $('.tools').innerHTML=stats()+acctBtn+tool('settings','Settings','gear');
+  const acctBtn='<button class="iconBtn accountCircleBtn" data-act="openAccountMenu" aria-label="Profile and account menu" title="'+esc(pName)+' · Profile &amp; Log out"><span class="accountAvatar" aria-hidden="true">'+pInit+'</span></button>';
+  $('.tools').innerHTML=stats()+acctBtn;
  }
 }
 function tool(a,label,i){return '<button class="iconBtn" data-act="'+a+'" title="'+label+'" aria-label="'+label+'">'+icon(i)+'</button>'}
