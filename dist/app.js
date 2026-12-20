@@ -1,7 +1,7 @@
 import {MIN_LEARNER_AGE,MAX_LEARNER_AGE,learnerAge,learningPath,learningFields,studyChoices,sanitizeStudySelection,isValidGoalForAge,allowedClassRange} from './learning-paths.js';
 import {dnaSkills,ensureDna,analyzeDna,renderDnaRadar,strengthReason,topMistakes,recordAptitudeDrill,skillForWorld} from './dna.js';
 import {appConfig,missingReleaseFields,readRuntimeAppInfo} from './config.js';
-import {showRewardedAd,shouldTriggerInterstitial,showInterstitialAd,purchasePlacementPro,HINT_AD_REWARD} from './ads.js';
+import {showRewardedAd,shouldTriggerInterstitial,showInterstitialAd,purchasePlacementPro,isRewardedAdAvailable,isBillingAvailable,HINT_AD_REWARD} from './ads.js';
 import {chapterPassScore,buildDefaultState,migrateState,syncActiveIntoRegistry,rankTitleFor,ageGroups,profiles,ageFromDob,ageGroupFromAge,effectiveReminderTime,applyProfilePreset,validatePlayerName,recordOfflineMutation,acknowledgeOfflineQueue,mergeProfileStates} from './profiles.js';
 import {renderSettingsView,subpageTitles} from './settings-ui.js';
 import {aptitudePillars,curriculum,levelTiers,chapterById,recommendedChapterForSkill,levelKey,ensureAptitudeState,isLevelUnlocked,starsForDrill,aptitudeSummary,aptitudeSkillBreakdown,chapterDiagram,buildChapterQuiz,buildLevelDrill,buildChapterDrill,buildMixedAptitudeQuiz} from './aptitude.js';
@@ -50,7 +50,7 @@ if(initialShieldsUsed>0){
  track('streak_updated',{streak_days:streakInfo(state.playedDays,dateKey(),state.shieldedDays).current,status:'shielded'});
  try{localStorage.setItem('mindfinity.v1',JSON.stringify(state))}catch{}
 }
-let page='home',settingsSub=null,world=0,mapFilter=-1,mode='adventure',game=null,returnGame=null,setup={world:0,mechanic:0,difficulty:1,timed:false,guided:true},campaign=[],campaignLoadFailed=false,audioCtx,flashes=0,toastTimeout,storageOK=true,dnaShowBaseline=false,wakeLockRef=null,wrongFlash=false,wrongTimer=null,tourStep=0,tourActive=false,starterWalkthrough=false,onboardStep=0,prevOnboardStep=0,onboardCelebrating=false,celebrateTimer=null,learnTab='chapters',learnPillar='all',activeChapterId=null,drillSession=null,onboardErrors={};
+let page='home',settingsSub=null,world=0,mapFilter=-1,placementFilter='all',placementExamMode=false,drillTimerId=null,applyingHistory=false,lastHistoryKey='',mode='adventure',game=null,returnGame=null,setup={world:0,mechanic:0,difficulty:1,timed:false,guided:true},campaign=[],campaignLoadFailed=false,audioCtx,flashes=0,toastTimeout,storageOK=true,dnaShowBaseline=false,wakeLockRef=null,wrongFlash=false,wrongTimer=null,tourStep=0,tourActive=false,starterWalkthrough=false,onboardStep=0,prevOnboardStep=0,onboardCelebrating=false,celebrateTimer=null,learnTab='chapters',learnPillar='all',activeChapterId=null,drillSession=null,onboardErrors={};
 let pendingViewAnim='',lastLearnView={tab:null,pillar:null},chapterAnimDir='in',settingsAnimDir='',justCompletedChapterId=null,drillRenderState={session:null,index:-1,revealed:false,finished:false};
 const clampRatio=p=>Math.max(0,Math.min(1,Number(p||0)/100)).toFixed(3);
 const progStyle=(pct,fromPct=0,extra='')=>'--prog:'+clampRatio(pct)+';--prog-from:'+clampRatio(fromPct)+';'+extra;
@@ -310,8 +310,8 @@ function syncBadges(){
  return earned;
 }
 function nav(){
- const tab=page==='worlds'?'worlds':(page==='learn'||page==='chapter'||page==='drill')?'learn':page==='achievements'?'achievements':page==='settings'?'settings':'home';
- $('nav').innerHTML=[['home','Home','home'],['learn','Lessons','book'],['worlds',isAdultExamMode(state)?'Aptitude':'Logic Lab','map'],['achievements','Progress','award'],['settings','Settings','gear']].map(([a,t,i])=>btn(a,t,i,tab===a?'active':'')).join('');
+ const tab=page==='worlds'?'worlds':(page==='learn'||page==='chapter'||page==='drill')?'learn':page==='achievements'?'achievements':'home';
+ $('nav').innerHTML=[['home','Home','home'],['learn','Lessons','book'],['worlds',isAdultExamMode(state)?'Aptitude':'Logic Lab','map'],['achievements','Progress','award']].map(([a,t,i])=>btn(a,t,i,tab===a?'active':'')).join('');
  $('nav').querySelector?.('.active')?.setAttribute('aria-current','page');
  const bw=$('.brandWrap');
  if(page==='game'&&game){
@@ -339,11 +339,38 @@ function nav(){
   $('.tools').innerHTML='';
  }else{
   if(bw)bw.innerHTML='<button class="brand" data-act="home" aria-label="DailyReasoning home"><img src="./icon.svg" alt=""><span class="brandWordmark"><span class="brandDaily">Daily</span><span class="brandReasoning">Reasoning</span></span></button>';
-  $('.tools').innerHTML=stats();
+  const pName=(state.player?.name||'').trim()||'Profile';
+  const pInit=esc(pName.charAt(0).toUpperCase());
+  const acctBtn='<button class="pill accountPill" data-act="openAccountMenu" aria-label="Profile and account menu" title="Profile &amp; Log out"><span class="accountAvatar" aria-hidden="true">'+pInit+'</span><span class="accountName">'+esc(pName)+'</span></button>';
+  $('.tools').innerHTML=stats()+acctBtn+tool('settings','Settings','gear');
  }
 }
 function tool(a,label,i){return '<button class="iconBtn" data-act="'+a+'" title="'+label+'" aria-label="'+label+'">'+icon(i)+'</button>'}
-function screen(name){const changed=page!==name;if(changed){clearTimeout(toastTimeout);const el=$('#toast');if(el){el.style.display='none';el.classList?.remove('show')}pendingViewAnim='viewEnter'}else pendingViewAnim='';if(name!=='drill')drillRenderState={session:null,index:-1,revealed:false,finished:false};if(name!=='learn')lastLearnView={tab:null,pillar:null};page=name;flashes++;if(name!=='game'&&main.dataset)main.dataset.gameSig='';if(name!=='settings'){settingsSub=null;settingsAnimDir=''}style();nav();window.scrollTo(0,0);if(dialog.open)dialog.close()}
+function currentHistorySnapshot(){
+ return {
+  page,
+  settingsSub:page==='settings'?(settingsSub||null):null,
+  activeChapterId:page==='chapter'||page==='drill'?(activeChapterId||null):null,
+  learnTab:page==='learn'?learnTab:'chapters',
+  learnPillar:page==='learn'?learnPillar:'all',
+  world,
+  placementFilter,
+  fromPlacement:drillSession?.kind==='placement_pack'
+ };
+}
+function syncHistoryView(){
+ if(applyingHistory||typeof history==='undefined'||typeof history.pushState!=='function')return;
+ const snap=currentHistorySnapshot();
+ const key=JSON.stringify(snap);
+ if(key===lastHistoryKey)return;
+ const isInitial=!lastHistoryKey;
+ lastHistoryKey=key;
+ try{
+  if(isInitial)history.replaceState(snap,'');
+  else history.pushState(snap,'');
+ }catch{}
+}
+function screen(name){const changed=page!==name;if(changed){clearTimeout(toastTimeout);const el=$('#toast');if(el){el.style.display='none';el.classList?.remove('show')}pendingViewAnim='viewEnter'}else pendingViewAnim='';if(name!=='drill'){stopDrillTimer();drillRenderState={session:null,index:-1,revealed:false,finished:false};}if(name!=='learn')lastLearnView={tab:null,pillar:null};page=name;flashes++;if(name!=='game'&&main.dataset)main.dataset.gameSig='';if(name!=='settings'){settingsSub=null;settingsAnimDir=''}style();nav();window.scrollTo(0,0);if(dialog.open)dialog.close();queueMicrotask(syncHistoryView);}
 function stats(){return '<div class="stats"><span class="pill" title="Total stars">'+icon('star')+starCount()+'</span></div>'}
 function todayWorkout(){const k=dateKey();return state.workout?.[k]||{done:0,bonus:false}}
 function needsOnboarding(){
@@ -572,36 +599,29 @@ function completeOnboardingWizard(){
   const dailySub=dailyDone?'Solved today · replay anytime':'Solve today&rsquo;s puzzle';
   const homeChapters=curriculum(state.player),homeApt=ensureAptitudeState(state),homeAptSum=aptitudeSummary(state);
   const nextStudyCh=homeChapters.find(ch=>ch.id===pl.firstTopic&&!homeApt.completed[ch.id])||homeChapters.find(ch=>!homeApt.completed[ch.id])||homeChapters[0];
-  const homeRevCount=listReviewQueue(state).length,homeWeak=getWeakTopics(state,homeChapters,{limit:1,category:'aptitude'})[0];
-  const homeWo=todayWorkout();
-  const studyCardHtml=activeFocus!=='brain' && nextStudyCh
-   ?'<div class="focusCard studyFocusCard"><div class="focusHead"><span class="focusBadge">'+(nextStudyCh.id===pl.firstTopic?'Starter topic':'Continue studying')+'</span><small class="meta">'+homeAptSum.readCount+' / '+homeAptSum.total+' chapters</small></div><strong>'+esc(nextStudyCh.title)+'</strong><p>'+esc(nextStudyCh.subtitle)+'</p><div class="progress"><i style="'+progStyle(Math.round(100*homeAptSum.readCount/Math.max(1,homeAptSum.total)))+'"></i></div><div class="focusFoot">'+btn('chapter:'+nextStudyCh.id,'Open lesson','book','primary compactBtn')+btn('startDrill:'+nextStudyCh.id+':1','Try 5 questions','play','secondary compactBtn')+'</div></div>'
-   :'';
-  const focusRightHtml=homeRevCount
-   ?'<div class="focusCard reviewFocusCard"><div class="focusHead"><span class="focusBadge warn">Review due</span><small class="meta">'+homeRevCount+' queued</small></div><strong>Mistake Review Queue</strong><p>Retry questions you missed and check each solution.</p><div class="focusFoot">'+btn('startReviewDrill','Review ('+Math.min(10,homeRevCount)+')','bulb','primary compactBtn')+'</div></div>'
-   :homeWeak
-    ?'<div class="focusCard reviewFocusCard"><div class="focusHead"><span class="focusBadge warn">Needs focus</span><small class="meta">'+homeWeak.accuracyPct+'% acc</small></div><strong>'+esc(homeWeak.label)+'</strong><p>Practice this topic with five questions.</p><div class="focusFoot">'+btn('startWeakDrill:'+esc(homeWeak.key),'Drill weak topic','play','secondary compactBtn')+'</div></div>'
-    :'<div class="focusCard workoutFocusCard"><div class="focusHead"><span class="focusBadge">5-min routine</span><small class="meta">'+(homeWo.done>=3?'Completed today':homeWo.done+' / 3 stages')+'</small></div><strong>Brain Workout</strong><p>Memory, Words &amp; Logic sprint ('+esc(activeExp)+' level).</p><div class="focusFoot">'+btn('startWorkout',homeWo.done>=3?'Replay workout':'Start workout','play','secondary compactBtn')+'</div></div>';
-  const focusSection=(studyCardHtml||focusRightHtml)?'<section class="homeFocusSection" aria-label="Recommended learning steps"><div class="homeSecHead"><h2>'+(activeFocus==='aptitude'?'Your study plan':activeFocus==='brain'?'Daily brain focus':'Recommended next')+'</h2><button class="subtle compactBtn" data-act="learn">All lessons '+icon('right')+'</button></div><div class="homeFocusGrid">'+studyCardHtml+focusRightHtml+'</div></section>':'';
+  const homeRevCount=listReviewQueue(state).length;
   const quickGrid='<section class="modes"><div class="homeSecHead"><h2>Quick modes</h2></div><div class="gameGrid">'
    +'<button class="modeCard" data-act="daily"><div class="tileThumb"><img src="./art/daily.svg" alt=""></div><div class="tileBody"><div class="spread"><strong>Daily</strong>'+(dailyDone?'<span class="miniStatus ok">Done</span>':'<span class="miniStatus">Today</span>')+'</div><span>'+dailySub+'</span></div></button>'
    +'<button class="modeCard" data-act="endless"><div class="tileThumb"><img src="./art/endless.svg" alt=""></div><div class="tileBody"><div class="spread"><strong>Endless</strong><span class="miniStatus">'+esc(activeExp)+'</span></div><span>Mixed rounds · timed or relaxed</span></div></button>'
    +'</div></section>';
-  const placementStatusPill=state.placementPro
-   ?'<span class="packBadge ok">Pro Unlocked</span>'
-   :'<span class="packBadge free">1 Free · 4 Mocks</span>';
-  const placementCard='<section class="placementHomeWrap"><button class="placementHomeCard" data-act="placementHub"><div class="placementHomeBody"><div class="spread"><strong>Placement Prep</strong>'+placementStatusPill+'</div><span class="placementHomeSub">Company mocks · TCS, Infosys, Wipro, Accenture</span></div><span class="placementHomeChev" aria-hidden="true">'+icon('right')+'</span></button></section>';
-  const journeyRow='<section class="journey"><button class="journeyRow" data-act="worlds"><div class="grow"><div class="spread"><strong>Browse all 12 sections</strong><small class="meta">'+total()+' / 1,200 ('+totalPct+'%) · '+masteredW+' mastered</small></div><div class="progress"><i style="'+progStyle(totalPct)+'"></i></div></div>'+icon('right')+'</button></section>';
   const currentWorldTitle=worldPrepSummary(w,state)?.subjectTitle||worlds[w];
   const heroEyebrow='Section '+(w+1)+' of 12 · Level '+id;
-  const heroCard='<section class="homeFeature'+homeAnimCls+'" style="--tint:'+tints[w]+'"><div class="heroCopy"><div class="heroTop"><span class="eyebrow">'+heroEyebrow+'</span></div><h2>'+esc(currentWorldTitle)+'</h2><div class="heroProg"><div class="spread"><small>'+wDone+' / 100 levels</small><small>★ '+wStarsHome+' / 300</small></div><div class="progress"><i style="'+progStyle(wDone)+'"></i></div></div><div class="heroActions">'+btn('continue',total()||state.session?'Continue playing':'Start Level 1','play','primary heroPrimary')+'<div class="heroDual">'+btn('learn','Study lessons','book','secondary')+btn('expert','Expert cross sums','','secondary')+'</div></div></div></section>';
-  const appFooter='<footer class="foot homeFooter"><span>DailyReasoning · Offline Aptitude &amp; Logic Lab</span><span>by '+esc(appConfig.developerName)+'</span></footer>';
+  const heroCard='<section class="homeFeature'+homeAnimCls+'" style="--tint:'+tints[w]+'"><div class="heroCopy"><div class="heroTop"><span class="eyebrow">'+heroEyebrow+'</span></div><h2>'+esc(currentWorldTitle)+'</h2><div class="heroProg"><div class="spread"><small>'+wDone+' / 100 levels</small><small>★ '+wStarsHome+' / 300</small></div><div class="progress"><i style="'+progStyle(wDone)+'"></i></div></div><div class="heroActions">'+btn('continue',total()||state.session?'Continue playing':'Start Level 1','play','primary heroPrimary')+'</div></div></section>';
+  const aptBanner=(activeFocus!=='brain'&&(nextStudyCh||homeRevCount))
+   ?'<section class="homeFocusSection homeQuickLinks" aria-label="Study shortcuts">'
+    +(homeRevCount?btn('startReviewDrill','Review missed ('+homeRevCount+')','bulb','secondary compactBtn'):'')
+    +(nextStudyCh?btn('chapter:'+nextStudyCh.id,'Lesson: '+esc(nextStudyCh.title),'book','subtle compactBtn'):'')
+    +btn('placementHub','Placement Prep','award','subtle compactBtn')
+    +btn('expert','Expert cross sums','','subtle compactBtn')
+    +'</section>'
+   :'<nav class="homeQuickLinks" aria-label="More options">'+btn('placementHub','Placement Prep','award','subtle compactBtn')+btn('expert','Expert cross sums','','subtle compactBtn')+'</nav>';
   const blocks=activeFocus==='aptitude'
-   ?[focusSection,heroCard,quickGrid]
+   ?[aptBanner,heroCard,quickGrid]
    :activeFocus==='brain'
-    ?[quickGrid,heroCard,focusSection]
-    :[heroCard,quickGrid,focusSection];
-  main.innerHTML=tourCard+homeTop+tourInvite+blocks.join('')+placementCard+streakPanel()+journeyRow+appFooter;
+    ?[quickGrid,heroCard,aptBanner]
+    :[heroCard,quickGrid,aptBanner];
+  const appFooter='<footer class="foot homeFooter"><span>DailyReasoning · Offline Aptitude &amp; Logic Lab</span><span>by '+esc(appConfig.developerName)+'</span></footer>';
+  main.innerHTML=tourCard+homeTop+tourInvite+blocks.join('')+streakPanel()+appFooter;
   if(tourActive)positionTour(true);
  }
 const tourStops=[
@@ -920,13 +940,16 @@ function learnHub(){
    :'<section class="panel emptyStudy"><p class="muted">Bookmark a chapter or question to keep its formulas and explanations here.</p>'+btn('learnTab:chapters','Browse chapters','book','secondary')+'</section>';
  }else{
   const activePillars=learnPillar==='all'?pillars:pillars.filter(p=>p.id===learnPillar);
-  bodyHtml='<div class="syllabusTracks">'+activePillars.map(pil=>{
+  bodyHtml='<div class="syllabusTracks unitPathList">'+activePillars.map((pil,unitIdx)=>{
    const items=chaptersForPillar(pil.id);
    const doneInPillar=items.filter(c=>apt.completed[c.id]).length;
+   const unitPct=Math.round(100*doneInPillar/Math.max(1,items.length));
    const rows=items.map(c=>{
     const idx=aptitudeChapters.findIndex(x=>x.id===c.id)+1;
     const numTxt=String(idx).padStart(2,'0');
     const isRead=!!apt.completed[c.id],isSaved=!!apt.bookmarks[c.id];
+    const isCurrent=!isRead&&c.id===nextChapter.id;
+    const nodeCls=isRead?'done':isCurrent?'current':'upcoming';
     const lvlChips=[1,2,3].map(t=>{
      const rec=apt.levels[levelKey(c.id,t)];
      const st=rec?(rec.stars||0):(t===1&&(apt.drills[c.id]?.best||0)>=3?(apt.drills[c.id].best>=5?3:apt.drills[c.id].best>=4?2:1):0);
@@ -936,15 +959,16 @@ function learnHub(){
     const metaBits=[c.readTime,c.formulas.length+(c.formulas.length===1?' formula':' formulas')].join(' · ');
     const isStarter=c.id===state.player?.firstTopic&&!isRead;
     const isJustDone=isRead&&c.id===justCompletedChapterId;
-    return '<div class="syllabusRow'+(isJustDone?' justDone':'')+'">'
+    const stateTag=isRead?'<span class="focusBadge">Completed</span>':isCurrent?'<span class="unitStartPill">Start</span>':isStarter?'<span class="focusBadge">Starter</span>':'';
+    return '<div class="syllabusRow unitNode '+nodeCls+(isJustDone?' justDone':'')+'">'
      +'<button class="syllabusMain" data-act="chapter:'+c.id+'">'
-     +'<span class="sylNum '+(isRead?'read':'')+'">'+(isRead?icon('check'):numTxt)+'</span>'
-     +'<span class="sylCopy"><strong>'+esc(c.title)+'</strong><small>'+esc(c.subtitle)+'</small><span class="sylMetaRow"><span class="sylMeta">'+esc(metaBits)+'</span>'+(isRead?'<span class="focusBadge">Completed</span>':isStarter?'<span class="focusBadge">Starter</span>':'')+'<span class="lvlChipRow">'+lvlChips+'</span></span></span>'
+     +'<span class="sylNum unitStepMarker '+(isRead?'read':isCurrent?'active':'')+'">'+(isRead?icon('check'):isCurrent?icon('play'):numTxt)+'</span>'
+     +'<span class="sylCopy"><strong>'+esc(c.title)+'</strong><small>'+esc(c.subtitle)+'</small><span class="sylMetaRow"><span class="sylMeta">'+esc(metaBits)+'</span>'+stateTag+'<span class="lvlChipRow">'+lvlChips+'</span></span></span>'
      +'</button>'
      +'<button class="iconBtn miniIconBtn '+(isSaved?'savedOn':'')+'" data-act="toggleBookmark:'+c.id+'" aria-pressed="'+(isSaved?'true':'false')+'" aria-label="'+(isSaved?'Remove bookmark':'Save formulas')+' for '+esc(c.title)+'" title="Bookmark">'+icon('bookmark')+'</button>'
      +'</div>';
    }).join('');
-   return '<section class="trackSection"><div class="trackHead"><div><h2>'+esc(pil.name)+'</h2><span class="trackCountPill">'+doneInPillar+'/'+items.length+' done</span></div></div><div class="syllabusList">'+rows+'</div></section>';
+   return '<section class="trackSection unitSection"><div class="trackHead unitHead"><div class="grow"><span class="eyebrow">Unit '+(unitIdx+1)+'</span><h2>'+esc(pil.name)+'</h2><div class="progress unitProg"><i style="'+progStyle(unitPct)+'"></i></div></div><span class="trackCountPill">'+doneInPillar+'/'+items.length+' done</span></div><div class="syllabusList unitPath">'+rows+'</div></section>';
   }).join('')+'</div>';
  }
  justCompletedChapterId=null;
@@ -972,13 +996,13 @@ function openChapter(id){
   ?'<section class="studyBanner starterBanner" role="region" aria-label="Starter walkthrough"><div class="studyCopy"><span class="focusBadge">Starter walkthrough</span><strong>Step through Example 1 below, then try 5 questions or return Home.</strong></div><div class="row">'+btn('startDrill:'+ch.id+':1','Practice 5 Qs','play','primary compactBtn')+btn('home','Go to Home','home','secondary compactBtn')+'</div></section>'
   :'';
  const diagramHtml=chapterDiagram(ch.id);
- const conceptHtml='<section class="lessonProse">'+ch.concept.map(p=>'<p>'+esc(p)+'</p>').join('')
+ const conceptBite='<section class="conceptBiteCard" aria-label="Quick concept bite"><div class="spread"><span class="focusBadge">Quick Concept</span><span class="meta">'+esc(ch.readTime)+'</span></div><p class="conceptBiteLead">'+esc(ch.keyIdea||ch.concept[0]||'')+'</p>'+formulaList({...ch,formulas:ch.formulas.slice(0,1)})+'<div class="conceptBiteActions">'+btn('startDrill:'+ch.id+':1','Practice 5 Questions','play','primary')+(ch.practiceLink?btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary'):'')+'</div></section>';
+ const conceptHtml='<details class="lessonDetail" '+(isStarterWalkthrough?'open':'')+'><summary>Full concept &amp; visual guide</summary><section class="lessonProse">'+ch.concept.map(p=>'<p>'+esc(p)+'</p>').join('')
   +(diagramHtml?'<figure class="lessonDiagram">'+diagramHtml+(ch.id==='data-interpretation'?'<figcaption>Example sales figures</figcaption>':'')+'</figure>':'')
-  +'</section>';
- const formulasHtml='<section class="lessonSection" id="chapterFormulas" tabindex="-1"><h2>Key rule</h2>'+formulaList({...ch,formulas:ch.formulas.slice(0,1)})
-  +'<details class="lessonDetail"><summary>Formulas &amp; Shortcuts</summary><strong>'+esc(ch.noteTitle)+'</strong><p>'+esc(ch.keyIdea)+'</p>'
-  +formulaList({...ch,formulas:ch.formulas.slice(1)})+renderRefTable(ch.refTable)+(ch.trap?'<p>'+esc(ch.trap)+'</p>':'')
-  +'<button class="secondary compactBtn'+(isSaved?' on':'')+'" data-act="toggleBookmark:'+ch.id+'" aria-pressed="'+isSaved+'">'+icon('bookmark')+(isSaved?'Saved':'Save formulas')+'</button></details></section>';
+  +'</section></details>';
+ const formulasHtml='<details class="lessonDetail" id="chapterFormulas" tabindex="-1"><summary>Formulas &amp; Shortcuts</summary><strong>'+esc(ch.noteTitle)+'</strong><p>'+esc(ch.keyIdea)+'</p>'
+  +formulaList({...ch,formulas:ch.formulas})+renderRefTable(ch.refTable)+(ch.trap?'<p>'+esc(ch.trap)+'</p>':'')
+  +'<button class="secondary compactBtn'+(isSaved?' on':'')+'" data-act="toggleBookmark:'+ch.id+'" aria-pressed="'+isSaved+'">'+icon('bookmark')+(isSaved?'Saved':'Save formulas')+'</button></details>';
  const examplesHtml='<section class="lessonSection" id="chapterExamples" tabindex="-1"><h2>Worked Examples</h2><div class="exampleAcc">'+ch.examples.map((ex,i)=>'<details class="exampleEntry" '+(i===0?'open':'')+'><summary><span><strong>Example '+(i+1)+':</strong> '+esc(ex.q)+'</span></summary><div class="exampleBody"><ol class="exSteps">'+ex.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><div class="exAns">Answer: <strong>'+esc(ex.ans)+'</strong></div></div></details>').join('')+'</div></section>';
  const tierCards=levelTiers.map(lt=>{
   const unlockedLvl=isLevelUnlocked(state,ch.id,lt.tier);
@@ -996,12 +1020,11 @@ function openChapter(id){
    +'<small>'+esc(meta)+'</small></button>';
  }).join('');
  const setPicker=ch.bank?'<label class="field">Practice set<select id="prepSet" aria-label="Practice set"><option value="">Next set for this level</option>'+Array.from({length:Math.ceil(ch.bank.length/5)},(_,i)=>'<option value="'+i+'">Questions '+(i*5+1)+'–'+Math.min(i*5+5,ch.bank.length)+'</option>').join('')+'</select></label>':'';
- const practiceHtml='<section class="lessonPractice" id="chapterPractice" tabindex="-1">'+btn('startDrill:'+ch.id+':1','Practice This Lesson','play','primary')
-  +'<p class="muted">Score 60% to complete this lesson.</p><details class="lessonDetail"><summary>Practice This Topic by level</summary>'+setPicker+'<div class="levelTierGrid">'+tierCards+'</div>'+(ch.practiceLink?btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary'):'')+'</details></section>';
+ const practiceHtml='<details class="lessonDetail" id="chapterPractice" tabindex="-1"><summary>Practice This Topic by level (L1–L3)</summary>'+setPicker+'<div class="levelTierGrid">'+tierCards+'</div><p class="muted">Score 60% to complete each level.</p></details>';
  const noteHtml='<details class="lessonDetail" id="chapterNotes" tabindex="-1"><summary>My notes</summary><textarea id="chapterNote" aria-label="My notes" class="appInput" rows="4" maxlength="4000" aria-describedby="noteHint" placeholder="Write a rule, a shortcut or a question to revisit.">'+esc(apt.notes[ch.id]||'')+'</textarea><small id="noteHint" class="muted">Saved automatically on this device for this profile.</small></details>';
- const quizHtml='<details class="lessonDetail" id="chapterQuiz" tabindex="-1"><summary>Chapter quiz</summary><p>Answer 10 questions from this chapter. Score '+chapterPassScore+'/10 to unlock completion.</p>'+(apt.quizBest[ch.id]!=null?'<p>Best score: '+apt.quizBest[ch.id]+'/10</p>':'')+'<div class="practiceBtns">'+btn('chapterTest:'+ch.id,apt.quizBest[ch.id]!=null?'Retake quiz':'Take chapter quiz','play','secondary')+completionButton(ch.id,apt)+'</div></details>';
+ const quizHtml='<details class="lessonDetail" id="chapterQuiz" tabindex="-1"><summary>Chapter quiz (10 Qs)</summary><p>Answer 10 questions from this chapter. Score '+chapterPassScore+'/10 to unlock completion.</p>'+(apt.quizBest[ch.id]!=null?'<p>Best score: '+apt.quizBest[ch.id]+'/10</p>':'')+'<div class="practiceBtns">'+btn('chapterTest:'+ch.id,apt.quizBest[ch.id]!=null?'Retake quiz':'Take chapter quiz','play','secondary')+completionButton(ch.id,apt)+'</div></details>';
  const pagerHtml='<div class="chapterPager">'+(prev?btn('chapter:'+prev.id,esc(prev.title),'back','secondary'):'<span></span>')+(next?btn('chapter:'+next.id,esc(next.title)+icon('right'),'','secondary'):'<span></span>')+'</div>';
- main.innerHTML='<article class="chapterPage'+(dirCls?' '+dirCls:'')+'"><header class="lessonHeader"><div class="spread"><span class="eyebrow" style="color:'+pil.color+'">Chapter '+(idx+1)+' · '+esc(pil.name)+'</span><span class="chapterStatusMeta">'+(apt.completed[ch.id]?'<span class="focusBadge'+(justCompletedChapterId===ch.id?' freshCompletion':'')+'">Completed</span>':'')+'<span class="meta">'+esc(ch.readTime)+' read</span></span></div><h1 class="pageTitle">'+esc(ch.title)+'</h1></header>'+starterBanner+conceptHtml+formulasHtml+examplesHtml+practiceHtml+quizHtml+noteHtml+pagerHtml+'</article>';
+ main.innerHTML='<article class="chapterPage'+(dirCls?' '+dirCls:'')+'"><header class="lessonHeader"><div class="spread"><span class="eyebrow" style="color:'+pil.color+'">Chapter '+(idx+1)+' · '+esc(pil.name)+'</span><span class="chapterStatusMeta">'+(apt.completed[ch.id]?'<span class="focusBadge'+(justCompletedChapterId===ch.id?' freshCompletion':'')+'">Completed</span>':'')+'<span class="meta">'+esc(ch.readTime)+' read</span></span></div><h1 class="pageTitle">'+esc(ch.title)+'</h1></header>'+starterBanner+conceptBite+conceptHtml+formulasHtml+examplesHtml+practiceHtml+quizHtml+noteHtml+pagerHtml+'</article>';
 }
 function drillTimeText(){
  if(!drillSession)return '4:00';
@@ -1103,61 +1126,118 @@ function startBookmarkDrill(){
  screen('drill');
  renderDrill();
 }
+const placementAdUnitId=()=>appConfig.admobRewardedPlacementId||appConfig.admobRewardedHintId||'';
 function placementUnlockBarHtml(pack,{isResults=false}={}){
  const isOnline=typeof globalThis.navigator==='undefined'||globalThis.navigator.onLine!==false;
+ const adReady=isRewardedAdAvailable(placementAdUnitId());
+ const billingReady=isBillingAvailable();
  const price=esc(appConfig.placementPackPrice||'₹99');
  const title=isResults?'Unlock Full Step-by-Step Solutions':'Unlock Remaining Questions ('+pack.questionCount+' total)';
- const adBtn=isOnline
-  ?btn('unlockPackAd:'+esc(pack.id),'Watch Ad · Unlock this test','play','secondary')
-  :'<p class="offlineGateMsg" role="status">Connect briefly to unlock this pack with an ad, or unlock offline forever with the Placement Pack.</p>';
- const finishBtn=(!isResults&&drillSession&&!drillSession.finished)?btn('finishPlacementPreview','See preview score','','subtle'):'';
- return '<section class="placementUnlockBar" role="region" aria-label="Unlock placement pack"><div class="spread"><div><span class="packBadge pro">Placement Pack</span><h3>'+title+'</h3></div><span class="meta">'+price+' one-time</span></div><p class="muted">First 2 questions are free to preview. Unlock this full timed mock + detailed solutions with a short ad or go ad-free offline forever.</p><div class="placementUnlockActions">'+adBtn+btn('buyPlacementPro','Unlock offline forever ('+price+')','lock','primary')+finishBtn+'</div></section>';
+ const finishBtn=(!isResults&&drillSession&&!drillSession.finished)?btn('finishPlacementPreview','See preview score','','primary'):'';
+ if(!adReady&&!billingReady){
+  return '<section class="placementUnlockBar" role="region" aria-label="Placement pack preview"><div class="spread"><div><span class="packBadge free">Preview Complete</span><h3>'+title+'</h3></div><span class="meta">Google Play app</span></div><p class="muted">Full timed mocks and step-by-step solutions unlock in the Google Play Android build. You can review your 2-question preview score below.</p>'+(finishBtn?'<div class="placementUnlockActions">'+finishBtn+'</div>':'')+'</section>';
+ }
+ const adBtn=adReady
+  ?(isOnline?btn('unlockPackAd:'+esc(pack.id),'Watch Ad · Unlock this test','play','secondary'):'<p class="offlineGateMsg" role="status">Connect briefly to unlock this pack with an ad'+(billingReady?', or unlock offline forever with the Placement Pack.':'')+'</p>')
+  :'';
+ const proBtn=billingReady?btn('buyPlacementPro','Unlock offline forever ('+price+')','lock','primary'):'';
+ const finishSecondary=(!isResults&&drillSession&&!drillSession.finished)?btn('finishPlacementPreview','See preview score','','subtle'):'';
+ return '<section class="placementUnlockBar" role="region" aria-label="Unlock placement pack"><div class="spread"><div><span class="packBadge pro">Placement Pack</span><h3>'+title+'</h3></div>'+(billingReady?'<span class="meta">'+price+' one-time</span>':'')+'</div><p class="muted">First 2 questions are free to preview. Unlock this full timed mock + detailed solutions'+(adReady?' with a short ad':'')+(adReady&&billingReady?' or go ad-free offline forever.':'.')+'</p><div class="placementUnlockActions">'+adBtn+proBtn+finishSecondary+'</div></section>';
 }
 function placementUpgradeCardHtml(){
- if(state.placementPro)return '';
+ if(state.placementPro||!isBillingAvailable())return '';
  const price=esc(appConfig.placementPackPrice||'₹99');
  return '<section class="placementUpgradeCard" aria-label="Placement Pack upgrade"><div class="spread"><div class="grow"><span class="packBadge pro">Pro · Offline Forever</span><h3>Placement Pack ('+price+')</h3><p>Unlock all company mocks (TCS, Infosys, Wipro, Accenture), timed tests, and full step-by-step solutions ad-free offline forever.</p></div>'+btn('buyPlacementPro','Unlock '+price,'award','primary compactBtn')+'</div></section>';
+}
+function placementDiffSlug(diff){
+ return String(diff||'moderate').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+}
+function placementMatchesFilter(pack,filter){
+ if(!filter||filter==='all')return true;
+ if(filter==='free')return Boolean(pack.freeSample);
+ const slug=placementDiffSlug(pack.difficulty);
+ if(filter==='moderate')return slug==='moderate'||slug==='moderate-hard';
+ return slug===filter;
 }
 function placementHub(){
  screen('placement');game=null;returnGame=null;drillSession=null;
  const isOnline=typeof globalThis.navigator==='undefined'||globalThis.navigator.onLine!==false;
+ const adReady=isRewardedAdAvailable(placementAdUnitId());
+ const billingReady=isBillingAvailable();
  const price=esc(appConfig.placementPackPrice||'₹99');
  const proBanner=state.placementPro
   ?'<section class="studyBanner"><div class="studyCopy"><span class="packBadge ok">Pro Active</span><strong>All Placement Packs Unlocked Offline</strong><small>Ad-free timed mocks &amp; full step-by-step solutions are available anytime offline.</small></div></section>'
-  :'<section class="studyBanner"><div class="studyCopy"><span class="packBadge pro">One-Time Pass · '+price+'</span><strong>Placement Pack — Ad-Free Offline Forever</strong><small>Daily puzzles, basic drills, streaks &amp; 1 sample set stay free forever. Upgrade for all full company mocks &amp; solutions.</small></div>'+btn('buyPlacementPro','Unlock '+price,'award','primary compactBtn')+'</section>';
+  :billingReady
+  ?'<section class="studyBanner"><div class="studyCopy"><span class="packBadge pro">One-Time Pass · '+price+'</span><strong>Placement Pack — Ad-Free Offline Forever</strong><small>Daily puzzles, basic drills, streaks &amp; 1 sample set stay free forever. Upgrade for all full company mocks &amp; solutions.</small></div>'+btn('buyPlacementPro','Unlock '+price,'award','primary compactBtn')+'</section>'
+  :'<section class="studyBanner"><div class="studyCopy"><span class="packBadge free">Free Previews Active</span><strong>Try TCS NQT Sample &amp; 2-Question Mock Previews</strong><small>Full company mock unlocks and Play Billing ('+price+') activate in the Google Play Android build.</small></div></section>';
+ const progressMap=state.placementProgress||{};
+ const attemptedCount=PLACEMENT_PACKS.filter(p=>(progressMap[p.id]?.attempts||0)>0).length;
+ const filterTabs=[['all','All ('+PLACEMENT_PACKS.length+')'],['free','Free'],['foundational','Foundational'],['moderate','Moderate'],['advanced','Advanced'],['hard','Hard']];
+ const modeToggle='<div class="placementModeBar" role="group" aria-label="Mock test mode"><span class="placementModeLabel">Mock mode:</span><button class="placementFilterChip'+(!placementExamMode?' on':'')+'" data-act="setPlacementMode:study" aria-pressed="'+(!placementExamMode?'true':'false')+'">Study (instant feedback)</button><button class="placementFilterChip'+(placementExamMode?' on':'')+'" data-act="setPlacementMode:exam" aria-pressed="'+(placementExamMode?'true':'false')+'">Exam (review at end)</button></div>';
+ const filterBar='<div class="placementFilterRow" role="group" aria-label="Filter placement packs">'+filterTabs.map(([id,label])=>'<button class="placementFilterChip'+(placementFilter===id?' on':'')+'" data-act="placementFilter:'+id+'" aria-pressed="'+(placementFilter===id?'true':'false')+'">'+esc(label)+'</button>').join('')+'</div>';
+ const filteredPacks=PLACEMENT_PACKS.filter(p=>placementMatchesFilter(p,placementFilter));
  const companies=[];
  const byCompany=new Map();
- for(const pack of PLACEMENT_PACKS){
+ for(const pack of filteredPacks){
   if(!byCompany.has(pack.company)){byCompany.set(pack.company,[]);companies.push(pack.company);}
   byCompany.get(pack.company).push(pack);
  }
- const sectionsHtml=companies.map(company=>{
+ const sectionsHtml=companies.length?companies.map(company=>{
   const packs=byCompany.get(company);
   const cards=packs.map(pack=>{
    const unlockedPack=hasPackAccess(state,pack.id);
+   const prog=progressMap[pack.id];
    const statusLabel=pack.freeSample?'Free Sample':state.placementPro?'Pro Unlocked':unlockedPack?'Ad Unlocked':'Pro · Ad';
    const statusCls=pack.freeSample||unlockedPack?'ok':'pro';
    const badgeHtml='<span class="packBadge '+statusCls+'">'+statusLabel+'</span>';
-   const diffCls='diffTag diff-'+(pack.difficulty||'moderate').toLowerCase();
-   const metaRow='<div class="placementMetaRow"><span class="placementMetaChip">'+pack.questionCount+' Qs</span><span class="placementMetaChip">'+Math.round(pack.parSec/60)+' min</span><span class="'+diffCls+'">'+esc(pack.difficulty||'Moderate')+'</span></div>';
+   const diffCls='diffTag diff-'+placementDiffSlug(pack.difficulty);
+   const scoreChip=prog&&prog.attempts>0?'<span class="placementMetaChip placementScoreChip">Best: '+prog.bestScore+'/'+prog.total+' ('+prog.bestPct+'%)</span>':'';
+   const metaRow='<div class="placementMetaRow"><span class="placementMetaChip">'+pack.questionCount+' Qs</span><span class="placementMetaChip">'+Math.round(pack.parSec/60)+' min</span><span class="'+diffCls+'">'+esc(pack.difficulty||'Moderate')+'</span>'+scoreChip+'</div>';
    const syllabusHtml=pack.syllabus.map(s=>'<span class="focusBadge">'+esc(s)+'</span>').join('');
-   const offlineNote=(!unlockedPack&&!isOnline)?'<p class="offlineGateMsg inlinePackOffline">Connect briefly to unlock this pack with an ad, or unlock offline forever with the Placement Pack.</p>':'';
-   const ctaLabel=unlockedPack?(pack.freeSample?'Start free sample':'Start full mock'):'Preview 2 free Qs';
-   return '<article class="panel placementPackCard"><div class="spread"><div class="grow"><span class="eyebrow">'+esc(pack.company)+'</span><h3>'+esc(pack.title)+'</h3></div>'+badgeHtml+'</div>'+metaRow+'<p class="muted">'+esc(pack.description)+'</p><div class="placementSyllabus"><span class="placementSylLabel">Syllabus preview</span><div class="celebChipRow placementSylChips">'+syllabusHtml+'</div></div>'+offlineNote+'<div class="row placementCardActions">'+btn('startPlacement:'+esc(pack.id),ctaLabel,'play',unlockedPack?'primary compactBtn':'secondary compactBtn')+(!unlockedPack&&isOnline?btn('unlockPackAd:'+esc(pack.id),'Watch Ad to unlock','play','subtle compactBtn'):'')+'</div></article>';
+   const offlineNote=(!unlockedPack&&adReady&&!isOnline)?'<p class="offlineGateMsg inlinePackOffline">Connect briefly to unlock this pack with an ad'+(billingReady?', or unlock offline forever with the Placement Pack.':'.')+'</p>':'';
+   const ctaLabel=unlockedPack?(prog?.attempts>0?'Practice again':pack.freeSample?'Start free sample':'Start full mock'):'Preview 2 free Qs';
+   return '<article class="panel placementPackCard"><div class="spread"><div class="grow"><span class="eyebrow">'+esc(pack.company)+'</span><h3>'+esc(pack.title)+'</h3></div>'+badgeHtml+'</div>'+metaRow+'<p class="muted">'+esc(pack.description)+'</p><div class="placementSyllabus"><span class="placementSylLabel">Syllabus preview</span><div class="celebChipRow placementSylChips">'+syllabusHtml+'</div></div>'+offlineNote+'<div class="row placementCardActions">'+btn('startPlacement:'+esc(pack.id),ctaLabel,'play',unlockedPack?'primary compactBtn':'secondary compactBtn')+(!unlockedPack&&adReady&&isOnline?btn('unlockPackAd:'+esc(pack.id),'Watch Ad to unlock','play','subtle compactBtn'):'')+'</div></article>';
   }).join('');
   return '<section class="placementCompanyGroup"><div class="placementCompanyHead"><h2>'+esc(company)+'</h2><span class="trackCountPill">'+packs.length+(packs.length===1?' mock':' mocks')+'</span></div><div class="placementGrid">'+cards+'</div></section>';
- }).join('');
- main.innerHTML='<div class="learnPage viewEnter"><div class="spread"><div class="grow"><h1 class="pageTitle">Placement Prep</h1><p class="lead">Company-tagged mock sets · Try 2 questions free in any pack.</p></div>'+btn('home','Home','home','secondary compactBtn')+'</div>'+proBanner+sectionsHtml+'</div>';
+ }).join(''):'<section class="panel placementEmpty"><p class="muted">No packs match this filter.</p>'+btn('placementFilter:all','Show all packs','','secondary compactBtn')+'</section>';
+ const progressSub=attemptedCount>0?' · '+attemptedCount+' of '+PLACEMENT_PACKS.length+' packs attempted':'';
+ main.innerHTML='<div class="learnPage viewEnter"><div class="spread"><div class="grow"><h1 class="pageTitle">Placement Prep</h1><p class="lead">Company-tagged mock sets · Try 2 questions free in any pack'+progressSub+'.</p></div>'+btn('home','Home','home','secondary compactBtn')+'</div>'+proBanner+modeToggle+filterBar+sectionsHtml+'</div>';
 }
 function startPlacement(packId){
- const built=buildPlacementDrill(packId);
+ const attempts=state.placementProgress?.[packId]?.attempts||0;
+ const built=buildPlacementDrill(packId,{shuffle:attempts>0,seedOffset:attempts});
  if(!built||!built.questions.length){toast('Placement pack unavailable.');return;}
  const {pack,questions}=built;
- drillSession={kind:'placement_pack',packId:pack.id,chapterId:null,tier:2,title:pack.title,questions,index:0,answers:[],revealed:false,finished:false,score:0,starsEarned:0,timed:pack.timed,parSec:pack.parSec,startTime:Date.now(),qStart:Date.now(),qTimes:[],totalSec:0,showSolutionGate:false};
+ drillSession={kind:'placement_pack',packId:pack.id,chapterId:null,tier:2,title:pack.title,questions,index:0,answers:[],revealed:false,finished:false,score:0,starsEarned:0,timed:pack.timed,parSec:pack.parSec,examMode:Boolean(placementExamMode),startTime:Date.now(),qStart:Date.now(),qTimes:[],totalSec:0,showSolutionGate:false};
  markFirstLearningAction('drill','placement_pack');
  track('session_started',{mode:'placement_pack',category:pack.company,difficulty:2,question_count:questions.length});
  screen('drill');
  renderDrill();
+}
+function formatDrillClock(ds){
+ if(!ds||!ds.timed||!ds.parSec)return {text:'',low:false};
+ const elapsed=Math.max(0,Math.floor((Date.now()-(ds.startTime||Date.now()))/1000));
+ const rem=ds.parSec-elapsed;
+ const abs=Math.abs(rem);
+ const mm=String(Math.floor(abs/60)).padStart(2,'0');
+ const ss=String(abs%60).padStart(2,'0');
+ return {text:(rem>=0?mm+':'+ss+' left':'+'+mm+':'+ss+' over'),low:rem<60};
+}
+function stopDrillTimer(){
+ if(drillTimerId){clearInterval(drillTimerId);drillTimerId=null;}
+}
+function syncDrillTimer(ds){
+ stopDrillTimer();
+ if(!ds||ds.finished||!ds.timed||!ds.parSec||page!=='drill')return;
+ const update=()=>{
+  if(page!=='drill'||drillSession!==ds||ds.finished){stopDrillTimer();return;}
+  const el=main.querySelector?.('.drillTimerPill');
+  if(!el)return;
+  const clk=formatDrillClock(ds);
+  el.textContent=clk.text;
+  el.classList.toggle('low',clk.low);
+ };
+ drillTimerId=setInterval(update,1000);
 }
 function answerDrill(choiceIdx){
  const ds=drillSession;
@@ -1167,7 +1247,6 @@ function answerDrill(choiceIdx){
  const elapsedMs=Math.max(200,Date.now()-(ds.qStart||Date.now()));
  ds.qTimes[ds.index]=Math.max(1,Math.round(elapsedMs/1000));
  ds.answers[ds.index]=choiceIdx;
- ds.revealed=true;
  const correct=choiceIdx===q.ans;
  const chId=q.chapterId||ds.chapterId;
  const chObj=chId?chapterById(chId):null;
@@ -1181,6 +1260,20 @@ function answerDrill(choiceIdx){
   enqueueMissedQuestion(state,q,{chapterId:chId,tier:ds.tier||1,sourceType:ds.kind,topic:topicLabel,wrongIdx:choiceIdx});
  }
  track('question_answered',{question_id:questionKey(q),topic:topicLabel,difficulty:ds.tier||1,is_correct:correct,time_spent_ms:elapsedMs,mode:ds.kind});
+ if(ds.examMode){
+  if(correct)ds.score++;
+  ds.combo=0;
+  save('question_answered');
+  if(ds.index+1<ds.questions.length){
+   ds.index++;
+   ds.qStart=Date.now();
+   renderDrill();
+  }else{
+   finishDrillSession();
+  }
+  return;
+ }
+ ds.revealed=true;
  if(correct){ds.score++;ds.combo=(ds.combo||0)+1;sfxCue(ds.combo>=2?'streak':'correct',ds.combo);}
  else{ds.combo=0;sfxCue('wrong');}
  save('question_answered');
@@ -1196,6 +1289,12 @@ function nextDrillStep(){
   renderDrill();
   return;
  }
+ finishDrillSession();
+}
+function finishDrillSession(){
+ const ds=drillSession;
+ if(!ds||ds.finished)return;
+ stopDrillTimer();
  ds.finished=true;
  ds.totalSec=Math.max(1,Math.round((Date.now()-(ds.startTime||Date.now()))/1000));
  const today=dateKey(),apt=ensureAptitudeState(state);
@@ -1241,6 +1340,19 @@ function nextDrillStep(){
    const q=ds.questions[i];
    if(q.skillId)recordAptitudeDrill(state,{skillId:q.skillId,score:ds.answers[i]===q.ans?1:0,total:1,date:today});
   }
+  if(ds.kind==='placement_pack'&&ds.packId){
+   state.placementProgress??={};
+   const totalQ=ds.questions.length;
+   const pct=Math.round((ds.score/Math.max(1,totalQ))*100);
+   const prev=state.placementProgress[ds.packId]||{bestScore:0,total:totalQ,bestPct:0,attempts:0,lastDay:''};
+   state.placementProgress[ds.packId]={
+    bestScore:Math.max(prev.bestScore||0,ds.score),
+    total:totalQ,
+    bestPct:Math.max(prev.bestPct||0,pct),
+    attempts:(prev.attempts||0)+1,
+    lastDay:today
+   };
+  }
  }
  state.playedDays??={};state.playedDays[today]=true;
  state.dailySolved??={};state.dailySolved[today]=(state.dailySolved[today]||0)+1;
@@ -1248,7 +1360,7 @@ function nextDrillStep(){
  state.stats.solved=(state.stats.solved||0)+1;
  state.stats.totalTime=(state.stats.totalTime||0)+ds.totalSec;
  syncBadges();
- track('session_completed',{mode:ds.kind,category:ds.chapterId||'mixed',score_pct:Math.round((ds.score/Math.max(1,ds.questions.length))*100),stars:ds.starsEarned||0,duration_ms:ds.totalSec*1000,questions_total:ds.questions.length,questions_correct:ds.score});
+ track('session_completed',{mode:ds.kind,category:ds.chapterId||ds.packId||'mixed',score_pct:Math.round((ds.score/Math.max(1,ds.questions.length))*100),stars:ds.starsEarned||0,duration_ms:ds.totalSec*1000,questions_total:ds.questions.length,questions_correct:ds.score});
  if(ds.kind==='review_queue'){
   track('review_queue_completed',{reviewed_count:ds.questions.length,correct_count:ds.score,remaining_count:listReviewQueue(state).length,duration_ms:ds.totalSec*1000});
  }
@@ -1259,6 +1371,79 @@ function nextDrillStep(){
  save('drill_completed');nav();
  sfxCue('complete',ds.score>=Math.ceil(ds.questions.length*0.6));
  renderDrill();
+}
+function activeRoughCtx(){
+ if(page==='drill'&&drillSession&&!drillSession.finished)return {ctx:drillSession,idx:drillSession.index};
+ if(page==='game'&&game&&!game.finished)return {ctx:game,idx:0};
+ return null;
+}
+function roughSheetHtml(ctx){
+ if(!ctx||!ctx.roughOpen)return '';
+ const erase=Boolean(ctx.roughEraser);
+ return '<section class="roughSheetWrap" aria-label="Rough calculation sheet"><div class="roughToolbar"><span class="roughTitle">Rough Sheet</span><div class="row roughTools"><button class="placementFilterChip'+(!erase?' on':'')+'" data-act="roughTool:pen" aria-pressed="'+(!erase?'true':'false')+'">Pen</button><button class="placementFilterChip'+(erase?' on':'')+'" data-act="roughTool:erase" aria-pressed="'+(erase?'true':'false')+'">Eraser</button><button class="subtle compactBtn" data-act="roughUndo">Undo</button><button class="subtle compactBtn" data-act="roughClear">Clear</button><button class="subtle compactBtn" data-act="toggleRoughSheet" aria-label="Close rough sheet">Done</button></div></div><canvas class="roughCanvas" aria-label="Rough calculation drawing area"></canvas></section>';
+}
+function redrawRoughCanvas(canvas,ctx,idx=0){
+ if(!canvas||!ctx)return;
+ const c2d=canvas.getContext?.('2d');
+ if(!c2d)return;
+ const rect=canvas.getBoundingClientRect();
+ const w=Math.max(240,Math.round(rect.width||300)),h=Math.max(150,Math.round(rect.height||190));
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ if(canvas.width!==w*dpr||canvas.height!==h*dpr){canvas.width=w*dpr;canvas.height=h*dpr;}
+ c2d.setTransform(dpr,0,0,dpr,0,0);
+ c2d.clearRect(0,0,w,h);
+ const strokes=ctx.roughNotes?.[idx]||[];
+ const ink=document.body.classList.contains('theme-midnight')?'#e3e9eb':'#202a2e';
+ c2d.lineCap='round';c2d.lineJoin='round';
+ for(const st of strokes){
+  if(!st.pts?.length)continue;
+  c2d.save();
+  if(st.erase){
+   c2d.globalCompositeOperation='destination-out';
+   c2d.lineWidth=14;
+   c2d.strokeStyle='rgba(0,0,0,1)';
+  }else{
+   c2d.globalCompositeOperation='source-over';
+   c2d.lineWidth=2.2;
+   c2d.strokeStyle=ink;
+  }
+  c2d.beginPath();
+  st.pts.forEach(([nx,ny],i)=>{
+   const x=nx*w,y=ny*h;
+   if(i===0)c2d.moveTo(x,y);else c2d.lineTo(x,y);
+  });
+  if(st.pts.length===1)c2d.lineTo(st.pts[0][0]*w+0.1,st.pts[0][1]*h+0.1);
+  c2d.stroke();
+  c2d.restore();
+ }
+}
+function initRoughCanvas(ctx,idx=0){
+ const canvas=main.querySelector?.('.roughCanvas');
+ if(!canvas||!ctx||!ctx.roughOpen)return;
+ redrawRoughCanvas(canvas,ctx,idx);
+ let activeStroke=null;
+ const pointFor=ev=>{
+  const r=canvas.getBoundingClientRect();
+  return [Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(1,r.width))),Math.max(0,Math.min(1,(ev.clientY-r.top)/Math.max(1,r.height)))];
+ };
+ canvas.onpointerdown=ev=>{
+  ev.preventDefault();
+  canvas.setPointerCapture?.(ev.pointerId);
+  ctx.roughNotes??={};
+  ctx.roughNotes[idx]??=[];
+  activeStroke={erase:Boolean(ctx.roughEraser),pts:[pointFor(ev)]};
+  ctx.roughNotes[idx].push(activeStroke);
+  redrawRoughCanvas(canvas,ctx,idx);
+ };
+ canvas.onpointermove=ev=>{
+  if(!activeStroke)return;
+  ev.preventDefault();
+  activeStroke.pts.push(pointFor(ev));
+  redrawRoughCanvas(canvas,ctx,idx);
+ };
+ const end=()=>{activeStroke=null;};
+ canvas.onpointerup=end;
+ canvas.onpointercancel=end;
 }
 function renderDrill(){
  const ds=drillSession;
@@ -1329,9 +1514,11 @@ function renderDrill(){
   return learnHub();
  }
  const qSaved=isQuestionBookmarked(state,q);
- const feedbackHtml=ds.revealed
-  ?'<div class="drillExplain '+(picked===q.ans?'ok':'bad')+'" role="status"><strong>'+(picked===q.ans?'Correct':'Not quite')+'</strong>'+renderMethod(q.explain)+'</div>'+btn('drillNext',ds.index+1<totalQ?'Next question':'See results','right','primary')
-  :(ds.hintedIndex===ds.index?'<p class="drillExplain" role="status">'+esc(drillClue(q))+'</p>':btn('hint',hintButtonLabel(),'bulb','secondary'));
+ const feedbackHtml=ds.examMode
+  ?'<p class="muted drillExamHint">Exam Mode: answers are scored and explained at the end.</p>'
+  :(ds.revealed
+   ?'<div class="drillExplain '+(picked===q.ans?'ok':'bad')+'" role="status"><strong>'+(picked===q.ans?'Correct':'Not quite')+'</strong>'+renderMethod(q.explain)+'</div>'+btn('drillNext',ds.index+1<totalQ?'Next question':'See results','right','primary')
+   :(ds.hintedIndex===ds.index?'<p class="drillExplain" role="status">'+esc(drillClue(q))+'</p>':btn('hint',hintButtonLabel(),'bulb','secondary')));
  if(canDomUpdate&&drillRenderState.session===ds&&!drillRenderState.finished&&drillRenderState.index===ds.index){
   const card=main.querySelector('.drillCard');
   if(card){
@@ -1375,9 +1562,17 @@ function renderDrill(){
    if(i===q.ans)cls+=' correct';
    else if(i===picked)cls+=' wrong';
   }
-  return '<button class="'+cls+'" data-act="drillAns:'+i+'" '+(ds.revealed?'disabled':'')+'><b>'+String.fromCharCode(65+i)+'.</b> '+esc(c)+'</button>';
+  return '<button class="'+cls+'" data-act="drillAns:'+i+'" aria-keyshortcuts="'+(i+1)+' '+String.fromCharCode(97+i)+'" '+(ds.revealed?'disabled':'')+'><b>'+String.fromCharCode(65+i)+'.</b> '+esc(c)+'</button>';
  }).join('');
- main.innerHTML='<section class="drillCard'+(cardAnim?' '+cardAnim:'')+'"><div class="spread drillHeaderRow"><span class="eyebrow">'+(q.topicTitle?esc(q.topicTitle)+' · ':(ds.kind==='assessment'?'Chapter quiz · ':'Level '+(ds.tier||1)+' · '))+'Question '+(ds.index+1)+' of '+totalQ+'</span><div class="row drillMeta">'+(ds.combo>=2?'<span class="drillComboPill" role="status">'+ds.combo+'× streak</span>':'')+'<small class="meta">Score: '+ds.score+'</small><button class="iconBtn miniIconBtn '+(qSaved?'savedOn':'')+'" data-act="bookmarkCurQ" aria-pressed="'+(qSaved?'true':'false')+'" aria-label="'+(qSaved?'Remove question bookmark':'Bookmark this question')+'" title="Bookmark question">'+icon('bookmark')+'</button></div></div><div class="progress"><i style="'+progStyle(pct,prevPct)+'"></i></div><div class="drillStage'+stepCls+'">'+passageHtml+renderRefTable(q.table)+'<h1 class="drillQ">'+esc(q.q)+'</h1><div class="drillChoices">'+choicesHtml+'</div></div><div class="drillFeedbackSlot">'+feedbackHtml+'</div></section>';
+ const clk=ds.timed&&ds.parSec?formatDrillClock(ds):null;
+ const timerHtml=clk?'<span class="drillTimerPill'+(clk.low?' low':'')+'" aria-live="off">'+esc(clk.text)+'</span>':'';
+ const metaRight=ds.examMode
+  ?timerHtml+'<span class="drillExamBadge">Exam Mode</span>'
+  :timerHtml+(ds.combo>=2?'<span class="drillComboPill" role="status">'+ds.combo+'× streak</span>':'')+'<small class="meta">Score: '+ds.score+'</small>';
+ const roughBtn='<button class="iconBtn miniIconBtn '+(ds.roughOpen?'savedOn':'')+'" data-act="toggleRoughSheet" aria-pressed="'+(ds.roughOpen?'true':'false')+'" aria-expanded="'+(ds.roughOpen?'true':'false')+'" aria-label="Toggle rough sheet" title="Rough sheet (R)">'+icon('pen')+'</button>';
+ main.innerHTML='<section class="drillCard'+(cardAnim?' '+cardAnim:'')+'"><div class="spread drillHeaderRow"><span class="eyebrow">'+(q.topicTitle?esc(q.topicTitle)+' · ':(ds.kind==='assessment'?'Chapter quiz · ':'Level '+(ds.tier||1)+' · '))+'Question '+(ds.index+1)+' of '+totalQ+'</span><div class="row drillMeta">'+metaRight+roughBtn+'<button class="iconBtn miniIconBtn '+(qSaved?'savedOn':'')+'" data-act="bookmarkCurQ" aria-pressed="'+(qSaved?'true':'false')+'" aria-label="'+(qSaved?'Remove question bookmark':'Bookmark this question')+'" title="Bookmark question">'+icon('bookmark')+'</button></div></div><div class="progress"><i style="'+progStyle(pct,prevPct)+'"></i></div><div class="drillStage'+stepCls+'">'+passageHtml+renderRefTable(q.table)+'<h1 class="drillQ">'+esc(q.q)+'</h1><div class="drillChoices">'+choicesHtml+'</div></div><div class="drillRoughSlot">'+roughSheetHtml(ds)+'</div><div class="drillFeedbackSlot">'+feedbackHtml+'</div></section>';
+ syncDrillTimer(ds);
+ initRoughCanvas(ds,ds.index);
 }
 let endlessRound=1;
 function configure(m,w=0,k=0){mode=m;if(m==='endless')endlessRound=1;const effK=w>=0?mapMechanicForPlayer(w,k,state):k;setup={world:w,mechanic:effK,difficulty:state.experience==='Pro'?3:state.experience==='Intermediate'?2:1,timed:false,guided:state.settings.tutorial};setupScreen()}
@@ -1665,10 +1860,11 @@ function renderGame(){const g=game;if(!g||page!=='game')return;const p=g.puzzle,
  const originMeta=p.origin||resolveOriginMeta(p.sourceLabel||null);
  const originBadge='<span class="originBadge'+(originMeta.sourceType==='company'?' verified':'')+'">'+esc(formatOriginBadge(originMeta))+'</span>';
  const hintLabel=hintButtonLabel();
- const dockInner='<div class="feedbackSlot" role="status">'+(g.hint?'<div class="hintBox">'+esc(g.hint)+'</div>':'')+'</div>'+choice+'<div class="boardTools">'+(supportsNotes(p)?btn('notes',g.notesMode?'Notes · On':'Notes','grid',g.notesMode?'secondary on':'secondary'):'')+btn('hint',hintLabel,'bulb')+(g.mode==='practice'&&p.kind==='memory'?btn('watch','Watch','play'):'')+(exam?'':btn('undo','Undo','undo'))+btn('restart','Reset','restart')+(g.mode==='practice'?btn('explain','Answer','book'):'')+'</div>';
+ const dockInner='<div class="feedbackSlot" role="status">'+(g.hint?'<div class="hintBox">'+esc(g.hint)+'</div>':'')+'</div>'+choice+'<div class="boardTools">'+(supportsNotes(p)?btn('notes',g.notesMode?'Notes · On':'Notes','grid',g.notesMode?'secondary on':'secondary'):'')+(exam?btn('toggleRoughSheet',g.roughOpen?'Rough · On':'Rough','pen',g.roughOpen?'secondary on':'secondary'):'')+btn('hint',hintLabel,'bulb')+(g.mode==='practice'&&p.kind==='memory'?btn('watch','Watch','play'):'')+(exam?'':btn('undo','Undo','undo'))+btn('restart','Reset','restart')+(g.mode==='practice'?btn('explain','Answer','book'):'')+'</div>';
  if(exam){
   const answers=p.optionText.map((text,i)=>btn('choice:'+i,'<span class="examLetter">'+esc(p.choices[i])+'</span><span>'+esc(text)+'</span>','','examOption')).join('');
-  main.innerHTML='<section class="gamePanel examGame"><div class="panel boardPanel'+(wrongFlash?' wrongFlash':'')+'"><div class="gameMetaRow">'+originBadge+hudPills+'</div><div class="hud"><h1 class="pageTitle">'+esc(p.title)+'</h1></div><p class="examPrompt" id="examPrompt">'+esc(p.objective)+'</p><div class="examOptions" role="group" aria-labelledby="examPrompt">'+answers+'</div></div><div class="gameDock">'+dockInner+'</div></section>';
+  main.innerHTML='<section class="gamePanel examGame"><div class="panel boardPanel'+(wrongFlash?' wrongFlash':'')+'"><div class="gameMetaRow">'+originBadge+hudPills+'</div><div class="hud"><h1 class="pageTitle">'+esc(p.title)+'</h1></div><p class="examPrompt" id="examPrompt">'+esc(p.objective)+'</p><div class="examOptions" role="group" aria-labelledby="examPrompt">'+answers+'</div><div class="drillRoughSlot">'+roughSheetHtml(g)+'</div></div><div class="gameDock">'+dockInner+'</div></section>';
+  initRoughCanvas(g,0);
   if(previousFocus)main.querySelector?.('[data-act="'+previousFocus+'"]')?.focus({preventScroll:true});
   return;
  }
@@ -2326,6 +2522,38 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  case 'saveStudyPath':captureStudyFields();if(validateStudyFields()){save('study_path');learnHub();}break;
  case 'learn':learnHub();break;
  case 'placementHub':placementHub();break;
+ case 'openAccountMenu':{
+  const pName=(state.player?.name||'Explorer').trim()||'Explorer';
+  const pInit=esc(pName.charAt(0).toUpperCase());
+  const pPath=learningPath(state.player||{})?.label||'General';
+  const body='<div class="accountMenuBody"><div class="reviewHero"><div class="avatarBadge initialBadge">'+pInit+'</div><div class="reviewWho"><strong>'+esc(pName)+'</strong><span>'+esc(pPath)+' · '+esc(state.experience||'Beginner')+'</span></div></div></div>';
+  modal('Account & Profile',body,btn('setSub:profile','My Profile','users','primary')+btn('logoutConfirm','Log out','back','secondary')+btn('resume','Close','','subtle'));
+  break;
+ }
+ case 'logoutConfirm':{
+  const pName=esc((state.player?.name||'this profile').trim()||'this profile');
+  modal('Log out?','<p>Sign out of <strong>'+pName+'</strong>? Your saved profile stays on this device, and you can set up a fresh profile now.</p>',btn('logoutDo','Log out','back','primary')+btn('resume','Cancel','','secondary'));
+  break;
+ }
+ case 'logoutDo':{
+  syncActiveIntoRegistry(state);
+  const fresh=buildDefaultState(dateKey(),defaultReduced);
+  fresh.profiles={
+   activeId:'p-'+Date.now().toString(36),
+   items:{...(state.profiles?.items||{})}
+  };
+  fresh.settings={...fresh.settings,appearance:state.settings?.appearance||'light'};
+  state=fresh;
+  onboardStep=0;prevOnboardStep=0;onboardCelebrating=false;tourActive=false;
+  game=null;returnGame=null;drillSession=null;activeChapterId=null;settingsSub=null;
+  save('logout');
+  if(dialog.open)dialog.close();
+  toast('Logged out.');
+  home();
+  break;
+ }
+ case 'placementFilter':placementFilter=param||'all';placementHub();break;
+ case 'setPlacementMode':placementExamMode=(param==='exam');placementHub();break;
  case 'startPlacement':startPlacement(param);break;
  case 'unlockPlacementSolutions':{
   if(drillSession){drillSession.showSolutionGate=true;renderDrill();}
@@ -2474,6 +2702,55 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  case 'clearAnalyticsEvents':clearAnalyticsEvents();toast('Local analytics log cleared.');dialog.close();break;
  case 'drillAns':answerDrill(n);break;
  case 'drillNext':nextDrillStep();break;
+ case 'toggleRoughSheet':{
+  const r=activeRoughCtx();
+  if(!r)break;
+  r.ctx.roughOpen=!r.ctx.roughOpen;
+  const slot=main.querySelector?.('.drillRoughSlot');
+  const btnEl=main.querySelector?.('[data-act="toggleRoughSheet"]');
+  if(slot){
+   slot.innerHTML=roughSheetHtml(r.ctx);
+   if(btnEl){
+    btnEl.classList.toggle('savedOn',page==='drill'&&r.ctx.roughOpen);
+    btnEl.classList.toggle('on',page==='game'&&r.ctx.roughOpen);
+    btnEl.setAttribute('aria-pressed',r.ctx.roughOpen?'true':'false');
+    if(page==='drill')btnEl.setAttribute('aria-expanded',r.ctx.roughOpen?'true':'false');
+    if(page==='game'){
+     const txt=r.ctx.roughOpen?'Rough · On':'Rough';
+     btnEl.innerHTML=icon('pen')+txt;
+    }
+   }
+   initRoughCanvas(r.ctx,r.idx);
+  }else if(page==='drill')renderDrill();else render();
+  break;
+ }
+ case 'roughTool':{
+  const r=activeRoughCtx();
+  if(!r)break;
+  r.ctx.roughEraser=(param==='erase');
+  const wrap=main.querySelector?.('.roughSheetWrap');
+  if(wrap){
+   wrap.querySelectorAll('[data-act^="roughTool:"]').forEach(b=>{
+    const on=(b.dataset.act==='roughTool:'+(r.ctx.roughEraser?'erase':'pen'));
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+   });
+  }
+  break;
+ }
+ case 'roughUndo':{
+  const r=activeRoughCtx();
+  if(!r?.ctx.roughNotes?.[r.idx]?.length)break;
+  r.ctx.roughNotes[r.idx].pop();
+  redrawRoughCanvas(main.querySelector?.('.roughCanvas'),r.ctx,r.idx);
+  break;
+ }
+ case 'roughClear':{
+  const r=activeRoughCtx();
+  if(!r)break;
+  if(r.ctx.roughNotes)r.ctx.roughNotes[r.idx]=[];
+  redrawRoughCanvas(main.querySelector?.('.roughCanvas'),r.ctx,r.idx);
+  break;
+ }
  case 'returnGame':returnToGame();break;
  case 'another':if(game.mechanic==='expert'){openExpert();break}if(game.mode==='endless'&&game.finished)endlessRound++;if(game.guided)setup.guided=false;begin();break;
  case 'next':{
@@ -2537,7 +2814,26 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');
 document.addEventListener('input',ev=>{ev.target.classList?.remove('inputError');ev.target.removeAttribute?.('aria-invalid');if(ev.target.id==='playerName'){state.player??={...defaults.player};if(page==='settings')return;state.player.name=ev.target.value.slice(0,24);save()}});
 document.addEventListener('change',ev=>{const el=ev.target;el.classList?.remove('inputError');el.removeAttribute?.('aria-invalid');if(el.dataset?.actToggle==='toggleAnalyticsDebug'){state.analyticsMeta??={};state.analyticsMeta.debug=Boolean(el.checked);setAnalyticsDebug(state.analyticsMeta.debug);save('toggle_diag');if(page==='settings')settings();toast(el.checked?'Developer diagnostics enabled.':'Developer diagnostics disabled.');return}if(el.id==='category'){setup.world=+el.value;setup.mechanic=0;setupScreen()}if(el.id==='mechanic'){setup.mechanic=+el.value;setupScreen()}if(el.id==='changeExperience'){setExperience(el.value);if(page==='settings')settings('profile');toast('Comfort level updated.');return}if(el.id==='playerName'&&page==='settings'){const nc=validatePlayerName(el.value);if(!nc.ok){markFieldError('#playerName',nc.error);return}state.player.name=nc.clean;save();settings();toast('Display name saved.')}if(el.id==='playerDob'||el.id==='changeDob'){const age=ageFromDob(el.value);if(el.value&&age==null){markFieldError('#'+el.id,'Please enter a valid date of birth (age 5–99).');return}state.player??={...defaults.player};state.player.dob=el.value||'';delete state.player.dobRaw;const agId=ageGroupFromAge(age);if(agId&&page!=='settings'){const ag=ageGroups.find(x=>x.id===agId);if(ag){state.player.ageGroup=ag.id;applyProfile(ag.profile)}}save();if(page==='settings')settings();else home()}if(el.id==='playerProfession'||el.id==='changeProfession'){state.player??={...defaults.player};state.player.profession=el.value;save()}if(el.id==='learningGoal'||el.id==='changeLearningGoal'){state.player??={...defaults.player};state.player.learningGoal=['aptitude','balanced','brain'].includes(el.value)?el.value:'balanced';syncFirstTopicToPath(state.player);save();if(page==='settings')settings('profile');else home();return}if(el.id==='changeFirstTopic'){state.player??={...defaults.player};if(curriculum(state.player).some(ch=>ch.id===el.value)){state.player.firstTopic=el.value;save();toast('Starting topic updated.');}return}if(el.id==='favCategory'||el.id==='changeFocusWorld'){state.player??={...defaults.player};state.player.focusWorld=Number(el.value)||0;save();if(page==='home')home()}if(el.id==='onboardStreakNotif'){state.settings.notifStreakSaver=!!el.checked;if(el.checked)state.settings.notifDaily=true;save();syncNotifications()}if(el.id==='experience'){state.player??={...defaults.player};state.player.pendingExp=el.value;onboardErrors.experience='';save();return}if(el.dataset.setting){uiTap();const key=el.dataset.setting,val=el.type==='time'?el.value:el.type==='checkbox'?el.checked:+el.value;if(el.type==='time'&&!/^\d{2}:\d{2}$/.test(val))return;state.settings[key]=val;if(key==='largeText')state.settings.fontScale=val?Math.max(1.15,state.settings.fontScale||1):1;if(key==='autoSave'&&!val)state.session=null;save();nav();if(['notifDaily','notifWorkout','notifStreakSaver','notifTime','quietEnabled','quietStart','quietEnd'].includes(key))syncNotifications(true);if(page==='settings')settings()}});
 dialog.addEventListener('cancel',ev=>{if(interstitialLoading||asyncLocks.has('rewardedAd')){ev.preventDefault();return}if(game&&page==='game'){ev.preventDefault();if(game.finished){if(dialog.open)dialog.close();exitActiveGame();}else if(game.timed&&elapsed()>=180000)action('untimed');else action('resume')}});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&page==='home'&&!dialog.open&&document.getElementById?.('appTour')){ev.preventDefault();action('tourFinish');return}if(page!=='game'||!game||dialog.open||ev.ctrlKey||ev.metaKey||ev.altKey)return;const p=game.puzzle,b=game.board;if(ev.key==='Escape'){ev.preventDefault();action('pause');return}
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'&&page==='home'&&!dialog.open&&document.getElementById?.('appTour')){ev.preventDefault();action('tourFinish');return}
+ if(dialog.open||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+ const tag=ev.target?.tagName;
+ if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+ if(page==='drill'&&drillSession&&!drillSession.finished){
+  const ds=drillSession,k=ev.key.toLowerCase();
+  const choiceIdx={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3}[k];
+  if(choiceIdx!==undefined&&!ds.revealed&&ds.questions?.[ds.index]?.choices?.[choiceIdx]!==undefined){
+   ev.preventDefault();answerDrill(choiceIdx);return;
+  }
+  if(ds.revealed&&(ev.key==='ArrowRight'||(ev.key==='Enter'&&tag!=='BUTTON'&&tag!=='A'))){
+   ev.preventDefault();nextDrillStep();return;
+  }
+  if(k==='h'&&!ds.revealed&&!ds.examMode){ev.preventDefault();action('hint');return}
+  if(k==='k'||(k==='b'&&ds.revealed)){ev.preventDefault();action('bookmarkCurQ');return}
+  if(k==='r'){ev.preventDefault();action('toggleRoughSheet');return}
+  return;
+ }
+ if(page!=='game'||!game)return;const p=game.puzzle,b=game.board;if(ev.key==='Escape'){ev.preventDefault();action('pause');return}
  const k=ev.key.toLowerCase();
  if(k==='h'){ev.preventDefault();action('hint');return}
  if(k==='n'&&supportsNotes(p)){ev.preventDefault();action('notes');return}
@@ -2557,6 +2853,10 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&page==='home'&&!d
   const allSingle=p.choices.every(c=>/^\d$/.test(c));
   if(allSingle){const i=p.choices.indexOf(ev.key);if(i>=0)move('choice',i)}
   else if(ev.key!=='0'){const idx=Number(ev.key)-1;if(idx<p.choices.length)move('choice',idx)}
+ }else if(p.rule==='examQuestion'){
+  if(k==='r'){ev.preventDefault();action('toggleRoughSheet');return;}
+  const idx={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3}[k];
+  if(idx!==undefined&&idx<p.choices.length){ev.preventDefault();move('choice',idx);}
  }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&page==='game'&&game&&!game.finished&&!game.paused)promptPause();syncWakeLock()});
@@ -2616,7 +2916,7 @@ if(typeof window!=='undefined'){
  const splashEl=$('#appSplash');
  const skipMotion=state.settings.reduced||matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const hideSplash=()=>{splashEl?.classList?.add('hide');clearTimeout(splashTimer);};
- const splashTimer=setTimeout(hideSplash,skipMotion?0:1580);
+ const splashTimer=setTimeout(hideSplash,skipMotion?0:2150);
  splashEl?.addEventListener?.('click',hideSplash,{once:true});
 }
 function openSharedChallenge(){
@@ -2631,12 +2931,47 @@ function openSharedChallenge(){
  else if(parts.length===4){const [w,k,d,seed]=parts.map(Number);if(mechanics[w]?.[k])try{startGame('practice',{world:w,mechanic:k,difficulty:Math.max(1,Math.min(3,d||1)),puzzle:fresh(w,k,Math.max(1,Math.min(3,d||1)),seed>>>0,campaign)})}catch{}}
 }
 const capApp=typeof window!=='undefined'?window.Capacitor?.Plugins?.App:null;
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+ window.addEventListener('popstate',ev=>{
+  const snap=ev?.state;
+  if(dialog.open){
+   if(game&&page==='game'&&!game.finished)resumeClock();
+   dialog.close();
+  }
+  if(page==='game'&&game){pauseClock();persist();}
+  stopDrillTimer();
+  applyingHistory=true;
+  try{
+   if(!snap||!snap.page||snap.page==='home'){home();}
+   else if(snap.page==='learn'){learnTab=snap.learnTab||'chapters';learnPillar=snap.learnPillar||'all';learnHub();}
+   else if(snap.page==='chapter'){if(snap.activeChapterId)openChapter(snap.activeChapterId);else learnHub();}
+   else if(snap.page==='placement'){if(snap.placementFilter)placementFilter=snap.placementFilter;placementHub();}
+   else if(snap.page==='worlds'){if(Number.isFinite(snap.world))world=snap.world;map();}
+   else if(snap.page==='setup'){setupScreen();}
+   else if(snap.page==='achievements'){achievements();}
+   else if(snap.page==='dna'){dnaPage();}
+   else if(snap.page==='settings'){settings(snap.settingsSub||null);}
+   else if(snap.page==='drill'){
+    if(drillSession){screen('drill');renderDrill();}
+    else if(snap.fromPlacement)placementHub();
+    else if(snap.activeChapterId)openChapter(snap.activeChapterId);
+    else learnHub();
+   }else if(snap.page==='game'){
+    if(game){screen('game');render();if(game.timed&&!game.finished)resumeClock();}
+    else map();
+   }else{home();}
+   lastHistoryKey=JSON.stringify(currentHistorySnapshot());
+  }finally{
+   applyingHistory=false;
+  }
+ });
+}
 capApp?.addListener?.('backButton',()=>{
  if(interstitialLoading)return;
  if(asyncLocks.has('rewardedAd'))return;
  if(dialog.open){if(page==='drill'){dialog.close();return}if(game?.finished){dialog.close();exitActiveGame();}else action('resume');return}
  if(page==='game'){action('back');return}
- if(page==='drill'){if(['mixed','weak_drill','review_queue','bookmark_drill'].includes(drillSession?.kind)||!activeChapterId)learnHub();else openChapter(activeChapterId);return}
+ if(page==='drill'){if(drillSession?.kind==='placement_pack'){placementHub();return}if(['mixed','weak_drill','review_queue','bookmark_drill'].includes(drillSession?.kind)||!activeChapterId)learnHub();else openChapter(activeChapterId);return}
  if(page==='placement'){home();return}
  if(page==='chapter'){learnHub();return}
  if(page==='settings'&&settingsSub){settings(null);return}

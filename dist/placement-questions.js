@@ -229,6 +229,51 @@ export const PLACEMENT_QUESTIONS = {
       choices: ['44', '40', '36', '32'],
       ans: 2,
       explain: 'Cleared Aptitude = 45% of 120 = 54. Cleared Technical = (2/3) × 54 = 36.'
+    },
+    {
+      id: 'tcs-m1-16',
+      company: 'TCS NQT',
+      topic: 'Quantitative Aptitude',
+      q: 'What is the remainder when 7^100 is divided by 13?',
+      choices: ['9', '3', '5', '11'],
+      ans: 0,
+      explain: 'By Fermat’s Little Theorem, 7^12 ≡ 1 (mod 13). Since 100 = 12 × 8 + 4, 7^100 ≡ 7^4 (mod 13). Now 7^2 = 49 ≡ 10 ≡ −3 (mod 13), so 7^4 ≡ (−3)^2 = 9 (mod 13).'
+    },
+    {
+      id: 'tcs-m1-17',
+      company: 'TCS NQT',
+      topic: 'Quantitative Aptitude',
+      q: 'Two trains of lengths 180 m and 220 m run on parallel tracks. Moving in opposite directions they cross in 10 seconds, and moving in the same direction the faster overtakes the slower in 40 seconds. What is the speed of the faster train in km/h?',
+      choices: ['72 km/h', '90 km/h', '84 km/h', '108 km/h'],
+      ans: 1,
+      explain: 'Total length = 180 + 220 = 400 m. Opposite relative speed = 400 / 10 = 40 m/s; same-direction relative speed = 400 / 40 = 10 m/s. Faster train speed = (40 + 10) / 2 = 25 m/s = 25 × (18/5) = 90 km/h.'
+    },
+    {
+      id: 'tcs-m1-18',
+      company: 'TCS NQT',
+      topic: 'Quantitative Aptitude',
+      q: 'A sum of ₹16,400 is borrowed at 5% per annum compound interest and repaid in two equal annual installments. What is the amount of each installment?',
+      choices: ['₹8,610', '₹9,030', '₹8,820', '₹8,410'],
+      ans: 2,
+      explain: 'Let each installment be X. Present value: X / (21/20) + X / (21/20)^2 = 16,400 ⇒ X × (20/21 + 400/441) = 16,400 ⇒ (820/441)X = 16,400 ⇒ X = 20 × 441 = ₹8,820.'
+    },
+    {
+      id: 'tcs-m1-19',
+      company: 'TCS NQT',
+      topic: 'Logical Reasoning',
+      q: 'Six engineers P, Q, R, S, T, U sit around a circular table facing the center. P sits opposite T. Q is immediately to the right of T. S sits between P and Q. R is not adjacent to T. Who sits opposite Q?',
+      choices: ['P', 'S', 'U', 'R'],
+      ans: 3,
+      explain: 'Place T and P opposite each other. Q sits next to T (on T’s right), and S sits between P and Q, leaving two adjacent seats on the other side of T for R and U. Since R is not adjacent to T, R takes the seat next to P, which is directly opposite Q.'
+    },
+    {
+      id: 'tcs-m1-20',
+      company: 'TCS NQT',
+      topic: 'Data Interpretation',
+      q: 'In a 40-student batch, the average score of the top 15 students is 84 and the average score of the bottom 15 students is 52. If the overall batch average is 69, what is the average score of the middle 10 students?',
+      choices: ['72', '70', '74', '68'],
+      ans: 0,
+      explain: 'Total batch score = 40 × 69 = 2,760. Top 15 sum = 15 × 84 = 1,260; bottom 15 sum = 15 × 52 = 780. Middle 10 sum = 2,760 − (1,260 + 780) = 720, so their average is 720 / 10 = 72.'
     }
   ],
   'infosys-sp-mock-1': [
@@ -366,6 +411,51 @@ export const PLACEMENT_QUESTIONS = {
       choices: ['24', '12', '16', '20'],
       ans: 1,
       explain: 'For divisibility by 5, the units digit must be 5 (1 choice). The hundreds and tens digits are chosen from the remaining 4 digits in 4 × 3 = 12 ways.'
+    },
+    {
+      id: 'inf-m1-16',
+      company: 'Infosys SP',
+      topic: 'Cryptarithmetic & Puzzles',
+      q: 'In the cryptarithmetic equation AB × C = DEE where A, B, C, D, E are distinct non-zero digits, if C = 7 and E = 6, what is A + B + D?',
+      choices: ['11', '13', '15', '12'],
+      ans: 1,
+      explain: 'DEE = D66 must be divisible by 7 with a 2-digit quotient AB. Testing D = 1..9 gives 266 / 7 = 38 (A = 3, B = 8, D = 2, all distinct non-zero). Thus A + B + D = 3 + 8 + 2 = 13.'
+    },
+    {
+      id: 'inf-m1-17',
+      company: 'Infosys SP',
+      topic: 'Probability',
+      q: 'Box A has 3 red and 2 blue balls. Box B has 2 red and 4 blue balls. One box is chosen at random and a ball drawn from it is red. What is the probability that it came from Box A?',
+      choices: ['3/5', '5/14', '9/14', '7/12'],
+      ans: 2,
+      explain: 'P(R|A) = 3/5 and P(R|B) = 2/6 = 1/3, with P(A) = P(B) = 1/2. By Bayes’ theorem, P(A|R) = (3/5) / (3/5 + 1/3) = (9/15) / (14/15) = 9/14.'
+    },
+    {
+      id: 'inf-m1-18',
+      company: 'Infosys SP',
+      topic: 'Cryptarithmetic & Puzzles',
+      q: 'Three developers X, Y, Z are each either a truth-teller (always true) or a liar (always false). X says: "Y and Z are both liars." Y says: "X is a liar." Z says: "Y is a liar." Who is/are truth-teller(s)?',
+      choices: ['Only X', 'Only Z', 'X and Y', 'Only Y'],
+      ans: 3,
+      explain: 'If X were a truth-teller, Y and Z would both be liars, making Z’s statement ("Y is a liar") true—a contradiction. Thus X is a liar, which makes Y’s statement true (Y is a truth-teller), and Z’s statement false (Z is a liar). Only Y is a truth-teller.'
+    },
+    {
+      id: 'inf-m1-19',
+      company: 'Infosys SP',
+      topic: 'Probability',
+      q: 'Four letters are placed at random into 4 addressed envelopes, one letter per envelope. What is the probability that no letter goes into its correct envelope?',
+      choices: ['3/8', '1/4', '1/3', '5/12'],
+      ans: 0,
+      explain: 'The number of derangements of 4 items is D(4) = 4! × (1 − 1 + 1/2! − 1/3! + 1/4!) = 9. Out of 4! = 24 total permutations, the probability is 9 / 24 = 3/8.'
+    },
+    {
+      id: 'inf-m1-20',
+      company: 'Infosys SP',
+      topic: 'Syllogisms',
+      q: 'Statements: Only a few queries are indexed. All indexed items are cached. No cached item is volatile. Conclusions: (I) Some queries are not volatile. (II) All queries being cached is a possibility.',
+      choices: ['Only I follows', 'Both I and II follow', 'Only II follows', 'Neither I nor II follows'],
+      ans: 1,
+      explain: '"Only a few queries are indexed" implies some queries are indexed and some are not. The indexed queries are cached and thus not volatile, so (I) follows. Non-indexed queries can still be cached without violating any statement, so (II) is also a valid possibility.'
     }
   ],
   'wipro-nlth-mock-1': [
@@ -640,6 +730,188 @@ export const PLACEMENT_QUESTIONS = {
       choices: ['Region R1 is encrypted.', 'No other zone is encrypted.', 'All encrypted regions are in Zone A.', 'Region R1 has zero downtime.'],
       ans: 0,
       explain: 'Universal instantiation: since every region in Zone A is encrypted and R1 is in Zone A, R1 must be encrypted.'
+    }
+  ],
+  'product-hard-mock-1': [
+    {
+      id: 'prod-h1-01',
+      company: 'Product & Tier-1',
+      topic: 'Combinatorics & Probability',
+      q: 'How many 4-digit numbers have strictly increasing digits from left to right (e.g., 1359)?',
+      choices: ['126', '210', '252', '84'],
+      ans: 0,
+      explain: 'Zero cannot appear in a strictly increasing 4-digit number. Any choice of 4 distinct digits from {1..9} determines a unique strictly increasing order, giving C(9, 4) = (9 × 8 × 7 × 6) / 24 = 126.'
+    },
+    {
+      id: 'prod-h1-02',
+      company: 'Product & Tier-1',
+      topic: 'Number Theory & Modular Math',
+      q: 'What are the last two digits of 3^2024?',
+      choices: ['21', '81', '41', '61'],
+      ans: 1,
+      explain: 'By Euler’s theorem, φ(100) = 40 so 3^40 ≡ 1 (mod 100). Since 2024 = 40 × 50 + 24, 3^2024 ≡ 3^24 = (3^4)^6 = 81^6 (mod 100). Expanding (80 + 1)^6 ≡ 6 × 80 + 1 = 481 ≡ 81 (mod 100).'
+    },
+    {
+      id: 'prod-h1-03',
+      company: 'Product & Tier-1',
+      topic: 'Game Theory & Deduction',
+      q: 'Alice and Bob play a game with a pile of 53 stones. On each turn, a player may remove 1, 2, 3, or 4 stones, and the player who takes the last stone wins. Alice goes first. How many stones should Alice take on her first move to guarantee a win?',
+      choices: ['1', '2', '3', '4'],
+      ans: 2,
+      explain: 'Any multiple of 5 (= 1 + 4) is a losing position because whatever the opponent takes (k), you can take (5 − k) to land on the next lower multiple of 5. Since 53 ≡ 3 (mod 5), Alice must take 3 stones to leave 50.'
+    },
+    {
+      id: 'prod-h1-04',
+      company: 'Product & Tier-1',
+      topic: 'Algorithmic & Graph Logic',
+      q: 'A simple undirected graph has 10 vertices and 3 connected components. What is the maximum possible number of edges in this graph?',
+      choices: ['21', '36', '24', '28'],
+      ans: 3,
+      explain: 'To maximize edges across 3 components, isolate 2 components with 1 vertex each (0 edges) and place the remaining 8 vertices in a complete graph K_8, which has C(8, 2) = (8 × 7) / 2 = 28 edges.'
+    },
+    {
+      id: 'prod-h1-05',
+      company: 'Product & Tier-1',
+      topic: 'Combinatorics & Probability',
+      q: 'In how many ways can 10 identical coins be distributed among 4 distinct boxes such that every box receives at least 1 coin?',
+      choices: ['84', '120', '286', '56'],
+      ans: 0,
+      explain: 'Place 1 coin in each of the 4 boxes first, leaving 6 identical coins to distribute freely among 4 boxes. By stars and bars, the count is C(6 + 4 − 1, 4 − 1) = C(9, 3) = 84.'
+    },
+    {
+      id: 'prod-h1-06',
+      company: 'Product & Tier-1',
+      topic: 'Number Theory & Modular Math',
+      q: 'Find the smallest positive integer N that leaves remainders 2, 3, and 4 when divided by 3, 4, and 5 respectively.',
+      choices: ['119', '59', '29', '61'],
+      ans: 1,
+      explain: 'In each case, divisor − remainder = 1. Thus N + 1 is divisible by LCM(3, 4, 5) = 60, so the smallest positive solution is N = 60 − 1 = 59.'
+    },
+    {
+      id: 'prod-h1-07',
+      company: 'Product & Tier-1',
+      topic: 'Algorithmic & Graph Logic',
+      q: 'What is the minimum number of comparisons needed in the worst case to find both the maximum and minimum of 100 distinct elements?',
+      choices: ['198', '150', '148', '197'],
+      ans: 2,
+      explain: 'Compare the first pair (1 comparison) to initialize min and max. For each of the remaining 49 pairs, compare them with each other (1), then the larger with max (1) and the smaller with min (1): 1 + 49 × 3 = 148 comparisons.'
+    },
+    {
+      id: 'prod-h1-08',
+      company: 'Product & Tier-1',
+      topic: 'Game Theory & Deduction',
+      q: 'You have 12 coins: 11 of identical weight and 1 counterfeit (either heavier or lighter). Using a two-pan balance scale with no weights, what is the minimum number of weighings needed to guarantee identifying both the counterfeit coin and whether it is heavier or lighter?',
+      choices: ['5', '4', '2', '3'],
+      ans: 3,
+      explain: 'There are 24 possible outcomes (12 coins × 2 directions). Two weighings yield at most 3^2 = 9 outcomes, whereas 3 weighings yield 3^3 = 27 ≥ 24 outcomes, and a balanced 4-vs-4 first weighing solves it in 3 weighings.'
+    },
+    {
+      id: 'prod-h1-09',
+      company: 'Product & Tier-1',
+      topic: 'Combinatorics & Probability',
+      q: 'A fair coin is tossed repeatedly until two consecutive heads (HH) appear. What is the expected number of tosses?',
+      choices: ['6', '4', '5', '8'],
+      ans: 0,
+      explain: 'Let E0 be the expected tosses from start and E1 after one H. Then E0 = 1 + (1/2)E0 + (1/2)E1 ⇒ E0 = 2 + E1, and E1 = 1 + (1/2)(0) + (1/2)E0. Substituting gives E0 = 3 + (1/2)E0 ⇒ E0 = 6.'
+    },
+    {
+      id: 'prod-h1-10',
+      company: 'Product & Tier-1',
+      topic: 'Number Theory & Modular Math',
+      q: 'How many trailing zeroes does 125! (125 factorial) have?',
+      choices: ['30', '31', '28', '32'],
+      ans: 1,
+      explain: 'Trailing zeroes equal the exponent of 5 in 125!: floor(125/5) + floor(125/25) + floor(125/125) = 25 + 5 + 1 = 31.'
+    },
+    {
+      id: 'prod-h1-11',
+      company: 'Product & Tier-1',
+      topic: 'Algorithmic & Graph Logic',
+      q: 'A full binary tree has 15 internal nodes (every internal node has exactly 2 children). How many leaf nodes does the tree have?',
+      choices: ['15', '30', '16', '14'],
+      ans: 2,
+      explain: 'In any non-empty full binary tree, the number of leaves L exceeds the number of internal nodes I by 1: L = I + 1 = 15 + 1 = 16.'
+    },
+    {
+      id: 'prod-h1-12',
+      company: 'Product & Tier-1',
+      topic: 'Game Theory & Deduction',
+      q: 'Five rational, greedy pirates A, B, C, D, E (A most senior) split 100 gold coins. The senior surviving pirate proposes a split; if at least 50% of survivors (including the proposer) approve, it passes; otherwise the proposer is thrown overboard. How many coins does A keep?',
+      choices: ['96', '99', '97', '98'],
+      ans: 3,
+      explain: 'Working backward: (D,E) → (100,0); (C,D,E) → (99,0,1); (B,C,D,E) → (99,0,1,0); (A,B,C,D,E) → A needs 2 other votes and bribes C and E with 1 coin each: (98, 0, 1, 0, 1). A keeps 98.'
+    },
+    {
+      id: 'prod-h1-13',
+      company: 'Product & Tier-1',
+      topic: 'Combinatorics & Probability',
+      q: 'From a standard 52-card deck, 2 cards are drawn without replacement. Given that at least one of them is an Ace, what is the probability that both are Aces?',
+      choices: ['1/33', '1/17', '1/221', '2/33'],
+      ans: 0,
+      explain: 'Total 2-card hands with at least one Ace = C(52, 2) − C(48, 2) = 1,326 − 1,128 = 198. Hands with 2 Aces = C(4, 2) = 6. Probability = 6 / 198 = 1/33.'
+    },
+    {
+      id: 'prod-h1-14',
+      company: 'Product & Tier-1',
+      topic: 'Number Theory & Modular Math',
+      q: 'How many positive divisors does 720 have?',
+      choices: ['24', '30', '36', '28'],
+      ans: 1,
+      explain: 'Prime factorization: 720 = 2^4 × 3^2 × 5^1. The number of positive divisors is (4 + 1)(2 + 1)(1 + 1) = 5 × 3 × 2 = 30.'
+    },
+    {
+      id: 'prod-h1-15',
+      company: 'Product & Tier-1',
+      topic: 'Algorithmic & Graph Logic',
+      q: 'A directed acyclic graph has 6 vertices labeled 1 to 6, with a directed edge from i to j for every pair i < j. How many distinct directed paths lead from vertex 1 to vertex 6?',
+      choices: ['15', '32', '16', '24'],
+      ans: 2,
+      explain: 'Every subset of the 4 intermediate vertices {2, 3, 4, 5}, sorted in ascending order, defines a unique valid path from 1 to 6. Thus there are 2^4 = 16 paths.'
+    },
+    {
+      id: 'prod-h1-16',
+      company: 'Product & Tier-1',
+      topic: 'Game Theory & Deduction',
+      q: 'In a 100-meter race, A beats B by 20 meters and B beats C by 20 meters (all running at constant speeds). By how many meters does A beat C?',
+      choices: ['40 m', '32 m', '38 m', '36 m'],
+      ans: 3,
+      explain: 'Speed ratios: B/A = 80/100 = 0.8 and C/B = 80/100 = 0.8, so C/A = 0.8 × 0.8 = 0.64. When A finishes 100 m, C has run 64 m, so A beats C by 100 − 64 = 36 m.'
+    },
+    {
+      id: 'prod-h1-17',
+      company: 'Product & Tier-1',
+      topic: 'Combinatorics & Probability',
+      q: 'How many distinct arrangements of the letters of the word "BANANA" have no two N’s adjacent?',
+      choices: ['40', '60', '30', '20'],
+      ans: 0,
+      explain: 'Total arrangements of BANANA = 6! / (3! × 2!) = 60. Arrangements with NN together (treating NN as one block among B, A, A, A, [NN]) = 5! / 3! = 20. Non-adjacent = 60 − 20 = 40.'
+    },
+    {
+      id: 'prod-h1-18',
+      company: 'Product & Tier-1',
+      topic: 'Number Theory & Modular Math',
+      q: 'If x + 1/x = 3, what is the value of x^4 + 1/x^4?',
+      choices: ['49', '47', '45', '51'],
+      ans: 1,
+      explain: 'Squaring x + 1/x = 3 gives x^2 + 2 + 1/x^2 = 9, so x^2 + 1/x^2 = 7. Squaring again gives x^4 + 2 + 1/x^4 = 49, so x^4 + 1/x^4 = 47.'
+    },
+    {
+      id: 'prod-h1-19',
+      company: 'Product & Tier-1',
+      topic: 'Algorithmic & Graph Logic',
+      q: 'A recursive function satisfies T(1) = 1 and T(n) = 2 × T(n/2) + n for powers of 2. What is T(16)?',
+      choices: ['64', '96', '80', '72'],
+      ans: 2,
+      explain: 'Computing bottom-up: T(1) = 1, T(2) = 2(1) + 2 = 4, T(4) = 2(4) + 4 = 12, T(8) = 2(12) + 8 = 32, T(16) = 2(32) + 16 = 80.'
+    },
+    {
+      id: 'prod-h1-20',
+      company: 'Product & Tier-1',
+      topic: 'Game Theory & Deduction',
+      q: 'Two missiles start 120 km apart and travel directly toward each other at 40 km/h and 80 km/h. A drone flies back and forth between them at 150 km/h until they collide. What total distance does the drone cover?',
+      choices: ['120 km', '180 km', '100 km', '150 km'],
+      ans: 3,
+      explain: 'Closing speed = 40 + 80 = 120 km/h, so the missiles collide in 120 / 120 = 1 hour. Flying continuously at 150 km/h for 1 hour, the drone covers 150 km.'
     }
   ]
 };

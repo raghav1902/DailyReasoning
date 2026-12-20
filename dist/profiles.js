@@ -17,13 +17,27 @@ function chapterProgress(apt) {
 }
 
 export const PROFILE_KEYS = [
-  'experience', 'profile', 'player', 'dailySolved', 'stars', 'clean', 'hintBalance', 'adsRemoved', 'placementPro', 'placementAdUnlocks', 'adCounter',
+  'experience', 'profile', 'player', 'dailySolved', 'stars', 'clean', 'hintBalance', 'adsRemoved', 'placementPro', 'placementAdUnlocks', 'placementProgress', 'adCounter',
   'practice', 'days', 'playedDays', 'streakShields', 'shieldedDays', 'workout', 'dna', 'mistakes', 'badges', 'aptitude',
   'questionBookmarks', 'reviewQueue', 'topicStats', 'offlineMeta', 'analyticsMeta',
   'last', 'theme', 'unlockedThemes', 'stats', 'settings', 'seen', 'session'
 ];
 
 const isPlainObj = v => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+function sanitizePlacementProgress(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw).slice(0, 50)) {
+    if (!/^[a-z0-9-]{2,48}$/.test(k) || !isPlainObj(v)) continue;
+    const total = clampInt(v.total, 1, 200, 1);
+    const bestScore = clampInt(v.bestScore, 0, total, 0);
+    const bestPct = clampInt(v.bestPct, 0, 100, Math.round((bestScore / total) * 100));
+    const attempts = clampInt(v.attempts, 0, 100000, 0);
+    const lastDay = isDateLabel(v.lastDay) ? v.lastDay : '';
+    if (attempts > 0 || bestScore > 0) out[k] = { bestScore, total, bestPct, attempts, lastDay };
+  }
+  return out;
+}
 const clampInt = (v, min, max, fallback = min) => {
   const n = Number(v);
   return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.floor(n))) : fallback;
@@ -249,6 +263,7 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     adsRemoved: false,
     placementPro: false,
     placementAdUnlocks: {},
+    placementProgress: {},
     adCounter: 0,
     practice: 0,
     days: {},
@@ -356,6 +371,7 @@ export function sanitizeBackupPayload(raw) {
     }
     clean.placementAdUnlocks = out;
   }
+  if (clean.placementProgress != null) clean.placementProgress = sanitizePlacementProgress(clean.placementProgress);
   if (clean.adCounter != null) clean.adCounter = clampInt(clean.adCounter, 0, 20, 0);
   if (clean.streakShields != null) clean.streakShields = clampInt(clean.streakShields, 0, 3, 0);
   if (clean.days != null) clean.days = sanitizeDaysMap(clean.days);
@@ -461,6 +477,7 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
       }
       return out;
     })(),
+    placementProgress: sanitizePlacementProgress(raw.placementProgress),
     adCounter: clampInt(raw.adCounter, 0, 20, 0),
     shieldedDays: sanitizeBoolMap(raw.shieldedDays, isDateLabel),
     streakShields: clampInt(raw.streakShields, 0, 3, 0),
@@ -572,6 +589,7 @@ export function applySnapshot(state, snap, dateStr, defaultReduced = false) {
     }
     return out;
   })();
+  state.placementProgress = sanitizePlacementProgress(state.placementProgress);
   state.last = clampInt(state.last, 1, 1200, 1);
   state.playedDays = sanitizeBoolMap(state.playedDays, isDateLabel);
   state.shieldedDays = sanitizeBoolMap(state.shieldedDays, isDateLabel);

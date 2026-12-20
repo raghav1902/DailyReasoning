@@ -29,6 +29,19 @@ async function configureAdMobPrivacy(AdMob, childDirected) {
   } catch {}
 }
 
+export function isRewardedAdAvailable(adUnitId = '') {
+  if (!adUnitId || typeof window === 'undefined') return false;
+  const AdMob = window.Capacitor?.Plugins?.AdMob;
+  return Boolean(AdMob && typeof AdMob.prepareRewardVideoAd === 'function');
+}
+
+export function isBillingAvailable() {
+  if (typeof window === 'undefined') return false;
+  const plugins = window.Capacitor?.Plugins;
+  const Billing = plugins?.Billing || plugins?.PlayBilling || plugins?.NativePurchases;
+  return Boolean(Billing && typeof Billing.purchaseProduct === 'function');
+}
+
 export async function showRewardedAd({ adUnitId = '', childDirected = false, adType = 'rewarded_hint', placement = 'unknown', rewardAmount = HINT_AD_REWARD } = {}) {
   const cap = typeof window !== 'undefined' ? window.Capacitor : null;
   const AdMob = cap?.Plugins?.AdMob;

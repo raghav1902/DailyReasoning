@@ -1,19 +1,28 @@
-const CACHE = 'mindfinity-campaign-v1.1.03';
-const assets = [
-  './prep-questions.js', './prep-curriculum.js', './track-questions.js', './placement-packs.js', './placement-questions.js',
-  './', './index.html', './privacy.html', './manifest.webmanifest', './app.js', './analytics.js', './learning-engine.js', './aptitude.js', './learning-paths.js', './path-lessons.js', './class-reasoning.js', './extra-lessons.js', './world-data.js', './aptitude-quant.js', './aptitude-other.js', './controller.js', './ui.js', './dna.js', './config.js', './ads.js', './profiles.js', './settings-ui.js', './notifications.js', './early.js', './late.js',
-  './engine.js', './rules.js', './expert.js', './streak.js', './style.css', './fonts/outfit-latin.woff2', './fonts/plus-jakarta-sans-latin.woff2', './icon.svg', './icon-192.png', './icon-512.png', './campaign.json',
-  './art/hero.svg', './art/practice.svg', './art/daily.svg', './art/endless.svg', './art/workout.svg'
+const CACHE = 'mindfinity-campaign-v1.1.04';
+const CORE_ASSETS = [
+  './', './index.html', './privacy.html', './manifest.webmanifest', './style.css',
+  './app.js', './controller.js', './engine.js', './rules.js', './expert.js', './streak.js',
+  './ui.js', './config.js', './ads.js', './analytics.js', './profiles.js', './settings-ui.js',
+  './notifications.js', './dna.js', './learning-engine.js', './learning-paths.js', './world-data.js',
+  './placement-packs.js', './aptitude.js', './early.js', './late.js',
+  './fonts/outfit-latin.woff2', './fonts/plus-jakarta-sans-latin.woff2', './icon.svg', './icon-192.png', './icon-512.png'
+];
+const DEFERRED_ASSETS = [
+  './prep-questions.js', './prep-curriculum.js', './track-questions.js', './placement-questions.js',
+  './path-lessons.js', './class-reasoning.js', './extra-lessons.js', './aptitude-quant.js', './aptitude-other.js',
+  './campaign.json', './art/hero.svg', './art/practice.svg', './art/daily.svg', './art/endless.svg', './art/workout.svg'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const old = (await caches.keys()).filter(key => key.startsWith('mindfinity-') && key !== CACHE);
     await Promise.all(old.map(key => caches.delete(key)));
+    const cache = await caches.open(CACHE);
+    await cache.addAll(DEFERRED_ASSETS);
     await self.clients.claim();
   })());
 });
@@ -35,7 +44,7 @@ async function serve(request) {
     }
     throw error;
   }
-  if (local && cached && response.ok) {
+  if (response.ok && (local ? cached : !cached)) {
     try { await cache.put(request, response.clone()); } catch { /* A full cache can still serve the live file. */ }
   }
   return response;

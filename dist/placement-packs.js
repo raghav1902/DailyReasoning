@@ -24,11 +24,11 @@ export const PLACEMENT_PACKS = [
     company: 'TCS NQT',
     title: 'TCS NQT Full Mock 1',
     badge: 'Ad / Pro',
-    difficulty: 'Moderate',
+    difficulty: 'Moderate–Hard',
     freeSample: false,
     timed: true,
-    parSec: 1080,
-    questionCount: 15,
+    parSec: 1440,
+    questionCount: 20,
     syllabus: ['Quantitative Aptitude', 'Logical Reasoning', 'Verbal Ability', 'Data Interpretation'],
     description: 'Full 15-question timed placement mock with detailed step-by-step solutions.',
     pillars: ['quant', 'logic', 'verbal'],
@@ -42,8 +42,8 @@ export const PLACEMENT_PACKS = [
     difficulty: 'Advanced',
     freeSample: false,
     timed: true,
-    parSec: 1080,
-    questionCount: 15,
+    parSec: 1440,
+    questionCount: 20,
     syllabus: ['Cryptarithmetic & Puzzles', 'Syllogisms', 'Reading Comprehension', 'Probability'],
     description: 'Timed reasoning and quantitative mock tailored for Infosys Specialist Programmer & DSE.',
     pillars: ['logic', 'quant', 'verbal'],
@@ -78,6 +78,21 @@ export const PLACEMENT_PACKS = [
     description: 'Timed cognitive and computing fundamentals mock for Accenture campus drives.',
     pillars: ['logic', 'quant', 'verbal'],
     seed: 505
+  },
+  {
+    id: 'product-hard-mock-1',
+    company: 'Product & Tier-1',
+    title: 'Product & Tier-1 Hard Mock',
+    badge: 'Ad / Pro',
+    difficulty: 'Hard',
+    freeSample: false,
+    timed: true,
+    parSec: 1500,
+    questionCount: 20,
+    syllabus: ['Combinatorics & Probability', 'Number Theory & Modular Math', 'Game Theory & Deduction', 'Algorithmic & Graph Logic'],
+    description: '20 high-difficulty interview and OA problems covering combinatorics, modular arithmetic, game theory, and graph logic.',
+    pillars: ['quant', 'logic', 'verbal'],
+    seed: 606
   }
 ];
 
@@ -124,10 +139,16 @@ function collectPoolForPack(pack) {
   }));
 }
 
-export function buildPlacementDrill(packId) {
+export function buildPlacementDrill(packId, { shuffle = false, seedOffset = 0 } = {}) {
   const pack = placementPackById(packId);
   if (!pack) return null;
   const pool = collectPoolForPack(pack);
+  if (shuffle && pool.length > 1) {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = hash(`${pack.id}:${seedOffset}:${i}:${pack.seed}`) % (i + 1);
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  }
   const chosen = [];
   const seenQ = new Set();
   for (const q of pool) {
