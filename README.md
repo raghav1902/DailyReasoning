@@ -1,6 +1,6 @@
-# DailyReasoning (Mindfinity)
+# DailyReasoning by MRAPPS
 
-**DailyReasoning** (package `com.hyperbytestudios.mindfinity` in `mindfinity/`) is an offline-first, all-ages brain training, puzzle, and aptitude study app featuring a **1,200-level campaign** across **12 worlds**, **84 puzzle mechanics**, an age- and goal-personalized **Lessons & Aptitude Study Hub** (`64` chapters across school classes 1–12, placement, and exam prep tracks), a personalized 6-axis **Mind DNA** skill profile, **Adaptive Weak-Topic Drills**, **Question Bookmarks & Mistake Review Queue**, **Post-Session Diagnostic Summaries**, an **8-section Android Settings** hub, and a Capacitor Android wrapper.
+**DailyReasoning** (by **MRAPPS**, package `com.mrapps.mindfinity` in `mindfinity/`) is an offline-first, all-ages brain training, puzzle, and aptitude study app featuring a **1,200-level campaign** across **12 worlds**, **84 puzzle mechanics**, an age- and goal-personalized **Lessons & Aptitude Study Hub** (`64` chapters across school classes 1–12, placement, and exam prep tracks), a personalized 6-axis **Mind DNA** skill profile, **Adaptive Weak-Topic Drills**, **Question Bookmarks & Mistake Review Queue**, **Post-Session Diagnostic Summaries**, an **8-section Android Settings** hub, and a Capacitor Android wrapper.
 
 Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Seniors (50+)**, DailyReasoning runs **100% offline** with **zero remote analytics/tracking SDKs**, **zero accounts**, and **zero required backend dependencies** (optional AdMob IDs in `dist/config.js` remain empty `''` out of the box so local and pre-launch builds run ad-free).
 
@@ -98,7 +98,7 @@ Implemented in `dist/settings-ui.js` and wired into `dist/app.js` and `dist/styl
 
 1. **Player Profile (`sub: 'profile'`)**
    - Edit Display Name, Avatar icon (`6` choices), Date of Birth (editable via **Change date of birth**), Age Group (`Kids (<13)`, `Teen (13–17)`, `Adult (18–49)`, `Senior (50+)`), Skill Level (`Beginner`, `Intermediate`, `Pro`, `Skip`), and Daily Goal (`1 / 3 / 5` puzzles per day). Changing Age Group updates your profile tag cleanly without overwriting your existing comfort/accessibility toggles.
-   - Displays earned Brain Rank (from *Curious Beginner* up to *Mindfinity Grandmaster*), campaign level progress, star count, and joining date (`joinedAt`).
+   - Displays earned Brain Rank (from *Starter* up to *Master*), campaign level progress, star count, and joining date (`joinedAt`).
    - **On-Device Progress (`dist/profiles.js`):** Saves campaign progress, hint credits, streaks, Mind DNA, and settings locally on the device (`mindfinity.v1`) with schema migration support.
 2. **Preferences (`sub: 'preferences'`)**
    - **Theme Mode:** Light, Dark (`theme-midnight`), or System (follows device OS dark/light preference live).
@@ -127,7 +127,7 @@ Implemented in `dist/settings-ui.js` and wired into `dist/app.js` and `dist/styl
    - **Feedback & Developer Support (`Contact developer`, `Report a bug`, `Report a puzzle`, `Suggest a feature`):** Opens an interactive composer that generates an optional diagnostic report (app version, active board theme, viewport dimensions, and level count—excluding personal names) which is previewed and attached **only** after explicit user opt-in checkbox approval.
 8. **About (`sub: 'about'`)**
    - Live Android package metadata via Capacitor `App.getInfo()` (`dist/config.js` `readRuntimeAppInfo()`) with graceful Web/PWA fallback (`v1.0.0`, Build `1`).
-   - Developer attribution, copyright year, offline **Privacy Policy** viewer link (`./privacy.html`), and optional `supportEmail`, `websiteUrl`, **Rate DailyReasoning**, and **Share app** actions shown automatically once populated in `dist/config.js`.
+   - Developer attribution (`MRAPPS`), copyright year, offline **Privacy Policy** viewer link (`./privacy.html`), and optional `supportEmail`, `websiteUrl`, **Rate DailyReasoning**, and **Share app** actions shown automatically once populated in `dist/config.js`.
 
 ---
 
@@ -153,11 +153,11 @@ Implemented in `dist/settings-ui.js` and wired into `dist/app.js` and `dist/styl
 
 ## Permissions, Privacy & Release Config Audit
 
-Mindfinity's manifest (`android/app/src/main/AndroidManifest.xml`), Capacitor plugins (`package.json`), and legal disclosures (`dist/privacy.html`, `dist/config.js`) match 1:1:
+DailyReasoning's manifest (`android/app/src/main/AndroidManifest.xml`), Capacitor plugins (`package.json`), and legal disclosures (`dist/privacy.html`, `dist/config.js`) match 1:1:
 
 | Permission | Source | Purpose & Privacy Behavior |
 | :--- | :--- | :--- |
-| `INTERNET` | Capacitor WebView default | Present for Capacitor bridge asset loading; Mindfinity initiates **zero** analytics, ads, or remote API calls. |
+| `INTERNET` | Capacitor WebView default | Present for Capacitor bridge asset loading; DailyReasoning initiates **zero** analytics, ads, or remote API calls. |
 | `VIBRATE` | Android Manifest + `@capacitor/haptics` | Powers optional tactile haptics on puzzle moves and completions when enabled in Settings. |
 | `POST_NOTIFICATIONS` | `@capacitor/local-notifications` | Optional Android 13+ runtime permission requested **only** if the player toggles Daily/Workout reminders on. |
 | `RECEIVE_BOOT_COMPLETED` / `WAKE_LOCK` | `@capacitor/local-notifications` | Re-registers local reminders after reboot without exact alarms (`SCHEDULE_EXACT_ALARM` explicitly removed via `tools:node="remove"`). |
@@ -204,7 +204,7 @@ HOST=0.0.0.0 PORT=4173 node serve.mjs
 When started with `0.0.0.0`, `serve.mjs` inspects your active IPv4 network adapters and prints both URLs:
 
 ```text
-Mindfinity at http://127.0.0.1:4173
+DailyReasoning at http://127.0.0.1:4173
 Network URL: http://<your-lan-ip>:4173
 ```
 
@@ -214,7 +214,7 @@ Network URL: http://<your-lan-ip>:4173
 3. **Android Emulator:** Use `http://10.0.2.2:4173` inside the emulator's browser to reach the host machine.
 4. **Windows Firewall Note:** If the LAN URL times out from your phone, allow Node.js on **Private networks** in Windows Defender Firewall, or open inbound TCP port `4173`:
    ```powershell
-   New-NetFirewallRule -DisplayName "Mindfinity LAN Dev" -Direction Inbound -Protocol TCP -LocalPort 4173 -Action Allow -Profile Private
+   New-NetFirewallRule -DisplayName "DailyReasoning LAN Dev" -Direction Inbound -Protocol TCP -LocalPort 4173 -Action Allow -Profile Private
    ```
 5. **PWA & Service Worker Note:** Browsers treat `127.0.0.1` / `localhost` as a secure context for full Service Worker offline caching; over plain HTTP LAN IPs (`http://192.168.x.x:4173`), all gameplay, sounds, themes, and `localStorage` profiles still work identically without HTTPS.
 
@@ -259,7 +259,7 @@ npm run generate
 
 ## Android & Google Play Build Guide
 
-Mindfinity ships with Capacitor `^9.0.0` (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/local-notifications`, `@capacitor/status-bar`).
+DailyReasoning ships with Capacitor `^9.0.0` (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/local-notifications`, `@capacitor/status-bar`).
 
 1. **Sync web assets & plugins to Android:**
    ```sh
@@ -329,7 +329,7 @@ mindfinity/
 ├── browser-test.mjs           # Headless Chrome responsive & E2E browser verification
 ├── responsive-test.cjs        # Multi-viewport responsive layout audit
 ├── cross-browser-test.cjs     # Cross-viewport interaction checks
-├── capacitor.config.json      # Capacitor appId (com.hyperbytestudios.mindfinity) & webDir
+├── capacitor.config.json      # Capacitor appId (com.mrapps.mindfinity) & webDir
 ├── package.json               # Scripts & Capacitor 9 dependencies
 ├── PLAY_STORE_CHECKLIST.md    # Release signing, Data Safety & pre-launch tracker
 └── README.md                  # Full project, network run & architecture documentation

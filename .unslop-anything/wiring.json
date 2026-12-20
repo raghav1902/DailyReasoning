@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "targets": [
+    "dist/app.js",
+    "dist/sw.js"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "dist/app.js",
+      "file": "dist/app.js",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "mailto:",
+      "line": 2137,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "field",
+      "value": "./sw.js",
+      "line": 2636,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "timer",
+      "line": 320,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "drillTimer",
+      "line": 329,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "onboardCelebrate",
+      "line": 517,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "playerName",
+      "line": 528,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "playerNameHint",
+      "line": 528,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "experience",
+      "line": 533,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "onboardStreakNotif",
+      "line": 547,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "onboardWizard",
+      "line": 553,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "tourInvite",
+      "line": 563,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "appTour",
+      "line": 616,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "tourHeading",
+      "line": 616,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "tourRing",
+      "line": 616,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "mapMechanic",
+      "line": 719,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "sheetPicker",
+      "line": 902,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "sheet-",
+      "line": 904,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "chapterFormulas",
+      "line": 964,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "chapterExamples",
+      "line": 968,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "prepSet",
+      "line": 984,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "chapterPractice",
+      "line": 985,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "chapterNotes",
+      "line": 987,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "chapterNote",
+      "line": 987,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "noteHint",
+      "line": 987,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "chapterQuiz",
+      "line": 988,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "category",
+      "line": 1425,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "mechanic",
+      "line": 1425,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "dialogTitle",
+      "line": 1428,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "demoFeedback",
+      "line": 1430,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "parentGateAns",
+      "line": 1572,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "examPrompt",
+      "line": 1649,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "fbMsg",
+      "line": 2128,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "fbLevel",
+      "line": 2128,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "fbDiag",
+      "line": 2128,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "adStatusText",
+      "line": 2234,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "id",
+      "value": "adStatusText",
+      "line": 2323,
+      "file": "dist/app.js"
+    },
+    {
+      "kind": "file",
+      "value": "dist/sw.js",
+      "file": "dist/sw.js",
+      "line": 1
+    }
+  ]
+}

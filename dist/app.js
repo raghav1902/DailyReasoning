@@ -1,12 +1,11 @@
-import {learnerAge,learningPath,learningFields,studyChoices} from './learning-paths.js';
-import {questionSourceLabel} from './prep-curriculum.js';
+import {MIN_LEARNER_AGE,MAX_LEARNER_AGE,learnerAge,learningPath,learningFields,studyChoices,sanitizeStudySelection,isValidGoalForAge,allowedClassRange} from './learning-paths.js';
 import {dnaSkills,ensureDna,analyzeDna,renderDnaRadar,strengthReason,topMistakes,recordAptitudeDrill,skillForWorld} from './dna.js';
 import {appConfig,missingReleaseFields,readRuntimeAppInfo} from './config.js';
-import {showRewardedAd,shouldTriggerInterstitial,showInterstitialAd,HINT_AD_REWARD} from './ads.js';
+import {showRewardedAd,shouldTriggerInterstitial,showInterstitialAd,purchasePlacementPro,HINT_AD_REWARD} from './ads.js';
 import {chapterPassScore,buildDefaultState,migrateState,syncActiveIntoRegistry,rankTitleFor,ageGroups,profiles,ageFromDob,ageGroupFromAge,effectiveReminderTime,applyProfilePreset,validatePlayerName,recordOfflineMutation,acknowledgeOfflineQueue,mergeProfileStates} from './profiles.js';
 import {renderSettingsView,subpageTitles} from './settings-ui.js';
 import {aptitudePillars,curriculum,levelTiers,chapterById,recommendedChapterForSkill,levelKey,ensureAptitudeState,isLevelUnlocked,starsForDrill,aptitudeSummary,aptitudeSkillBreakdown,chapterDiagram,buildChapterQuiz,buildLevelDrill,buildChapterDrill,buildMixedAptitudeQuiz} from './aptitude.js';
-import {isAdultPrepLearner,allowedMechanicsForWorld,mapMechanicForPlayer,worldPrepSummary,getAdultWorldLevelOverride} from './world-data.js';
+import {isAdultPrepLearner,isAdultExamMode,allowedMechanicsForWorld,mapMechanicForPlayer,worldPrepSummary,getAdultWorldLevelOverride,resolveOriginMeta,formatOriginBadge} from './world-data.js';
 import {buildNotificationPlan} from './notifications.js';
 import {streakInfo,reconcileStreakShields,canRecoverStreak,MAX_SHIELDS} from './streak.js';
 import {ruleText,equalJumpExample} from './rules.js';
@@ -16,11 +15,12 @@ import {mechanics,fresh,hash,levelPlan} from './engine.js';
 import {dailyPuzzle,workoutPuzzle,endlessSpecial} from './expert.js';
 import {track,detectPlatformContext,setDebug as setAnalyticsDebug,getEvents as getAnalyticsEvents,clearEvents as clearAnalyticsEvents,computeActivityBuckets,cohortRetentionDay,computeFunnelConversion,computeFeatureAdoption} from './analytics.js';
 import {questionKey,validateRuntimeQuestion,recordTopicAttempt,getWeakTopics,isQuestionBookmarked,toggleQuestionBookmark,listBookmarkedQuestions,enqueueMissedQuestion,resolveReviewedQuestion,listReviewQueue,buildReviewQueueDrill,buildBookmarkDrill,buildWeakTopicDrill,computeSessionDiagnostics} from './learning-engine.js';
+import {PLACEMENT_PACKS,placementPackById,hasPackAccess,isQuestionFreePreview,buildPlacementDrill,unlockPackWithAd,unlockPlacementPro} from './placement-packs.js';
 const bootStartMs=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
 const $=s=>document.querySelector(s), main=$('#main'),dialog=$('#dialog');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(a,t,i='',c='secondary')=>'<button class="'+c+'" data-act="'+a+'"'+(!t&&i==='back'?' aria-label="Go back"':'')+'>'+(i?icon(i):'')+t+'</button>';
-const themes=[{id:'classic'},{id:'midnight'},{id:'neon'}];
+const themes=[{id:'classic'},{id:'midnight'}];
 const avatars=['stars','castle','tree','crown','bulb','shapes'];
 const dateKey=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 const defaultReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +50,11 @@ if(initialShieldsUsed>0){
  track('streak_updated',{streak_days:streakInfo(state.playedDays,dateKey(),state.shieldedDays).current,status:'shielded'});
  try{localStorage.setItem('mindfinity.v1',JSON.stringify(state))}catch{}
 }
-let page='home',settingsSub=null,world=0,mapFilter=-1,mode='adventure',game=null,returnGame=null,setup={world:0,mechanic:0,difficulty:1,timed:false,guided:true},campaign=[],campaignLoadFailed=false,audioCtx,homeMusic,flashes=0,toastTimeout,storageOK=true,dnaShowBaseline=false,wakeLockRef=null,wrongFlash=false,wrongTimer=null,tourStep=0,onboardStep=0,onboardCelebrating=false,celebrateTimer=null,learnTab='chapters',learnPillar='all',activeChapterId=null,drillSession=null,onboardErrors={};
+let page='home',settingsSub=null,world=0,mapFilter=-1,mode='adventure',game=null,returnGame=null,setup={world:0,mechanic:0,difficulty:1,timed:false,guided:true},campaign=[],campaignLoadFailed=false,audioCtx,flashes=0,toastTimeout,storageOK=true,dnaShowBaseline=false,wakeLockRef=null,wrongFlash=false,wrongTimer=null,tourStep=0,tourActive=false,starterWalkthrough=false,onboardStep=0,prevOnboardStep=0,onboardCelebrating=false,celebrateTimer=null,learnTab='chapters',learnPillar='all',activeChapterId=null,drillSession=null,onboardErrors={};
+let pendingViewAnim='',lastLearnView={tab:null,pillar:null},chapterAnimDir='in',settingsAnimDir='',justCompletedChapterId=null,drillRenderState={session:null,index:-1,revealed:false,finished:false};
+const clampRatio=p=>Math.max(0,Math.min(1,Number(p||0)/100)).toFixed(3);
+const progStyle=(pct,fromPct=0,extra='')=>'--prog:'+clampRatio(pct)+';--prog-from:'+clampRatio(fromPct)+';'+extra;
+const consumeViewAnim=()=>{const c=pendingViewAnim;pendingViewAnim='';return c};
 let runtimeInfoCache={name:appConfig.appName,id:appConfig.packageId,version:appConfig.fallbackVersion,build:appConfig.fallbackBuild,platform:'Web / PWA',dynamic:false},lastWinSummary=null,pendingInterstitial=false,interstitialLoading=false,parentalGate=null;
 const asyncLocks=new Set();
 const isKidsMode=()=>state.profile==='kids'||state.player?.ageGroup==='kids';
@@ -76,12 +80,11 @@ function markFirstLearningAction(actionType,modeNameStr=''){
  state.analyticsMeta.firstLearningAt=Date.now();
  track('first_learning_action',{action_type:actionType,mode:String(modeNameStr||actionType).slice(0,32),time_since_open_ms:Math.max(0,Date.now()-(state.analyticsMeta.firstOpenAt||Date.now()))});
 }
-function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').style.display='none',3000)}
-const statusColors={classic:'#fffdf7',midnight:'#141917',neon:'#111529'};
+function toast(t){const el=$('#toast');if(!el)return;el.textContent=t;el.style.display='block';if(el.classList){el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>{el.style.display='none';el.classList?.remove('show')},3000)}
+const statusColors={classic:'#fffdf7',midnight:'#141917'};
 const capPlugins=()=>typeof window!=='undefined'?window.Capacitor?.Plugins:null;
 function effectiveTheme(){
  const app=state.settings.appearance||'light';
- if(app==='neon')return 'neon';
  if(app==='dark')return 'midnight';
  if(app==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)return 'midnight';
  return 'classic';
@@ -110,32 +113,50 @@ function buildAppNotifPlan(now=new Date()){
   now
  });
 }
-async function syncNotifications(notifyUser=false){
- const s=state.settings,ln=capPlugins()?.LocalNotifications,plan=buildAppNotifPlan();
+function isQuietHoursNow(s,now=new Date()){
+ if(!s?.quietEnabled)return false;
+ const toMin=v=>{const [h,m]=String(v||'00:00').split(':').map(Number);return (h||0)*60+(m||0);};
+ const cur=now.getHours()*60+now.getMinutes(),qs=toMin(s.quietStart||'22:00'),qe=toMin(s.quietEnd||'07:00');
+ return qs<=qe?(cur>=qs&&cur<qe):(cur>=qs||cur<qe);
+}
+async function syncNotifications(notifyUser=false,{isTest=false}={}){
+ const s=state.settings,ln=capPlugins()?.LocalNotifications,plan=buildAppNotifPlan(),inQuietNow=isQuietHoursNow(s);
  if(!ln){
   if(notifyUser){
-   if(!plan.previews.length){toast('Enable Streak reminder or Daily reminders first to test alerts.');return}
-   if(typeof Notification!=='undefined'&&Notification.permission==='default'){
-    Notification.requestPermission().then(p=>{
-     track('notification_permission_changed',{permission:p==='default'?'prompt':p,channel:'web'});
-    }).catch(()=>{});
-   }
+   if(!plan.previews.length){toast('All reminders are off.');return}
    const p=plan.previews[0];
-   toast(p.title+' — '+p.body);
+   if(isTest){
+    const showWebNotif=()=>{try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(p.title,{body:p.body});}catch{}};
+    if(typeof Notification!=='undefined'&&Notification.permission==='default'){
+     Notification.requestPermission().then(perm=>{
+      track('notification_permission_changed',{permission:perm==='default'?'prompt':perm,channel:'web'});
+      if(perm==='granted')showWebNotif();
+     }).catch(()=>{});
+    }else showWebNotif();
+    toast('Test reminder: '+p.title+' — '+p.body+(inQuietNow?' (Quiet Hours active)':''));
+   }else{
+    toast('Reminders updated'+(plan.shifted?' (Quiet Hours applied: '+plan.effectiveTime+').':' for '+plan.effectiveTime+'.'));
+   }
   }
   return;
  }
  try{
-  await ln.cancel({notifications:[{id:101},{id:102},{id:103},{id:104}]}).catch(()=>{});
-  if(!plan.notifications.length){if(notifyUser)toast('All reminders are off.');return}
+  await ln.cancel({notifications:[{id:101},{id:102},{id:103},{id:104},{id:105}]}).catch(()=>{});
+  if(!plan.notifications.length&&!isTest){if(notifyUser)toast('All reminders are off.');return}
   const perm=await ln.checkPermissions();
   if(perm.display!=='granted'){
    const req=await ln.requestPermissions();
    track('notification_permission_changed',{permission:req.display==='granted'?'granted':'denied',channel:'android_local'});
    if(req.display!=='granted'){if(notifyUser)toast('Notification permission was declined.');return}
   }
-  await ln.schedule({notifications:plan.notifications});
-  if(notifyUser)toast('Scheduled '+plan.notifications.length+' smart reminder'+(plan.notifications.length>1?'s':'')+(plan.shifted?' (Quiet Hours applied).':'.'));
+  if(plan.notifications.length)await ln.schedule({notifications:plan.notifications});
+  if(isTest&&plan.previews.length){
+   const p=plan.previews[0];
+   await ln.schedule({notifications:[{id:105,title:p.title,body:p.body,schedule:{at:new Date(Date.now()+1500),isExactNotification:false}}]});
+   if(notifyUser)toast('Test reminder sent: '+p.title+(inQuietNow?' (Quiet Hours active)':'.'));
+  }else if(notifyUser){
+   toast('Scheduled '+plan.notifications.length+' smart reminder'+(plan.notifications.length>1?'s':'')+(plan.shifted?' (Quiet Hours applied).':'.'));
+  }
  }catch{}
 }
 function style(){
@@ -153,7 +174,7 @@ function style(){
  for(const t of themes)document.body.classList.toggle('theme-'+t.id,eff===t.id);
  $('meta[name="theme-color"]')?.setAttribute?.('content',statusColors[eff]||'#244e3d');
  const st=capPlugins()?.StatusBar;
- if(st){const dark=eff==='midnight'||eff==='neon';st.setStyle({style:dark?'DARK':'LIGHT'}).catch(()=>{});st.setBackgroundColor({color:statusColors[eff]||'#ffffff'}).catch(()=>{})}
+ if(st){const dark=eff==='midnight';st.setStyle({style:dark?'DARK':'LIGHT'}).catch(()=>{});st.setBackgroundColor({color:statusColors[eff]||'#ffffff'}).catch(()=>{})}
  syncWakeLock();
 }
 function applyProfile(id){
@@ -163,7 +184,7 @@ function speak(text){
  if(!state.settings.tts||typeof window==='undefined'||!('speechSynthesis' in window))return;
  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=Number(state.settings.ttsRate||(state.profile==='elder'?.92:1));window.speechSynthesis.speak(u)}catch{}
 }
-function vibrate(pattern){if(!state.settings.haptics)return;const hap=capPlugins()?.Haptics;if(hap)hap.impact({style:Array.isArray(pattern)?'MEDIUM':'LIGHT'}).catch(()=>{});if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){try{navigator.vibrate(pattern)}catch{}}}
+function vibrate(pattern){if(!state.settings.haptics)return;const hap=capPlugins()?.Haptics;if(hap)hap.impact({style:Array.isArray(pattern)?'MEDIUM':'LIGHT'}).catch(()=>{});if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'&&(typeof navigator.userActivation!=='object'||navigator.userActivation.hasBeenActive)){try{navigator.vibrate(pattern)}catch{}}}
 const worldRoots=[261.6,293.7,329.6,349.2,392.0,440.0,493.9,523.3,587.3,659.3];
 const scaleRatios=[1,9/8,5/4,3/2,5/3,2];
 function worldTone(step=0,len=.08,type='sine'){const root=worldRoots[(game?.world??0)%worldRoots.length];tone(root*scaleRatios[Math.abs(step)%scaleRatios.length],len,type)}
@@ -220,10 +241,10 @@ function uiTap(kind='ui'){
   src.connect(bp).connect(ng).connect(sfxBus);src.start(now);src.stop(now+.013);
  });
 }
-function tone(f=420,length=.07,type='sine',music=false){
+function tone(f=420,length=.07,type='sine'){
  const s=state.settings;
- if(s.mute||!(music?s.music:s.effects))return;
- const v=music?s.musicVolume:s.effectsVolume;
+ if(s.mute||!s.effects)return;
+ const v=s.effectsVolume;
  if(v<=0)return;
  try{
   const ctx=ensureAudio();if(!ctx)return;
@@ -257,22 +278,21 @@ function errThud(){
   o.connect(g).connect(flt);o.start(now);o.stop(now+.115);
  });
 }
-function music(){
- const {music:enabled,mute,musicVolume}=state.settings;
- if(needsOnboarding()||onboardCelebrating||document.hidden||!enabled||mute||musicVolume<=0){
-  homeMusic?.pause();
-  return;
+function sfxCue(kind,detail=0){
+ if(kind==='tap'){uiTap('tile');return;}
+ if(kind==='correct'){tone(587,.09);vibrate(10);return;}
+ if(kind==='streak'){
+  const base=587*Math.min(1.35,1+(Math.max(2,detail)-2)*.06);
+  tone(base,.07);setTimeout(()=>tone(base*1.25,.1),65);vibrate([8,18,12]);return;
  }
- if(typeof Audio==='undefined')return;
- if(!homeMusic){
-  homeMusic=new Audio('./tide-pool.ogg');
-  homeMusic.loop=true;
+ if(kind==='wrong'){errThud();vibrate([16,24,16]);return;}
+ if(kind==='complete'){
+  if(detail){tone(523,.1);setTimeout(()=>tone(659,.12),90);setTimeout(()=>tone(784,.2),180);vibrate([12,24,18]);}
+  else{tone(440,.09);setTimeout(()=>tone(523,.14),95);vibrate(12);}
  }
- homeMusic.volume=(musicVolume/100)*(page==='game'?.5:1);
- if(homeMusic.paused)homeMusic.play().catch(()=>{});
 }
-const experiences=['Beginner','Intermediate','Pro','Skip'],expText=["I'm new to brain puzzles.","I have played puzzle games before.","I love challenging brain puzzles.","Let me explore on my own."];
-const experienceOptions=(current,includeBlank=false)=>(includeBlank?'<option value="" '+(!current?'selected':'')+'>Select skill level…</option>':'')+experiences.map((x)=>'<option value="'+x+'" '+(current===x?'selected':'')+'>'+x+'</option>').join('');
+const experiences=['Beginner','Intermediate','Pro'],expText=["I'm new to brain puzzles.","I have played puzzle games before.","I love challenging brain puzzles."];
+const experienceOptions=(current,includeBlank=false)=>(includeBlank?'<option value="" '+(!current?'selected':'')+'>Select skill level…</option>':'')+experiences.map((x,i)=>'<option value="'+x+'" '+(current===x?'selected':'')+'>'+x+' — '+expText[i].replace(/\.$/,'')+'</option>').join('');
 function setExperience(value){state.experience=value;state.settings.tutorial=value!=='Pro'&&value!=='Skip';save()}
 const playStreak=()=>{if(reconcileStreakShields(state,dateKey())>0)save();return streakInfo(state.playedDays,dateKey(),state.shieldedDays);};
 const badges=[
@@ -291,7 +311,7 @@ function syncBadges(){
 }
 function nav(){
  const tab=page==='worlds'?'worlds':(page==='learn'||page==='chapter'||page==='drill')?'learn':page==='achievements'?'achievements':page==='settings'?'settings':'home';
- $('nav').innerHTML=[['home','Home','home'],['learn','Lessons','book'],['worlds',isAdultPrepLearner(state)?'Aptitude':'Puzzles','map'],['achievements','Progress','award'],['settings','Settings','gear']].map(([a,t,i])=>btn(a,t,i,tab===a?'active':'')).join('');
+ $('nav').innerHTML=[['home','Home','home'],['learn','Lessons','book'],['worlds',isAdultExamMode(state)?'Aptitude':'Logic Lab','map'],['achievements','Progress','award'],['settings','Settings','gear']].map(([a,t,i])=>btn(a,t,i,tab===a?'active':'')).join('');
  $('nav').querySelector?.('.active')?.setAttribute('aria-current','page');
  const bw=$('.brandWrap');
  if(page==='game'&&game){
@@ -301,29 +321,29 @@ function nav(){
  }else if(page==='chapter'){
   const ch=chapterById(activeChapterId);
   if(bw)bw.innerHTML=btn('learn','','back','iconBtn')+'<span class="topTitle" title="'+esc(ch.title)+'">'+esc(ch.title)+'</span>';
-  $('.tools').innerHTML=stats()+tool('mute',state.settings.mute?'Unmute audio':'Mute audio',state.settings.mute?'mute':'sound');
+  $('.tools').innerHTML=stats();
  }else if(page==='drill'&&drillSession){
   const label=drillSession.kind==='mixed'?'Mixed Quiz':drillSession.kind==='weak_drill'?'Weak-Topic Drill':drillSession.kind==='review_queue'?'Mistake Review':drillSession.kind==='bookmark_drill'?'Saved Questions':chapterById(drillSession.chapterId).title+(drillSession.kind==='assessment'?' · Quiz':' · L'+drillSession.tier);
   const backAct=['mixed','weak_drill','review_queue','bookmark_drill'].includes(drillSession.kind)?'learn':'chapter:'+drillSession.chapterId;
   if(bw)bw.innerHTML=btn(backAct,'','back','iconBtn')+'<span class="topTitle" title="'+esc(label)+'">'+esc(label)+'</span>';
-  $('.tools').innerHTML=(drillSession.timed&&!drillSession.finished&&state.settings.showTimer?'<span id="drillTimer" class="pill">'+drillTimeText()+'</span>':'')+stats()+tool('mute',state.settings.mute?'Unmute audio':'Mute audio',state.settings.mute?'mute':'sound');
+  $('.tools').innerHTML=(drillSession.timed&&!drillSession.finished&&state.settings.showTimer?'<span id="drillTimer" class="pill">'+drillTimeText()+'</span>':'')+stats();
  }else if(page==='setup'&&mode!=='daily'){
   if(bw)bw.innerHTML=btn('home','','back','iconBtn')+'<span class="topTitle" title="'+esc(modeName(mode))+'">'+esc(modeName(mode))+'</span>';
-  $('.tools').innerHTML=stats()+tool('mute',state.settings.mute?'Unmute audio':'Mute audio',state.settings.mute?'mute':'sound');
+  $('.tools').innerHTML=stats();
  }else if(page==='settings'&&settingsSub){
   const subLbl=subpageTitles[settingsSub]||'Settings';
   if(bw)bw.innerHTML=btn('settingsBack','','back','iconBtn')+'<span class="topTitle" title="'+esc(subLbl)+'">'+esc(subLbl)+'</span>';
-  $('.tools').innerHTML=tool('mute',state.settings.mute?'Unmute audio':'Mute audio',state.settings.mute?'mute':'sound');
+  $('.tools').innerHTML='';
  }else if(page==='home'&&(needsOnboarding()||onboardCelebrating)){
   if(bw)bw.innerHTML='<span class="brand"><img src="./icon.svg" alt=""><span class="brandWordmark"><span class="brandDaily">Daily</span><span class="brandReasoning">Reasoning</span></span></span>';
-  $('.tools').innerHTML=(onboardCelebrating?'':'<span class="stepBadge">Step '+(Math.min(2,onboardStep)+1)+' / 3</span>')+tool('mute',state.settings.mute?'Unmute audio':'Mute audio',state.settings.mute?'mute':'sound');
+  $('.tools').innerHTML='';
  }else{
   if(bw)bw.innerHTML='<button class="brand" data-act="home" aria-label="DailyReasoning home"><img src="./icon.svg" alt=""><span class="brandWordmark"><span class="brandDaily">Daily</span><span class="brandReasoning">Reasoning</span></span></button>';
-  $('.tools').innerHTML=stats()+tool('mute',state.settings.mute?'Unmute audio':'Mute audio',state.settings.mute?'mute':'sound');
+  $('.tools').innerHTML=stats();
  }
 }
 function tool(a,label,i){return '<button class="iconBtn" data-act="'+a+'" title="'+label+'" aria-label="'+label+'">'+icon(i)+'</button>'}
-function screen(name){if(page!==name){clearTimeout(toastTimeout);$('#toast').style.display='none'}page=name;music();flashes++;if(name!=='game'&&main.dataset)main.dataset.gameSig='';if(name!=='settings')settingsSub=null;style();nav();window.scrollTo(0,0);if(dialog.open)dialog.close()}
+function screen(name){const changed=page!==name;if(changed){clearTimeout(toastTimeout);const el=$('#toast');if(el){el.style.display='none';el.classList?.remove('show')}pendingViewAnim='viewEnter'}else pendingViewAnim='';if(name!=='drill')drillRenderState={session:null,index:-1,revealed:false,finished:false};if(name!=='learn')lastLearnView={tab:null,pillar:null};page=name;flashes++;if(name!=='game'&&main.dataset)main.dataset.gameSig='';if(name!=='settings'){settingsSub=null;settingsAnimDir=''}style();nav();window.scrollTo(0,0);if(dialog.open)dialog.close()}
 function stats(){return '<div class="stats"><span class="pill" title="Total stars">'+icon('star')+starCount()+'</span></div>'}
 function todayWorkout(){const k=dateKey();return state.workout?.[k]||{done:0,bonus:false}}
 function needsOnboarding(){
@@ -337,6 +357,8 @@ function captureOnboardingInputs(){
  if($('#learnerAge')) captureStudyFields();
  const profEl=$('#playerProfession');if(profEl&&profEl.value!=null)state.player.profession=profEl.value;
  const goalEl=$('#learningGoal');if(goalEl&&goalEl.value)state.player.learningGoal=goalEl.value;
+ const selectedTopic=$('#firstTopic')?.value;
+ if(selectedTopic && curriculum(state.player).some(ch=>ch.id===selectedTopic))state.player.firstTopic=selectedTopic;
  const favEl=$('#favCategory');if(favEl&&favEl.value!=null)state.player.focusWorld=Number(favEl.value)||0;
  const expEl=$('#experience');if(expEl&&expEl.value)state.player.pendingExp=expEl.value;
  const streakChk=$('#onboardStreakNotif');
@@ -363,22 +385,46 @@ function captureStudyFields(){
   if(typeof field?.value==='string') pl[id]=field.value;
  }
 }
+function syncFirstTopicToPath(pl){
+ const chapters=curriculum(pl);
+ if(!chapters.length){pl.firstTopic='';return}
+ if(!chapters.some(ch=>ch.id===pl.firstTopic)) pl.firstTopic=chapters[0].id;
+}
 function validateStudyFields(){
  const pl=state.player;
- if(!learnerAge(pl)) return markFieldError('#learnerAge','Enter a whole-number age from 3 to 115.');
- if(!learningPath(pl)) return markFieldError(learnerAge(pl)<18?'#schoolClass':pl.prepGoal?'#prepTrack':'#prepGoal','Choose your class or preparation focus to personalize learning.');
+ const age=learnerAge(pl);
+ if(!age) return markFieldError('#learnerAge','Enter a whole-number age from '+MIN_LEARNER_AGE+' to '+MAX_LEARNER_AGE+'.');
+ if(!learningPath(pl)){
+  if(age<18){
+   const range=allowedClassRange(age);
+   return markFieldError('#schoolClass','Choose your class ('+(range.min===range.max?'Class '+range.min:'Classes '+range.min+'–'+range.max)+') for age '+age+'.');
+  }
+  if(!isValidGoalForAge(age,pl.prepGoal)) return markFieldError('#prepGoal','Choose your preparation or reasoning goal.');
+  return markFieldError('#prepTrack','Choose a focus track to personalize learning.');
+ }
  return true;
 }
 document.addEventListener('input',ev=>{
  const key=ev.target.name||ev.target.id;
  if(!['learnerAge','prepGoal','prepTrack','schoolClass'].includes(key)) return;
- const previous=learnerAge(state.player),goal=state.player.prepGoal;
+ const previous=learnerAge(state.player),prevGoal=state.player.prepGoal;
  captureStudyFields();
  const age=learnerAge(state.player);
- if(goal!==state.player.prepGoal) state.player.prepTrack='';
- if(Boolean(previous)!==Boolean(age) || (previous<18)!==(age<18) || goal!==state.player.prepGoal){
-  $('#studyChoices').innerHTML=studyChoices(state.player);
+ if(key==='prepGoal' && prevGoal!==state.player.prepGoal) state.player.prepTrack='';
+ sanitizeStudySelection(state.player,{autoFillClass:key==='learnerAge' && age!=null && age<18});
+ syncFirstTopicToPath(state.player);
+ if(previous!==age || prevGoal!==state.player.prepGoal){
+  const box=$('#studyChoices');
+  if(box) box.innerHTML=studyChoices(state.player);
   if(key==='prepGoal')$('#prepGoal input:checked')?.focus();
+ }
+ if(page==='settings'&&settingsSub==='profile'){
+  const topicSel=$('#changeFirstTopic');
+  if(topicSel){
+   const chs=curriculum(state.player);
+   topicSel.innerHTML=chs.map(ch=>'<option value="'+esc(ch.id)+'" '+(ch.id===state.player.firstTopic?'selected':'')+'>'+esc(ch.title)+'</option>').join('');
+   topicSel.disabled=!chs.length;
+  }
  }
  save();
 });
@@ -404,40 +450,55 @@ function applyLearnerAgeGroup(){
  if(group && group.id!==state.player.ageGroup){state.player.ageGroup=group.id;applyProfile(group.profile);}
 }
 document.addEventListener('change',ev=>{
- if(ev.target.id==='learnerAge'){captureStudyFields();applyLearnerAgeGroup();save();if(page==='settings'&&settingsSub==='profile'){const meta=$('.setBannerCard .meta'),age=learnerAge(state.player);if(meta&&age!=null)meta.textContent=meta.textContent.replace(/Age \d+/,'Age '+age);}}
+ if(ev.target.id==='learnerAge'){
+  captureStudyFields();
+  const age=learnerAge(state.player);
+  sanitizeStudySelection(state.player,{autoFillClass:age!=null&&age<18});
+  syncFirstTopicToPath(state.player);
+  applyLearnerAgeGroup();
+  save();
+  if(page==='settings'&&settingsSub==='profile'){settings('profile');}
+ }
 });
 function onboardingPlan(pl){
  const path=learningPath(pl);
  if(!path) return null;
- const school=learnerAge(pl)<18;
- const audience=school?path.label:pl.prepGoal==='placement'?'Placement':'Competitive exam';
+ const age=learnerAge(pl),school=age<18;
+ const audience=school?path.label:pl.prepGoal==='placement'?'Placement':pl.prepGoal==='general'?'Daily Reasoning':'Competitive exam';
  const chapters=curriculum(pl);
  const topic=chapters.find(ch=>ch.id===pl.firstTopic)||chapters[0];
- const focusOptions=[['balanced',school?'School lessons and puzzles':'Prep lessons and puzzles'],['aptitude',school?'Class topics and formulas':'Exam topics and formulas'],['brain','Brain puzzles']];
+ const focusOptions=[
+  ['balanced',school?'School lessons + brain puzzles (Balanced)':'Lessons + brain puzzles (Balanced)'],
+  ['aptitude',school?'Class topics, formulas & quizzes first':'Exam topics, formulas & quizzes first'],
+  ['brain','Daily brain puzzles & reasoning only']
+ ];
  const study=pl.learningGoal!=='brain';
+ const defaultExp=(age<13||age>=50)?'Beginner':'Intermediate';
+ const comfort=pl.pendingExp||state.experience||defaultExp;
  const activities=study?[
   ['lesson','Show me a worked example','See each step and how it leads to the answer.'],
   ['drill','Let me try five questions','Choose an answer, then see the explanation. Take your time.']
  ]:[
-  ['numbers','Find the missing number','Look for a pattern, like 2, 4, __, 8.'],
+  ['numbers','Try a starter puzzle','Look for a pattern, like 2, 4, __, 8.'],
   ['shapes','Complete a shape pattern','Look for what repeats, like circle, square, circle, __.']
  ];
  const start=activities.find(([id])=>id===pl.startAt)||activities[0];
- return {path,school,audience,chapters,topic,study,focusOptions,start,activities};
+ return {path,school,audience,chapters,topic,study,comfort,focusOptions,start,activities};
 }
-function wizardSelect(id,label,options,value){
- return '<label class="onboardField"><span class="fieldLabel">'+esc(label)+'</span><select id="'+id+'" class="appSelect">'+options.map(([key,text])=>'<option value="'+esc(key)+'" '+(String(key)===String(value)?'selected':'')+'>'+esc(text)+'</option>').join('')+'</select></label>';
+function wizardSelect(id,label,options,value,hint=''){
+ return '<label class="onboardField"><span class="fieldLabel">'+esc(label)+'</span><select id="'+id+'" class="appSelect">'+options.map(([key,text])=>'<option value="'+esc(key)+'" '+(String(key)===String(value)?'selected':'')+'>'+esc(text)+'</option>').join('')+'</select>'+(hint?'<small class="fieldHint">'+esc(hint)+'</small>':'')+'</label>';
 }
 function completeOnboardingWizard(){
  captureOnboardingInputs();
  const pl=state.player;
  delete pl.dobRaw;
+ sanitizeStudySelection(pl);
  applyLearnerAgeGroup();
  const plan=onboardingPlan(pl);
- pl.firstTopic=plan.topic.id;pl.startAt=plan.start[0];
- const chosen=pl.pendingExp||state.experience||'Beginner';
- setExperience(state.profile==='kids'||state.profile==='elder'?'Beginner':chosen);
- pl.onboardingDone=true;pl.tourDone=false;tourStep=0;onboardCelebrating=true;
+ pl.firstTopic=plan?.topic?.id||'';pl.startAt=plan?.start?.[0]||'lesson';
+ const chosen=plan?.comfort||pl.pendingExp||state.experience||'Beginner';
+ setExperience(chosen);
+ pl.onboardingDone=true;pl.tourDone=false;tourActive=false;tourStep=0;onboardCelebrating=true;
  const onboardDur=state.analyticsMeta?.onboardStartedAt?Math.max(0,Date.now()-state.analyticsMeta.onboardStartedAt):0;
  track('onboarding_completed',{age_group:pl.ageGroup||'adult',learning_goal:pl.learningGoal||'balanced',daily_goal:pl.dailyGoal||3,duration_ms:onboardDur});
  save('onboarding_completed');syncNotifications();
@@ -449,7 +510,11 @@ function completeOnboardingWizard(){
   const pl=state.player||defaults.player,todayCount=state.dailySolved?.[dateKey()]||0,goalTarget=pl.dailyGoal||3;
   const plan=(newbie||onboardCelebrating)?onboardingPlan(pl):null;
   if(onboardCelebrating){
-   main.innerHTML='<section id="onboardCelebrate" class="wizardCelebrate" aria-live="polite"><div class="celebIcon"><img src="./icon.svg" alt=""></div><h1>Ready, '+esc(pl.name||'Explorer')+'</h1><p class="lead">'+esc(plan.path.label)+'</p><div class="wizardActions single">'+btn('onbEnterHub',esc(plan.start[1]),'play','primary')+'</div></section>';
+   const summaryChips=[plan.path.label,state.experience||'Beginner',goalTarget+'/day'].map(t=>'<span class="focusBadge">'+esc(t)+'</span>').join('');
+   const celebNote=plan.study&&plan.topic
+    ?'Your first lesson is '+plan.topic.title+'. Begin with a worked example.'
+    :'Start with a reasoning puzzle.';
+   main.innerHTML='<section id="onboardCelebrate" class="wizardCelebrate" aria-live="polite"><div class="celebIcon"><img src="./icon.svg" alt=""></div><h1>Ready, '+esc(pl.name||'Explorer')+'</h1><div class="celebChipRow">'+summaryChips+'</div><p class="lead">'+esc(celebNote)+'</p><div class="wizardActions celebActions">'+btn('onbEnterHub',esc(plan.start[1]),'play','primary')+btn('onbGoHome','Go to Home','home','secondary')+'</div></section>';
    return;
   }
   if(newbie){
@@ -460,65 +525,85 @@ function completeOnboardingWizard(){
    let stepBody='';
    if(step===0){
     const nameErr=onboardErrors.name?'<small class="fieldError" role="alert">'+esc(onboardErrors.name)+'</small>':'';
-    const nameField='<label class="onboardField"><span class="fieldLabel">Your name</span><input id="playerName" class="appInput'+(onboardErrors.name?' inputError':'')+'" type="text" maxlength="24" placeholder="Enter your name" value="'+esc(pl.name)+'" aria-label="Your name"'+(onboardErrors.name?' aria-invalid="true"':'')+'>'+nameErr+'<small class="fieldHint">At least 2 letters or numbers · saved locally on this device.</small></label>';
-    stepBody='<h1>Your profile</h1>'+nameField+learningFields(pl);
+    const nameField='<label class="onboardField"><span class="fieldLabel">Your name</span><input id="playerName" class="appInput'+(onboardErrors.name?' inputError':'')+'" type="text" maxlength="24" aria-describedby="playerNameHint" value="'+esc(pl.name)+'" aria-label="Your name"'+(onboardErrors.name?' aria-invalid="true"':'')+'>'+nameErr+'<small class="fieldHint" id="playerNameHint">Use at least 2 letters or numbers. Your name stays on this device.</small></label>';
+    stepBody='<h1>Set up your player profile</h1>'+nameField+learningFields(pl);
    }else if(step===1){
-    const focus=wizardSelect('learningGoal','Learning focus',plan.focusOptions,pl.learningGoal);
-    const topicField=plan.study?wizardSelect('firstTopic',plan.school?'Which topic would you like to study first?':'Which topic would you like to prepare first?',plan.chapters.map(ch=>[ch.id,ch.title]),plan.topic.id):'';
-    const goalRow='<div class="onboardField"><span class="fieldLabel">Daily puzzle goal</span><div class="goalRow" role="group" aria-label="Daily puzzle goal">'+[1,3,5].map(g=>'<button class="segBtn '+(goalTarget===g?'on':'')+'" aria-pressed="'+(goalTarget===g)+'" data-act="goal:'+g+'">'+g+'/day</button>').join('')+'</div></div>';
-    stepBody='<h1>'+esc(plan.audience)+' study plan</h1>'+(plan.school?'':'<p>'+esc(plan.path.label)+'</p>')+focus+topicField+goalRow;
+    const focus=wizardSelect('learningGoal','Learning focus',plan.focusOptions,pl.learningGoal,'Choose what appears first on Home.');
+    const topicField=plan.study&&plan.chapters.length?wizardSelect('firstTopic','First topic',plan.chapters.map(ch=>[ch.id,ch.title]),plan.topic.id,'Your starting lesson appears on Home.'):'';
+    const expField='<label class="onboardField"><span class="fieldLabel">Starting difficulty</span><select id="experience" class="appSelect">'+experienceOptions(plan.comfort)+'</select><small class="fieldHint">Sets starting puzzle difficulty and guided step-by-step hints.</small></label>';
+    const goalRow='<div class="onboardField"><span class="fieldLabel">Daily puzzle &amp; study goal</span><div class="goalRow" role="group" aria-label="Daily puzzle goal">'+[[1,'1/day · ~3m'],[3,'3/day · ~10m'],[5,'5/day · ~15m']].map(([g,lbl])=>'<button class="segBtn '+(goalTarget===g?'on':'')+'" aria-pressed="'+(goalTarget===g)+'" data-act="goal:'+g+'">'+lbl+'</button>').join('')+'</div><small class="fieldHint">See your daily total on Home.</small></div>';
+    stepBody='<h1>'+esc(plan.audience)+' study plan</h1>'+(plan.school?'':'<p>'+esc(plan.path.label)+'</p>')+focus+topicField+expField+goalRow;
    }else{
     const initial=esc((pl.name||'E').trim().charAt(0).toUpperCase());
     const focusLabel=plan.focusOptions.find(([id])=>id===pl.learningGoal)?.[1]||plan.focusOptions[0][1];
     const hero='<div class="reviewHero"><div class="avatarBadge initialBadge">'+initial+'</div><div class="reviewWho"><strong>'+esc(pl.name||'Explorer')+'</strong><span>Age '+derived+' · '+esc(plan.audience)+'</span></div>'+btn('onbJump:0','Edit','','subtle compactBtn')+'</div>';
     const items=[
-     ['map',plan.school?'Class':'Preparation track',plan.path.label,plan.path.source||''],
-     ['calendar','Daily target',goalTarget+' puzzles / day',goalTarget===1?'Light daily habit':goalTarget===3?'Balanced daily pace':'Intensive practice'],
-     ['bulb','Learning focus',focusLabel,''],
-     ...(plan.study?[['book','Starting topic',plan.topic.title,plan.topic.subtitle||'']]:[])
+     ['map',plan.school?'Class':'Study track',plan.path.label,plan.path.source||''],
+     ['calendar','Daily pace',goalTarget+' / day',goalTarget===1?'Light daily habit (~3 min)':goalTarget===3?'Steady daily pace (~10 min)':'Intensive practice (~15 min)'],
+     ['bulb','Learning focus',focusLabel,'Level: '+plan.comfort],
+     ...(plan.study&&plan.topic?[['book','Starting topic',plan.topic.title,plan.topic.subtitle||'']]:[])
     ];
     const cards='<div class="reviewGrid">'+items.map(([ic,lbl,val,sub])=>'<div class="reviewItem"><div class="reviewItemHead">'+icon(ic)+'<span>'+esc(lbl)+'</span></div><strong>'+esc(val)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>').join('')+'</div>';
     const streakOpt='<label class="onboardCheck reviewToggle"><input id="onboardStreakNotif" type="checkbox" '+(state.settings.notifStreakSaver?'checked':'')+'><span><strong>'+icon('bell')+' Evening streak reminder</strong><small>Notify before midnight if you haven’t played today</small></span></label>';
     stepBody='<h1>Review your '+esc(plan.audience)+' plan</h1><p>Everything is saved on this device and can be updated anytime in Settings.</p>'+hero+cards+streakOpt;
    }
    const footerBtns=(step>0?btn('onbPrev','Back','','secondary'):'')+(step<2?btn('onbNext','Next','right','primary'):btn('onbFinish','Finish setup','check','primary'));
-   const pct=Math.round(((step+1)/3)*100);
-   main.innerHTML='<section id="onboardWizard" class="wizardCard"><div class="wizardHead"><div class="spread"><span></span><small class="meta">Step '+(step+1)+' of 3</small></div><div class="wizardProgress"><i style="width:'+pct+'%"></i></div></div><div class="wizardStepPane" key="'+step+'">'+stepBody+'</div><div class="wizardActions '+(step===0?'single':'')+'">'+footerBtns+'</div></section>';
+   const pct=Math.round(((step+1)/3)*100),prevPct=Math.round(((prevOnboardStep+1)/3)*100);
+   prevOnboardStep=step;
+   main.innerHTML='<section id="onboardWizard" class="wizardCard"><div class="wizardHead"><small class="meta">Step '+(step+1)+' of 3</small><div class="wizardProgress"><i style="'+progStyle(pct,prevPct)+'"></i></div></div><div class="wizardStepPane" key="'+step+'">'+stepBody+'</div><div class="wizardActions '+(step===0?'single':'')+'">'+footerBtns+'</div></section>';
    return;
   }
+  const homeViewAnim=consumeViewAnim();
+  const homeAnimCls=(!pl.tourDone||tourActive)?(homeViewAnim?' viewFade':''):(homeViewAnim?' '+homeViewAnim:'');
+  const activePath=learningPath(pl),activeFocus=pl.learningGoal||'balanced',activeExp=state.experience||'Beginner';
   const greeting='Hi, '+esc(pl.name||'Explorer');
   const goalTxt=todayCount+' / '+goalTarget+' today';
-  const goalPct=Math.min(100,Math.round(100*Math.min(todayCount,goalTarget)/Math.max(1,goalTarget)));
-  const tourCard=pl.tourDone?'':tourMarkup();
+  const tourCard=tourActive?tourMarkup():'';
+  const tourInvite=(!pl.tourDone&&!tourActive)
+   ?'<section id="tourInvite" class="tourInviteBanner" aria-label="Home tour"><div class="tourInviteCopy"><strong>Quick Home guide</strong><span>Find Campaign, Daily Challenge, Endless Mode and your progress.</span></div><div class="row">'+btn('startTour','Start 4-step tour','play','secondary compactBtn')+btn('tourFinish','Dismiss','','subtle compactBtn')+'</div></section>'
+   :'';
   const curStreak=playStreak().current;
-  const homeTop='<div class="homeTop homeGreeting"><div class="homeGreet"><h1>'+greeting+'</h1><span class="homeSubtitle">Pick up where you left off</span></div><div class="homeGoalWrap">'+(curStreak?'<span class="streakMiniPill" title="Current play streak">'+icon('calendar')+curStreak+'d streak</span>':'')+'<div class="goalTrackBox"><span class="goalMeta">'+goalTxt+(todayCount>=goalTarget?' · Done':'')+'</span><progress aria-label="Daily puzzle goal" value="'+Math.min(todayCount,goalTarget)+'" max="'+goalTarget+'"></progress></div></div></div>';
+  const paceName=goalTarget===1?'Light':goalTarget===5?'Intensive':'Steady';
+  const subParts=[activePath?.label,activeExp,paceName+' '+goalTarget+'/day'].filter(Boolean);
+  const homeTop='<div class="homeTop homeGreeting"><div class="homeGreet"><h1>'+greeting+'</h1><span class="homeSubtitle">'+esc(subParts.join(' · '))+'</span></div><div class="homeGoalWrap">'+(curStreak?'<span class="streakMiniPill" title="Current play streak">'+icon('calendar')+curStreak+'d streak</span>':'')+'<div class="goalTrackBox"><div class="homeGoalLabel"><strong>Daily goal</strong><span class="goalMeta">'+goalTxt+(todayCount>=goalTarget?' · Done':'')+'</span></div><progress aria-label="Daily puzzle goal" value="'+Math.min(todayCount,goalTarget)+'" max="'+goalTarget+'"></progress></div></div></div>';
   const wDone=completeIn(w),wStarsHome=Object.entries(state.stars).filter(([i])=>Math.floor((i-1)/100)===w).reduce((s,[,v])=>s+v,0);
   const masteredW=worlds.filter((_,i)=>completeIn(i)===100).length,totalPct=Math.round(100*total()/1200);
   const dailyDone=!!state.days?.[dateKey()];
-  const dailySub=dailyDone?'Solved today · replay anytime':'Fresh daily challenge';
+  const dailySub=dailyDone?'Solved today · replay anytime':'Solve today&rsquo;s puzzle';
   const homeChapters=curriculum(state.player),homeApt=ensureAptitudeState(state),homeAptSum=aptitudeSummary(state);
   const nextStudyCh=homeChapters.find(ch=>ch.id===pl.firstTopic&&!homeApt.completed[ch.id])||homeChapters.find(ch=>!homeApt.completed[ch.id])||homeChapters[0];
   const homeRevCount=listReviewQueue(state).length,homeWeak=getWeakTopics(state,homeChapters,{limit:1,category:'aptitude'})[0];
   const homeWo=todayWorkout();
-  const studyCardHtml=nextStudyCh
-   ?'<div class="focusCard studyFocusCard"><div class="focusHead"><span class="focusBadge">Continue studying</span><small class="meta">'+homeAptSum.readCount+' / '+homeAptSum.total+' chapters</small></div><strong>'+esc(nextStudyCh.title)+'</strong><p>'+esc(nextStudyCh.subtitle)+'</p><div class="progress"><i style="width:'+Math.round(100*homeAptSum.readCount/Math.max(1,homeAptSum.total))+'%"></i></div><div class="focusFoot">'+btn('chapter:'+nextStudyCh.id,'Continue lesson','book','primary compactBtn')+'</div></div>'
+  const studyCardHtml=activeFocus!=='brain' && nextStudyCh
+   ?'<div class="focusCard studyFocusCard"><div class="focusHead"><span class="focusBadge">'+(nextStudyCh.id===pl.firstTopic?'Starter topic':'Continue studying')+'</span><small class="meta">'+homeAptSum.readCount+' / '+homeAptSum.total+' chapters</small></div><strong>'+esc(nextStudyCh.title)+'</strong><p>'+esc(nextStudyCh.subtitle)+'</p><div class="progress"><i style="'+progStyle(Math.round(100*homeAptSum.readCount/Math.max(1,homeAptSum.total)))+'"></i></div><div class="focusFoot">'+btn('chapter:'+nextStudyCh.id,'Open lesson','book','primary compactBtn')+btn('startDrill:'+nextStudyCh.id+':1','Try 5 questions','play','secondary compactBtn')+'</div></div>'
    :'';
   const focusRightHtml=homeRevCount
-   ?'<div class="focusCard reviewFocusCard"><div class="focusHead"><span class="focusBadge warn">Review due</span><small class="meta">'+homeRevCount+' queued</small></div><strong>Mistake Review Queue</strong><p>Master missed questions with step-by-step explanations.</p><div class="focusFoot">'+btn('startReviewDrill','Review ('+Math.min(10,homeRevCount)+')','bulb','primary compactBtn')+'</div></div>'
+   ?'<div class="focusCard reviewFocusCard"><div class="focusHead"><span class="focusBadge warn">Review due</span><small class="meta">'+homeRevCount+' queued</small></div><strong>Mistake Review Queue</strong><p>Retry questions you missed and check each solution.</p><div class="focusFoot">'+btn('startReviewDrill','Review ('+Math.min(10,homeRevCount)+')','bulb','primary compactBtn')+'</div></div>'
    :homeWeak
-    ?'<div class="focusCard reviewFocusCard"><div class="focusHead"><span class="focusBadge warn">Needs focus</span><small class="meta">'+homeWeak.accuracyPct+'% acc</small></div><strong>'+esc(homeWeak.label)+'</strong><p>Targeted 5-question drill to strengthen accuracy and speed.</p><div class="focusFoot">'+btn('startWeakDrill:'+esc(homeWeak.key),'Drill weak topic','play','secondary compactBtn')+'</div></div>'
-    :'<div class="focusCard workoutFocusCard"><div class="focusHead"><span class="focusBadge">5-min routine</span><small class="meta">'+(homeWo.done>=3?'Completed today':homeWo.done+' / 3 stages')+'</small></div><strong>Brain Workout</strong><p>Memory, Words &amp; Logic sprint.</p><div class="focusFoot">'+btn('startWorkout',homeWo.done>=3?'Replay workout':'Start workout','play','secondary compactBtn')+'</div></div>';
-  const focusSection=(studyCardHtml||focusRightHtml)?'<section class="homeFocusSection" aria-label="Recommended learning steps"><div class="homeSecHead"><h2>Recommended next</h2><button class="subtle compactBtn" data-act="learn">All lessons '+icon('right')+'</button></div><div class="homeFocusGrid">'+studyCardHtml+focusRightHtml+'</div></section>':'';
+    ?'<div class="focusCard reviewFocusCard"><div class="focusHead"><span class="focusBadge warn">Needs focus</span><small class="meta">'+homeWeak.accuracyPct+'% acc</small></div><strong>'+esc(homeWeak.label)+'</strong><p>Practice this topic with five questions.</p><div class="focusFoot">'+btn('startWeakDrill:'+esc(homeWeak.key),'Drill weak topic','play','secondary compactBtn')+'</div></div>'
+    :'<div class="focusCard workoutFocusCard"><div class="focusHead"><span class="focusBadge">5-min routine</span><small class="meta">'+(homeWo.done>=3?'Completed today':homeWo.done+' / 3 stages')+'</small></div><strong>Brain Workout</strong><p>Memory, Words &amp; Logic sprint ('+esc(activeExp)+' level).</p><div class="focusFoot">'+btn('startWorkout',homeWo.done>=3?'Replay workout':'Start workout','play','secondary compactBtn')+'</div></div>';
+  const focusSection=(studyCardHtml||focusRightHtml)?'<section class="homeFocusSection" aria-label="Recommended learning steps"><div class="homeSecHead"><h2>'+(activeFocus==='aptitude'?'Your study plan':activeFocus==='brain'?'Daily brain focus':'Recommended next')+'</h2><button class="subtle compactBtn" data-act="learn">All lessons '+icon('right')+'</button></div><div class="homeFocusGrid">'+studyCardHtml+focusRightHtml+'</div></section>':'';
   const quickGrid='<section class="modes"><div class="homeSecHead"><h2>Quick modes</h2></div><div class="gameGrid">'
-   +'<button class="modeCard" data-act="daily"><div class="tileThumb"><img src="./art/daily.svg" alt=""></div><div class="tileBody"><div class="spread"><strong>Daily</strong>'+(dailyDone?'<span class="miniStatus ok">Done</span>':'<span class="miniStatus">+25</span>')+'</div><span>'+dailySub+'</span></div></button>'
-   +'<button class="modeCard" data-act="endless"><div class="tileThumb"><img src="./art/endless.svg" alt=""></div><div class="tileBody"><div class="spread"><strong>Endless</strong><span class="miniStatus">Adaptive</span></div><span>Mixed rounds · timed or relaxed</span></div></button>'
+   +'<button class="modeCard" data-act="daily"><div class="tileThumb"><img src="./art/daily.svg" alt=""></div><div class="tileBody"><div class="spread"><strong>Daily</strong>'+(dailyDone?'<span class="miniStatus ok">Done</span>':'<span class="miniStatus">Today</span>')+'</div><span>'+dailySub+'</span></div></button>'
+   +'<button class="modeCard" data-act="endless"><div class="tileThumb"><img src="./art/endless.svg" alt=""></div><div class="tileBody"><div class="spread"><strong>Endless</strong><span class="miniStatus">'+esc(activeExp)+'</span></div><span>Mixed rounds · timed or relaxed</span></div></button>'
    +'</div></section>';
-  const journeyRow='<section class="journey"><button class="journeyRow" data-act="worlds"><div class="grow"><div class="spread"><strong>Browse all 12 sections</strong><small class="meta">'+total()+' / 1,200 ('+totalPct+'%) · '+masteredW+' mastered</small></div><div class="progress"><i style="width:'+totalPct+'%"></i></div></div>'+icon('right')+'</button></section>';
+  const placementStatusPill=state.placementPro
+   ?'<span class="packBadge ok">Pro Unlocked</span>'
+   :'<span class="packBadge free">1 Free · 4 Mocks</span>';
+  const placementCard='<section class="placementHomeWrap"><button class="placementHomeCard" data-act="placementHub"><div class="placementHomeBody"><div class="spread"><strong>Placement Prep</strong>'+placementStatusPill+'</div><span class="placementHomeSub">Company mocks · TCS, Infosys, Wipro, Accenture</span></div><span class="placementHomeChev" aria-hidden="true">'+icon('right')+'</span></button></section>';
+  const journeyRow='<section class="journey"><button class="journeyRow" data-act="worlds"><div class="grow"><div class="spread"><strong>Browse all 12 sections</strong><small class="meta">'+total()+' / 1,200 ('+totalPct+'%) · '+masteredW+' mastered</small></div><div class="progress"><i style="'+progStyle(totalPct)+'"></i></div></div>'+icon('right')+'</button></section>';
   const currentWorldTitle=worldPrepSummary(w,state)?.subjectTitle||worlds[w];
-  const heroCard='<section class="homeFeature" style="--tint:'+tints[w]+'"><div class="heroCopy"><div class="heroTop"><span class="eyebrow">Next up · Section '+(w+1)+' of 12 · Level '+id+'</span></div><h2>'+esc(currentWorldTitle)+'</h2><div class="heroProg"><div class="spread"><small>'+wDone+' / 100 levels ('+wDone+'%)</small><small>★ '+wStarsHome+' / 300</small></div><div class="progress"><i style="width:'+wDone+'%"></i></div></div><div class="heroActions">'+btn('continue',total()||state.session?'Continue playing':'Start Level 1','play','primary heroPrimary')+'<div class="heroDual">'+btn('learn','Study lessons','book','secondary')+btn('expert','Expert cross sums','','secondary')+'</div></div></div></section>';
-  main.innerHTML=tourCard+homeTop+heroCard+quickGrid+focusSection+streakPanel()+journeyRow;
-  if(!pl.tourDone)positionTour(true);
-}
+  const heroEyebrow='Section '+(w+1)+' of 12 · Level '+id;
+  const heroCard='<section class="homeFeature'+homeAnimCls+'" style="--tint:'+tints[w]+'"><div class="heroCopy"><div class="heroTop"><span class="eyebrow">'+heroEyebrow+'</span></div><h2>'+esc(currentWorldTitle)+'</h2><div class="heroProg"><div class="spread"><small>'+wDone+' / 100 levels</small><small>★ '+wStarsHome+' / 300</small></div><div class="progress"><i style="'+progStyle(wDone)+'"></i></div></div><div class="heroActions">'+btn('continue',total()||state.session?'Continue playing':'Start Level 1','play','primary heroPrimary')+'<div class="heroDual">'+btn('learn','Study lessons','book','secondary')+btn('expert','Expert cross sums','','secondary')+'</div></div></div></section>';
+  const appFooter='<footer class="foot homeFooter"><span>DailyReasoning · Offline Aptitude &amp; Logic Lab</span><span>by '+esc(appConfig.developerName)+'</span></footer>';
+  const blocks=activeFocus==='aptitude'
+   ?[focusSection,heroCard,quickGrid]
+   :activeFocus==='brain'
+    ?[quickGrid,heroCard,focusSection]
+    :[heroCard,quickGrid,focusSection];
+  main.innerHTML=tourCard+homeTop+tourInvite+blocks.join('')+placementCard+streakPanel()+journeyRow+appFooter;
+  if(tourActive)positionTour(true);
+ }
 const tourStops=[
  {selector:'.heroCopy [data-act="continue"]',title:'Start Campaign',body:'Play through 1,200 levels across 12 practice sections.'},
  {selector:'.modeCard[data-act="daily"]',title:'Daily Challenge',body:'One daily-only puzzle each day to build your streak.'},
@@ -532,21 +617,31 @@ function tourMarkup(){
 }
 function positionTour(reveal=false){
  const card=document.getElementById?.('appTour');
- if(!card)return;
+ if(!card||!tourActive)return;
  const target=document.querySelector(tourStops[tourStep].selector),ring=document.getElementById('tourRing');
  if(!target||!ring)return;
  if(reveal && !target.closest('nav'))target.scrollIntoView({block:'center',behavior:'instant'});
+ card.style.maxHeight='';
  const r=target.getBoundingClientRect(),h=card.offsetHeight,w=card.offsetWidth;
  const topFloor=Math.max(8,(document.querySelector('header')?.getBoundingClientRect?.().bottom||0)+8);
  const navEl=document.querySelector('nav.tabBar');
  const botCeil=Math.min(innerHeight-8,(navEl&&!target.closest('nav')?navEl.getBoundingClientRect().top-8:innerHeight-8));
- const preferAbove=r.top-topFloor>botCeil-r.bottom;
- const rawTop=preferAbove?r.top-h-12:r.bottom+12;
- const maxTop=Math.max(topFloor,botCeil-h);
- card.style.top=Math.max(topFloor,Math.min(maxTop,rawTop))+'px';
+ const spaceAbove=r.top-topFloor-12,spaceBelow=botCeil-r.bottom-12;
+ const preferAbove=spaceAbove>=spaceBelow;
+ if(preferAbove){
+  const capH=Math.max(120,spaceAbove);
+  if(h>capH)card.style.maxHeight=capH+'px';
+  const effH=Math.min(h,capH);
+  card.style.top=Math.max(topFloor,r.top-effH-12)+'px';
+ }else{
+  const cardTop=r.bottom+12;
+  const capH=Math.max(120,botCeil-cardTop);
+  if(h>capH)card.style.maxHeight=capH+'px';
+  card.style.top=Math.max(topFloor,cardTop)+'px';
+ }
  card.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+'px';
- Object.assign(ring.style,{left:(r.left-4)+'px',top:(r.top-4)+'px',width:(r.width+8)+'px',height:(r.height+8)+'px'});
- if(reveal){card.querySelector('h3').focus({preventScroll:true});if(!state.settings.reduced)setTimeout(()=>positionTour(false),380);}
+ Object.assign(ring.style,{transform:'translate3d('+(r.left-4)+'px,'+(r.top-4)+'px,0)',width:(r.width+8)+'px',height:(r.height+8)+'px'});
+ if(reveal){card.querySelector('h3').focus({preventScroll:true});}
 }
 function changeTour(delta){
  tourStep=Math.max(0,Math.min(tourStops.length-1,tourStep+delta));
@@ -573,8 +668,8 @@ function levelTile(id,next){
  const plan=levelPlan(id),effMech=mapMechanicForPlayer(plan.world,plan.mechanic,state),name=getAdultWorldLevelOverride(id,state)?.puzzle.title||mechanics[plan.world][effMech];
  const stars=state.stars[id]||0,locked=id>next,current=id===next&&!stars;
  const status=locked?'locked':current?'next level':stars+(stars===1?' star':' stars');
- const marker=locked?icon('lock'):current?icon('play'):'★'.repeat(stars);
- return `<button data-act="level:${id}" class="${locked?'lockedCell':current?'current':'completedCell'}" ${locked?'disabled':''} ${current?'aria-current="step"':''} aria-label="Level ${id}, ${esc(name)}, ${status}" title="${esc(name)}"><span class="lvlNum">${id}</span><small class="${stars?'lvlStars':'levelMarker'}">${marker}</small></button>`;
+ const marker=locked?'<span class="lvlLock" aria-hidden="true">'+icon('lock')+'</span>':current?'<span class="lvlPlay" aria-hidden="true">'+icon('play')+'</span>':'<span class="lvlStars" aria-label="'+stars+' stars">'+'★'.repeat(stars)+'</span>';
+ return `<button data-act="level:${id}" class="lvlPill ${locked?'lockedCell':current?'current':'completedCell'}" ${locked?'disabled':''} ${current?'aria-current="step"':''} aria-label="Level ${id}, ${esc(name)}, ${status}" title="${esc(name)}"><span class="lvlNum">${id}</span>${marker}</button>`;
 }
 
 function browseSections(){
@@ -589,14 +684,15 @@ function browseSections(){
    <span><strong>${esc(title)}</strong><small>${range} · ${status}</small></span>
    ${icon(i===world?'check':i>available?'lock':'right')}</button>`;
  }).join('');
- modal(isAdultPrepLearner(state)?'Aptitude sections':'Puzzle sections','<div class="sectionDirectory">'+rows+'</div>',btn('closeSections','Close','','secondary'));
+ modal(isAdultExamMode(state)?'Aptitude sections':'Logic Lab sections','<div class="sectionDirectory">'+rows+'</div>',btn('closeSections','Close','','secondary'));
 }
 function map(){
  if(page!=='worlds')screen('worlds');
  else if(dialog.open)dialog.close();
+ const mapAnim=consumeViewAnim();
  const next=unlocked(),nextPlan=levelPlan(next),done=completeIn(world);
  const allowedMechs=allowedMechanicsForWorld(world,state);
- if(isAdultPrepLearner(state)||(mapFilter>=0&&!allowedMechs.some(m=>m.index===mapFilter)))mapFilter=-1;
+ if(isAdultExamMode(state)||(mapFilter>=0&&!allowedMechs.some(m=>m.index===mapFilter)))mapFilter=-1;
  const effMechFor=id=>{const p=levelPlan(id);return mapMechanicForPlayer(p.world,p.mechanic,state)};
  const ids=Array.from({length:100},(_,i)=>world*100+i+1).filter(id=>mapFilter<0||effMechFor(id)===mapFilter);
  const start=levelPage*levelsPerPage,visible=ids.slice(start,start+levelsPerPage);
@@ -607,24 +703,38 @@ function map(){
  const playLabel=(state.stars[next]?'Replay':'Play')+' Level '+next+' · '+(getAdultWorldLevelOverride(next,state)?.puzzle.title||mechanics[nextPlan.world][nextEffMech]);
  const campaignAction=world===nextPlan.world?playLabel:'Return to section '+(nextPlan.world+1)+' · '+playLabel;
  const prepInfo=worldPrepSummary(world,state);
+ const sectionTitle=prepInfo?.subjectTitle||worlds[world];
  const prepLine=prepInfo?`<p class="meta">${esc(prepInfo.trackLabel)} · ${prepInfo.hasRealData?'100 exam questions':'Placement &amp; exam puzzle types'}</p>`:'';
- main.innerHTML=`<section class="levelPanel levelMap">
+ const rangeStrip=!filtered?`<div class="rangeStrip" role="tablist" aria-label="Level ranges">${Array.from({length:5},(_,pIdx)=>{
+  const rStart=world*100+pIdx*levelsPerPage+1,rEnd=rStart+levelsPerPage-1;
+  return `<button class="rangePill ${pIdx===levelPage?'on':''}" data-act="mapPage:${pIdx}" role="tab" aria-selected="${pIdx===levelPage?'true':'false'}">${rStart}–${rEnd}</button>`;
+ }).join('')}</div>`:'';
+ main.innerHTML=`<section class="levelPanel levelMap${mapAnim?' '+mapAnim:''}">
    <div class="worldHead mapSummary" style="--tint:${tints[world]}">
-     <div class="spread"><span class="mapWorldIndex">Section ${world+1} of ${worlds.length}</span>
-     <button class="sectionPicker" data-act="browseSections" aria-haspopup="dialog">${icon('book')} Browse sections</button></div>
-     <h1 class="pageTitle">${esc(prepInfo?.subjectTitle||worlds[world])}</h1>
+     <div class="spread mapSwitcherRow">
+       <span class="mapWorldIndex">${isAdultExamMode(state)?'Aptitude':'Logic Lab'} · Section ${world+1} of ${worlds.length} · ${esc(sectionTitle)}</span>
+       <button class="sectionPicker" data-act="browseSections" aria-haspopup="dialog">${icon('book')} Browse sections</button>
+     </div>
+     <h1 class="pageTitle">${esc(sectionTitle)}</h1>
      ${prepLine}
-     <div class="mapProgress"><span><strong>${done}</strong> of 100 levels complete</span><progress value="${done}" max="100" aria-label="Section completion"></progress></div>
+     <div class="mapProgress">
+       <div class="spread"><small class="meta"><strong>${done}</strong> of 100 levels complete</small><small class="meta">${done}%</small></div>
+       <progress value="${done}" max="100" aria-label="Section completion"></progress>
+     </div>
      ${world>nextPlan.world?`<p class="mapLock">${icon('lock')} Complete Level ${world*100} to unlock this section.</p>`:''}
      ${btn('level:'+next,esc(campaignAction),'play','primary mapPlay')}
    </div>
    <div class="mapCollection">
    ${prepInfo?.hasRealData?btn('chapter:prep-'+prepInfo.customSet[0].group,'Subject question bank','book','secondary mapBank'):''}
-   ${prepInfo?'':`<label class="mapFilter">Puzzle type<select id="mapMechanic"><option value="-1">All puzzles</option>${filterOptions}</select></label>`}
-   <div class="mapPaging"><h2 aria-live="polite">${range}</h2><div>
-     <button class="iconBtn" data-act="mapPrev" aria-label="Previous levels" ${start===0?'disabled':''}>${icon('back')}</button>
-     <button class="iconBtn" data-act="mapNext" aria-label="Next levels" ${start+visible.length>=ids.length?'disabled':''}>${icon('right')}</button>
-   </div></div>
+   ${prepInfo?'':`<div class="mapToolbar"><label class="mapFilter"><span>Topic</span><select id="mapMechanic"><option value="-1">All topics</option>${filterOptions}</select></label></div>`}
+   <div class="mapPaging">
+     <h2 class="${rangeStrip?'srOnly':''}" aria-live="polite">${range}</h2>
+     ${rangeStrip}
+     <div class="mapPageArrows">
+       <button class="iconBtn" data-act="mapPrev" aria-label="Previous levels" ${start===0?'disabled':''}>${icon('back')}</button>
+       <button class="iconBtn" data-act="mapNext" aria-label="Next levels" ${start+visible.length>=ids.length?'disabled':''}>${icon('right')}</button>
+     </div>
+   </div>
    <div class="levels">${visible.map(id=>levelTile(id,next)).join('')}</div>
    ${filtered?btn('practiceMech:'+world+':'+mapFilter,'Practice '+esc(mechanics[world][mapFilter]),'play','secondary mapPractice'):''}
    </div>
@@ -684,7 +794,7 @@ function skillProfile(){
   const starPct=maxStars?Math.round(100*earnedStars/maxStars):0;
   const pct=Math.max(0,Math.min(100,s.score>0?Math.max(s.score,starPct):starPct));
   const dnaTxt=s.score?'DNA '+s.score+' · ':'';
-  return '<div class="skillRow"><div class="spread"><strong>'+s.name+'</strong><small class="skillSub">'+dnaTxt+'★ '+earnedStars+' / '+maxStars+'</small></div><div class="progress"><i style="width:'+pct+'%;background:'+s.color+'"></i></div></div>';
+  return '<div class="skillRow"><div class="spread"><strong>'+s.name+'</strong><small class="skillSub">'+dnaTxt+'★ '+earnedStars+' / '+maxStars+'</small></div><div class="progress"><i style="'+progStyle(pct,0,'background:'+s.color)+'"></i></div></div>';
  }).join('')+'</div></section>';
 }
 function mindDnaCard(){
@@ -720,35 +830,32 @@ function rankBanner(earnedCount,badgeTotal){
   [aptSum.levelsCleared+' / '+aptSum.totalLevels,'Aptitude levels'],
   [aptSum.starsEarned+' / '+aptSum.maxStars,'Aptitude ★']
  ];
- return '<section class="rankHero"><div class="rankTop"><div class="grow"><h2>'+rank+'</h2></div><small class="meta">'+earnedCount+' / '+badgeTotal+' badges</small></div><div class="progress"><i style="width:'+pct+'%"></i></div><div class="summaryStats">'+metrics.map(([v,l])=>'<div><strong>'+v+'</strong><small>'+l+'</small></div>').join('')+'</div></section>';
+ return '<section class="rankHero"><div class="rankTop"><div class="grow"><h2>'+rank+'</h2></div><small class="meta">'+earnedCount+' / '+badgeTotal+' badges</small></div><div class="progress"><i style="'+progStyle(pct)+'"></i></div><div class="summaryStats">'+metrics.map(([v,l])=>'<div><strong>'+v+'</strong><small>'+l+'</small></div>').join('')+'</div></section>';
 }
 function achievements(){
  if(syncBadges().length)save();
  screen('achievements');
+ const viewAnim=consumeViewAnim();
  const all=badges.map(([title,desc,goal,get,ic])=>({title,desc,goal,progress:Math.min(goal,get()),ic,earned:!!state.badges[title]}));
  const earned=all.filter(b=>b.earned),pending=all.filter(b=>!b.earned).sort((a,b)=>b.progress/b.goal-a.progress/a.goal || a.goal-b.goal);
  function card(b){
    const pct=Math.min(100,Math.round(100*b.progress/Math.max(1,b.goal)));
-   return '<article class="panel achCard"><div class="spread"><strong>'+b.title+'</strong><span class="reward">'+(b.earned?icon('check')+' Earned':'In progress')+'</span></div><p>'+b.desc+'</p><div class="spread"><small>'+b.progress+' / '+b.goal+'</small><small>'+(b.earned?'Done':b.progress>=b.goal?'Ready':'In progress')+'</small></div><div class="progress" role="progressbar" aria-label="'+esc(b.title)+' progress" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div></article>';
+   return '<article class="panel achCard"><div class="spread"><strong>'+b.title+'</strong><span class="reward">'+(b.earned?icon('check')+' Earned':'In progress')+'</span></div><p>'+b.desc+'</p><div class="spread"><small>'+b.progress+' / '+b.goal+'</small><small>'+(b.earned?'Done':b.progress>=b.goal?'Ready':'In progress')+'</small></div><div class="progress" role="progressbar" aria-label="'+esc(b.title)+' progress" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="'+progStyle(pct)+'"></i></div></article>';
  }
  const group=(name,items)=>items.length?'<section><h2>'+name+'</h2><div class="achGrid">'+items.map(card).join('')+'</div></section>':'';
- main.innerHTML='<div class="sectionHead"><h1 class="pageTitle">Progress</h1><span class="meta">'+earned.length+' / '+all.length+' badges</span></div>'+rankBanner(earned.length,all.length)+btn('learn','Continue learning','book','primary')+group('Next milestone',pending.slice(0,1))+mindDnaCard()+skillProfile()+statsDashboard()+group('Earned badges',earned)+group('More milestones',pending.slice(1));
+ main.innerHTML='<div class="'+(viewAnim||'').trim()+'"><div class="sectionHead"><h1 class="pageTitle">Progress</h1><span class="meta">'+earned.length+' / '+all.length+' badges</span></div>'+rankBanner(earned.length,all.length)+btn('learn','Continue learning','book','primary')+group('Next milestone',pending.slice(0,1))+mindDnaCard()+skillProfile()+statsDashboard()+group('Earned badges',earned)+group('More milestones',pending.slice(1))+'</div>';
 }
 function pillarMeta(id){return aptitudePillars.find(p=>p.id===id)||aptitudePillars[0]}
-function questionSourceBadge(q){
- const label=questionSourceLabel(q);
- return label ? '<small class="questionSourceBadge" title="'+esc(q.source || label)+'">'+esc(label)+'</small>' : '';
-}
 function renderRefTable(tbl){
  if(!tbl)return '';
- return '<div class="refTableWrap"><table class="refTable">'+(tbl.caption?'<caption>'+esc(tbl.caption)+(tbl.sourceUrl?' · <a href="'+esc(tbl.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Source</a>':'')+'</caption>':'')+'<thead><tr>'+tbl.headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+tbl.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ return '<div class="refTableWrap"><table class="refTable">'+(tbl.caption?'<caption>'+esc(tbl.caption)+'</caption>':'')+'<thead><tr>'+tbl.headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+tbl.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function formulaList(ch){
  return '<div class="formulaRuleList">'+ch.formulas.map(f=>'<div class="formulaRuleRow"><strong>'+esc(f.name)+'</strong><code>'+esc(f.expr)+'</code><small>'+esc(f.note)+'</small></div>').join('')+'</div>';
 }
 function focusStudySection(id){
  const section=document.getElementById?.(id);
- if(section){section.focus({preventScroll:true});section.scrollIntoView({block:'start'});}
+ if(section){if(section.tagName==='DETAILS')section.open=true;section.focus({preventScroll:true});section.scrollIntoView({block:'start'});}
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='firstTopic' && curriculum(state.player).some(ch=>ch.id===e.target.value)){state.player.firstTopic=e.target.value;save();}
@@ -757,6 +864,9 @@ document.addEventListener('change',e=>{
 });
 function learnHub(){
  screen('learn');game=null;returnGame=null;drillSession=null;
+ const pageAnim=consumeViewAnim();
+ const tabSwitched=!pageAnim&&(lastLearnView.tab!==null&&(lastLearnView.tab!==learnTab||lastLearnView.pillar!==learnPillar));
+ lastLearnView={tab:learnTab,pillar:learnPillar};
  const path=learningPath(state.player);
  if(!path){
   main.innerHTML='<section class="wizardCard"><h1>Choose your study plan</h1>'+learningFields(state.player)+btn('saveStudyPath','Open my lessons','book','primary')+'</section>';
@@ -791,16 +901,16 @@ function learnHub(){
  let bodyHtml='';
  if(learnTab==='review'){
   const weakListHtml=weakTopics.length
-   ?'<div class="reviewSection"><div class="spread"><h2>Weakest Topics</h2><small class="meta">Ordered by accuracy &amp; pace</small></div><div class="weakTopicGrid">'+weakTopics.map(w=>'<div class="weakTopicCard"><div class="grow"><strong>'+esc(w.label)+'</strong><small>'+w.accuracyPct+'% accuracy · '+w.avgSec+'s avg · '+w.attempts+' tries</small><div class="progress miniProg"><i style="width:'+Math.max(8,w.accuracyPct)+'%"></i></div></div>'+btn('startWeakDrill:'+esc(w.key),'Drill 5 Qs','play','secondary compactBtn')+'</div>').join('')+'</div></div>'
+   ?'<div class="reviewSection"><div class="spread"><h2>Weakest Topics</h2><small class="meta">Ordered by accuracy &amp; pace</small></div><div class="weakTopicGrid">'+weakTopics.map(w=>'<div class="weakTopicCard"><div class="grow"><strong>'+esc(w.label)+'</strong><small>'+w.accuracyPct+'% accuracy · '+w.avgSec+'s avg · '+w.attempts+' tries</small><div class="progress miniProg"><i style="'+progStyle(Math.max(8,w.accuracyPct))+'"></i></div></div>'+btn('startWeakDrill:'+esc(w.key),'Drill 5 Qs','play','secondary compactBtn')+'</div>').join('')+'</div></div>'
    :'';
   const queueHtml=reviewItems.length
-   ?'<div class="reviewSection"><div class="spread"><h2>Mistake Review Queue ('+reviewItems.length+')</h2>'+btn('startReviewDrill','Practice missed ('+Math.min(10,reviewItems.length)+')','play','primary compactBtn')+'</div><ul class="drillRevList">'+reviewItems.slice(0,25).map(item=>'<li class="drillRevItem bad"><div class="spread"><span class="revTitleRow"><strong>'+esc(item.topic)+'</strong><span class="missedTag">Missed '+item.missedCount+'×</span></span><button class="subtle compactBtn" data-act="dismissReview:'+esc(item.id)+'">Clear</button></div><span>'+esc(item.q)+'</span><small>Correct: '+esc(item.choices[item.ans])+(item.explain?' — '+esc(item.explain):'')+'</small></li>').join('')+'</ul></div>'
+   ?'<div class="reviewSection"><div class="spread"><h2>Mistake Review Queue ('+reviewItems.length+')</h2>'+btn('startReviewDrill','Practice missed ('+Math.min(10,reviewItems.length)+')','play','primary compactBtn')+'</div><ul class="drillRevList">'+reviewItems.slice(0,25).map(item=>'<li class="drillRevItem bad"><div class="spread"><span class="revTitleRow"><strong>'+esc(item.topic)+'</strong><span class="missedTag">Missed '+item.missedCount+'×</span></span><button class="subtle compactBtn" data-act="dismissReview:'+esc(item.id)+'">Clear</button></div><span>'+esc(item.q)+'</span><small>Correct: '+esc(item.choices[item.ans])+'</small>'+(item.explain?'<div class="drillRevExplain">'+renderMethod(item.explain)+'</div>':'')+'</li>').join('')+'</ul></div>'
    :'<section class="panel emptyStudy"><h2>Review queue is clear</h2><p class="muted">Missed questions from drills and quizzes automatically land here with their explanations so you can master them.</p>'+(weakTopics.length?btn('startWeakDrill','Drill weak topics','play','secondary'):btn('learnTab:chapters','Browse chapters','book','secondary'))+'</section>';
   bodyHtml=weakListHtml+queueHtml;
  }else if(learnTab==='saved'||learnTab==='formulas'){
   const list=learnTab==='saved'?aptitudeChapters.filter(c=>apt.bookmarks[c.id]):chaptersForPillar(learnPillar);
   const savedQsHtml=(learnTab==='saved'&&savedQuestions.length)
-   ?'<div class="reviewSection"><div class="spread"><h2>Saved Questions ('+savedQuestions.length+')</h2>'+btn('startBookmarkDrill','Practice saved ('+Math.min(10,savedQuestions.length)+')','play','primary compactBtn')+'</div><ul class="drillRevList">'+savedQuestions.slice(0,25).map(q=>'<li class="drillRevItem"><div class="spread"><strong>'+esc(q.topic)+'</strong><button class="subtle compactBtn" data-act="unbookmarkQ:'+esc(q.id)+'">Remove</button></div><span>'+esc(q.q)+'</span><small>Answer: '+esc(q.choices[q.ans])+(q.explain?' — '+esc(q.explain):'')+'</small></li>').join('')+'</ul></div>'
+   ?'<div class="reviewSection"><div class="spread"><h2>Saved Questions ('+savedQuestions.length+')</h2>'+btn('startBookmarkDrill','Practice saved ('+Math.min(10,savedQuestions.length)+')','play','primary compactBtn')+'</div><ul class="drillRevList">'+savedQuestions.slice(0,25).map(q=>'<li class="drillRevItem"><div class="spread"><strong>'+esc(q.topic)+'</strong><button class="subtle compactBtn" data-act="unbookmarkQ:'+esc(q.id)+'">Remove</button></div><span>'+esc(q.q)+'</span><small>Answer: '+esc(q.choices[q.ans])+'</small>'+(q.explain?'<div class="drillRevExplain">'+renderMethod(q.explain)+'</div>':'')+'</li>').join('')+'</ul></div>'
    :'';
   bodyHtml=list.length||savedQsHtml
    ?(list.length?'<label class="sheetPicker">Jump to chapter<select id="sheetPicker"><option value="">Choose a chapter</option>'+list.map(c=>'<option value="sheet-'+c.id+'">'+esc(c.title)+'</option>').join('')+'</select></label><div class="formulaSheetList">'+list.map(c=>{
@@ -824,10 +934,12 @@ function learnHub(){
      return '<span class="lvlChip '+(st?'cleared':open?'open':'locked')+'">L'+t+(st?' ★'+st:'')+'</span>';
     }).join('');
     const metaBits=[c.readTime,c.formulas.length+(c.formulas.length===1?' formula':' formulas')].join(' · ');
-    return '<div class="syllabusRow">'
+    const isStarter=c.id===state.player?.firstTopic&&!isRead;
+    const isJustDone=isRead&&c.id===justCompletedChapterId;
+    return '<div class="syllabusRow'+(isJustDone?' justDone':'')+'">'
      +'<button class="syllabusMain" data-act="chapter:'+c.id+'">'
      +'<span class="sylNum '+(isRead?'read':'')+'">'+(isRead?icon('check'):numTxt)+'</span>'
-     +'<span class="sylCopy"><strong>'+esc(c.title)+'</strong><small>'+esc(c.subtitle)+'</small><span class="sylMetaRow"><span class="sylMeta">'+esc(metaBits)+'</span><span class="lvlChipRow">'+lvlChips+'</span></span></span>'
+     +'<span class="sylCopy"><strong>'+esc(c.title)+'</strong><small>'+esc(c.subtitle)+'</small><span class="sylMetaRow"><span class="sylMeta">'+esc(metaBits)+'</span>'+(isRead?'<span class="focusBadge">Completed</span>':isStarter?'<span class="focusBadge">Starter</span>':'')+'<span class="lvlChipRow">'+lvlChips+'</span></span></span>'
      +'</button>'
      +'<button class="iconBtn miniIconBtn '+(isSaved?'savedOn':'')+'" data-act="toggleBookmark:'+c.id+'" aria-pressed="'+(isSaved?'true':'false')+'" aria-label="'+(isSaved?'Remove bookmark':'Save formulas')+' for '+esc(c.title)+'" title="Bookmark">'+icon('bookmark')+'</button>'
      +'</div>';
@@ -835,10 +947,10 @@ function learnHub(){
    return '<section class="trackSection"><div class="trackHead"><div><h2>'+esc(pil.name)+'</h2><span class="trackCountPill">'+doneInPillar+'/'+items.length+' done</span></div></div><div class="syllabusList">'+rows+'</div></section>';
   }).join('')+'</div>';
  }
-
- main.innerHTML='<div class="learnPage">'
-  +'<div class="learnTop"><div class="spread"><div class="grow"><div class="learnTitleRow"><h1 class="pageTitle">Lessons</h1><span class="focusBadge">'+esc(path.label)+'</span></div><p class="learnSourceLine"><a target="_blank" rel="noopener noreferrer" href="'+esc(path.url)+'">'+esc(path.source)+'</a></p><div class="learnProgBarWrap"><div class="spread"><small class="learnMetaLine">'+sum.readCount+' / '+sum.total+' chapters · '+sum.levelsCleared+' / '+sum.totalLevels+' tiers ('+sum.starsEarned+' ★)</small><small class="meta">'+lvlPct+'%</small></div><div class="progress"><i style="width:'+Math.max(chPct,lvlPct)+'%"></i></div></div></div>'+btn('startMixedQuiz','Mixed quiz · 5 questions','play','primary compactBtn')+'</div></div>'
-  +spotlightGrid+modeTabs+pillarBar+bodyHtml+'</div>';
+ justCompletedChapterId=null;
+ main.innerHTML='<div class="learnPage'+(pageAnim?' '+pageAnim:'')+'">'
+  +'<div class="learnTop"><div class="spread"><div class="grow"><div class="learnTitleRow"><h1 class="pageTitle">Lessons</h1><span class="focusBadge">'+esc(path.label)+'</span><span class="meta">'+esc(state.experience||'Beginner')+'</span>'+btn('setSub:profile','Adjust plan','','subtle compactBtn')+'</div><div class="learnProgBarWrap"><div class="spread"><small class="learnMetaLine">'+sum.readCount+' / '+sum.total+' chapters · '+sum.levelsCleared+' / '+sum.totalLevels+' tiers ('+sum.starsEarned+' ★)</small><small class="meta">'+lvlPct+'%</small></div><div class="progress"><i style="'+progStyle(Math.max(chPct,lvlPct))+'"></i></div></div></div><div class="row">'+btn('placementHub','Placement Prep','award','secondary compactBtn')+btn('startMixedQuiz','Mixed quiz · 5 questions','play','primary compactBtn')+'</div></div></div>'
+  +spotlightGrid+modeTabs+pillarBar+'<div class="learnTabBody'+(tabSwitched?' learnTabPane':'')+'">'+bodyHtml+'</div></div>';
 }
 function openChapter(id){
  const aptitudeChapters=curriculum(state.player);
@@ -846,18 +958,27 @@ function openChapter(id){
  const ch=chapterById(id);
  activeChapterId=ch.id;
  drillSession=null;
+ const isStarterWalkthrough=starterWalkthrough;
+ starterWalkthrough=false;
  const apt=ensureAptitudeState(state);
  screen('chapter');
+ const viewAnim=consumeViewAnim();
+ const dirCls=chapterAnimDir==='next'?'stepNext':chapterAnimDir==='prev'?'stepPrev':chapterAnimDir===''?'':(viewAnim||'viewEnter');
+ chapterAnimDir='in';
  const pil=pillarMeta(ch.pillar),isSaved=!!apt.bookmarks[ch.id];
  const idx=aptitudeChapters.findIndex(c=>c.id===ch.id);
  const prev=idx>0?aptitudeChapters[idx-1]:null,next=idx>=0&&idx<aptitudeChapters.length-1?aptitudeChapters[idx+1]:null;
+ const starterBanner=isStarterWalkthrough
+  ?'<section class="studyBanner starterBanner" role="region" aria-label="Starter walkthrough"><div class="studyCopy"><span class="focusBadge">Starter walkthrough</span><strong>Step through Example 1 below, then try 5 questions or return Home.</strong></div><div class="row">'+btn('startDrill:'+ch.id+':1','Practice 5 Qs','play','primary compactBtn')+btn('home','Go to Home','home','secondary compactBtn')+'</div></section>'
+  :'';
  const diagramHtml=chapterDiagram(ch.id);
- const conceptHtml='<section class="lessonProse"><h2>In Simple Words</h2>'+ch.concept.map(p=>'<p>'+esc(p)+'</p>').join('')
+ const conceptHtml='<section class="lessonProse">'+ch.concept.map(p=>'<p>'+esc(p)+'</p>').join('')
   +(diagramHtml?'<figure class="lessonDiagram">'+diagramHtml+(ch.id==='data-interpretation'?'<figcaption>Example sales figures</figcaption>':'')+'</figure>':'')
-  +'<div class="calloutRule idea"><strong>'+esc(ch.noteTitle)+'</strong><p>'+esc(ch.keyIdea)+'</p></div>'
-  +(ch.trap?'<div class="calloutRule trap"><strong>Common Mistake</strong><p>'+esc(ch.trap)+'</p></div>':'')
   +'</section>';
- const formulasHtml='<section class="lessonSection" id="chapterFormulas" tabindex="-1"><div class="spread"><h2>Formulas &amp; Shortcuts</h2><button class="secondary compactBtn'+(isSaved?' on':'')+'" data-act="toggleBookmark:'+ch.id+'" aria-pressed="'+(isSaved?'true':'false')+'">'+icon('bookmark')+(isSaved?'Saved':'Save formulas')+'</button></div>'+formulaList(ch)+renderRefTable(ch.refTable)+'</section>';
+ const formulasHtml='<section class="lessonSection" id="chapterFormulas" tabindex="-1"><h2>Key rule</h2>'+formulaList({...ch,formulas:ch.formulas.slice(0,1)})
+  +'<details class="lessonDetail"><summary>Formulas &amp; Shortcuts</summary><strong>'+esc(ch.noteTitle)+'</strong><p>'+esc(ch.keyIdea)+'</p>'
+  +formulaList({...ch,formulas:ch.formulas.slice(1)})+renderRefTable(ch.refTable)+(ch.trap?'<p>'+esc(ch.trap)+'</p>':'')
+  +'<button class="secondary compactBtn'+(isSaved?' on':'')+'" data-act="toggleBookmark:'+ch.id+'" aria-pressed="'+isSaved+'">'+icon('bookmark')+(isSaved?'Saved':'Save formulas')+'</button></details></section>';
  const examplesHtml='<section class="lessonSection" id="chapterExamples" tabindex="-1"><h2>Worked Examples</h2><div class="exampleAcc">'+ch.examples.map((ex,i)=>'<details class="exampleEntry" '+(i===0?'open':'')+'><summary><span><strong>Example '+(i+1)+':</strong> '+esc(ex.q)+'</span></summary><div class="exampleBody"><ol class="exSteps">'+ex.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><div class="exAns">Answer: <strong>'+esc(ex.ans)+'</strong></div></div></details>').join('')+'</div></section>';
  const tierCards=levelTiers.map(lt=>{
   const unlockedLvl=isLevelUnlocked(state,ch.id,lt.tier);
@@ -875,13 +996,12 @@ function openChapter(id){
    +'<small>'+esc(meta)+'</small></button>';
  }).join('');
  const setPicker=ch.bank?'<label class="field">Practice set<select id="prepSet" aria-label="Practice set"><option value="">Next set for this level</option>'+Array.from({length:Math.ceil(ch.bank.length/5)},(_,i)=>'<option value="'+i+'">Questions '+(i*5+1)+'–'+Math.min(i*5+5,ch.bank.length)+'</option>').join('')+'</select></label>':'';
- const practiceHtml='<section class="lessonPractice" id="chapterPractice" tabindex="-1"><div><h2>Practice This Topic</h2><p class="muted">Each level has five questions with worked answers. Score at least 3/5 to open the next level.</p></div>'+setPicker+'<div class="levelTierGrid">'+tierCards+'</div>'+(ch.practiceLink?'<div class="practiceBtns">'+btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary')+'</div>':'')+'</section>';
- const noteHtml='<section class="lessonSection" id="chapterNotes" tabindex="-1"><h2><label for="chapterNote">My notes</label></h2><textarea id="chapterNote" class="appInput" rows="4" maxlength="4000" aria-describedby="noteHint" placeholder="Write a rule, a shortcut or a question to revisit.">'+esc(apt.notes[ch.id]||'')+'</textarea><small id="noteHint" class="muted">Saved automatically on this device for this profile.</small></section>';
- const quizHtml='<section class="lessonSection" id="chapterQuiz" tabindex="-1"><h2>Chapter quiz</h2><p>Answer 10 questions from this chapter. Score '+chapterPassScore+'/10 to unlock completion.</p>'+(apt.quizBest[ch.id]!=null?'<p>Best score: '+apt.quizBest[ch.id]+'/10</p>':'')+'<div class="practiceBtns">'+btn('chapterTest:'+ch.id,apt.quizBest[ch.id]!=null?'Retake quiz':'Take chapter quiz','play','secondary')+completionButton(ch.id,apt)+'</div></section>';
- const sources=(ch.sources||[]).map(([action,title,url])=>'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(action+' · '+title)+'</a></p>').join('');
- const reviewHtml='<section class="lessonSection"><h2>Recall check</h2><p>Close the worked example. Explain the first step from memory, then check your explanation. Tomorrow, try a fresh question before reopening your notes.</p><p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Research on recall · Roediger and Karpicke</a></p>'+sources+'</section>';
- const pagerHtml=reviewHtml+'<div class="chapterPager">'+(prev?btn('chapter:'+prev.id,esc(prev.title),'back','secondary'):'<span></span>')+(next?btn('chapter:'+next.id,esc(next.title),'right','secondary'):'<span></span>')+'</div>';
- main.innerHTML='<article class="chapterPage"><header class="lessonHeader"><div class="spread"><span class="eyebrow" style="color:'+pil.color+'">Chapter '+(idx+1)+' · '+esc(pil.name)+'</span><span class="chapterStatusMeta">'+(apt.completed[ch.id]?'<span class="focusBadge">Completed</span>':'')+'<span class="meta">'+esc(ch.readTime)+' read</span></span></div><h1 class="pageTitle">'+esc(ch.title)+'</h1><p class="lead">'+esc(ch.subtitle)+'</p><div class="row">'+btn('studyJump:chapterFormulas','Formulas','','secondary compactBtn')+btn('studyJump:chapterPractice','Practice levels','play','primary compactBtn')+btn('studyJump:chapterQuiz','Chapter quiz','','secondary compactBtn')+btn('studyJump:chapterNotes','Notes','','secondary compactBtn')+'</div></header>'+conceptHtml+formulasHtml+examplesHtml+practiceHtml+quizHtml+noteHtml+pagerHtml+'</article>';
+ const practiceHtml='<section class="lessonPractice" id="chapterPractice" tabindex="-1">'+btn('startDrill:'+ch.id+':1','Practice This Lesson','play','primary')
+  +'<p class="muted">Score 60% to complete this lesson.</p><details class="lessonDetail"><summary>Practice This Topic by level</summary>'+setPicker+'<div class="levelTierGrid">'+tierCards+'</div>'+(ch.practiceLink?btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary'):'')+'</details></section>';
+ const noteHtml='<details class="lessonDetail" id="chapterNotes" tabindex="-1"><summary>My notes</summary><textarea id="chapterNote" aria-label="My notes" class="appInput" rows="4" maxlength="4000" aria-describedby="noteHint" placeholder="Write a rule, a shortcut or a question to revisit.">'+esc(apt.notes[ch.id]||'')+'</textarea><small id="noteHint" class="muted">Saved automatically on this device for this profile.</small></details>';
+ const quizHtml='<details class="lessonDetail" id="chapterQuiz" tabindex="-1"><summary>Chapter quiz</summary><p>Answer 10 questions from this chapter. Score '+chapterPassScore+'/10 to unlock completion.</p>'+(apt.quizBest[ch.id]!=null?'<p>Best score: '+apt.quizBest[ch.id]+'/10</p>':'')+'<div class="practiceBtns">'+btn('chapterTest:'+ch.id,apt.quizBest[ch.id]!=null?'Retake quiz':'Take chapter quiz','play','secondary')+completionButton(ch.id,apt)+'</div></details>';
+ const pagerHtml='<div class="chapterPager">'+(prev?btn('chapter:'+prev.id,esc(prev.title),'back','secondary'):'<span></span>')+(next?btn('chapter:'+next.id,esc(next.title)+icon('right'),'','secondary'):'<span></span>')+'</div>';
+ main.innerHTML='<article class="chapterPage'+(dirCls?' '+dirCls:'')+'"><header class="lessonHeader"><div class="spread"><span class="eyebrow" style="color:'+pil.color+'">Chapter '+(idx+1)+' · '+esc(pil.name)+'</span><span class="chapterStatusMeta">'+(apt.completed[ch.id]?'<span class="focusBadge'+(justCompletedChapterId===ch.id?' freshCompletion':'')+'">Completed</span>':'')+'<span class="meta">'+esc(ch.readTime)+' read</span></span></div><h1 class="pageTitle">'+esc(ch.title)+'</h1></header>'+starterBanner+conceptHtml+formulasHtml+examplesHtml+practiceHtml+quizHtml+noteHtml+pagerHtml+'</article>';
 }
 function drillTimeText(){
  if(!drillSession)return '4:00';
@@ -898,8 +1018,20 @@ function startDrill(id,tier=1){
  const attempts=prev?.attempts||(t===1?apt.drills[ch.id]?.attempts||0:0);
  const selected=ch.bank?$('#prepSet')?.value:null;
  const offset=Number(selected)*5;
- const rawQs=(selected&&ch.bank.length)?Array.from({length:5},(_,i)=>ch.bank[(offset+i)%ch.bank.length]):buildLevelDrill(ch.id,t,attempts);
- const questions=rawQs.filter(q=>validateRuntimeQuestion(q,ch.id));
+ const rawQs=(selected&&ch.bank.length)?ch.bank.slice(offset,offset+5):buildLevelDrill(ch.id,t,attempts);
+ const questions=[];
+ const seen=new Set();
+ function addQuestions(pool){
+  for(const q of pool){
+   if(questions.length===5)break;
+   if(!validateRuntimeQuestion(q,ch.id)||seen.has(q.q))continue;
+   seen.add(q.q);
+   questions.push({...q,chapterId:ch.id,topicTitle:ch.title});
+  }
+ }
+ addQuestions(rawQs);
+ if(questions.length<5)addQuestions(ch.bank||[]);
+ if(questions.length<5)addQuestions(Object.values(ch.levels||{}).flat());
  if(!questions.length){toast('Could not load drill questions for this chapter.');return;}
  const tierMeta=levelTiers[t-1];
  drillSession={kind:'chapter',chapterId:ch.id,tier:t,title:ch.title+' · Level '+t+' ('+(ch.id.startsWith('class-')?['Explore','Practice','Challenge'][t-1]:tierMeta.name)+')',questions,index:0,answers:[],revealed:false,finished:false,score:0,starsEarned:0,timed:tierMeta.timed&&!state.settings.relaxedMode,parSec:tierMeta.parSec||240,startTime:Date.now(),qStart:Date.now(),qTimes:[],totalSec:0};
@@ -971,6 +1103,62 @@ function startBookmarkDrill(){
  screen('drill');
  renderDrill();
 }
+function placementUnlockBarHtml(pack,{isResults=false}={}){
+ const isOnline=typeof globalThis.navigator==='undefined'||globalThis.navigator.onLine!==false;
+ const price=esc(appConfig.placementPackPrice||'₹99');
+ const title=isResults?'Unlock Full Step-by-Step Solutions':'Unlock Remaining Questions ('+pack.questionCount+' total)';
+ const adBtn=isOnline
+  ?btn('unlockPackAd:'+esc(pack.id),'Watch Ad · Unlock this test','play','secondary')
+  :'<p class="offlineGateMsg" role="status">Connect briefly to unlock this pack with an ad, or unlock offline forever with the Placement Pack.</p>';
+ const finishBtn=(!isResults&&drillSession&&!drillSession.finished)?btn('finishPlacementPreview','See preview score','','subtle'):'';
+ return '<section class="placementUnlockBar" role="region" aria-label="Unlock placement pack"><div class="spread"><div><span class="packBadge pro">Placement Pack</span><h3>'+title+'</h3></div><span class="meta">'+price+' one-time</span></div><p class="muted">First 2 questions are free to preview. Unlock this full timed mock + detailed solutions with a short ad or go ad-free offline forever.</p><div class="placementUnlockActions">'+adBtn+btn('buyPlacementPro','Unlock offline forever ('+price+')','lock','primary')+finishBtn+'</div></section>';
+}
+function placementUpgradeCardHtml(){
+ if(state.placementPro)return '';
+ const price=esc(appConfig.placementPackPrice||'₹99');
+ return '<section class="placementUpgradeCard" aria-label="Placement Pack upgrade"><div class="spread"><div class="grow"><span class="packBadge pro">Pro · Offline Forever</span><h3>Placement Pack ('+price+')</h3><p>Unlock all company mocks (TCS, Infosys, Wipro, Accenture), timed tests, and full step-by-step solutions ad-free offline forever.</p></div>'+btn('buyPlacementPro','Unlock '+price,'award','primary compactBtn')+'</div></section>';
+}
+function placementHub(){
+ screen('placement');game=null;returnGame=null;drillSession=null;
+ const isOnline=typeof globalThis.navigator==='undefined'||globalThis.navigator.onLine!==false;
+ const price=esc(appConfig.placementPackPrice||'₹99');
+ const proBanner=state.placementPro
+  ?'<section class="studyBanner"><div class="studyCopy"><span class="packBadge ok">Pro Active</span><strong>All Placement Packs Unlocked Offline</strong><small>Ad-free timed mocks &amp; full step-by-step solutions are available anytime offline.</small></div></section>'
+  :'<section class="studyBanner"><div class="studyCopy"><span class="packBadge pro">One-Time Pass · '+price+'</span><strong>Placement Pack — Ad-Free Offline Forever</strong><small>Daily puzzles, basic drills, streaks &amp; 1 sample set stay free forever. Upgrade for all full company mocks &amp; solutions.</small></div>'+btn('buyPlacementPro','Unlock '+price,'award','primary compactBtn')+'</section>';
+ const companies=[];
+ const byCompany=new Map();
+ for(const pack of PLACEMENT_PACKS){
+  if(!byCompany.has(pack.company)){byCompany.set(pack.company,[]);companies.push(pack.company);}
+  byCompany.get(pack.company).push(pack);
+ }
+ const sectionsHtml=companies.map(company=>{
+  const packs=byCompany.get(company);
+  const cards=packs.map(pack=>{
+   const unlockedPack=hasPackAccess(state,pack.id);
+   const statusLabel=pack.freeSample?'Free Sample':state.placementPro?'Pro Unlocked':unlockedPack?'Ad Unlocked':'Pro · Ad';
+   const statusCls=pack.freeSample||unlockedPack?'ok':'pro';
+   const badgeHtml='<span class="packBadge '+statusCls+'">'+statusLabel+'</span>';
+   const diffCls='diffTag diff-'+(pack.difficulty||'moderate').toLowerCase();
+   const metaRow='<div class="placementMetaRow"><span class="placementMetaChip">'+pack.questionCount+' Qs</span><span class="placementMetaChip">'+Math.round(pack.parSec/60)+' min</span><span class="'+diffCls+'">'+esc(pack.difficulty||'Moderate')+'</span></div>';
+   const syllabusHtml=pack.syllabus.map(s=>'<span class="focusBadge">'+esc(s)+'</span>').join('');
+   const offlineNote=(!unlockedPack&&!isOnline)?'<p class="offlineGateMsg inlinePackOffline">Connect briefly to unlock this pack with an ad, or unlock offline forever with the Placement Pack.</p>':'';
+   const ctaLabel=unlockedPack?(pack.freeSample?'Start free sample':'Start full mock'):'Preview 2 free Qs';
+   return '<article class="panel placementPackCard"><div class="spread"><div class="grow"><span class="eyebrow">'+esc(pack.company)+'</span><h3>'+esc(pack.title)+'</h3></div>'+badgeHtml+'</div>'+metaRow+'<p class="muted">'+esc(pack.description)+'</p><div class="placementSyllabus"><span class="placementSylLabel">Syllabus preview</span><div class="celebChipRow placementSylChips">'+syllabusHtml+'</div></div>'+offlineNote+'<div class="row placementCardActions">'+btn('startPlacement:'+esc(pack.id),ctaLabel,'play',unlockedPack?'primary compactBtn':'secondary compactBtn')+(!unlockedPack&&isOnline?btn('unlockPackAd:'+esc(pack.id),'Watch Ad to unlock','play','subtle compactBtn'):'')+'</div></article>';
+  }).join('');
+  return '<section class="placementCompanyGroup"><div class="placementCompanyHead"><h2>'+esc(company)+'</h2><span class="trackCountPill">'+packs.length+(packs.length===1?' mock':' mocks')+'</span></div><div class="placementGrid">'+cards+'</div></section>';
+ }).join('');
+ main.innerHTML='<div class="learnPage viewEnter"><div class="spread"><div class="grow"><h1 class="pageTitle">Placement Prep</h1><p class="lead">Company-tagged mock sets · Try 2 questions free in any pack.</p></div>'+btn('home','Home','home','secondary compactBtn')+'</div>'+proBanner+sectionsHtml+'</div>';
+}
+function startPlacement(packId){
+ const built=buildPlacementDrill(packId);
+ if(!built||!built.questions.length){toast('Placement pack unavailable.');return;}
+ const {pack,questions}=built;
+ drillSession={kind:'placement_pack',packId:pack.id,chapterId:null,tier:2,title:pack.title,questions,index:0,answers:[],revealed:false,finished:false,score:0,starsEarned:0,timed:pack.timed,parSec:pack.parSec,startTime:Date.now(),qStart:Date.now(),qTimes:[],totalSec:0,showSolutionGate:false};
+ markFirstLearningAction('drill','placement_pack');
+ track('session_started',{mode:'placement_pack',category:pack.company,difficulty:2,question_count:questions.length});
+ screen('drill');
+ renderDrill();
+}
 function answerDrill(choiceIdx){
  const ds=drillSession;
  if(!ds||ds.finished||ds.revealed||!Number.isInteger(choiceIdx))return;
@@ -993,8 +1181,8 @@ function answerDrill(choiceIdx){
   enqueueMissedQuestion(state,q,{chapterId:chId,tier:ds.tier||1,sourceType:ds.kind,topic:topicLabel,wrongIdx:choiceIdx});
  }
  track('question_answered',{question_id:questionKey(q),topic:topicLabel,difficulty:ds.tier||1,is_correct:correct,time_spent_ms:elapsedMs,mode:ds.kind});
- if(correct){ds.score++;tone(587,.09);vibrate(10);}
- else{errThud();vibrate([16,24,16]);}
+ if(correct){ds.score++;ds.combo=(ds.combo||0)+1;sfxCue(ds.combo>=2?'streak':'correct',ds.combo);}
+ else{ds.combo=0;sfxCue('wrong');}
  save('question_answered');
  renderDrill();
 }
@@ -1034,6 +1222,11 @@ function nextDrillStep(){
  ds.starsEarned=starsForDrill(ds.score,ds.questions.length,ds.tier||1,ds.timed?ds.totalSec:0);
  if(ds.kind==='chapter'){
   const ch=chapterById(ds.chapterId),t=ds.tier||1,lk=levelKey(ch.id,t),tierMeta=levelTiers[t-1];
+  if(ds.starsEarned>0&&!apt.completed[ch.id]){
+   apt.completed[ch.id]=true;
+   justCompletedChapterId=ch.id;
+   track('lesson_completed',{chapter_id:ch.id,pillar:ch.pillar||'quant',quiz_score:ds.score});
+  }
   const legacy=t===1?apt.drills[ch.id]:null;
   const prev=apt.levels[lk]||{stars:starsForDrill(legacy?.best||0),best:legacy?.best||0,attempts:legacy?.attempts||0,bestTime:null,lastDay:''};
   const nextBestTime=ds.starsEarned>0?(prev.bestTime==null?ds.totalSec:Math.min(prev.bestTime,ds.totalSec)):prev.bestTime;
@@ -1064,14 +1257,22 @@ function nextDrillStep(){
   track('streak_updated',{streak_days:nextStreak,status:prevStreakCount>0?'extended':'started'});
  }
  save('drill_completed');nav();
- if(ds.score>=3){tone(523,.1);setTimeout(()=>tone(659,.12),90);setTimeout(()=>tone(784,.2),180);}
+ sfxCue('complete',ds.score>=Math.ceil(ds.questions.length*0.6));
  renderDrill();
 }
 function renderDrill(){
  const ds=drillSession;
  if(!ds||!ds.questions?.length)return;
  const qs=ds.questions,totalQ=qs.length,ch=ds.chapterId?chapterById(ds.chapterId):null;
+ const canDomUpdate=typeof main.querySelector==='function';
  if(ds.finished){
+  if(canDomUpdate&&drillRenderState.session===ds&&drillRenderState.finished){
+   qs.forEach((q,i)=>{
+    const btnEl=main.querySelector('[data-act="bookmarkDrillIdx:'+i+'"]');
+    if(btnEl){const bk=isQuestionBookmarked(state,q);btnEl.classList.toggle('savedOn',bk);btnEl.setAttribute('aria-pressed',bk?'true':'false');btnEl.setAttribute('aria-label',(bk?'Remove bookmark for question ':'Bookmark question ')+(i+1));}
+   });
+   return;
+  }
   const pct=Math.round(100*ds.score/Math.max(1,totalQ));
   const avgSec=Math.max(1,Math.round((ds.totalSec||totalQ)/Math.max(1,totalQ)));
   const starStr=ds.starsEarned>0?'★'.repeat(ds.starsEarned)+'☆'.repeat(3-ds.starsEarned):'☆☆☆';
@@ -1079,31 +1280,48 @@ function renderDrill(){
   const diag=computeSessionDiagnostics(ds,state,streakNow);
   const todaySolvedN=state.dailySolved?.[dateKey()]||0;
   const goalTarget=state.player?.dailyGoal||3;
-  const verdict=ds.kind==='review_queue'
+  const verdict=ds.kind==='chapter'
+   ?(ds.starsEarned?'Lesson completed.':'Get '+Math.ceil(totalQ*0.6)+' of '+totalQ+' correct to complete this lesson.')
+   :ds.kind==='review_queue'
    ?(ds.score===totalQ?'All reviewed questions answered cleanly!':'Missed items stay in your review queue until solved cleanly.')
    :ds.score===totalQ?(ds.timed&&ds.totalSec>240?'5/5 solved! Beat 4:00 next time for 3★.':'Perfect score!'):ds.score>=3?(ch&&ds.tier<3?'Passed. The next level is available.':ch?'Passed the final level.':'Session complete.'):'Score 3/5 or higher to pass. Review the formulas and retry.';
   const topicRowsHtml=diag.topicBreakdown.length>1||ds.kind==='weak_drill'||ds.kind==='review_queue'
-   ?'<div class="diagTopics"><h3>Topic Breakdown</h3><div class="diagTopicList">'+diag.topicBreakdown.map(t=>'<div class="diagTopicRow"><div class="grow"><span>'+esc(t.topic)+'</span><div class="progress miniProg"><i style="width:'+Math.max(8,t.accuracyPct)+'%"></i></div></div><strong>'+t.correct+'/'+t.total+' ('+t.accuracyPct+'%) · '+t.avgSec+'s</strong></div>').join('')+'</div></div>'
+   ?'<div class="diagTopics"><h3>Topic Breakdown</h3><div class="diagTopicList">'+diag.topicBreakdown.map(t=>'<div class="diagTopicRow"><div class="grow"><span>'+esc(t.topic)+'</span><div class="progress miniProg"><i style="'+progStyle(Math.max(8,t.accuracyPct))+'"></i></div></div><strong>'+t.correct+'/'+t.total+' ('+t.accuracyPct+'%) · '+t.avgSec+'s</strong></div>').join('')+'</div></div>'
    :'';
   const streakDiagHtml='<div class="diagStreakPill"><span>'+icon('calendar')+' '+streakNow+'-day streak</span><span>Today: '+todaySolvedN+'/'+goalTarget+' goal</span>'+(diag.reviewCount?'<span>'+diag.reviewCount+' in review queue</span>':'')+'</div>';
   const reviewRows=qs.map((q,i)=>{
    const picked=ds.answers[i],ok=picked===q.ans,qt=ds.qTimes[i],bookmarked=isQuestionBookmarked(state,q);
-   return '<li class="drillRevItem '+(ok?'ok':'bad')+'"><div class="spread"><strong>Q'+(i+1)+'. '+esc(q.q)+'</strong><button class="iconBtn miniIconBtn '+(bookmarked?'savedOn':'')+'" data-act="bookmarkDrillIdx:'+i+'" aria-pressed="'+(bookmarked?'true':'false')+'" aria-label="'+(bookmarked?'Remove bookmark for question ':'Bookmark question ')+(i+1)+'">'+icon('bookmark')+'</button></div><span>Your answer: '+esc(q.choices[picked]??'—')+(ok?' · Correct':' · Correct: '+esc(q.choices[q.ans]))+(qt?' · '+qt+'s':'')+'</span><small>'+esc(q.explain)+'</small>'+(q.chapterId&&!ok?btn('chapter:'+q.chapterId,'Review '+esc(q.topicTitle||'lesson'),'book','subtle compactBtn'):'')+'</li>';
+   const isPlacementLocked=ds.kind==='placement_pack'&&!hasPackAccess(state,ds.packId);
+   const explainHtml=isPlacementLocked
+    ?'<div class="drillRevExplain muted">Step-by-step solution locked in preview. '+btn('unlockPlacementSolutions','Full Solutions','lock','subtle compactBtn')+'</div>'
+    :'<div class="drillRevExplain">'+renderMethod(q.explain)+'</div>';
+   return '<li class="drillRevItem '+(ok?'ok':'bad')+'"><div class="spread"><strong>Q'+(i+1)+'. '+esc(q.q)+'</strong><button class="iconBtn miniIconBtn '+(bookmarked?'savedOn':'')+'" data-act="bookmarkDrillIdx:'+i+'" aria-pressed="'+(bookmarked?'true':'false')+'" aria-label="'+(bookmarked?'Remove bookmark for question ':'Bookmark question ')+(i+1)+'">'+icon('bookmark')+'</button></div><span>Your answer: '+esc(q.choices[picked]??'—')+(ok?' · Correct':' · Correct: '+esc(q.choices[q.ans]))+(qt?' · '+qt+'s':'')+'</span>'+explainHtml+(q.chapterId&&!ok&&!isPlacementLocked?btn('chapter:'+q.chapterId,'Review '+esc(q.topicTitle||'lesson'),'book','subtle compactBtn'):'')+'</li>';
   }).join('');
+  drillRenderState={session:ds,index:ds.index,revealed:ds.revealed,finished:true};
   if(ds.kind==='assessment'){
    const apt=ensureAptitudeState(state);
    const quizVerdict=ds.score>=chapterPassScore?'Quiz passed.':('You need '+chapterPassScore+'/10 to pass. Review your answers and try again.');
-   main.innerHTML='<section class="drillCard drillDone"><div class="drillSummaryHero"><span class="eyebrow">'+esc(ds.title)+'</span><h1 class="pageTitle">'+ds.score+' / '+totalQ+' ('+pct+'%)</h1><p class="lead">'+quizVerdict+'</p><div class="drillStatsRow"><div><strong>'+ds.totalSec+'s</strong><small>Total time</small></div><div><strong>'+avgSec+'s</strong><small>Avg / Q</small></div><div><strong>'+streakNow+'d</strong><small>Streak</small></div></div>'+streakDiagHtml+'</div><div class="practiceBtns">'+completionButton(ch.id,apt)+btn('chapterTest:'+ch.id,'Retake quiz','restart','secondary')+btn('chapter:'+ch.id,'Back to chapter','book','secondary')+(diag.reviewCount?btn('startReviewDrill','Review missed ('+diag.reviewCount+')','bulb','secondary'):'')+'</div><div class="drillRevWrap"><h2>Question Review</h2><ul class="drillRevList">'+reviewRows+'</ul></div></section>';
+   main.innerHTML='<section class="drillCard drillDone viewEnter"><div class="drillSummaryHero"><span class="eyebrow">'+esc(ds.title)+'</span><h1 class="pageTitle">'+ds.score+' / '+totalQ+' ('+pct+'%)</h1><p class="lead">'+quizVerdict+'</p><div class="drillStatsRow"><div><strong>'+ds.totalSec+'s</strong><small>Total time</small></div><div><strong>'+avgSec+'s</strong><small>Avg / Q</small></div><div><strong>'+streakNow+'d</strong><small>Streak</small></div></div>'+streakDiagHtml+'</div><div class="practiceBtns">'+completionButton(ch.id,apt)+btn('chapterTest:'+ch.id,'Retake quiz','restart','secondary')+btn('chapter:'+ch.id,'Back to chapter','book','secondary')+(diag.reviewCount?btn('startReviewDrill','Review missed ('+diag.reviewCount+')','bulb','secondary'):'')+'</div><div class="drillRevWrap"><h2>Question Review</h2><ul class="drillRevList">'+reviewRows+'</ul></div></section>';
    return;
   }
   const canNext=ch&&ds.tier<3&&isLevelUnlocked(state,ch.id,ds.tier+1);
   const nextAct=canNext?'startDrill:'+ch.id+':'+(ds.tier+1):'';
-  const retryAct=ds.kind==='mixed'?'startMixedQuiz':ds.kind==='weak_drill'?'startWeakDrill'+(ds.targetKey?':'+ds.targetKey:''):ds.kind==='review_queue'?'startReviewDrill':ds.kind==='bookmark_drill'?'startBookmarkDrill':'startDrill:'+ch.id+':'+ds.tier;
+  const retryAct=ds.kind==='mixed'?'startMixedQuiz':ds.kind==='weak_drill'?'startWeakDrill'+(ds.targetKey?':'+ds.targetKey:''):ds.kind==='review_queue'?'startReviewDrill':ds.kind==='bookmark_drill'?'startBookmarkDrill':ds.kind==='placement_pack'?'startPlacement:'+ds.packId:'startDrill:'+ch.id+':'+ds.tier;
   const smartNextCta=diag.reviewCount&&ds.kind!=='review_queue'
    ?btn('startReviewDrill','Review missed ('+diag.reviewCount+')','bulb','secondary')
    :(diag.weakestTopic?.chapterId&&ds.kind!=='weak_drill'?btn('startWeakDrill:ch:'+diag.weakestTopic.chapterId,'Drill '+esc(diag.weakestTopic.topic),'play','secondary'):'');
-  main.innerHTML='<section class="drillCard drillDone"><div class="drillSummaryHero"><span class="eyebrow">'+esc(ds.title)+' · Complete</span><div class="drillStars" aria-label="'+ds.starsEarned+' out of 3 stars">'+starStr+'</div><h1 class="pageTitle">'+ds.score+' / '+totalQ+' ('+pct+'%)</h1><p class="lead">'+esc(verdict)+'</p><div class="drillStatsRow"><div><strong>'+ds.totalSec+'s</strong><small>Total time</small></div><div><strong>'+avgSec+'s</strong><small>Avg / Q</small></div><div><strong>'+streakNow+'d</strong><small>Streak</small></div></div>'+streakDiagHtml+topicRowsHtml+'</div><div class="practiceBtns">'+(canNext?btn(nextAct,'Next: Level '+(ds.tier+1),'play','primary'):'')+btn(retryAct,'Practice again','restart',canNext?'secondary':'primary')+smartNextCta+(ch?btn('chapter:'+ch.id,'Back to chapter','book','secondary'):'')+(ch?.practiceLink?btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary'):'')+btn('learnTab:chapters','All chapters','','subtle')+'</div><div class="drillRevWrap"><h2>Answer Breakdown</h2><ul class="drillRevList">'+reviewRows+'</ul></div></section>';
+  const placementPackObj=ds.kind==='placement_pack'?placementPackById(ds.packId):null;
+  const solutionGateHtml=(placementPackObj&&ds.showSolutionGate&&!hasPackAccess(state,placementPackObj.id))?placementUnlockBarHtml(placementPackObj,{isResults:true}):'';
+  const upgradeCardHtml=placementUpgradeCardHtml();
+  main.innerHTML='<section class="drillCard drillDone viewEnter"><div class="drillSummaryHero"><span class="eyebrow">'+esc(ds.title)+' · Complete</span><div class="drillStars" aria-label="'+ds.starsEarned+' out of 3 stars">'+starStr+'</div><h1 class="pageTitle">'+ds.score+' / '+totalQ+' ('+pct+'%)</h1><p class="lead">'+esc(verdict)+'</p><div class="drillStatsRow"><div><strong>'+ds.totalSec+'s</strong><small>Total time</small></div><div><strong>'+avgSec+'s</strong><small>Avg / Q</small></div><div><strong>'+streakNow+'d</strong><small>Streak</small></div></div>'+streakDiagHtml+topicRowsHtml+'</div>'+solutionGateHtml+'<div class="practiceBtns">'+(canNext?btn(nextAct,'Next: Level '+(ds.tier+1),'play','primary'):'')+btn(retryAct,'Practice again','restart',canNext?'secondary':'primary')+smartNextCta+(ch?btn('chapter:'+ch.id,'Back to chapter','book','secondary'):'')+(ds.kind==='placement_pack'?btn('placementHub','All placement packs','award','secondary'):'')+(ch?.practiceLink?btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary'):'')+btn('learnTab:chapters','All chapters','','subtle')+'</div>'+upgradeCardHtml+'<div class="drillRevWrap"><h2>Answer Breakdown</h2><ul class="drillRevList">'+reviewRows+'</ul></div></section>';
   return;
+ }
+ if(ds.kind==='placement_pack'){
+  const packObj=placementPackById(ds.packId);
+  if(packObj&&!hasPackAccess(state,packObj.id)&&!isQuestionFreePreview(packObj,ds.index)){
+   main.innerHTML='<section class="drillCard viewEnter"><div class="spread drillHeaderRow"><span class="eyebrow">'+esc(packObj.company)+' · Question '+(ds.index+1)+' of '+totalQ+'</span>'+btn('placementHub','All packs','back','subtle compactBtn')+'</div>'+placementUnlockBarHtml(packObj,{isResults:false})+'</section>';
+   return;
+  }
  }
  const q=qs[ds.index],picked=ds.answers[ds.index],pct=Math.round(100*(ds.index+(ds.revealed?1:0))/totalQ);
  if(!validateRuntimeQuestion(q,ds.chapterId||ds.kind)){
@@ -1111,6 +1329,45 @@ function renderDrill(){
   return learnHub();
  }
  const qSaved=isQuestionBookmarked(state,q);
+ const feedbackHtml=ds.revealed
+  ?'<div class="drillExplain '+(picked===q.ans?'ok':'bad')+'" role="status"><strong>'+(picked===q.ans?'Correct':'Not quite')+'</strong>'+renderMethod(q.explain)+'</div>'+btn('drillNext',ds.index+1<totalQ?'Next question':'See results','right','primary')
+  :(ds.hintedIndex===ds.index?'<p class="drillExplain" role="status">'+esc(drillClue(q))+'</p>':btn('hint',hintButtonLabel(),'bulb','secondary'));
+ if(canDomUpdate&&drillRenderState.session===ds&&!drillRenderState.finished&&drillRenderState.index===ds.index){
+  const card=main.querySelector('.drillCard');
+  if(card){
+   const bar=card.querySelector('.progress i');
+   if(bar)bar.style.setProperty('--prog',clampRatio(pct));
+   const scoreEl=card.querySelector('.drillMeta .meta');
+   if(scoreEl)scoreEl.textContent='Score: '+ds.score;
+   const comboEl=card.querySelector('.drillComboPill');
+   if(ds.combo>=2){
+    if(comboEl){comboEl.textContent=ds.combo+'× streak';}
+    else if(scoreEl){scoreEl.insertAdjacentHTML('beforebegin','<span class="drillComboPill" role="status">'+ds.combo+'× streak</span>');}
+   }else if(comboEl){comboEl.remove();}
+   const bkBtn=card.querySelector('[data-act="bookmarkCurQ"]');
+   if(bkBtn){bkBtn.classList.toggle('savedOn',qSaved);bkBtn.setAttribute('aria-pressed',qSaved?'true':'false');bkBtn.setAttribute('aria-label',qSaved?'Remove question bookmark':'Bookmark this question');}
+   if(ds.revealed&&!drillRenderState.revealed){
+    card.querySelectorAll('.drillChoice').forEach((b,i)=>{
+     b.disabled=true;
+     if(i===q.ans)b.classList.add('correct');
+     else if(i===picked)b.classList.add('wrong');
+    });
+    const slot=card.querySelector('.drillFeedbackSlot');
+    if(slot)slot.innerHTML=feedbackHtml;
+   }else if(!ds.revealed&&ds.hintedIndex===ds.index){
+    const slot=card.querySelector('.drillFeedbackSlot');
+    if(slot)slot.innerHTML=feedbackHtml;
+   }
+   drillRenderState.revealed=ds.revealed;
+   ds._prevPct=pct;
+   return;
+  }
+ }
+ const prevPct=ds._prevPct??Math.round(100*ds.index/totalQ);
+ const stepCls=(drillRenderState.session===ds&&!drillRenderState.finished&&ds.index>drillRenderState.index)?' stepNext':'';
+ const cardAnim=consumeViewAnim();
+ drillRenderState={session:ds,index:ds.index,revealed:ds.revealed,finished:false};
+ ds._prevPct=pct;
  const passageHtml=q.passage?'<blockquote class="drillPassage">'+String(q.passage).split(/\n\n+/).map(p=>'<p>'+esc(p)+'</p>').join('')+'</blockquote>':'';
  const choicesHtml=q.choices.map((c,i)=>{
   let cls='drillChoice';
@@ -1120,10 +1377,7 @@ function renderDrill(){
   }
   return '<button class="'+cls+'" data-act="drillAns:'+i+'" '+(ds.revealed?'disabled':'')+'><b>'+String.fromCharCode(65+i)+'.</b> '+esc(c)+'</button>';
  }).join('');
- const feedback=ds.revealed
-  ?'<div class="drillExplain '+(picked===q.ans?'ok':'bad')+'" role="status"><strong>'+(picked===q.ans?'Correct':'Not quite')+'</strong><p>'+esc(q.explain)+'</p></div>'+btn('drillNext',ds.index+1<totalQ?'Next question':'See results','right','primary')
-  :'';
- main.innerHTML='<section class="drillCard"><div class="spread drillHeaderRow"><span class="eyebrow">'+(q.topicTitle?esc(q.topicTitle)+' · ':(ds.kind==='assessment'?'Chapter quiz · ':'Level '+(ds.tier||1)+' · '))+'Question '+(ds.index+1)+' of '+totalQ+'</span><div class="row drillMeta"><small class="meta">Score: '+ds.score+'</small><button class="iconBtn miniIconBtn '+(qSaved?'savedOn':'')+'" data-act="bookmarkCurQ" aria-pressed="'+(qSaved?'true':'false')+'" aria-label="'+(qSaved?'Remove question bookmark':'Bookmark this question')+'" title="Bookmark question">'+icon('bookmark')+'</button></div></div><div class="progress"><i style="width:'+pct+'%"></i></div>'+questionSourceBadge(q)+passageHtml+renderRefTable(q.table)+'<h1 class="drillQ">'+esc(q.q)+'</h1><div class="drillChoices">'+choicesHtml+'</div>'+feedback+(!ds.revealed?(ds.hintedIndex===ds.index?'<p class="drillExplain" role="status">'+esc(drillClue(q))+'</p>':btn('hint',hintButtonLabel(),'bulb','secondary')):'')+'</section>';
+ main.innerHTML='<section class="drillCard'+(cardAnim?' '+cardAnim:'')+'"><div class="spread drillHeaderRow"><span class="eyebrow">'+(q.topicTitle?esc(q.topicTitle)+' · ':(ds.kind==='assessment'?'Chapter quiz · ':'Level '+(ds.tier||1)+' · '))+'Question '+(ds.index+1)+' of '+totalQ+'</span><div class="row drillMeta">'+(ds.combo>=2?'<span class="drillComboPill" role="status">'+ds.combo+'× streak</span>':'')+'<small class="meta">Score: '+ds.score+'</small><button class="iconBtn miniIconBtn '+(qSaved?'savedOn':'')+'" data-act="bookmarkCurQ" aria-pressed="'+(qSaved?'true':'false')+'" aria-label="'+(qSaved?'Remove question bookmark':'Bookmark this question')+'" title="Bookmark question">'+icon('bookmark')+'</button></div></div><div class="progress"><i style="'+progStyle(pct,prevPct)+'"></i></div><div class="drillStage'+stepCls+'">'+passageHtml+renderRefTable(q.table)+'<h1 class="drillQ">'+esc(q.q)+'</h1><div class="drillChoices">'+choicesHtml+'</div></div><div class="drillFeedbackSlot">'+feedbackHtml+'</div></section>';
 }
 let endlessRound=1;
 function configure(m,w=0,k=0){mode=m;if(m==='endless')endlessRound=1;const effK=w>=0?mapMechanicForPlayer(w,k,state):k;setup={world:w,mechanic:effK,difficulty:state.experience==='Pro'?3:state.experience==='Intermediate'?2:1,timed:false,guided:state.settings.tutorial};setupScreen()}
@@ -1154,7 +1408,7 @@ function dailyCalendar(){
  const heads=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>'<i>'+w+'</i>').join('');
  return '<section class="dailyCalendar"><div class="spread"><div><span class="eyebrow">Monthly Tracker</span><h2>'+monthTitle+'</h2></div><small class="meta">'+solvedMonth+' / '+daysInMonth+' solved</small></div><div class="calWeek">'+heads+'</div><div class="calGrid">'+cells.join('')+'</div></section>';
 }
-function setupScreen(){screen('setup');const daily=mode==='daily',pr=mode==='practice',d=dailyPlan(),diffLabel=['','Beginner','Intermediate','Advanced'][d.d];
+function setupScreen(){screen('setup');const setupAnim=consumeViewAnim(),daily=mode==='daily',pr=mode==='practice',d=dailyPlan(),diffLabel=['','Beginner','Intermediate','Advanced'][d.d];
  const modeHead=!daily?'<div class="setupHead"><div class="setupIco">'+icon(pr?'bulb':'infinity')+'</div><div><h1 class="pageTitle">'+(pr?'Practice':'Endless')+'</h1><p class="lead">'+(pr?'Pick any puzzle type and practice at your own pace.':'Mixed puzzles that ramp up as you go.')+'</p></div></div>':'';
  const prMistakes=pr?topMistakes(state,3):[];
  const reviewStrip=prMistakes.length?'<div class="reviewStrip"><small>Quick review · recent tricky puzzles</small><div class="mistakeChips">'+prMistakes.map(m=>'<button class="mistakeChip" data-act="reviewMistake:'+m.world+':'+m.mechanic+'">'+icon('bulb')+esc(mechanics[m.world][mapMechanicForPlayer(m.world,m.mechanic,state)])+'</button>').join('')+'</div></div>':'';
@@ -1167,16 +1421,22 @@ function setupScreen(){screen('setup');const daily=mode==='daily',pr=mode==='pra
  const dailySolved=!!state.days[d.date];
  const dailyTipText=d.dailyKind===0?'Place digits 1–9 once each so every row and column hits its target sum.':d.dailyKind===1?'Read every clue carefully and tap all six tiles in their exact order.':'Fill the 3×3 grid so each row adds up and each column multiplies to its target.';
  const dailyHeroHtml='<div class="spread"><span class="eyebrow">'+d.date+' · Daily Exclusive</span><small class="meta">'+streak()+'-day streak</small></div><div class="dailyFeature"><div class="grow"><h2>'+esc(d.title)+'</h2><p class="dailyMeta">'+esc(d.sub)+'</p><div class="dailyMetaRow"><span class="dailyBadge">'+esc(diffLabel)+'</span><span class="dailyBadge">'+(dailySolved?'✓ Solved today':'Ready')+'</span></div><p class="dailyTip">'+esc(dailyTipText)+'</p></div></div>';
- const practiceQuickPicks=[
+ const baseQuickPicks=[
   [0,0,'Missing Numbers','Number patterns'],
   [3,0,'Logic Grid','Clue deduction'],
   [4,0,'Memory Sequence','Recall & order'],
   [5,0,'Mirror & Shape','Spatial match']
  ];
+ const coursePicks=curriculum(state.player).filter(c=>c.practiceLink).map(c=>[c.practiceLink.world,c.practiceLink.mechanic,c.title,categories[c.practiceLink.world]||'Plan match']);
+ const practiceQuickPicks=[];
+ for(const item of [...coursePicks,...baseQuickPicks]){
+  if(!practiceQuickPicks.some(p=>p[0]===item[0]&&p[1]===item[1]))practiceQuickPicks.push(item);
+  if(practiceQuickPicks.length===4)break;
+ }
  const practiceExtraHtml='<section class="setupExtraCard"><h2>Quick Start Drills</h2><div class="quickPickGrid">'+practiceQuickPicks.map(([w,k,t,sub])=>'<button class="quickPickBtn" data-act="reviewMistake:'+w+':'+k+'"><strong>'+esc(t)+'</strong><small>'+esc(sub)+'</small></button>').join('')+'</div></section>';
  const endlessSolved=state.stats?.solved||0,endlessBest=playStreak().best;
  const endlessExtraHtml='<section class="setupExtraCard"><h2>How Endless Works</h2><div class="setupStatsGrid"><div class="setupStatBox"><strong>'+endlessSolved+'</strong><small>Puzzles solved</small></div><div class="setupStatBox"><strong>'+endlessBest+'d</strong><small>Best streak</small></div><div class="setupStatBox"><strong>Every 3</strong><small>Difficulty up</small></div></div><ul class="setupGuideList"><li>Difficulty steps up automatically every 3 rounds.</li><li>Special bonus rounds (Cross Sums &amp; Logic) appear as you advance.</li></ul><div class="quickPickGrid"><button class="quickPickBtn" data-act="quickEndless:1"><strong>Quick Timed Mix</strong><small>All categories · Timed</small></button><button class="quickPickBtn" data-act="expert"><strong>Expert Cross Sums</strong><small>3×3 sum grid</small></button></div></section>';
- main.innerHTML='<div class="setup">'+(daily?'<h1 class="pageTitle">Daily Challenge</h1><p class="lead">One fresh, exclusive puzzle every day.</p>':modeHead)+reviewStrip+'<div class="panel '+(daily?'dailyHero':'setupPanel')+'"'+(daily?' style="--tint:'+tints[d.w]+'"':'')+'>'+(daily?dailyHeroHtml:'<label class="field">Category<select id="category">'+(!pr?'<option value="-1" '+(setup.world===-1?'selected':'')+'>Mixed puzzles</option>':'')+categories.map((n,i)=>'<option value="'+i+'" '+(i===setup.world?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(pr?'<label class="field">Puzzle mechanic<select id="mechanic">'+allowedSel.map(m=>'<option value="'+m.index+'" '+(m.index===selMech?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label>':'')+previewCard+'<div class="field">Difficulty<div class="seg threeCol">'+['Beginner','Intermediate','Advanced'].map((n,i)=>btn('difficulty:'+(i+1),n,'',setup.difficulty===i+1?'on':'')).join('')+'</div></div><div class="field">'+(pr?'Learning style':'Session')+'<div class="seg twoCol">'+(pr?btn('guided:1','Guided practice','',setup.guided?'on':'')+btn('guided:0','Independent','',!setup.guided?'on':''):btn('timed:0','Relaxed','',!setup.timed?'on':'')+btn('timed:1','Timed','',setup.timed?'on':''))+'</div><p class="setupModeHint">'+esc(modeHint)+'</p></div>')+btn('begin',daily?(dailySolved?'Replay today’s challenge':'Play today’s challenge'):pr?'Start practice':'Start endless','play','primary')+(returnGame?btn('returnGame','Resume adventure','flag'):'')+'</div>'+(daily?dailyCalendar()+'<h2>Challenge history</h2><div class="history">'+(Object.keys(state.days).length?Object.keys(state.days).sort().reverse().map(k=>'<span class="tag">'+icon('check')+k+'</span>').join(''):'<p class="muted">Your completed daily challenges will appear here.</p>')+'</div>':pr?practiceExtraHtml:endlessExtraHtml)+'</div>'}
+ main.innerHTML='<div class="setup'+(setupAnim?' '+setupAnim:'')+'">'+(daily?'<h1 class="pageTitle">Daily Challenge</h1><p class="lead">One fresh, exclusive puzzle every day.</p>':modeHead)+reviewStrip+'<div class="panel '+(daily?'dailyHero':'setupPanel')+'"'+(daily?' style="--tint:'+tints[d.w]+'"':'')+'>'+(daily?dailyHeroHtml:'<label class="field">Category<select id="category">'+(!pr?'<option value="-1" '+(setup.world===-1?'selected':'')+'>Mixed puzzles</option>':'')+categories.map((n,i)=>'<option value="'+i+'" '+(i===setup.world?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(pr?'<label class="field">Puzzle mechanic<select id="mechanic">'+allowedSel.map(m=>'<option value="'+m.index+'" '+(m.index===selMech?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label>':'')+previewCard+'<div class="field">Difficulty<div class="seg threeCol">'+['Beginner','Intermediate','Advanced'].map((n,i)=>btn('difficulty:'+(i+1),n,'',setup.difficulty===i+1?'on':'')).join('')+'</div></div><div class="field">'+(pr?'Learning style':'Session')+'<div class="seg twoCol">'+(pr?btn('guided:1','Guided practice','',setup.guided?'on':'')+btn('guided:0','Independent','',!setup.guided?'on':''):btn('timed:0','Relaxed','',!setup.timed?'on':'')+btn('timed:1','Timed','',setup.timed?'on':''))+'</div><p class="setupModeHint">'+esc(modeHint)+'</p></div>')+btn('begin',daily?(dailySolved?'Replay today’s challenge':'Play today’s challenge'):pr?'Start practice':'Start endless','play','primary')+(returnGame?btn('returnGame','Resume adventure','flag'):'')+'</div>'+(daily?dailyCalendar()+'<h2>Challenge history</h2><div class="history">'+(Object.keys(state.days).length?Object.keys(state.days).sort().reverse().map(k=>'<span class="tag">'+icon('check')+k+'</span>').join(''):'<p class="muted">Your completed daily challenges will appear here.</p>')+'</div>':pr?practiceExtraHtml:endlessExtraHtml)+'</div>'}
 
 import {pathStep,tangramView,tangramCanPlace} from './late.js';
 function modal(title,body,actions){if(dialog.open)dialog.close();dialog.innerHTML='<h2 id="dialogTitle">'+title+'</h2>'+body+'<div class="actions">'+actions+'</div>';dialog.showModal()}
@@ -1189,13 +1449,17 @@ function openExpert(seed=randomSeed()){
 }
 function startGame(m,entry){
  mode=m;
+ if(entry?.puzzle && !entry.puzzle.origin){
+  entry.puzzle.origin=resolveOriginMeta(entry.puzzle.sourceLabel||null);
+ }
  const res=createGameSession(m,entry,{setup,state});
  game=res.game;
+ game.combo=0;
  markFirstLearningAction('puzzle',m);
  track('session_started',{mode:m,category:categories[entry.world]||'mixed',difficulty:entry.difficulty||1,question_count:1});
  if(main.dataset)main.dataset.gameSig='';
  screen('game');renderGame();const tutorialKey=entry.puzzle.rule==='crossSums'?'expert-cross-sums':entry.world+'/'+entry.mechanic;
- if(game.guided||(state.settings.tutorial&&!state.seen[tutorialKey])){pauseClock();state.seen[tutorialKey]=true;save('tutorial_seen');modal('How to play',entry.id===1&&entry.puzzle.rule!=='examQuestion'?introExample():'<div class="modalBody"><div class="modalChip">'+icon(worldIcons[entry.world])+esc(entry.puzzle.title)+'</div><p class="modalLead">'+esc(entry.puzzle.objective)+'</p>'+(entry.puzzle.kind==='sequence'?'':'<p class="modalTip">'+esc(ruleText(game)[1])+'</p>')+'</div>',(game.guided||entry.id===1?btn('tutorialStart',game.guided?'Show first step':'Play puzzle','play','primary')+btn('resume','Skip'):btn('resume','Play puzzle','play','primary')))}
+ if(game.guided||(state.settings.tutorial&&!state.seen[tutorialKey])){pauseClock();state.seen[tutorialKey]=true;save('tutorial_seen');modal('Level guide',entry.id===1&&entry.puzzle.rule!=='examQuestion'?introExample():'<div class="modalBody"><div class="modalChip">'+icon(worldIcons[entry.world])+esc(entry.puzzle.title)+'</div><p class="modalLead">'+esc(entry.puzzle.objective)+'</p>'+(entry.puzzle.kind==='sequence'?'':'<p class="modalTip">'+esc(ruleText(game)[1])+'</p>')+'</div>',(game.guided||entry.id===1?btn('tutorialStart',game.guided?'Show first step':'Start level','play','primary')+btn('resume','Skip'):btn('resume','Start level','play','primary')))}
  else activateBoard();
 }
 function puzzleForEntry(entry,nonce){
@@ -1395,12 +1659,16 @@ function renderGame(){const g=game;if(!g||page!=='game')return;const p=g.puzzle,
  const movesText=bestBadge+b.moves+(b.moves===1?' move':' moves')+(p.limit?' · '+Math.max(0,p.limit-(b.route.length-1))+' left':'');
  const triesLeft=Math.max(0,MAX_MISTAKES-(g.errors||0));
  const triesBadge=g.mode==='practice'?'':'<span class="triesPill'+(triesLeft===1?' low':'')+'">'+triesLeft+(triesLeft===1?' try left':' tries left')+'</span>';
- const hudPills='<div class="hudPills">'+triesBadge+'<span class="movesPill">'+movesText+'</span></div>';
+ const comboVal=g.combo||0;
+ const comboBadge='<span class="comboPill'+(comboVal>=2?' hot':'')+'">'+(comboVal>=2?'Combo ×'+comboVal:'Combo '+comboVal)+'</span>';
+ const hudPills='<div class="hudPills">'+triesBadge+'<span class="movesPill">'+movesText+'</span>'+comboBadge+'</div>';
+ const originMeta=p.origin||resolveOriginMeta(p.sourceLabel||null);
+ const originBadge='<span class="originBadge'+(originMeta.sourceType==='company'?' verified':'')+'">'+esc(formatOriginBadge(originMeta))+'</span>';
  const hintLabel=hintButtonLabel();
  const dockInner='<div class="feedbackSlot" role="status">'+(g.hint?'<div class="hintBox">'+esc(g.hint)+'</div>':'')+'</div>'+choice+'<div class="boardTools">'+(supportsNotes(p)?btn('notes',g.notesMode?'Notes · On':'Notes','grid',g.notesMode?'secondary on':'secondary'):'')+btn('hint',hintLabel,'bulb')+(g.mode==='practice'&&p.kind==='memory'?btn('watch','Watch','play'):'')+(exam?'':btn('undo','Undo','undo'))+btn('restart','Reset','restart')+(g.mode==='practice'?btn('explain','Answer','book'):'')+'</div>';
  if(exam){
   const answers=p.optionText.map((text,i)=>btn('choice:'+i,'<span class="examLetter">'+esc(p.choices[i])+'</span><span>'+esc(text)+'</span>','','examOption')).join('');
-  main.innerHTML='<section class="gamePanel examGame"><div class="panel boardPanel'+(wrongFlash?' wrongFlash':'')+'"><div class="hud"><h1 class="pageTitle">'+esc(p.title)+'</h1>'+hudPills+'</div>'+questionSourceBadge({source:p.questionSource,sourceLabel:p.sourceLabel})+'<p class="examPrompt" id="examPrompt">'+esc(p.objective)+'</p><div class="examOptions" role="group" aria-labelledby="examPrompt">'+answers+'</div></div><div class="gameDock">'+dockInner+'</div></section>';
+  main.innerHTML='<section class="gamePanel examGame"><div class="panel boardPanel'+(wrongFlash?' wrongFlash':'')+'"><div class="gameMetaRow">'+originBadge+hudPills+'</div><div class="hud"><h1 class="pageTitle">'+esc(p.title)+'</h1></div><p class="examPrompt" id="examPrompt">'+esc(p.objective)+'</p><div class="examOptions" role="group" aria-labelledby="examPrompt">'+answers+'</div></div><div class="gameDock">'+dockInner+'</div></section>';
   if(previousFocus)main.querySelector?.('[data-act="'+previousFocus+'"]')?.focus({preventScroll:true});
   return;
  }
@@ -1411,6 +1679,7 @@ function renderGame(){const g=game;if(!g||page!=='game')return;const p=g.puzzle,
   main.querySelector('.boardPanel')?.classList?.toggle('wrongFlash',!!wrongFlash);
   const mp=main.querySelector('.movesPill');if(mp)mp.textContent=movesText;
   const tp=main.querySelector('.triesPill');if(tp){tp.textContent=triesLeft+(triesLeft===1?' try left':' tries left');tp.classList.toggle('low',triesLeft===1)}
+  const cp=main.querySelector('.comboPill');if(cp){cp.textContent=comboVal>=2?'Combo ×'+comboVal:'Combo '+comboVal;cp.classList.toggle('hot',comboVal>=2)}
   const progress=main.querySelector('.blankProgress');if(progress)progress.textContent=blankProgress;
   for(let i=0;i<tilesData.length;i++){
    const d=tilesData[i],el=boardTiles[i],cls='tile'+(d.cl?' '+d.cl:'');
@@ -1434,7 +1703,7 @@ function renderGame(){const g=game;if(!g||page!=='game')return;const p=g.puzzle,
  const formatClue=c=>c.replace(/^If (.+?) is tapped, (.+?) must follow immediately\.$/,'$1 → $2 (immediately after)');
  const clues=p.clues?'<ul class="logicClues">'+p.clues.map(c=>'<li>'+esc(formatClue(c))+'</li>').join('')+'</ul>':'';
  const leadText=p.title==='Arithmetic Logic'?'Multiply the first two numbers in each row to fill its last square.':jump?'Fill the blanks. Each jump is the same size.':p.objective.replace('Restore the missing numbers. Each step is the same size.','Fill the missing numbers. Each step is equal.').replace('Tap every tile in the unique order that satisfies all clues.','Tap the tiles in order using the clues.');
- main.innerHTML='<div class="gamePanel'+(p.kind==='fill'&&p.tiles.length<=p.columns?' singleRowGame':'')+'"><div class="panel boardPanel'+(wrongFlash?' wrongFlash':'')+'"><div class="hud"><h1 class="pageTitle">'+esc(p.title)+'</h1>'+hudPills+'</div><p class="lead">'+esc(leadText)+'</p><div class="boardStage">'+clues+target+diagrams+(blankProgress?'<span class="stepPill blankProgress">'+blankProgress+'</span>':'')+boardView+'</div></div><div class="gameDock">'+dockInner+'</div></div>';
+ main.innerHTML='<div class="gamePanel'+(p.kind==='fill'&&p.tiles.length<=p.columns?' singleRowGame':'')+'"><div class="panel boardPanel'+(wrongFlash?' wrongFlash':'')+'"><div class="gameMetaRow">'+originBadge+hudPills+'</div><div class="hud"><h1 class="pageTitle">'+esc(p.title)+'</h1>'+(blankProgress?'<span class="stepPill blankProgress">'+blankProgress+'</span>':'')+'</div><p class="lead">'+esc(leadText)+'</p><div class="boardStage">'+clues+target+diagrams+boardView+'</div></div><div class="gameDock">'+dockInner+'</div></div>';
  g.renderedTiles=tilesData;g.renderedDock=dockInner;
  if(main.dataset)main.dataset.gameSig=sig;
  if(previousFocus&&!drawing)main.querySelector?.('[data-act="'+previousFocus+'"]')?.focus({preventScroll:true});
@@ -1482,6 +1751,7 @@ function retryKeyFor(g){
 }
 function error(t,wrongChoiceIdx=null){
  game.errors++;
+ game.combo=0;
  errThud();
  if(game.puzzle?.rule==='examQuestion'&&Array.isArray(game.puzzle.optionText)){
   const ansIdx=game.puzzle.choices?.indexOf(game.puzzle.answer?.[0]);
@@ -1516,6 +1786,7 @@ async function move(kind,i){
  if(res.error)return error(res.error,kind==='choice'?i:null);
  if(res.noteUpdated){tone(740,.035);vibrate(8);persist();renderGame();return}
  if(res.renderOnly){uiTap('tile');renderGame();return}
+ g.combo=(g.combo||0)+1;
  if(res.waitPairs){
   g.busy=true;renderGame();const token=flashes;await wait(720);if(token!==flashes||game!==g)return;g.busy=false;g.board.open=[];
  }
@@ -1589,29 +1860,125 @@ function finish(){
  lastWinSummary=buildShareData(g,stars,sec);
  showWinModal(g,p,b,stars,sec,masteredReview,firstToday,earned);
 }
-function renderMethod(explanation=''){
- const steps=[];
- const segmenter=typeof Intl.Segmenter==='function' ? new Intl.Segmenter('en',{granularity:'sentence'}) : null;
- for(const line of explanation.trim().split(/\r?\n/)){
-  const sentences=segmenter ? Array.from(segmenter.segment(line),part=>part.segment) : line.split(/(?<=[.!?])\s+(?=[A-Z])/);
-  for(const sentence of sentences){
-   steps.push(...sentence.trim().split(/(?<=;)\s+/).filter(Boolean));
+function splitBalancedSentences(text){
+ const out=[];
+ let start=0,depth=0,inDouble=false;
+ const abbr=/\b(?:e\.g|i\.e|etc|vs|sq|approx|Rs|Mr|Mrs|Ms|Dr|Prof|No|nos|Fig|Eq|St|hr|km|cm|mm|kg|mg|ml)\.\s*$/i;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(ch==='('||ch==='[')depth++;
+  else if((ch===')'||ch===']')&&depth>0)depth--;
+  else if(ch==='"'&&text[i-1]!=='\\')inDouble=!inDouble;
+  if(depth===0&&!inDouble&&(ch==='.'||ch==='!'||ch==='?'||ch===';')){
+   let j=i+1;
+   if(j<text.length&&/\s/.test(text[j])){
+    while(j<text.length&&/\s/.test(text[j]))j++;
+    if(j<text.length){
+     const prevSlice=text.slice(start,i+1);
+     if(ch==='.'&&(abbr.test(prevSlice)||(/\d\.$/.test(prevSlice)&&/^\d/.test(text.slice(j)))))continue;
+     if(ch==='.'&&/(?:^|[.!?:;]\s+)\d{1,2}\.$/.test(prevSlice))continue;
+     if(ch===';'||/^[A-Z0-9'"“‘(\[]|^-/.test(text.slice(j))){
+      out.push(text.slice(start,i+1).trim());
+      start=j;
+      i=j-1;
+     }
+    }
+   }
   }
  }
- const formatStep=step=>step.split(/\s+(?=⇒)/u).map(esc).join(' <br>');
- if(steps.length<2)return '<p class="methodText">'+formatStep(steps[0]||'')+'</p>';
+ const rest=text.slice(start).trim();
+ if(rest)out.push(rest);
+ return out;
+}
+function splitInlineMarkers(segment){
+ const breaks=[];
+ let depth=0;
+ for(let i=0;i<segment.length;i++){
+  const ch=segment[i];
+  if(ch==='('||ch==='[')depth++;
+  else if((ch===')'||ch===']')&&depth>0)depth--;
+  if(depth!==0||!/\s/.test(ch))continue;
+  if(i>0&&/\s/.test(segment[i-1]))continue;
+  let j=i;
+  while(j<segment.length&&/\s/.test(segment[j]))j++;
+  const after=segment.slice(j),before=segment.slice(0,i);
+  const isBullet=/^-\s+(?:['"“‘]|[A-Z][a-z]|[A-Z]{2,}:)/.test(after);
+  const isNumList=/^\d{1,2}[.)]\s+(?:[A-Za-z'"“‘])/.test(after)&&/[.!?:;]\s*$/.test(before);
+  const isOpt=/^(?:Option\s+[A-D](?::|\b)|[A-D]\)\s+)/.test(after);
+  const isLabel=/^(?:(?:First|Second|Third|Fourth|Last|Final|Next|Now|Then|Divide|Multiply|Add(?:ition)?|Subtract(?:ion)?|Numerator|Denominator|Left Hand Side|Right Hand Side|Original|After|Following|Using|Applying|Substituting|Substitute|Combining|Equating|Comparing|Simplifying|Calculating|Solving|Checking|Step|Case|Part|Row|Col(?:umn)?|Month|Day|Sum|Total|For|Check|Hence|Thus|Therefore|Result|Answer|Logic|Pattern|Numbers|Letters?)\b[^.!?;:\n]{0,44}:)(?:\s|$)/.test(after);
+  const isPostValSentence=/(?:=|\])\s*[^\s]+$|→\s*[+\-]?\d+(?:,\s*[+\-]?\d+)*$/.test(before)&&/^(?:The |Thus,|Therefore,|Hence,|Combining |Adding |Subtracting |Multiplying |Dividing |Taking |Substitute |Equating |Now,|Next,|So,|Total |Average |Check |Options? [A-D])/.test(after);
+  if(isBullet||isNumList||isOpt||isLabel||isPostValSentence)breaks.push([i,j]);
+ }
+ if(!breaks.length)return [segment];
+ const res=[];
+ let pos=0;
+ for(const [bStart,bEnd] of breaks){
+  const part=segment.slice(pos,bStart);
+  if(part)res.push(part);
+  pos=bEnd;
+ }
+ const tail=segment.slice(pos);
+ if(tail)res.push(tail);
+ return res;
+}
+function formatStepLines(step){
+ const breaks=[];
+ let depth=0;
+ const term='(?:[A-Za-z](?:_[0-9]+|\\^[A-Za-z0-9()]+)?|\\d+(?:\\.\\d+)?(?:%|[A-Za-z]+)?|\\([^)]+\\)(?:\\^\\([^)]+\\)|/[\\w()]+)*)';
+ const eqStartRe=new RegExp('^'+term+'(?:\\s*[+\\-×÷*/·^]\\s*'+term+')*\\s*=');
+ for(let i=0;i<step.length;i++){
+  const ch=step[i];
+  if(ch==='('||ch==='[')depth++;
+  else if((ch===')'||ch===']')&&depth>0)depth--;
+  if(depth!==0||!/\s/.test(ch))continue;
+  if(i>0&&/\s/.test(step[i-1]))continue;
+  let j=i;
+  while(j<step.length&&/\s/.test(step[j]))j++;
+  const before=step.slice(0,i),after=step.slice(j);
+  if(after.startsWith('⇒')){breaks.push([i,j]);continue;}
+  if(before.endsWith('⇒')||/[=+\-×÷*/·(,]\s*$/.test(before))continue;
+  if(/\b(?:and|or|if|then|where|with|since|for|let|be|so|that|when|to|of|is|are|in|at|by|from|gives)\s*$/i.test(before))continue;
+  if(before.includes('=')&&!/^[=+\-×÷*/·(]/.test(after)&&!/^(?:and|or|so|then|where|with|since|gives)\b/i.test(after)){
+   const lastEq=before.lastIndexOf('='),rhs=before.slice(lastEq+1).trim();
+   if(rhs&&!rhs.includes(',')&&!rhs.endsWith('⇒')&&eqStartRe.test(after))breaks.push([i,j]);
+  }else if(before.includes('=')&&/^\([^)]+\)\/\([^)]+\)\s*=/.test(after)&&before.trim().endsWith(')')){
+   breaks.push([i,j]);
+  }
+ }
+ if(!breaks.length)return [step];
+ const lines=[];
+ let pos=0;
+ for(const [bS,bE] of breaks){lines.push(step.slice(pos,bS));pos=bE;}
+ lines.push(step.slice(pos));
+ return lines;
+}
+function renderMethod(explanation=''){
+ const steps=[];
+ for(const line of String(explanation).trim().split(/\r?\n+/)){
+  const t=line.trim();
+  if(!t)continue;
+  for(const sentence of splitBalancedSentences(t)){
+   steps.push(...splitInlineMarkers(sentence));
+  }
+ }
+ const formatStep=step=>formatStepLines(step).map(esc).join(' <br>');
+ if(steps.length<2){
+  const lines=formatStepLines(steps[0]||'');
+  if(lines.length>=2)return '<ol class="methodSteps">'+lines.map(l=>'<li>'+esc(l)+'</li>').join(' ')+'</ol>';
+  return '<p class="methodText">'+esc(lines[0]||'')+'</p>';
+ }
  return '<ol class="methodSteps">'+steps.map(step=>'<li>'+formatStep(step)+'</li>').join(' ')+'</ol>';
 }
 function showWinModal(g,p,b,stars,sec,masteredReview,firstToday,earned){
  const woNext=g.mode==='workout'&&g.workoutStep<2?btn('workout:'+(g.workoutStep+1),'Next workout ('+(g.workoutStep+2)+'/3)','play','primary'):'';
- const winTitle=g.mode==='adventure'&&g.id%100===0?(isAdultPrepLearner(state)?'Section complete!':'World complete!'):g.mode==='workout'&&g.workoutStep===2?'Workout complete!':g.mode==='endless'?'Round '+endlessRound+' cleared!':g.mode==='daily'?'Daily complete!':g.id?'Level '+g.id+' complete':'Puzzle complete';
+ const winTitle=g.mode==='adventure'&&g.id%100===0?(isAdultExamMode(state)?'Section complete!':'World complete!'):g.mode==='workout'&&g.workoutStep===2?'Workout complete!':g.mode==='endless'?'Round '+endlessRound+' cleared!':g.mode==='daily'?'Daily complete!':g.id?'Level '+g.id+' complete':'Puzzle complete';
  const curStreak=playStreak().current;
  const todaySolvedN=state.dailySolved?.[dateKey()]||0;
  const goalTarget=state.player?.dailyGoal||3;
  const notes=[masteredReview?'Tricky puzzle cleared':null,firstToday?curStreak+'-day streak updated':null,earned.length?'Badge unlocked: '+earned.join(', '):null].filter(Boolean);
  const statsRow='<div class="winStats"><div><strong>'+b.moves+'</strong><small>'+(b.moves===1?'Move':'Moves')+'</small></div><div><strong>'+g.errors+'</strong><small>'+(g.errors===1?'Mistake':'Mistakes')+'</small></div><div><strong>'+sec+'s</strong><small>Time</small></div><div><strong>'+g.hints+'</strong><small>Hints used</small></div></div>';
  const streakRow='<div class="diagStreakPill"><span>'+icon('calendar')+' '+curStreak+'-day streak</span><span>Today: '+todaySolvedN+'/'+goalTarget+' goal</span></div>';
- modal(winTitle,'<div class="win">'+(g.mode==='practice'?'':'<div class="winStars">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div>')+statsRow+streakRow+(notes.length?'<p class="winNote">'+esc(notes.join(' · '))+'</p>':'')+'<details class="conceptNote"><summary>How it works</summary>'+renderMethod(p.explanation)+'</details></div>',(woNext||(g.mode==='adventure'&&g.id<1200?btn('next','Next level','play','primary'):g.mode==='endless'||g.mode==='practice'?btn('another',g.guided?'Try solo':g.mode==='endless'?'Next round':'Next puzzle','play','primary'):btn('learn','Continue learning','book','primary')))+btn('replay','Replay','restart')+btn('share','Share','copy')+btn(g.mode==='adventure'?'worlds':'home',g.mode==='adventure'?(isAdultPrepLearner(state)?'All sections':'World map'):'Done'));
+ modal(winTitle,'<div class="win">'+(g.mode==='practice'?'':'<div class="winStars">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div>')+statsRow+streakRow+(notes.length?'<p class="winNote">'+esc(notes.join(' · '))+'</p>':'')+'<details class="conceptNote"><summary>Solution breakdown</summary>'+renderMethod(p.explanation)+'</details></div>',(woNext||(g.mode==='adventure'&&g.id<1200?btn('next','Next level','play','primary'):g.mode==='endless'||g.mode==='practice'?btn('another',g.guided?'Try solo':g.mode==='endless'?'Next round':'Next drill','play','primary'):btn('learn','Continue learning','book','primary')))+btn('replay','Replay','restart')+btn('share','Share','copy')+btn(g.mode==='adventure'?'worlds':'home',g.mode==='adventure'?(isAdultExamMode(state)?'All sections':'Logic Lab'):'Done'));
 }
 async function refreshRuntimeCache(){
  try{runtimeInfoCache=await readRuntimeAppInfo();if(page==='settings'&&settingsSub==='about')settings()}catch{}
@@ -1619,6 +1986,9 @@ async function refreshRuntimeCache(){
 function settings(sub=settingsSub){
  settingsSub=sub;
  screen('settings');
+ const viewAnim=consumeViewAnim();
+ const animCls=settingsAnimDir||viewAnim;
+ settingsAnimDir='';
  let storageBytes=null;
  try{if(typeof localStorage!=='undefined')storageBytes=(localStorage.getItem('mindfinity.v1')||'').length*2;}catch{}
  main.innerHTML=renderSettingsView({
@@ -1640,6 +2010,7 @@ function settings(sub=settingsSub){
   storageBytes,
   isAndroid:runtimeInfoCache.dynamic
  });
+ if(animCls)main.firstElementChild?.classList?.add(animCls);
 }
 function startWorkout(step=0){
  const wo=todayWorkout();
@@ -1674,7 +2045,7 @@ function promptPause(){pauseClock();modal('Paused','<p>'+esc(game.puzzle.title)+
 function exitActiveGame(){const m=game?.mode,w=game?.world,id=game?.id;state.session=null;save();game=null;returnGame=null;if(m==='adventure'&&w!=null)openWorld(w,id);else home()}
 function action(action){if(page==='home' && !state.player?.tourDone && ['continue','daily','expert','practice','achievements'].includes(action) && document.getElementById?.('appTour')){state.player.tourDone=true;save()}const [a,param,param2]=action.split(':'),n=Number(param),n2=Number(param2);
  if(a==='tile'||a==='choice'){move(a,n);return}
- if(['home','learn','chapter','worlds','achievements','settings','practice','daily','endless','world','level','continue','workout'].includes(a))leave();
+ if(['home','learn','placement','chapter','worlds','achievements','settings','practice','daily','endless','world','level','continue','workout'].includes(a))leave();
  switch(a){
  case 'home':home();break;
  case 'back':
@@ -1690,6 +2061,12 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  case 'browseSections':browseSections();break;
  case 'closeSections':dialog.close();break;
  case 'world':openWorld(n);main.querySelector?.('.sectionPicker')?.focus?.({preventScroll:true});break;
+ case 'mapPage':{
+  levelPage=Math.max(0,Math.min(4,n));
+  map();
+  main.querySelector?.('[data-act="mapPage:'+levelPage+'"]')?.focus?.({preventScroll:true});
+  break;
+ }
  case 'mapNext':case 'mapPrev':{
   const button=main.querySelector('[data-act="'+a+'"]');
   if(!button||button.disabled)break;
@@ -1716,8 +2093,9 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  case 'onbFinish':captureOnboardingInputs();if(!validateOnboardingStep(0)||!validateOnboardingStep(1))break;completeOnboardingWizard();break;
  case 'onbEnterHub':{
   clearTimeout(celebrateTimer);onboardCelebrating=false;
-  if(state.player?.startAt==='lesson'){openChapter(onboardingPlan(state.player).topic.id);focusStudySection('chapterExamples');break;}
-  if(state.player?.startAt==='drill'){startDrill(onboardingPlan(state.player).topic.id,1);break;}
+  const plan=onboardingPlan(state.player);
+  if(state.player?.startAt==='lesson'&&plan?.topic){starterWalkthrough=true;openChapter(plan.topic.id);break;}
+  if(state.player?.startAt==='drill'&&plan?.topic){startDrill(plan.topic.id,1);break;}
   if(['numbers','shapes'].includes(state.player?.startAt)){
    configure('practice',state.player.startAt==='numbers'?0:1,0);
    begin();
@@ -1726,15 +2104,17 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   home();
   break;
  }
+ case 'onbGoHome':clearTimeout(celebrateTimer);onboardCelebrating=false;starterWalkthrough=false;tourActive=false;home();break;
  case 'startAt':{
   state.player??={...defaults.player};
   if(onboardingPlan(state.player)?.activities.some(([id])=>id===param)){state.player.startAt=param;save();}
   break;
  }
+ case 'startTour':tourActive=true;tourStep=0;home();break;
  case 'tourNext':changeTour(1);break;
  case 'tourPrev':changeTour(-1);break;
- case 'tourFinish':state.player??={...defaults.player};state.player.tourDone=true;save();toast('Tour complete — enjoy DailyReasoning!');home();break;
- case 'replayTour':state.player??={...defaults.player};state.player.tourDone=false;tourStep=0;save();home();break;
+ case 'tourFinish':tourActive=false;state.player??={...defaults.player};state.player.tourDone=true;tourActive=false;save();toast('Tour complete — enjoy DailyReasoning!');home();break;
+ case 'replayTour':tourActive=true;state.player??={...defaults.player};state.player.tourDone=false;tourActive=true;tourStep=0;save();home();break;
  case 'goal':state.player??={...defaults.player};state.player.dailyGoal=n||3;save();if(page==='settings')settings();else home();break;
  case 'workout':returnGame=null;startWorkout(param!==undefined?n:undefined);break;
  case 'speak':if(game)speak(game.puzzle.title+'. '+game.puzzle.objective+(game.puzzle.rule==='examQuestion'?'. '+game.puzzle.clues.join('. '):'')+(game.hint?'. Hint: '+game.hint:''));break;
@@ -1745,11 +2125,11 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  case 'practiceSkill':{returnGame=null;const wIdx=Number.isFinite(n)?n:0;configure('practice',wIdx,mapMechanicForPlayer(wIdx,0,state));break;}
  case 'practiceMech':{returnGame=null;const wIdx=Number.isFinite(n)?n:0;configure('practice',wIdx,mapMechanicForPlayer(wIdx,Number.isFinite(n2)?n2:0,state));break;}
  case 'reviewMistake':{returnGame=null;mode='practice';const wIdx=Number.isFinite(n)?n:0;setup={world:wIdx,mechanic:mapMechanicForPlayer(wIdx,Number.isFinite(n2)?n2:0,state),difficulty:1,timed:false,guided:true};begin();break;}
- case 'settings':settings(null);refreshRuntimeCache();break;
- case 'setSub':settings(param||null);refreshRuntimeCache();break;
- case 'settingsBack':settings(null);break;
+ case 'settings':settingsAnimDir=page!=='settings'?'viewEnter':'';settings(null);refreshRuntimeCache();break;
+ case 'setSub':settingsAnimDir=settingsSub!==(param||null)?'stepNext':'';settings(param||null);refreshRuntimeCache();break;
+ case 'settingsBack':settingsAnimDir='stepPrev';settings(null);break;
  case 'appearance':{
-  state.settings.appearance=['light','dark','neon','system'].includes(param)?param:'light';
+  state.settings.appearance=['light','dark','system'].includes(param)?param:'light';
   state.theme=effectiveTheme();
   save();settings();break;
  }
@@ -1759,7 +2139,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   if(!(state.settings.notifDaily||state.settings.notifWorkout||state.settings.notifStreakSaver)){
    state.settings.notifStreakSaver=true;save();
   }
-  syncNotifications(true);
+  syncNotifications(true,{isTest:true});
   if(page==='settings')settings();
   break;
  }
@@ -1769,7 +2149,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  case 'resetTutorials':state.seen={};save();toast('All puzzle tutorial tips reset.');break;
  case 'clearSession':state.session=null;save();toast('Saved mid-puzzle session cleared.');settings();break;
  case 'replayOnboarding':modal('Replay Onboarding','<p>Revisit the initial welcome and skill-comfort setup without erasing your stars?</p>',btn('replayOnboardingDo','Start welcome setup','play','primary')+btn('resume','Cancel'));break;
- case 'replayOnboardingDo':dialog.close();state.experience=null;onboardStep=0;onboardCelebrating=false;clearTimeout(celebrateTimer);if(state.player){state.player.onboardingDone=false;state.player.tourDone=false}tourStep=0;save();home();break;
+ case 'replayOnboardingDo':dialog.close();state.experience=null;onboardStep=0;onboardCelebrating=false;tourActive=false;starterWalkthrough=false;clearTimeout(celebrateTimer);if(state.player){state.player.onboardingDone=false;state.player.tourDone=false}tourStep=0;save();home();break;
  case 'gameplayGuide':modal('Gameplay Controls Guide','<div class="rulesList"><p class="ruleItem"><strong>Number, Word &amp; Logic Grids:</strong> Tap an empty cell, then tap an answer pill. Toggle <em>Notes</em> on Sudoku/Binary boards to jot candidate numbers.</p><p class="ruleItem"><strong>Mazes &amp; Connections:</strong> Drag smoothly with one finger across adjacent squares (or use Arrow keys on desktop).</p><p class="ruleItem"><strong>Swap, Slide &amp; Rotate:</strong> Tap adjacent tiles to slide, tap two tiles to swap, or tap tiles to rotate 90° clockwise.</p><p class="ruleItem ruleShortcut"><strong>Shortcuts:</strong> H = Hint, N = Notes, Z/U = Undo, 1–9 = Answer, Esc = Pause.</p></div>',btn('resume','Got it','check','primary'));break;
  case 'support':{
   const titles={contact:'Contact support',bug:'Report a Bug',puzzle:'Report a Puzzle',feature:'Suggest a Feature'};
@@ -1806,7 +2186,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  }
  case 'rateApp':{
   if(runWithParentalGate('rateApp'))break;
-  if(appConfig.playStoreUrl&&typeof window!=='undefined'){window.open?.(appConfig.playStoreUrl,'_blank','noopener');break}
+  if(appConfig.playStoreUrl&&typeof window!=='undefined'){window.open?.(appConfig.playStoreUrl,'_blank','noopener,noreferrer');break}
   toast('Play Store link not configured yet in dist/config.js.');break;
  }
  case 'shareApp':{
@@ -1822,18 +2202,27 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  case 'resetSettingsDo':{
   const freshDef=buildDefaultState(dateKey(),defaultReduced);
   state.settings=structuredClone(freshDef.settings);state.theme='classic';state.lastLightTheme='classic';state.lastDarkTheme='midnight';
-  save();music();syncNotifications();dialog.close();toast('Settings restored to defaults.');settings();break;
+  save();syncNotifications();dialog.close();toast('Settings restored to defaults.');settings();break;
  }
- case 'mute':state.settings.mute=!state.settings.mute;save();nav();music();if(page==='settings')settings();break;
+ case 'mute':state.settings.mute=!state.settings.mute;save();nav();if(page==='settings')settings();break;
  case 'continue':{if(!state.experience){const nameEl=$('#playerName');if(nameEl){state.player??={...defaults.player};state.player.name=nameEl.value.trim().slice(0,24);}const dobEl=$('#playerDob');if(dobEl?.value){const dAge=ageFromDob(dobEl.value);if(dAge!=null){state.player.dob=dobEl.value;const agId=ageGroupFromAge(dAge);const agObj=ageGroups.find(x=>x.id===agId);if(agObj){state.player.ageGroup=agObj.id;applyProfile(agObj.profile)}}}const profEl=$('#playerProfession');if(profEl?.value)state.player.profession=profEl.value;const favEl=$('#favCategory');if(favEl)state.player.focusWorld=Number(favEl.value)||0;const streakChk=$('#onboardStreakNotif');if(streakChk){state.settings.notifStreakSaver=!!streakChk.checked;if(streakChk.checked)state.settings.notifDaily=true;syncNotifications()}const choice=$('#experience')?.value||'Beginner';setExperience(state.profile==='kids'||state.profile==='elder'?'Beginner':choice);if(choice==='Skip'&&!state.profile){home();return}if(state.player?.startAt==='category'){const wIdx=Number(state.player.focusWorld)||0;configure('practice',wIdx,0);setup.difficulty=state.experience==='Pro'?3:state.experience==='Intermediate'?2:1;setup.guided=state.experience==='Beginner';begin();return}}level(Math.min(state.last,unlocked()));break}
- case 'practice':case 'daily':case 'endless':returnGame=null;configure(a,a==='endless'?-1:0);break;
+ case 'practice':{
+  returnGame=null;
+  const course=curriculum(state.player);
+  const startCh=course.find(c=>c.id===state.player?.firstTopic)||course[0];
+  const wIdx=startCh?.practiceLink?.world??(Number(state.player?.focusWorld)||0);
+  const kIdx=startCh?.practiceLink?.mechanic??0;
+  configure('practice',wIdx,kIdx);
+  break;
+ }
+ case 'daily':case 'endless':returnGame=null;configure(a,a==='endless'?-1:0);break;
  case 'quickEndless':returnGame=null;mode='endless';endlessRound=1;setup={world:-1,mechanic:0,difficulty:setup.difficulty||2,timed:!!n,guided:false};begin();break;
  case 'difficulty':setup.difficulty=n;setupScreen();break;
  case 'guided':setup.guided=!!n;setupScreen();break;
  case 'timed':setup.timed=!!n;setupScreen();break;
  case 'begin':begin();break;
  case 'expert':returnGame=null;openExpert();break;
- case 'example':{const correct=n===4;if(correct){dialog.querySelector('.missing').textContent='4';dialog.querySelectorAll('[data-act^="example:"]').forEach(el=>el.disabled=true)}dialog.querySelector('#demoFeedback').textContent=correct?'Correct. 2 + 2 = 4, and 4 + 2 = 6. Choose Play puzzle to try Level 1.':'Count two more than 2, then tap that number.';break}
+ case 'example':{const correct=n===4;if(correct){dialog.querySelector('.missing').textContent='4';dialog.querySelectorAll('[data-act^="example:"]').forEach(el=>el.disabled=true)}dialog.querySelector('#demoFeedback').textContent=correct?'Correct. 2 + 2 = 4, and 4 + 2 = 6. Choose Start level to try Level 1.':'Count two more than 2, then tap that number.';break}
  case 'resume':case 'tutorialStart':dialog.close();resumeClock();if(a==='tutorialStart'&&game.guided&&game.puzzle.kind!=='memory')hint(true);activateBoard();break;
  case 'rules':pauseClock();modal('Puzzle rules','<div class="rulesList">'+ruleText(game).map(t=>'<p class="'+(t.startsWith('Keyboard shortcuts:')?'ruleItem ruleShortcut':'ruleItem')+'">'+esc(t)+'</p>').join('')+'</div>',btn('resume','Back to puzzle','play','primary'));break;
  case 'pause':promptPause();break;
@@ -1904,8 +2293,11 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   parentalGate=null;
   dialog.close();
   if(nextAct==='rateApp'){
-   if(appConfig.playStoreUrl&&typeof window!=='undefined')window.open?.(appConfig.playStoreUrl,'_blank','noopener');
+   if(appConfig.playStoreUrl&&typeof window!=='undefined')window.open?.(appConfig.playStoreUrl,'_blank','noopener,noreferrer');
    else toast('Play Store link not configured yet in dist/config.js.');
+  }else if(nextAct==='buyPlacementPro'){
+   const price=esc(appConfig.placementPackPrice||'₹99');
+   modal('Placement Pack ('+price+')','<p>Unlock all company-tagged placement mocks (TCS, Infosys, Wipro, Accenture), timed tests, and full step-by-step solutions ad-free offline forever.</p>',btn('confirmPlacementPro','Unlock offline forever ('+price+')','award','primary')+btn('resume','Not now'));
   }else if(nextAct==='shareApp'){
    const url=appConfig.playStoreUrl||(typeof location!=='undefined'&&location.protocol.startsWith('http')?location.origin+location.pathname:'');
    const txt='DailyReasoning — 1,200 offline logic, math, word, and memory puzzles. '+(url||'');
@@ -1915,7 +2307,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   }
   break;
  }
- case 'explain':pauseClock();modal('Solution explained','<p>'+esc(game.puzzle.explanation)+'</p><p>'+esc(sampleSolution(game.puzzle))+'</p>',btn('resume','Back to puzzle','play','primary'));break;
+ case 'explain':pauseClock();modal('Solution explained','<div class="conceptNote explainModalBody">'+renderMethod(game.puzzle.explanation)+'</div><p class="explainSample">'+esc(sampleSolution(game.puzzle))+'</p>',btn('resume','Back to puzzle','play','primary'));break;
  case 'watch':if(game?.mode==='practice' && game.puzzle.kind==='memory' && !game.busy && !game.paused && !game.finished)demonstrate();break;
  case 'undo':if(game.busy||game.finished)return;if(game.history.length){game.board=game.history.pop();game.hintStage=0;game.hint='';game.mark=-1;tone(392,.05);setTimeout(()=>tone(311,.06),55);persist();renderGame()}else toast('There are no moves to undo.');break;
  case 'restart':if(state.settings.confirmRestart&&game&&!game.finished&&game.board.moves>0){pauseClock();modal('Restart puzzle?','<p>Your current moves on this board will be cleared.</p>',btn('resume','Keep playing','play','primary')+btn('confirmRestart','Restart puzzle','restart'))}else restart();break;
@@ -1933,10 +2325,86 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  }
  case 'saveStudyPath':captureStudyFields();if(validateStudyFields()){save('study_path');learnHub();}break;
  case 'learn':learnHub();break;
+ case 'placementHub':placementHub();break;
+ case 'startPlacement':startPlacement(param);break;
+ case 'unlockPlacementSolutions':{
+  if(drillSession){drillSession.showSolutionGate=true;renderDrill();}
+  break;
+ }
+ case 'finishPlacementPreview':{
+  if(drillSession&&!drillSession.finished){
+   drillSession.finished=true;
+   drillSession.totalSec=Math.max(1,Math.round((Date.now()-(drillSession.startTime||Date.now()))/1000));
+   renderDrill();
+  }
+  break;
+ }
+ case 'unlockPackAd':{
+  const pack=placementPackById(param);
+  if(!pack)break;
+  if(globalThis.navigator?.onLine===false){
+   toast('Connect briefly to unlock this pack with an ad, or unlock offline forever with the Placement Pack.');
+   if(page==='placement')placementHub();else if(page==='drill')renderDrill();
+   break;
+  }
+  if(asyncLocks.has('rewardedAd'))break;
+  asyncLocks.add('rewardedAd');
+  modal('Unlock '+esc(pack.title),'<p id="adStatusText">Loading rewarded ad…</p>','');
+  showRewardedAd({
+   adUnitId:appConfig.admobRewardedPlacementId||appConfig.admobRewardedHintId||'',
+   childDirected:isKidsMode(),
+   adType:'rewarded_placement',
+   placement:pack.id,
+   rewardAmount:1
+  }).then(r=>{
+   dialog.close();
+   if(r.rewarded){
+    unlockPackWithAd(state,pack.id);
+    save('placement_ad_unlocked');
+    toast(pack.title+' unlocked for this test!');
+    if(page==='placement')placementHub();else if(page==='drill')renderDrill();
+   }else{
+    toast(r.unavailable?'Rewarded ads are available in the Play Store build — or unlock offline forever with the Placement Pack.':'Ad closed early — pack remains locked.');
+   }
+  }).finally(()=>asyncLocks.delete('rewardedAd'));
+  break;
+ }
+ case 'buyPlacementPro':{
+  if(runWithParentalGate('buyPlacementPro'))break;
+  const price=esc(appConfig.placementPackPrice||'₹99');
+  modal('Placement Pack ('+price+')','<p>Unlock all company-tagged placement mocks (TCS, Infosys, Wipro, Accenture), timed tests, and full step-by-step solutions ad-free offline forever.</p>',btn('confirmPlacementPro','Unlock offline forever ('+price+')','award','primary')+btn('resume','Not now'));
+  break;
+ }
+ case 'confirmPlacementPro':{
+  if(asyncLocks.has('placementBilling'))break;
+  asyncLocks.add('placementBilling');
+  if(dialog.open)dialog.close();
+  purchasePlacementPro({productId:appConfig.placementPackProductId||'placement_pack_pro'}).then(r=>{
+   if(r.purchased){
+    unlockPlacementPro(state);
+    save('placement_pro_unlocked');
+    toast('Placement Pack unlocked offline forever!');
+    if(page==='placement')placementHub();else if(page==='drill')renderDrill();
+   }else if(r.offline){
+    toast('Connect to the internet to complete a Google Play purchase.');
+   }else if(r.unavailable){
+    toast('In-app purchases are available in the Google Play build once billing is connected.');
+   }else{
+    toast('Purchase cancelled — pack remains locked.');
+   }
+  }).finally(()=>asyncLocks.delete('placementBilling'));
+  break;
+ }
  case 'learnTab':learnTab=['chapters','formulas','saved','review'].includes(param)?param:'chapters';learnHub();break;
  case 'learnFilter':if(param==='saved'){learnTab='saved';}else{if(learnTab==='saved'||learnTab==='review')learnTab='chapters';learnPillar=param||'all';}learnHub();break;
- case 'chapter':openChapter(param);break;
- case 'chapterPractice':openChapter(param);focusStudySection('chapterPractice');break;
+ case 'chapter':{
+  if(page==='chapter'&&activeChapterId&&activeChapterId!==param){
+   const chs=curriculum(state.player),oldIdx=chs.findIndex(c=>c.id===activeChapterId),newIdx=chs.findIndex(c=>c.id===param);
+   chapterAnimDir=(oldIdx>=0&&newIdx>=0)?(newIdx>oldIdx?'next':'prev'):'in';
+  }else chapterAnimDir='in';
+  openChapter(param);break;
+ }
+ case 'chapterPractice':chapterAnimDir='in';openChapter(param);focusStudySection('chapterPractice');break;
  case 'studyJump':focusStudySection(param);break;
  case 'toggleBookmark':{
   const apt=ensureAptitudeState(state);
@@ -1944,6 +2412,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   save('chapter_bookmark');
   toast(apt.bookmarks[param]?'Saved to bookmarked formulas.':'Removed from bookmarks.');
   const position=window.scrollY;
+  chapterAnimDir='';
   if(page==='chapter')openChapter(param);else learnHub();
   window.scrollTo(0,position||0);
   main.querySelector?.('[data-act="toggleBookmark:'+param+'"]')?.focus?.({preventScroll:true});
@@ -1979,6 +2448,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   const apt=ensureAptitudeState(state);
   const chObj=curriculum(state.player).find(ch=>ch.id===param);
   if(apt.quizBest[param]>=chapterPassScore && chObj){
+   if(!apt.completed[param])justCompletedChapterId=chObj.id;
    apt.completed[param]=true;syncBadges();
    track('lesson_completed',{chapter_id:chObj.id,pillar:chObj.pillar||'quant',quiz_score:apt.quizBest[param]||0});
    save('lesson_completed');learnHub();toast('Chapter marked complete.');
@@ -2063,9 +2533,9 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
  }}
 
 document.addEventListener('pointerdown',()=>{const s=state.settings;if(!s.mute&&s.effects&&s.effectsVolume>0)try{ensureAudio()?.resume?.().catch(()=>{})}catch{}},{once:true,passive:true});
-document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(el&&!el.disabled){const act=el.dataset.act;if(!act.startsWith('tile:')&&!act.startsWith('choice:'))uiTap('ui');action(act)}});
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(el&&!el.disabled){const act=el.dataset.act;if(!act.startsWith('tile:')&&!act.startsWith('choice:')&&!act.startsWith('drillAns:'))uiTap('ui');action(act)}});
 document.addEventListener('input',ev=>{ev.target.classList?.remove('inputError');ev.target.removeAttribute?.('aria-invalid');if(ev.target.id==='playerName'){state.player??={...defaults.player};if(page==='settings')return;state.player.name=ev.target.value.slice(0,24);save()}});
-document.addEventListener('change',ev=>{const el=ev.target;el.classList?.remove('inputError');el.removeAttribute?.('aria-invalid');if(el.dataset?.actToggle==='toggleAnalyticsDebug'){state.analyticsMeta??={};state.analyticsMeta.debug=Boolean(el.checked);setAnalyticsDebug(state.analyticsMeta.debug);save('toggle_diag');if(page==='settings')settings();toast(el.checked?'Developer diagnostics enabled.':'Developer diagnostics disabled.');return}if(el.id==='category'){setup.world=+el.value;setup.mechanic=0;setupScreen()}if(el.id==='mechanic'){setup.mechanic=+el.value;setupScreen()}if(el.id==='changeExperience'){setExperience(el.value);settings()}if(el.id==='playerName'&&page==='settings'){const nc=validatePlayerName(el.value);if(!nc.ok){markFieldError('#playerName',nc.error);return}state.player.name=nc.clean;save();settings();toast('Display name saved.')}if(el.id==='playerDob'||el.id==='changeDob'){const age=ageFromDob(el.value);if(el.value&&age==null){markFieldError('#'+el.id,'Please enter a valid date of birth (age 3–115).');return}state.player??={...defaults.player};state.player.dob=el.value||'';delete state.player.dobRaw;const agId=ageGroupFromAge(age);if(agId&&page!=='settings'){const ag=ageGroups.find(x=>x.id===agId);if(ag){state.player.ageGroup=ag.id;applyProfile(ag.profile)}}save();if(page==='settings')settings();else home()}if(el.id==='playerProfession'||el.id==='changeProfession'){state.player??={...defaults.player};state.player.profession=el.value;save()}if(el.id==='learningGoal'||el.id==='changeLearningGoal'){state.player??={...defaults.player};state.player.learningGoal=['aptitude','balanced','brain'].includes(el.value)?el.value:'balanced';save();if(page==='home')home()}if(el.id==='favCategory'||el.id==='changeFocusWorld'){state.player??={...defaults.player};state.player.focusWorld=Number(el.value)||0;save();if(page==='home')home()}if(el.id==='onboardStreakNotif'){state.settings.notifStreakSaver=!!el.checked;if(el.checked)state.settings.notifDaily=true;save();syncNotifications()}if(el.id==='experience'){state.player??={...defaults.player};state.player.pendingExp=el.value;onboardErrors.experience='';save();home();return}if(el.dataset.setting){uiTap();const key=el.dataset.setting,val=el.type==='time'?el.value:el.type==='checkbox'?el.checked:+el.value;state.settings[key]=val;if(key==='largeText')state.settings.fontScale=val?Math.max(1.15,state.settings.fontScale||1):1;if(key==='autoSave'&&!val)state.session=null;save();music();nav();if(['notifDaily','notifWorkout','notifStreakSaver','notifTime','quietEnabled','quietStart','quietEnd'].includes(key))syncNotifications(true);if(page==='settings')settings()}});
+document.addEventListener('change',ev=>{const el=ev.target;el.classList?.remove('inputError');el.removeAttribute?.('aria-invalid');if(el.dataset?.actToggle==='toggleAnalyticsDebug'){state.analyticsMeta??={};state.analyticsMeta.debug=Boolean(el.checked);setAnalyticsDebug(state.analyticsMeta.debug);save('toggle_diag');if(page==='settings')settings();toast(el.checked?'Developer diagnostics enabled.':'Developer diagnostics disabled.');return}if(el.id==='category'){setup.world=+el.value;setup.mechanic=0;setupScreen()}if(el.id==='mechanic'){setup.mechanic=+el.value;setupScreen()}if(el.id==='changeExperience'){setExperience(el.value);if(page==='settings')settings('profile');toast('Comfort level updated.');return}if(el.id==='playerName'&&page==='settings'){const nc=validatePlayerName(el.value);if(!nc.ok){markFieldError('#playerName',nc.error);return}state.player.name=nc.clean;save();settings();toast('Display name saved.')}if(el.id==='playerDob'||el.id==='changeDob'){const age=ageFromDob(el.value);if(el.value&&age==null){markFieldError('#'+el.id,'Please enter a valid date of birth (age 5–99).');return}state.player??={...defaults.player};state.player.dob=el.value||'';delete state.player.dobRaw;const agId=ageGroupFromAge(age);if(agId&&page!=='settings'){const ag=ageGroups.find(x=>x.id===agId);if(ag){state.player.ageGroup=ag.id;applyProfile(ag.profile)}}save();if(page==='settings')settings();else home()}if(el.id==='playerProfession'||el.id==='changeProfession'){state.player??={...defaults.player};state.player.profession=el.value;save()}if(el.id==='learningGoal'||el.id==='changeLearningGoal'){state.player??={...defaults.player};state.player.learningGoal=['aptitude','balanced','brain'].includes(el.value)?el.value:'balanced';syncFirstTopicToPath(state.player);save();if(page==='settings')settings('profile');else home();return}if(el.id==='changeFirstTopic'){state.player??={...defaults.player};if(curriculum(state.player).some(ch=>ch.id===el.value)){state.player.firstTopic=el.value;save();toast('Starting topic updated.');}return}if(el.id==='favCategory'||el.id==='changeFocusWorld'){state.player??={...defaults.player};state.player.focusWorld=Number(el.value)||0;save();if(page==='home')home()}if(el.id==='onboardStreakNotif'){state.settings.notifStreakSaver=!!el.checked;if(el.checked)state.settings.notifDaily=true;save();syncNotifications()}if(el.id==='experience'){state.player??={...defaults.player};state.player.pendingExp=el.value;onboardErrors.experience='';save();return}if(el.dataset.setting){uiTap();const key=el.dataset.setting,val=el.type==='time'?el.value:el.type==='checkbox'?el.checked:+el.value;if(el.type==='time'&&!/^\d{2}:\d{2}$/.test(val))return;state.settings[key]=val;if(key==='largeText')state.settings.fontScale=val?Math.max(1.15,state.settings.fontScale||1):1;if(key==='autoSave'&&!val)state.session=null;save();nav();if(['notifDaily','notifWorkout','notifStreakSaver','notifTime','quietEnabled','quietStart','quietEnd'].includes(key))syncNotifications(true);if(page==='settings')settings()}});
 dialog.addEventListener('cancel',ev=>{if(interstitialLoading||asyncLocks.has('rewardedAd')){ev.preventDefault();return}if(game&&page==='game'){ev.preventDefault();if(game.finished){if(dialog.open)dialog.close();exitActiveGame();}else if(game.timed&&elapsed()>=180000)action('untimed');else action('resume')}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&page==='home'&&!dialog.open&&document.getElementById?.('appTour')){ev.preventDefault();action('tourFinish');return}if(page!=='game'||!game||dialog.open||ev.ctrlKey||ev.metaKey||ev.altKey)return;const p=game.puzzle,b=game.board;if(ev.key==='Escape'){ev.preventDefault();action('pause');return}
  const k=ev.key.toLowerCase();
@@ -2089,8 +2559,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&page==='home'&&!d
   else if(ev.key!=='0'){const idx=Number(ev.key)-1;if(idx<p.choices.length)move('choice',idx)}
  }
 });
-document.addEventListener('click',music);
-document.addEventListener('visibilitychange',()=>{music();if(document.hidden&&page==='game'&&game&&!game.finished&&!game.paused)promptPause();syncWakeLock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&page==='game'&&game&&!game.finished&&!game.paused)promptPause();syncWakeLock()});
 window.addEventListener('pagehide',()=>{if(page==='game')persist()});
 setInterval(()=>{if(page==='game'&&game?.timed&&!game.paused&&!game.finished){const node=$('#timer');if(node)node.textContent=timeText();if(elapsed()>=180000){pauseClock();modal('Time is up','<p>Continue this puzzle at your own pace, or start a new timed round.</p>',btn('untimed','Keep playing','play','primary')+btn('another','New round'))}}else if(page==='drill'&&drillSession?.timed&&!drillSession.finished){const node=$('#drillTimer');if(node)node.textContent=drillTimeText();}},300);
 let displayedDate=dateKey();
@@ -2168,6 +2637,7 @@ capApp?.addListener?.('backButton',()=>{
  if(dialog.open){if(page==='drill'){dialog.close();return}if(game?.finished){dialog.close();exitActiveGame();}else action('resume');return}
  if(page==='game'){action('back');return}
  if(page==='drill'){if(['mixed','weak_drill','review_queue','bookmark_drill'].includes(drillSession?.kind)||!activeChapterId)learnHub();else openChapter(activeChapterId);return}
+ if(page==='placement'){home();return}
  if(page==='chapter'){learnHub();return}
  if(page==='settings'&&settingsSub){settings(null);return}
  if(page!=='home'){home();return}
@@ -2202,9 +2672,8 @@ async function loadCampaignData(){
  }
 }
 const campaignReady=loadCampaignData();
-await campaignReady;
-openSharedChallenge();
-window.addEventListener('hashchange',openSharedChallenge);
+campaignReady.then(()=>{openSharedChallenge();});
+window.addEventListener('hashchange',()=>campaignReady.then(()=>openSharedChallenge()));
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 
 

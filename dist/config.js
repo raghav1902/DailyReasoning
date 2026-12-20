@@ -2,8 +2,8 @@
 
 export const appConfig = {
   appName: 'DailyReasoning',
-  packageId: 'com.hyperbytestudios.mindfinity',
-  developerName: 'HyperByte Studios',
+  packageId: 'com.mrapps.mindfinity',
+  developerName: 'MRAPPS',
   copyrightYear: '2026',
   fallbackVersion: '1.0.0',
   fallbackBuild: '1',
@@ -14,7 +14,10 @@ export const appConfig = {
   privacyPolicyUrl: '',
   admobRewardedHintId: '',
   admobRewardedStreakId: '',
+  admobRewardedPlacementId: '',
   admobInterstitialId: '',
+  placementPackProductId: 'placement_pack_pro',
+  placementPackPrice: '₹99',
   privacyPolicyPath: './privacy.html',
   changelog: [
     {

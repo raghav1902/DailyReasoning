@@ -1,4 +1,4 @@
-package com.getcapacitor.myapp;
+package com.mrapps.mindfinity;
 
 import static org.junit.Assert.*;
 

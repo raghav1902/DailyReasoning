@@ -77,7 +77,7 @@ const topics = [
     n => [`A line rises ${3*n} units over 3 units to the right. Find its slope.`,n,`${3*n} ÷ 3`],
     n => [`A line runs from (1, ${2*n}) to (3, 0). Find its slope.`,-n,`(0 − ${2*n}) ÷ (3 − 1)`],
     n => [`Starting at (2, 5), move ${n} units right along a line of slope 3. What is the new y-coordinate?`,5+3*n,`5 + 3 × ${n}`]
-  ], undefined, 'Keep the two points in the same subtraction order for top and bottom, and never put horizontal run on top of vertical rise.'],
+  ], undefined, 'Keep the two points in the same subtraction order for top and bottom, and never put horizontal run on top of vertical rise.', true],
   ['Using the complement', [
     'Every outcome either satisfies the condition or does not, so their probabilities always sum to 1 (or 100%).',
     'For "at least one" exam questions, counting the single "none" case and subtracting from 1 is much faster and less error-prone than adding overlapping cases.'
@@ -101,9 +101,9 @@ const topics = [
     n => [`A fair coin pays ₹${2*n} for heads and zero for tails. Find the expected payout in rupees.`,n,`½ × ${2*n}`],
     n => [`One of four equal sectors pays ₹${4*n}. The others pay zero. A spin costs ₹2. Find expected net gain in rupees.`,n-2,`${4*n} ÷ 4 − 2`],
     n => [`Two equally likely prizes pay ₹${n} and ₹${n+6}. What entry fee in rupees makes expected net gain zero?`,n+3,`(${n} + ${n+6}) ÷ 2`]
-  ], undefined, 'Expected value is a weighted average, not a simple average of prizes when probabilities differ—and always subtract the ticket cost when asked for net gain.']
+  ], undefined, 'Expected value is a weighted average, not a simple average of prizes when probabilities differ—and always subtract the ticket cost when asked for net gain.', true]
 ];
 
-export const extraLessons = topics.map(([title,concept,rule,problems,sources,trap], index) => ({
-  id: 'class-' + (index + 1) + '-applied', title, concept, rule, problems, sources, trap
+export const extraLessons = topics.map(([title,concept,rule,problems,sources,trap,allowNegative = false], index) => ({
+  id: 'class-' + (index + 1) + '-applied', title, concept, rule, problems, sources, trap, allowNegative
 }));

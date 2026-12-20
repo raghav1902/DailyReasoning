@@ -121,3 +121,28 @@ export async function showInterstitialAd({ adUnitId = '', childDirected = false,
   track('ad_error', { ad_type: 'interstitial', placement, error_code: 'sdk_unavailable' });
   return { shown: false, simulated: false };
 }
+
+/**
+ * Google Play Billing hook for Placement Pack Pro (`placement_pack_pro`).
+ * Grants entitlement only when a real native billing bridge confirms purchase.
+ */
+export async function purchasePlacementPro({ productId = 'placement_pack_pro' } = {}) {
+  const cap = typeof window !== 'undefined' ? window.Capacitor : null;
+  const Billing = cap?.Plugins?.Billing || cap?.Plugins?.PlayBilling || cap?.Plugins?.NativePurchases;
+
+  if (globalThis.navigator?.onLine === false) {
+    return { purchased: false, offline: true, unavailable: false };
+  }
+
+  if (Billing && productId && typeof Billing.purchaseProduct === 'function') {
+    try {
+      const result = await Billing.purchaseProduct({ productIdentifier: productId, productId });
+      const ok = Boolean(result?.purchased || result?.transactionId || result?.purchaseToken);
+      return { purchased: ok, unavailable: false };
+    } catch (err) {
+      return { purchased: false, error: true, unavailable: false, code: String(err?.code || err?.message || 'purchase_failed').slice(0, 48) };
+    }
+  }
+
+  return { purchased: false, unavailable: true };
+}

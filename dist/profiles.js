@@ -4,13 +4,20 @@ export const chapterPassScore = 6;
 function chapterProgress(apt) {
   const entries = obj => Object.entries(obj || {});
   const quizBest = Object.fromEntries(entries(apt?.quizBest).filter(([,n])=>Number.isInteger(n) && n>=0 && n<=10));
-  const completed = Object.fromEntries(entries(apt?.completed).filter(([id,done])=>done===true && quizBest[id]>=chapterPassScore));
+  const completed = Object.fromEntries(entries(apt?.completed).filter(([id, done]) => {
+    if (done !== true) return false;
+    const passedPractice = [1, 2, 3].some(tier => {
+      const stars = apt?.levels?.[id + ':' + tier]?.stars;
+      return Number.isInteger(stars) && stars >= 1 && stars <= 3;
+    });
+    return passedPractice || quizBest[id] >= chapterPassScore;
+  }));
   const notes = Object.fromEntries(entries(apt?.notes).filter(([,v])=>typeof v==='string').map(([id,v])=>[id,v.slice(0,4000)]));
   return {quizBest,completed,notes};
 }
 
 export const PROFILE_KEYS = [
-  'experience', 'profile', 'player', 'dailySolved', 'stars', 'clean', 'hintBalance', 'adsRemoved', 'adCounter',
+  'experience', 'profile', 'player', 'dailySolved', 'stars', 'clean', 'hintBalance', 'adsRemoved', 'placementPro', 'placementAdUnlocks', 'adCounter',
   'practice', 'days', 'playedDays', 'streakShields', 'shieldedDays', 'workout', 'dna', 'mistakes', 'badges', 'aptitude',
   'questionBookmarks', 'reviewQueue', 'topicStats', 'offlineMeta', 'analyticsMeta',
   'last', 'theme', 'unlockedThemes', 'stats', 'settings', 'seen', 'session'
@@ -128,9 +135,10 @@ function sanitizeSettings(raw, baseSettings) {
   const s = { ...baseSettings, ...(isPlainObj(raw) ? raw : {}) };
   s.fontScale = clampNum(s.fontScale, 0.85, 1.5, baseSettings.fontScale);
   s.effectsVolume = clampInt(s.effectsVolume, 0, 100, baseSettings.effectsVolume);
-  s.musicVolume = clampInt(s.musicVolume, 0, 100, baseSettings.musicVolume);
+  delete s.music;
+  delete s.musicVolume;
   s.ttsRate = clampNum(s.ttsRate, 0.6, 1.6, baseSettings.ttsRate);
-  s.appearance = ['light', 'dark', 'neon', 'system'].includes(s.appearance) ? s.appearance : baseSettings.appearance;
+  s.appearance = ['light', 'dark', 'system'].includes(s.appearance) ? s.appearance : (s.appearance === 'neon' ? 'dark' : baseSettings.appearance);
   s.colorVision = ['none', 'deut', 'trit'].includes(s.colorVision) ? s.colorVision : 'none';
   s.notifTime = sanitizeTimeStr(s.notifTime, baseSettings.notifTime);
   s.quietStart = sanitizeTimeStr(s.quietStart, baseSettings.quietStart);
@@ -181,7 +189,7 @@ export function ageFromDob(dobStr, refDate = new Date()) {
   let age = refDate.getFullYear() - y;
   const monthDiff = refDate.getMonth() - (m - 1);
   if (monthDiff < 0 || (monthDiff === 0 && refDate.getDate() < d)) age--;
-  if (age < 3 || age > 115) return null;
+  if (age < 5 || age > 99) return null;
   return age;
 }
 
@@ -239,6 +247,8 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     clean: {},
     hintBalance: 3,
     adsRemoved: false,
+    placementPro: false,
+    placementAdUnlocks: {},
     adCounter: 0,
     practice: 0,
     days: {},
@@ -265,7 +275,6 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
       appearance: 'light',
       fontScale: 1,
       effects: true,
-      music: true,
       mute: false,
       haptics: true,
       largeText: false,
@@ -290,7 +299,6 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
       quietStart: '22:00',
       quietEnd: '07:00',
       effectsVolume: 45,
-      musicVolume: 20,
       reduced: defaultReduced,
       high: false,
       symbols: false,
@@ -334,7 +342,20 @@ export function sanitizeBackupPayload(raw) {
   if (clean.last != null) clean.last = clampInt(clean.last, 1, 1200, 1);
   if (clean.practice != null) clean.practice = clampInt(clean.practice, 0, 1000000, 0);
   if (clean.hintBalance != null) clean.hintBalance = clampInt(clean.hintBalance, 0, 999, 0);
-  if (clean.adsRemoved != null) clean.adsRemoved = Boolean(clean.adsRemoved);
+  if (clean.adsRemoved != null) clean.adsRemoved = clean.adsRemoved === true;
+  if (clean.placementPro != null) clean.placementPro = clean.placementPro === true;
+  if (clean.placementPro === true) clean.adsRemoved = true;
+  if (clean.placementAdUnlocks != null) {
+    const out = {};
+    if (isPlainObj(clean.placementAdUnlocks)) {
+      for (const [k, v] of Object.entries(clean.placementAdUnlocks).slice(0, 50)) {
+        if (/^[a-z0-9-]{2,48}$/.test(k) && Number.isFinite(Number(v)) && Number(v) > 0) {
+          out[k] = clampInt(v, 1, 9999999999999, 1);
+        }
+      }
+    }
+    clean.placementAdUnlocks = out;
+  }
   if (clean.adCounter != null) clean.adCounter = clampInt(clean.adCounter, 0, 20, 0);
   if (clean.streakShields != null) clean.streakShields = clampInt(clean.streakShields, 0, 3, 0);
   if (clean.days != null) clean.days = sanitizeDaysMap(clean.days);
@@ -347,9 +368,8 @@ export function sanitizeBackupPayload(raw) {
   if (clean.settings && isPlainObj(clean.settings)) {
     if (clean.settings.fontScale != null) clean.settings.fontScale = clampNum(clean.settings.fontScale, 0.85, 1.5, 1);
     if (clean.settings.effectsVolume != null) clean.settings.effectsVolume = clampInt(clean.settings.effectsVolume, 0, 100, 45);
-    if (clean.settings.musicVolume != null) clean.settings.musicVolume = clampInt(clean.settings.musicVolume, 0, 100, 20);
     if (clean.settings.ttsRate != null) clean.settings.ttsRate = clampNum(clean.settings.ttsRate, 0.6, 1.6, 1);
-    if (clean.settings.appearance != null && !['light', 'dark', 'neon', 'system'].includes(clean.settings.appearance)) clean.settings.appearance = 'light';
+    if (clean.settings.appearance != null && !['light', 'dark', 'system'].includes(clean.settings.appearance)) clean.settings.appearance = clean.settings.appearance === 'neon' ? 'dark' : 'light';
   }
   if (clean.player && isPlainObj(clean.player)) {
     const validGoals = new Set(['aptitude', 'balanced', 'brain']);
@@ -429,7 +449,18 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
     practice: clampInt(raw.practice, 0, 1000000, 0),
     days: safeDays,
     hintBalance: raw.hintBalance == null ? 3 : clampInt(raw.hintBalance, 0, 999, 0),
-    adsRemoved: Boolean(raw.adsRemoved),
+    adsRemoved: raw.adsRemoved === true || raw.placementPro === true,
+    placementPro: raw.placementPro === true,
+    placementAdUnlocks: (() => {
+      if (!isPlainObj(raw.placementAdUnlocks)) return {};
+      const out = {};
+      for (const [k, v] of Object.entries(raw.placementAdUnlocks).slice(0, 50)) {
+        if (/^[a-z0-9-]{2,48}$/.test(k) && Number.isFinite(Number(v)) && Number(v) > 0) {
+          out[k] = clampInt(v, 1, 9999999999999, 1);
+        }
+      }
+      return out;
+    })(),
     adCounter: clampInt(raw.adCounter, 0, 20, 0),
     shieldedDays: sanitizeBoolMap(raw.shieldedDays, isDateLabel),
     streakShields: clampInt(raw.streakShields, 0, 3, 0),
@@ -481,9 +512,12 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
     merged.settings.fontScale = 1.15;
   }
   if (!raw.settings?.appearance && (merged.theme === 'midnight' || merged.theme === 'neon')) {
-    merged.settings.appearance = merged.theme === 'neon' ? 'neon' : 'dark';
-    merged.lastDarkTheme = merged.theme;
+    merged.settings.appearance = 'dark';
+    merged.lastDarkTheme = 'midnight';
   }
+  if (merged.theme === 'neon') merged.theme = 'midnight';
+  if (merged.lastDarkTheme === 'neon') merged.lastDarkTheme = 'midnight';
+  if (merged.unlockedThemes) delete merged.unlockedThemes.neon;
 
   // Ensure multi-profile envelope exists & active profile matches top-level state.
   const rawProf = isPlainObj(raw.profiles) ? raw.profiles : {};
@@ -526,6 +560,18 @@ export function applySnapshot(state, snap, dateStr, defaultReduced = false) {
   state.clean = sanitizeBoolMap(state.clean);
   delete state.coins;
   state.hintBalance = clampInt(state.hintBalance, 0, 999, 3);
+  state.placementPro = state.placementPro === true;
+  state.adsRemoved = state.adsRemoved === true || state.placementPro;
+  state.placementAdUnlocks = (() => {
+    if (!isPlainObj(state.placementAdUnlocks)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(state.placementAdUnlocks).slice(0, 50)) {
+      if (/^[a-z0-9-]{2,48}$/.test(k) && Number.isFinite(Number(v)) && Number(v) > 0) {
+        out[k] = clampInt(v, 1, 9999999999999, 1);
+      }
+    }
+    return out;
+  })();
   state.last = clampInt(state.last, 1, 1200, 1);
   state.playedDays = sanitizeBoolMap(state.playedDays, isDateLabel);
   state.shieldedDays = sanitizeBoolMap(state.shieldedDays, isDateLabel);

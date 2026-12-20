@@ -1,5 +1,6 @@
 // Original practice and worked examples. Each problem returns a prompt, value and calculation.
 import {extraLessons} from './extra-lessons.js';
+import {classReasoningLessons} from './class-reasoning.js';
 const lessons = [
   {
     id: 'class-1', title: 'Counting on',
@@ -68,7 +69,7 @@ const lessons = [
     ]
   },
   {
-    id: 'class-7', title: 'Integers and direction',
+    id: 'class-7', title: 'Integers and direction', allowNegative: true,
     concept: ['Pick one positive direction (up or right) and one negative direction (down or left). Rising adds to your starting position, even below zero.', 'To find how far temperature fell or rose, measure the total gap across zero rather than subtracting magnitudes carelessly.'],
     trap: 'Moving from +a down to −b crosses zero, so the total drop is a + b, not a − b.',
     rule: 'final position = start + signed change',
@@ -184,12 +185,12 @@ const lessons = [
     rule: 'bᵐ × bⁿ = bᵐ⁺ⁿ',
     problems: [
       n => [`Write 2^${n} × 2² as one power of 2. What is the exponent?`, n+2, `${n} + 2`],
-      n => [`Write 3^${n} ÷ 3² as one power of 3. What is the exponent?`, n-2, `${n} − 2`],
+      n => [`Write 3^${n+1} ÷ 3² as one power of 3. What is the exponent?`, n-1, `${n+1} − 2`],
       n => [`A square has side 10^${n} cm. Its area is 10 raised to which power in square cm?`, 2*n, `${n} + ${n}`]
     ]
   },
   {
-    id: 'class-9-practice', title: 'Coordinates on a grid',
+    id: 'class-9-practice', title: 'Coordinates on a grid', allowNegative: true,
     concept: ['In an ordered pair (x, y), read the horizontal x-coordinate first and the vertical y-coordinate second.', 'When two points share the same y-coordinate, the horizontal distance between them is simply |x₂ − x₁|.'],
     trap: 'Moving from a negative x-coordinate across 0 to a positive x-coordinate adds their magnitudes—never forget the sign in x₂ − (−x₁).',
     rule: 'horizontal distance = |x₂ − x₁|',
@@ -198,30 +199,204 @@ const lessons = [
       n => [`From (${n}, 3) move 4 units left. What is your new x-coordinate?`, n-4, `${n} − 4`],
       n => [`A rectangle spans x = 0 to ${n} and y = 1 to 4. What is its area in square units?`, 3*n, `${n} × (4 − 1)`]
     ]
+  },
+  {
+    id: 'class-1-practice', title: 'Number bonds to 10',
+    concept: ['Pairs that add to 10—like 3 + 7 and 4 + 6—let you add and subtract mentally without counting one by one.', 'Subtracting from 10 first helps you check how many more items fill a ten-frame.'],
+    trap: 'Keep both parts adding up to the whole target (10)—do not double the given part.',
+    rule: 'missing partner = 10 − known part',
+    problems: [
+      n => [`How many more make 10 if you already have ${n}?`, 10-n, `10 − ${n}`],
+      n => [`A tray has 10 slots and ${n} are filled. How many slots are open?`, 10-n, `10 − ${n}`],
+      n => [`Add ${n} + 0 + 2. What is the total?`, n+2, `${n} + 2`]
+    ]
+  },
+  {
+    id: 'class-2-practice', title: 'Skip counting and place value',
+    concept: ['Skip counting by 2s, 5s, or 10s jumps by equal steps on the number line.', 'In a two-digit number, the left digit shows how many tens and the right digit shows extra ones.'],
+    trap: 'Check whether the step is +2, +5, or +10 before filling the next number in a skip-count chain.',
+    rule: 'next term = current + constant step',
+    problems: [
+      n => [`Count by 5s from 0. What is step ${n}?`, 5*n, `${n} × 5`],
+      n => [`What number has ${n} tens and 6 ones?`, 10*n+6, `10 × ${n} + 6`],
+      n => [`Start at 2 and skip count by 2s (${n} jumps of 2). Where do you land?`, 2+2*n, `2 + 2 × ${n}`]
+    ]
+  },
+  {
+    id: 'class-3-practice', title: 'Division and fair sharing',
+    concept: ['Division splits a total into equal groups or tells how many items each person gets when shared fairly.', 'You can check any division answer by multiplying: groups × items per group = total.'],
+    trap: 'Never mix up the number of groups with the size of each group—multiply back to verify.',
+    rule: 'share = total ÷ number of equal groups',
+    problems: [
+      n => [`Share ${4*n} stickers equally among 4 friends. How many does each get?`, n, `${4*n} ÷ 4`],
+      n => [`Pack ${5*n} apples into bags of 5. How many bags are filled?`, n, `${5*n} ÷ 5`],
+      n => [`There are ${6*n} chairs arranged in 3 equal rows. How many chairs in each row?`, 2*n, `${6*n} ÷ 3`]
+    ]
+  },
+  {
+    id: 'class-4-practice', title: 'Factors and multiples',
+    concept: ['A multiple of a number lands cleanly in its times table; a factor divides that number with zero remainder.', 'Every even number is divisible by 2, and any number ending in 0 or 5 is divisible by 5.'],
+    trap: 'Factors are always less than or equal to the number itself, whereas multiples grow by multiplying by 1, 2, 3, and so on.',
+    rule: 'if a × b = N, then a and b are factors of N',
+    problems: [
+      n => [`Count in sixes from zero. What number do you reach after ${n} jumps?`, 6*n, `6 × ${n}`],
+      n => [`How many times does 3 divide into ${3*n} evenly?`, n, `${3*n} ÷ 3`],
+      n => [`A pattern adds 2 each step starting at 2 (2, 4, 6, ...). What is term ${n+1}?`, 2*(n+1), `2 × (${n} + 1)`]
+    ]
+  },
+  {
+    id: 'class-5-practice', title: 'Decimals and metric units',
+    concept: ['Each decimal place to the right is ten times smaller: 0.1 is one tenth, and 0.01 is one hundredth.', 'To convert metres to centimetres multiply by 100; to convert kilograms to grams multiply by 1,000.'],
+    trap: 'Multiply or divide by 100 for metres ↔ centimetres, not 10—there are 100 cm in 1 metre.',
+    rule: '1 m = 100 cm · 1 kg = 1,000 g',
+    problems: [
+      n => [`How many centimetres are in ${n} metres?`, 100*n, `${n} × 100`],
+      n => [`How many tenths make ${n} whole units?`, 10*n, `${n} × 10`],
+      n => [`A rope is ${n} metres and 25 cm long. What is its length in centimetres?`, 100*n+25, `${n} × 100 + 25`]
+    ]
+  },
+  {
+    id: 'class-10-practice', title: 'Quadratic roots and tangents', allowNegative: false,
+    concept: ['For ax² + bx + c = 0, the sum of roots is −b/a and the product of roots is c/a—no factoring needed.', 'On a circle, a tangent meets the radius at a clean 90° right angle, forming right triangles with the centre.'],
+    trap: 'Do not forget the minus sign in −b/a for the sum of roots, and remember the angle between radius and tangent is always 90°.',
+    rule: 'α + β = −b/a · αβ = c/a',
+    problems: [
+      n => [`In x² − ${n}x + ${n-1} = 0, what is the sum of the two roots?`, n, `−(−${n}) ÷ 1`],
+      n => [`In x² − ${n+3}x + ${3*n} = 0, what is the product of the two roots?`, 3*n, `${3*n} ÷ 1`],
+      n => [`A tangent meets a circle radius at 90°. If another angle in that right triangle is ${5*n}°, find the third angle in degrees.`, 90-5*n, `90 − ${5*n}`]
+    ]
+  },
+  {
+    id: 'class-11-practice', title: 'Sequences and probability',
+    concept: ['In a geometric progression, multiply each term by the same ratio r to reach the next term.', 'For equally likely outcomes, divide the count of favourable outcomes by the total sample space.'],
+    trap: 'Do not add the common ratio instead of multiplying in a geometric sequence, and always count the full sample space in the denominator.',
+    rule: 'P(event) = favourable ÷ total',
+    problems: [
+      n => [`A geometric sequence starts at ${n} and doubles each step. What is the 3rd term?`, 4*n, `${n} × 2²`],
+      n => [`A bag has ${n} red and ${n} blue marbles. If you pick 1, how many total equally likely outcomes are there?`, 2*n, `${n} + ${n}`],
+      n => [`A cell culture starts at 3 and doubles every hour. How many cells are present after ${n} hours?`, 3*Math.pow(2,n), `3 × 2^${n}`]
+    ]
+  },
+  {
+    id: 'class-12-practice', title: 'Determinants and integrals', allowNegative: true,
+    concept: ['For a 2×2 matrix [[a, b], [c, d]], the determinant is ad − bc (main diagonal minus anti-diagonal).', 'The definite integral of a linear function gives the signed area under the line segment.'],
+    trap: 'Subtract bc in ad − bc (do not add them), and evaluate upper limit minus lower limit when computing definite integrals.',
+    rule: 'det([[a, b], [c, d]]) = ad − bc',
+    problems: [
+      n => [`Find the determinant of [[${n}, 2], [1, 3]].`, 3*n-2, `(${n} × 3) − (2 × 1)`],
+      n => [`Find the determinant of [[4, ${n}], [2, 5]].`, 20-2*n, `(4 × 5) − (${n} × 2)`],
+      n => [`Evaluate the integral ∫₀^${n} 2x dx (equal to x² from 0 to ${n}).`, n*n, `${n}² − 0²`]
+    ]
   }
 ];
 
-function buildLesson({id,title,concept,trap,rule,problems,sources}) {
-  const concepts = Array.isArray(concept) ? concept : [concept];
-  const levels = {};
-  for (let tier = 1; tier <= 3; tier++) {
-    levels[tier] = Array.from({length:5}, (_,i) => {
-      const probIdx = (tier - 1 + (i === 4 ? 1 : 0)) % problems.length;
-      const n = i === 4 ? (tier === 3 ? 8 : tier + 1) : (tier + 1 + i);
-      const [q,value,method] = problems[probIdx](n);
-      const ans = (i + tier) % 4;
-      const choices = Array.from({length:4}, (_,j)=>String(value + j - ans));
-      return {q,choices,ans,explain:`${title} — apply ${rule}: ${method} = ${value}.`};
-    });
+function numericChoices(value, ansSlot, allowNegative) {
+  const step = Math.abs(value) >= 100 ? 10 : Math.abs(value) >= 20 ? 2 : 1;
+  const candidates = [
+    value + step,
+    value - step,
+    value + 2 * step,
+    value - 2 * step,
+    value + 3 * step,
+    value + 1,
+    value - 1,
+    value + 4
+  ];
+  const distractors = [];
+  for (const cand of candidates) {
+    if (cand === value) continue;
+    if (!allowNegative && cand < 0) continue;
+    if (!distractors.includes(cand)) distractors.push(cand);
+    if (distractors.length === 3) break;
   }
-  const examples = problems.map(problem=>{
-    const [q,value,method] = problem(10);
-    return {q,steps:[`Use the core rule: ${rule}.`,`Compute ${method} = ${value}.`],ans:String(value)};
-  });
-  return {id,title,sources,subtitle:examples[0].q,concept:concepts,trap,pillar:'quant',skillId:'math',readTime:'2 min',
-    formulas:[{name:title,expr:rule,note:concepts[0]}],noteTitle:'Remember',keyIdea:rule,examples,levels,drills:levels[1]};
+  let extra = 1;
+  while (distractors.length < 3) {
+    const cand = value + extra * step;
+    if (cand !== value && (allowNegative || cand >= 0) && !distractors.includes(cand)) distractors.push(cand);
+    extra++;
+  }
+  const choices = Array(4);
+  choices[ansSlot] = String(value);
+  let idx = 0;
+  for (let j = 0; j < 4; j++) {
+    if (j !== ansSlot) choices[j] = String(distractors[idx++]);
+  }
+  return choices;
 }
-export const pathLessons = [...lessons,...extraLessons].map(buildLesson);
+
+// Each review combines a new transfer problem with a core and an applied skill.
+const reviewProblems = [
+  n => [`A tray holds ${n} apples. Add 3 apples and give 1 away. How many remain?`, n+2, `${n} + 3 − 1`],
+  n => [`You have ${n} ten-rupee coins and 5 one-rupee coins. After spending ₹3, how many rupees remain?`, 10*n+2, `10 × ${n} + 5 − 3`],
+  n => [`A chart uses one dot for every 3 books. Two shelves each have ${n} dots. How many books do the shelves hold together?`, 6*n, `2 × ${n} × 3`],
+  n => [`A beetle walks around a square of side ${n} cm at 2 cm per minute. How many minutes does one lap take?`, 2*n, `4 × ${n} ÷ 2`],
+  n => [`A tank holds ${n} litres when full. How many millilitres does it contain when one quarter full?`, 250*n, `${n} × 1000 ÷ 4`],
+  n => [`A rectangle has width ${n} cm. Its length and width are in the ratio 3 to 1. Find its area in square centimetres.`, 3*n*n, `(3 × ${n}) × ${n}`],
+  n => [`Three morning temperatures were −${n} °C, 0 °C and ${n+3} °C. What was their mean in °C?`, 1, `(−${n} + 0 + ${n+3}) ÷ 3`],
+  n => [`A straight path is drawn to a scale of 1 cm to 4 m. After walking 3 m along it, ${4*n-3} m remain. How long is the whole path on the drawing in cm?`, n, `(3 + ${4*n-3}) ÷ 4`],
+  n => [`A line passes through (0, 2) and (${n}, ${2+4*n}). How much does y increase for each unit increase in x?`, 4, `(${2+4*n} − 2) ÷ ${n}`],
+  n => [`A bag has 20 tickets numbered 2, 4, 6, …, 40. One is drawn at random, with each ticket equally likely. What percentage have a number greater than ${2*n}?`, 100-5*n, `(20 − ${n}) ÷ 20 × 100`],
+  n => [`From ${n+1} club members, choose a pair and name one of them chair. How many outcomes are possible?`, (n+1)*n, `${n+1} possible chairs × ${n} remaining partners`],
+  n => [`Two equally likely routes have distances t² and 3t² metres after t seconds. What is the expected instantaneous speed at t = ${n} seconds, in m/s?`, 4*n, `(2 × ${n} + 6 × ${n}) ÷ 2`]
+];
+
+const reviewHints = [
+  'Count on for the apples added, then count back for the apple given away.',
+  'Find the total value of the coins before subtracting the price.',
+  'Count the dots on both shelves, then use the chart key.',
+  'Find the perimeter, then divide the distance by the speed.',
+  'Convert litres to millilitres, then take one quarter.',
+  'Use the ratio to find the length, then multiply by the width.',
+  'Add the signed temperatures and divide by the three mornings.',
+  'Add the two real distances, then divide by the metres represented by one centimetre.',
+  'Divide the change in y by the change in x.',
+  'Count the tickets above the cutoff, then divide by 20 and multiply by 100.',
+  'Choose the chair first, then choose a different partner.',
+  'Differentiate each distance to get its speed. Average the two speeds because the routes are equally likely.'
+];
+
+const revisionLessons = extraLessons.map((applied, index) => {
+  const grade = index + 1;
+  const core = lessons.find(lesson => lesson.id === 'class-' + grade);
+  // Carry the rule for each individual problem into its worked solution.
+  const reviewed = [core, applied];
+  const problems = reviewed.map(lesson => n => [...lesson.problems[1](n), lesson.concept[0]]);
+  problems.push(n => [...reviewProblems[index](n), reviewHints[index]]);
+  return {
+    id: 'class-' + grade + '-revision', title: 'Class ' + grade + ' revision',
+    concept: reviewed.map(lesson => lesson.concept[0]), rule: core.rule,
+    trap: applied.trap, problems
+  };
+});
+
+function buildLesson({id,title,concept,trap,rule,problems,sources,allowNegative=false,pillar='quant',skillId='math',formulas=null,examples=null,levels=null}) {
+  const concepts = Array.isArray(concept) ? concept : [concept];
+  let builtLevels = levels;
+  if (!builtLevels) {
+    builtLevels = {};
+    for (let tier = 1; tier <= 3; tier++) {
+      builtLevels[tier] = Array.from({length:5}, (_,i) => {
+        const slot = (tier - 1) * 5 + i;
+        const probIdx = slot % problems.length;
+        const n = 2 + Math.floor(slot / problems.length);
+        const res = problems[probIdx](n);
+        if (res && !Array.isArray(res) && res.q) return res;
+        const [q,value,method,hint = concepts[0]] = res;
+        const ans = (i + tier) % 4;
+        const choices = numericChoices(value, ans, allowNegative);
+        return {q,choices,ans,explain:`${hint}\n${method} = ${value}.`};
+      });
+    }
+  }
+  const builtExamples = examples || problems.map(problem=>{
+    const [q,value,method,hint = concepts[0]] = problem(8);
+    return {q,steps:[hint,`Compute ${method} = ${value}.`],ans:String(value)};
+  });
+  const formulaList = formulas || [{name:title,expr:rule,note:concepts[0]}];
+  return {id,title,sources,subtitle:concepts[0],concept:concepts,trap,pillar,skillId,readTime:'2 min',
+    formulas:formulaList,noteTitle:'Remember',keyIdea:rule,examples:builtExamples,levels:builtLevels,drills:builtLevels[1]};
+}
+export const pathLessons = [...lessons,...extraLessons,...revisionLessons,...classReasoningLessons].map(buildLesson);
 for (const [schoolId,adultId] of [['class-7-applied','statistical-centre'],['class-10-applied','complement-events']]) {
   pathLessons.push({...pathLessons.find(ch=>ch.id===schoolId),id:adultId});
 }

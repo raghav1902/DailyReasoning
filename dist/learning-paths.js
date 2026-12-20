@@ -1,5 +1,9 @@
 import {ageFromDob} from './profiles.js';
 
+export const MIN_LEARNER_AGE = 5;
+export const MAX_LEARNER_AGE = 99;
+export const PLACEMENT_MAX_AGE = 35;
+
 const ssc = 'https://ssc.gov.in/api/attachment/uploads/masterData/Syllabus/CGL-syllabus-169635-.pdf';
 const tcs = 'https://www.tcsion.com/hub/national-qualifier-test/cognitive-ability/';
 export const tracks = [
@@ -11,53 +15,162 @@ export const tracks = [
   ['competitive','bank','Banking · IBPS, SBI and RBI','https://www.ibps.in/wp-content/uploads/DetailedNotification_CRP_CSA_XV_Final_for_Website_1.8.2025-1.pdf','IBPS exam structure','weighted interest percentages ratios averages data-interpretation number-series data-sufficiency grammar-spot'],
   ['competitive','csat','Civil services · UPSC CSAT','https://upsc.gov.in/examinations/previous-question-papers','UPSC previous papers','reading-comp deduction data-sufficiency ratios averages data-interpretation tsd'],
   ['competitive','management','Management · CAT / XAT','https://iimcat.ac.in/per/g01/pub/756/ASM/WebPortal/1/PDF/Scoring_and_Equating_Process.pdf','CAT assessment sections','weighted mixtures algebra probability data-interpretation deduction para-jumbles reading-comp'],
-  ['competitive','law','Law entrance · CLAT','https://clat2025.consortiumofnlus.ac.in/clat-2025/ug-syllabus.html','CLAT syllabus','reading-comp deduction ratios percentages data-interpretation'],
-  ['competitive','ailet','Law entrance - AILET','https://2026.nationallawuniversitydelhi.in/ballb/exam-details.html','NLU Delhi exam scheme','reading-comp deduction word-relations grammar-spot'],
+  ['competitive','law','Law entrance · CLAT','https://clat2025.consortiumofnlus.ac.in/clat-2025/ug-syllabus.html','CLAT syllabus','reading-comp deduction ratios percentages averages para-jumbles data-interpretation'],
+  ['competitive','ailet','Law entrance - AILET','https://2026.nationallawuniversitydelhi.in/ballb/exam-details.html','NLU Delhi exam scheme','reading-comp deduction word-relations grammar-spot para-jumbles data-sufficiency'],
   ['competitive','engineering','Engineering · GATE General Aptitude','https://gate2026.iitg.ac.in/doc/GATE2026_Syllabus/GA_2026_Syllabus.pdf','GATE aptitude syllabus','probability ratios spatial-mirror geometry data-interpretation deduction grammar-spot'],
-  ['competitive','bitsat','Engineering entrance · BITSAT','https://www.bitsadmission.com/FD/downloads/BITSAT_Syllabus.pdf','BITSAT syllabus','word-relations grammar-spot number-series coding-directions spatial-mirror'],
-  ['competitive','defence','Defence entrance · AFCAT / CDS','https://upsc.gov.in/examinations/previous-question-papers','UPSC CDS previous papers','tsd percentages mensuration ratios grammar-spot reading-comp']
+  ['competitive','bitsat','Engineering entrance · BITSAT','https://www.bitsadmission.com/FD/downloads/BITSAT_Syllabus.pdf','BITSAT syllabus','word-relations grammar-spot para-jumbles number-series coding-directions spatial-mirror percentages ratios probability'],
+  ['competitive','defence','Defence entrance · AFCAT / CDS','https://upsc.gov.in/examinations/previous-question-papers','UPSC CDS previous papers','tsd percentages profit-loss number-system time-work mensuration geometry ratios grammar-spot reading-comp'],
+  ['general','daily-logic','Logic, number & pattern reasoning',tcs,'DailyReasoning curated practice','number-series coding-directions deduction spatial-mirror clocks-calendars averages percentages throughput'],
+  ['general','everyday-verbal','Everyday math, data & verbal reasoning',tcs,'DailyReasoning curated practice','word-relations grammar-spot reading-comp para-jumbles data-interpretation weighted ratios percentages']
 ];
+
+export const goalMeta = {
+  placement: { label: 'Placement preparation', desc: 'Campus & technical aptitude (ages 18–35)' },
+  competitive: { label: 'Competitive exams', desc: 'Government, banking, law, management & defence' },
+  general: { label: 'Daily brain puzzles & reasoning', desc: 'Everyday logic, math & mental sharpness' }
+};
+
 export function learnerAge(player = {}) {
-  const age = Number(player.age ?? ageFromDob(player.dob));
-  return Number.isInteger(age) && age >= 3 && age <= 115 ? age : null;
+  const raw = player.age;
+  if (raw === '' || raw === null || raw === undefined) {
+    const dobAge = ageFromDob(player.dob);
+    return Number.isInteger(dobAge) && dobAge >= MIN_LEARNER_AGE && dobAge <= MAX_LEARNER_AGE ? dobAge : null;
+  }
+  const age = Number(raw);
+  return Number.isInteger(age) && age >= MIN_LEARNER_AGE && age <= MAX_LEARNER_AGE ? age : null;
 }
+
+export function allowedClassRange(age) {
+  if (!Number.isInteger(age) || age < MIN_LEARNER_AGE || age >= 18) return null;
+  const min = Math.max(1, age - 7);
+  const max = Math.min(12, age - 4);
+  const recommended = Math.max(min, Math.min(max, age - 5));
+  return { min, max, recommended };
+}
+
+export function isValidClassForAge(age, grade) {
+  const range = allowedClassRange(age);
+  const g = Number(grade);
+  return Boolean(range && Number.isInteger(g) && g >= range.min && g <= range.max);
+}
+
+export function allowedGoalsForAge(age) {
+  if (!Number.isInteger(age) || age < 18 || age > MAX_LEARNER_AGE) return [];
+  return age <= PLACEMENT_MAX_AGE
+    ? ['placement', 'competitive', 'general']
+    : ['competitive', 'general'];
+}
+
+export function isValidGoalForAge(age, goal) {
+  return allowedGoalsForAge(age).includes(goal);
+}
+
+export function sanitizeStudySelection(player, { autoFillClass = false } = {}) {
+  if (!player || typeof player !== 'object') return;
+  const age = learnerAge(player);
+  if (!age) return;
+  if (age < 18) {
+    player.prepGoal = '';
+    player.prepTrack = '';
+    const range = allowedClassRange(age);
+    if (!isValidClassForAge(age, player.schoolClass)) {
+      player.schoolClass = autoFillClass && range ? String(range.recommended) : '';
+    }
+    return;
+  }
+  player.schoolClass = '';
+  if (!isValidGoalForAge(age, player.prepGoal)) {
+    player.prepGoal = '';
+    player.prepTrack = '';
+    return;
+  }
+  if (!tracks.some(([g, id]) => g === player.prepGoal && id === player.prepTrack)) {
+    player.prepTrack = '';
+  }
+}
+
+function classBandSuffix(grade) {
+  if (grade <= 3) return 'primary';
+  if (grade <= 5) return 'upper';
+  if (grade <= 8) return 'middle';
+  return 'senior';
+}
+
 export function learningPath(player = {}) {
   const age = learnerAge(player);
   if (!age) return null;
   if (age < 18) {
     const grade = Number(player.schoolClass);
-    if (!Number.isInteger(grade) || grade < 1 || grade > 12) return null;
-    const ids = ['class-'+grade];
-    if(grade>=6 && grade<=9) ids.push('class-'+grade+'-practice');
-    ids.push('class-'+grade+'-applied');
-    if(grade>1) ids.push('class-'+(grade-1));
-    return {label:'Class ' + grade, ids, source:'NCERT mathematics textbooks', url:'https://ncert.nic.in/textbook.php'};
+    if (!isValidClassForAge(age, grade)) return null;
+    const band = classBandSuffix(grade);
+    const ids = [
+      'class-' + grade,
+      'class-' + grade + '-practice',
+      'class-' + grade + '-applied',
+      'class-logic-' + band,
+      'class-verbal-' + band
+    ];
+    ids.push('class-' + grade + '-revision');
+    return { label: 'Class ' + grade, ids, source: 'NCERT & school reasoning curriculum', url: 'https://ncert.nic.in/textbook.php' };
   }
-  const track = tracks.find(([goal,id])=>goal===player.prepGoal && id===player.prepTrack);
+  if (!isValidGoalForAge(age, player.prepGoal)) return null;
+  const track = tracks.find(([goal, id]) => goal === player.prepGoal && id === player.prepTrack);
   if (!track) return null;
   const ids = track[5].split(' ');
-  if (player.prepGoal === 'placement') ids.push('prep-computing','prep-operations');
-  if (player.prepTrack === 'bank') ids.push('prep-accounts','prep-computing');
-  if (['government','railways','defence'].includes(player.prepTrack)) ids.push('prep-geography');
+  if (player.prepGoal === 'placement') ids.push('prep-computing', 'prep-operations');
+  if (player.prepTrack === 'bank') ids.push('prep-accounts', 'prep-computing');
+  if (['government', 'railways', 'defence'].includes(player.prepTrack)) ids.push('prep-geography');
   if (player.prepTrack === 'railways') ids.push('prep-computing');
   if (ids.includes('data-interpretation')) ids.push('statistical-centre');
   if (ids.includes('probability')) ids.push('complement-events');
-  ids.push('prep-quant','prep-logic','prep-verbal');
-  return {label:track[2],url:track[3],source:track[4],ids};
+  ids.push('prep-quant', 'prep-logic', 'prep-verbal');
+  return { label: track[2], url: track[3], source: track[4], ids };
 }
+
 export function learningFields(player) {
   const age = learnerAge(player);
-  const ageField = '<label class="onboardField"><span class="fieldLabel">Age in years (required)</span><input id="learnerAge" class="appInput" type="number" inputmode="numeric" min="3" max="115" step="1" required placeholder="e.g. 16 or 22" value="'+(age??'')+'" aria-describedby="learningHint"></label><p id="learningHint" class="fieldHint">Your age and study plan determine which lessons and quizzes appear.</p>';
-  return ageField+'<div id="studyChoices">'+studyChoices(player)+'</div>';
+  const ageField = '<label class="onboardField"><span class="fieldLabel">Age in years (required)</span><input id="learnerAge" class="appInput" type="number" inputmode="numeric" min="' + MIN_LEARNER_AGE + '" max="' + MAX_LEARNER_AGE + '" step="1" required placeholder="e.g. 14, 23 or 55" value="' + (age ?? '') + '" aria-describedby="learningHint"></label><p id="learningHint" class="fieldHint">Ages ' + MIN_LEARNER_AGE + '–' + MAX_LEARNER_AGE + ' · Options adapt automatically to your age so class and goal choices always match.</p>';
+  return ageField + '<div id="studyChoices">' + studyChoices(player) + '</div>';
 }
+
 export function studyChoices(player) {
   const age = learnerAge(player);
   if (!age) return '';
-  const field = (id,label,value,options) => '<label class="onboardField"><span class="fieldLabel">'+label+'</span><select required id="'+id+'" class="appSelect"><option value="">Choose an option</option>'+options.map(([key,text])=>'<option value="'+key+'" '+(String(value)===String(key)?'selected':'')+'>'+text+'</option>').join('')+'</select></label>';
-  if(age<18) return field('schoolClass','Which class are you in?',player.schoolClass,Array.from({length:12},(_,i)=>[i+1,'Class '+(i+1)]));
-  const options=tracks.filter(t=>t[0]===player.prepGoal).map(t=>[t[1],t[2]]);
-  const cards=(id,label,value,items)=>'<fieldset class="pathChoices" id="'+id+'" tabindex="-1"><legend>'+label+'</legend>'+items.map(([key,text])=>'<label><input type="radio" required name="'+id+'" value="'+key+'" '+(value===key?'checked':'')+'><span>'+text+'</span></label>').join('')+'</fieldset>';
-  const goal=cards('prepGoal','Preparation goal',player.prepGoal,[['placement','Placement preparation'],['competitive','Competitive exams']]);
-  if(!options.length)return goal;
-  return goal+(player.prepGoal==='placement'?cards('prepTrack','Practice focus',player.prepTrack,options):field('prepTrack','Exam track',player.prepTrack,options));
+  const field = (id, label, value, options, hint = '') =>
+    '<label class="onboardField"><span class="fieldLabel">' + label + '</span><select required id="' + id + '" class="appSelect"><option value="">Choose an option</option>' +
+    options.map(([key, text]) => '<option value="' + key + '" ' + (String(value) === String(key) ? 'selected' : '') + '>' + text + '</option>').join('') +
+    '</select>' + (hint ? '<small class="fieldHint">' + hint + '</small>' : '') + '</label>';
+
+  if (age < 18) {
+    const range = allowedClassRange(age);
+    const opts = Array.from({ length: range.max - range.min + 1 }, (_, i) => {
+      const g = range.min + i;
+      return [g, 'Class ' + g + (g === range.recommended ? ' (Recommended)' : '')];
+    });
+    const spanTxt = range.min === range.max ? ('Class ' + range.min) : ('Classes ' + range.min + '–' + range.max);
+    return field('schoolClass', 'Which class are you in?', player.schoolClass, opts, 'Showing ' + spanTxt + ' for age ' + age + '. You can pick lessons, puzzles, or both next.');
+  }
+
+  const allowedGoals = allowedGoalsForAge(age);
+  const activeGoal = isValidGoalForAge(age, player.prepGoal) ? player.prepGoal : '';
+  const options = tracks.filter(t => t[0] === activeGoal).map(t => [t[1], t[2]]);
+  const cards = (id, label, value, items, hint = '') =>
+    '<fieldset class="pathChoices" id="' + id + '" tabindex="-1"><legend>' + label + '</legend>' +
+    items.map(([key, text, sub]) =>
+      '<label><input type="radio" required name="' + id + '" value="' + key + '" ' + (value === key ? 'checked' : '') + '><span><strong>' + text + '</strong>' + (sub ? '<small class="choiceSub">' + sub + '</small>' : '') + '</span></label>'
+    ).join('') +
+    (hint ? '<small class="fieldHint">' + hint + '</small>' : '') +
+    '</fieldset>';
+
+  const goalItems = allowedGoals.map(g => [g, goalMeta[g].label, goalMeta[g].desc]);
+  const goalHint = age > PLACEMENT_MAX_AGE
+    ? 'Showing Competitive exams and Daily brain puzzles & reasoning for ages ' + (PLACEMENT_MAX_AGE + 1) + '–' + MAX_LEARNER_AGE + '.'
+    : 'Pick your primary goal—options below update immediately.';
+  const goal = cards('prepGoal', 'Preparation goal', activeGoal, goalItems, goalHint);
+  if (!options.length) return goal;
+  if (activeGoal === 'placement' || activeGoal === 'general') {
+    const trackLabel = activeGoal === 'placement' ? 'Practice focus' : 'Reasoning focus';
+    return goal + cards('prepTrack', trackLabel, player.prepTrack, options.map(([k, t]) => [k, t, '']));
+  }
+  return goal + field('prepTrack', 'Exam track', player.prepTrack, options);
 }

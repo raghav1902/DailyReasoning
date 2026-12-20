@@ -1,4 +1,5 @@
 import {learningFields,learningPath} from './learning-paths.js';
+import {curriculum} from './aptitude.js';
 /* Grouped Android-style Settings Hub & 8 Dedicated Subpages */
 import {icon} from './ui.js';
 import {appConfig} from './config.js';
@@ -57,9 +58,10 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
   const done = totalDone, rank = rankTitleFor(done);
 
   if (!sub) {
-    const appLabel = s.appearance === 'neon' ? 'Neon' : s.appearance === 'dark' ? 'Dark' : s.appearance === 'system' ? 'System' : 'Light';
+    const appLabel = s.appearance === 'dark' ? 'Dark' : s.appearance === 'system' ? 'System' : 'Light';
     const reminderTimes = [
       s.notifDaily && 'Daily at ' + effectiveReminderTime(s).time,
+      s.notifWorkout && 'Workout at ' + effectiveReminderTime(s).time,
       s.notifStreakSaver && 'Streak at ' + (notifPlan?.saverTime || '20:00')
     ].filter(Boolean);
     const notifState = reminderTimes.join(' · ') || 'Reminders off';
@@ -75,15 +77,16 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       s.showTimer ? 'Timer on' : 'Timer off'
     ];
 
+    const focusLbl = learningGoals.find(g => g.id === (pl.learningGoal || 'balanced'))?.label || 'Balanced';
     const groups = [
-      ['profile','users',(pl.name || 'Explorer') + ' · ' + (learningPath(pl)?.label || 'Choose a study plan')],
+      ['profile','users',(pl.name || 'Explorer') + ' · ' + (learningPath(pl)?.label || 'Choose a study plan') + ' · ' + (pl.dailyGoal || 3) + '/day · ' + focusLbl],
       ['preferences','sliders',appLabel + ' · ' + (s.mute ? 'Muted' : s.effects ? 'Effects ' + s.effectsVolume + '%' : 'Effects off')],
       ['gameplay','game',gpParts.join(' · ')],
       ['notifications','bell',notifState],
       ['accessibility','eye',accParts.join(' · ') || 'Text, motion and voice'],
       ['privacy','shield','Saved progress and privacy policy'],
       ['help','help','Guides and puzzle reports'],
-      ['about','info',appConfig.appName + ' · Version ' + runtimeInfo.version]
+      ['about','info',appConfig.appName + ' · ' + appConfig.developerName + ' · Version ' + runtimeInfo.version]
     ];
     return '<div class="settings settingsIndex">'  +
       '<h1 class="pageTitle">Settings</h1>' +
@@ -96,11 +99,18 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
           '<span class="setChev">' + icon('right') + '</span>' +
         '</button>'
       ).join('') +
-      '</div></div>';
+      '</div><footer class="settingsFooter"><small class="meta">' + esc(appConfig.appName) + ' · Built by ' + esc(appConfig.developerName) + '</small></footer></div>';
   }
 
   if (sub === 'profile') {
     const nameBlock = '<label class="field">Display name<input id="playerName" class="appInput" type="text" maxlength="24" placeholder="Explorer" value="' + esc(pl.name) + '"></label>';
+    const activeChapters = curriculum(pl);
+    const activeTopic = activeChapters.find(ch => ch.id === pl.firstTopic)?.id || activeChapters[0]?.id || '';
+    const showTopicPicker = (pl.learningGoal || 'balanced') !== 'brain' && activeChapters.length > 0;
+    const topicBlock = showTopicPicker
+      ? '<label class="field">Starting topic<select id="changeFirstTopic" class="appSelect">' + activeChapters.map(ch => '<option value="' + esc(ch.id) + '" ' + (ch.id === activeTopic ? 'selected' : '') + '>' + esc(ch.title) + '</option>').join('') + '</select><small class="muted">Featured first on Home and in your Lessons hub.</small></label>'
+      : '';
+    const expBlock = '<label class="field">Comfort &amp; starting level<select id="changeExperience" class="appSelect">' + experienceOptions(state.experience || 'Beginner') + '</select><small class="muted">Adjusts puzzle difficulty and whether guided hints turn on automatically.</small></label>';
 
     const initial = esc((pl.name || 'P').trim().charAt(0).toUpperCase());
     return '<div class="settings settingsPage">' +
@@ -113,8 +123,10 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       '<section class="settingsGroup"><h2>Study preferences</h2><div class="panel">' +
         nameBlock +
         learningFields(pl) +
-        '<label class="field">Learning focus<select id="changeLearningGoal" class="appSelect">' + learningGoalOptions(pl.learningGoal || 'balanced') + '</select><small class="muted">Controls whether home highlights lessons, puzzles, or both.</small></label>' +
-        '<div class="field">Daily goal<div class="seg threeCol">' + [1, 3, 5].map(g => btn('goal:' + g, g + ' / day', '', pl.dailyGoal === g ? 'on' : '')).join('') + '</div></div>' +
+        '<label class="field">Learning focus<select id="changeLearningGoal" class="appSelect">' + learningGoalOptions(pl.learningGoal || 'balanced') + '</select><small class="muted">Controls whether Home prioritizes lessons, brain puzzles, or both.</small></label>' +
+        topicBlock +
+        expBlock +
+        '<div class="field">Daily goal &amp; pace<div class="seg threeCol">' + [[1, '1 / day'], [3, '3 / day'], [5, '5 / day']].map(([g, lbl]) => btn('goal:' + g, lbl, '', pl.dailyGoal === g ? 'on' : '')).join('') + '</div><small class="muted">1/day Light (~3 min) · 3/day Steady (~10 min) · 5/day Intensive (~15 min)</small></div>' +
       '</div></section>' +
       '</div>';
   }
@@ -123,18 +135,15 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
     return '<div class="settings settingsPage">' +
       '<h1 class="pageTitle">Appearance and sound</h1>' +
       '<section class="settingsGroup"><h2>Appearance</h2><div class="panel">' +
-        '<div class="field">Theme mode<div class="seg twoCol">' +
+        '<div class="field">Theme mode<div class="seg threeCol">' +
           btn('appearance:light', 'Light', 'sun', (s.appearance || 'light') === 'light' ? 'on' : '') +
           btn('appearance:dark', 'Dark', 'moon', s.appearance === 'dark' ? 'on' : '') +
-          btn('appearance:neon', 'Neon', 'moon', s.appearance === 'neon' ? 'on' : '') +
           btn('appearance:system', 'System', 'sliders', s.appearance === 'system' ? 'on' : '') +
         '</div><small class="muted">System mode follows your device light or dark theme automatically.</small></div>' +
       '</div></section>' +
       '<section class="settingsGroup"><h2>Audio &amp; Haptics</h2><div class="panel">' +
         swRow(s, 'effects', 'Sound effects', 'Soft chimes for taps, hints and wins') +
         '<label class="setting"><span><strong>Effects volume</strong><small>' + s.effectsVolume + '%</small></span><input type="range" min="0" max="100" value="' + s.effectsVolume + '" data-setting="effectsVolume"></label>' +
-        swRow(s, 'music', 'Background music', 'Play Tide Pool across the app') +
-        '<label class="setting"><span><strong>Music volume</strong><small>' + s.musicVolume + '%</small></span><input type="range" min="0" max="100" value="' + s.musicVolume + '" data-setting="musicVolume"></label>' +
         swRow(s, 'mute', 'Mute all audio') +
         swRow(s, 'haptics', 'Haptic feedback', 'Vibration pulse on moves and puzzle completion') +
       '</div></section></div>';

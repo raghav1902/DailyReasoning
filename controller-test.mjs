@@ -30,7 +30,7 @@ assert.match(element('#main').innerHTML,/reviewGrid/);
 assert.doesNotMatch(element('#main').innerHTML,/activityChoices/);
 api.action('onbFinish');assert.match(element('#main').innerHTML,/id="onboardCelebrate"/);
 api.action('onbEnterHub');assert.match(element('#main').innerHTML,/Worked Examples/);
-api.action('home');assert.match(element('#main').innerHTML,/id="appTour"/);
+api.action('home');assert.match(element('#main').innerHTML,/id="tourInvite"/);api.action('startTour');assert.match(element('#main').innerHTML,/id="appTour"/);
 api.action('tourFinish');
 api.state.settings.tutorial=false;
 const settle=async()=>{while(api.game.busy)await Promise.resolve()};
@@ -274,7 +274,7 @@ assert.equal(ageFromDob('2026-01-01',new Date('2026-12-05')),null);
 
 api.state.experience='Beginner';
 api.state.player.name='Raghav';api.state.player.nameLocked=true;api.state.player.ageGroup='adult';api.state.player.ageGroupChanged=false;api.state.player.tourDone=false;
-api.home();assert.match(element('#main').innerHTML,/id="appTour"/);
+api.home();assert.match(element('#main').innerHTML,/id="tourInvite"/);api.action('startTour');assert.match(element('#main').innerHTML,/id="appTour"/);
 api.action('tourNext');assert.match(element('#main').innerHTML,/2\/4/);
 api.action('tourFinish');assert.equal(api.state.player.tourDone,true);
 api.action('replayTour');assert.equal(api.state.player.tourDone,false);
@@ -308,7 +308,6 @@ api.action('workout:0');await solve();
 assert.deepEqual(api.state.workout,workoutProgress);
 
 delete api.state.unlockedThemes.midnight;
-delete api.state.unlockedThemes.neon;
 api.state.settings.appearance='light';
 api.action('appearance:dark');
 assert.equal(api.state.theme,'midnight');
@@ -541,11 +540,27 @@ console.log('Settings subpages, legacy save migration, multi-profile isolation, 
 console.log('Aptitude curriculum (25 chapters, 75 levels, 225 stars), SVG diagrams, dynamic drills, mixed quiz, form validation & Mind DNA study links passed.');
 
 const {curriculum}=await import('./dist/aptitude.js');
-const {tracks,learningPath}=await import('./dist/learning-paths.js');
+const {tracks,learningPath,studyChoices,sanitizeStudySelection,allowedGoalsForAge}=await import('./dist/learning-paths.js');
 assert.equal(learningPath({age:14,prepGoal:'competitive',prepTrack:'bank'}),null);
 assert.equal(learningPath({age:18,schoolClass:10}),null);
+assert.equal(learningPath({age:10,schoolClass:11}),null);
+assert.equal(learningPath({age:12,schoolClass:12}),null);
+assert.equal(learningPath({age:50,prepGoal:'placement',prepTrack:'campus'}),null);
+assert.equal(learningPath({age:100,prepGoal:'general',prepTrack:'daily-logic'}),null);
+assert.notEqual(learningPath({age:50,prepGoal:'general',prepTrack:'daily-logic'}),null);
+assert.notEqual(learningPath({age:99,prepGoal:'competitive',prepTrack:'bank'}),null);
+assert.equal(allowedGoalsForAge(50).includes('placement'),false);
+assert.doesNotMatch(studyChoices({age:50}),/Placement preparation/);
+assert.doesNotMatch(studyChoices({age:10}),/Class 11|Class 12/);
+const staleChild={age:10,schoolClass:'12'};
+sanitizeStudySelection(staleChild,{autoFillClass:true});
+assert.equal(staleChild.schoolClass,'5');
+const staleAdult={age:50,prepGoal:'placement',prepTrack:'campus'};
+sanitizeStudySelection(staleAdult);
+assert.equal(staleAdult.prepGoal,'');
+assert.equal(staleAdult.prepTrack,'');
 const learners=[
-  ...Array.from({length:12},(_,i)=>({age:14,schoolClass:i+1})),
+  ...Array.from({length:12},(_,i)=>({age:i+6,schoolClass:i+1})),
   ...tracks.map(([prepGoal,prepTrack])=>({age:19,prepGoal,prepTrack}))
 ];
 for(const player of learners){
@@ -564,6 +579,17 @@ console.log('All classes and prep tracks passed curriculum and mixed-quiz isolat
 
 const {prepChapters}=await import('./dist/prep-curriculum.js');
 const {getAdultWorldLevelOverride}=await import('./dist/world-data.js');
+assert.equal(getAdultWorldLevelOverride(1,{player:{age:55,prepGoal:'general',prepTrack:'daily-logic'}}),null);
+api.state.player={...api.state.player,age:24,prepGoal:'placement',prepTrack:'campus',learningGoal:'aptitude',onboardingDone:true,tourDone:true};
+api.home();
+const aptHome=element('#main').innerHTML;
+assert(aptHome.indexOf('homeFocusSection')<aptHome.indexOf('homeFeature'),'Aptitude goal must surface study section before campaign hero');
+api.state.player.learningGoal='brain';
+api.home();
+const brainHome=element('#main').innerHTML;
+assert(brainHome.indexOf('class="modes"')<brainHome.indexOf('homeFeature'),'Brain goal must surface Quick Modes first');
+assert.doesNotMatch(brainHome,/studyFocusCard/);
+api.state.player={...savedPlayer,age:14,schoolClass:'8',prepGoal:'',prepTrack:'',learningGoal:'balanced',onboardingDone:true,tourDone:true};
 const bank=prepChapters.flatMap(ch=>ch.bank);
 assert(bank.length>1500);
 assert.equal(new Set(bank.map(q=>q.q)).size,bank.length);

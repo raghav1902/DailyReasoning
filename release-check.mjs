@@ -33,6 +33,45 @@ assert.match(manifest, /android:usesCleartextTraffic="false"/, 'AndroidManifest 
 assert.match(manifest, /android\.permission\.SCHEDULE_EXACT_ALARM[^>]*tools:node="remove"/, 'SCHEDULE_EXACT_ALARM must be removed');
 assert.ok(privacyHtml.includes(appConfig.packageId), 'privacy.html must cite package ID');
 
+// Package & test path consistency
+const pkgPath = appConfig.packageId.replace(/\./g, '/');
+assert.ok(exists(`./android/app/src/main/java/${pkgPath}/MainActivity.java`), 'MainActivity.java missing for packageId');
+assert.ok(exists(`./android/app/src/androidTest/java/${pkgPath}/ExampleInstrumentedTest.java`), 'ExampleInstrumentedTest.java missing for packageId');
+assert.ok(exists(`./android/app/src/test/java/${pkgPath}/ExampleUnitTest.java`), 'ExampleUnitTest.java missing for packageId');
+assert.ok(!exists('./android/app/src/androidTest/java/com/getcapacitor/myapp'), 'Legacy com.getcapacitor.myapp androidTest folder must be removed');
+assert.ok(!exists('./android/app/src/test/java/com/getcapacitor/myapp'), 'Legacy com.getcapacitor.myapp test folder must be removed');
+
+// Repo & bundle hygiene: no graphify-out or tide-pool.ogg in production bundles
+assert.ok(!exists('./dist/tide-pool.ogg'), 'Unused tide-pool.ogg must not exist in dist/');
+assert.ok(!exists('./android/app/src/main/assets/public/tide-pool.ogg'), 'Unused tide-pool.ogg must not exist in android assets');
+assert.ok(!exists('./dist/docs/graphify-out'), 'docs/graphify-out must not exist in dist/');
+assert.ok(!exists('./android/app/src/main/assets/public/docs/graphify-out'), 'docs/graphify-out must not exist in android assets');
+
+// Single source of truth: dist/ vs android/app/src/main/assets/public/
+function listRelFiles(dirUrl, prefix = '') {
+  const out = [];
+  for (const entry of fs.readdirSync(dirUrl, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      out.push(...listRelFiles(new URL(`${entry.name}/`, dirUrl), rel));
+    } else {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+const distFiles = listRelFiles(new URL('./dist/', import.meta.url)).sort();
+const androidPublicUrl = new URL('./android/app/src/main/assets/public/', import.meta.url);
+const androidFiles = listRelFiles(androidPublicUrl)
+  .filter(f => f !== 'cordova.js' && f !== 'cordova_plugins.js')
+  .sort();
+assert.deepEqual(androidFiles, distFiles, 'Android assets/public must stay synced with dist/ (run npm run cap:sync)');
+for (const rel of distFiles) {
+  const a = fs.readFileSync(new URL(`./dist/${rel}`, import.meta.url));
+  const b = fs.readFileSync(new URL(`./android/app/src/main/assets/public/${rel}`, import.meta.url));
+  assert.equal(Buffer.compare(a, b), 0, `Synced asset drift detected in ${rel} (run npm run cap:sync)`);
+}
+
 const requiredAssets = [
   './dist/index.html',
   './dist/privacy.html',

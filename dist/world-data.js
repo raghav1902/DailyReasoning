@@ -31,6 +31,10 @@ export function isAdultPrepLearner(state) {
   return age != null && age >= 18;
 }
 
+export function isAdultExamMode(state) {
+  return isAdultPrepLearner(state) && state.player?.prepGoal !== 'general' && state.player?.learningGoal !== 'brain';
+}
+
 export function allowedMechanicIndices(world, state) {
   const list = mechanics[world] || [];
   const all = list.map((_, i) => i);
@@ -61,7 +65,7 @@ const sectionTitles = [
 ];
 
 export function worldPrepSummary(world, state) {
-  if (!isAdultPrepLearner(state)) return null;
+  if (!isAdultExamMode(state)) return null;
   const path = learningPath(state.player);
   const trackKey = state.player?.prepTrack || state.player?.prepGoal || 'general';
   const customSet = adultWorldDataSets[world] || null;
@@ -77,8 +81,36 @@ export function worldPrepSummary(world, state) {
   };
 }
 
+export function resolveOriginMeta(sourceLabel, fallbackRefs = ['Placement patterns']) {
+  const raw = typeof sourceLabel === 'string' ? sourceLabel.trim() : '';
+  const match = raw.match(/^(.+?)\s+((?:19|20)\d{2})$/);
+  if (match) {
+    return {
+      sourceType: 'company',
+      company: match[1].trim(),
+      year: Number(match[2]),
+      refCompanies: []
+    };
+  }
+  const refs = Array.isArray(fallbackRefs) && fallbackRefs.length ? fallbackRefs : ['Placement patterns'];
+  return {
+    sourceType: 'reference',
+    company: null,
+    year: null,
+    refCompanies: refs
+  };
+}
+
+export function formatOriginBadge(meta) {
+  if (meta?.sourceType === 'company' && meta.company && meta.year) {
+    return `${meta.company} · ${meta.year}`;
+  }
+  const refs = meta?.refCompanies?.length ? meta.refCompanies : ['Placement patterns'];
+  return `Ref: ${refs.join(', ')}`;
+}
+
 export function getAdultWorldLevelOverride(id, state) {
-  if (!isAdultPrepLearner(state)) return null;
+  if (!isAdultExamMode(state)) return null;
   const world = Math.floor((id - 1) / 100);
   const local = (id - 1) % 100;
   const q = adultWorldDataSets[world]?.[local];
@@ -88,6 +120,7 @@ export function getAdultWorldLevelOverride(id, state) {
     kind:'fill',rule:'examQuestion',columns:1,tiles:[null],choices,answer:[choices[q.ans]],
     title:q.topic,objective:q.q,optionText:q.choices,clues:q.choices.map((option,i)=>choices[i]+'. '+option),
     clue:'Compare each option with the conditions in the question.',
-    explanation:q.explain, questionSource:q.source, sourceLabel:q.sourceLabel
+    explanation:q.explain, questionSource:q.source, sourceLabel:q.sourceLabel,
+    origin:resolveOriginMeta(q.sourceLabel)
   }};
 }

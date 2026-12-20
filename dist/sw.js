@@ -1,9 +1,9 @@
-const CACHE = 'mindfinity-campaign-v1.0.89';
+const CACHE = 'mindfinity-campaign-v1.1.03';
 const assets = [
-  './prep-questions.js', './prep-curriculum.js', './track-questions.js',
-  './', './index.html', './privacy.html', './manifest.webmanifest', './app.js', './analytics.js', './learning-engine.js', './aptitude.js', './learning-paths.js', './path-lessons.js', './extra-lessons.js', './world-data.js', './aptitude-quant.js', './aptitude-other.js', './controller.js', './ui.js', './dna.js', './config.js', './ads.js', './profiles.js', './settings-ui.js', './notifications.js', './early.js', './late.js',
+  './prep-questions.js', './prep-curriculum.js', './track-questions.js', './placement-packs.js', './placement-questions.js',
+  './', './index.html', './privacy.html', './manifest.webmanifest', './app.js', './analytics.js', './learning-engine.js', './aptitude.js', './learning-paths.js', './path-lessons.js', './class-reasoning.js', './extra-lessons.js', './world-data.js', './aptitude-quant.js', './aptitude-other.js', './controller.js', './ui.js', './dna.js', './config.js', './ads.js', './profiles.js', './settings-ui.js', './notifications.js', './early.js', './late.js',
   './engine.js', './rules.js', './expert.js', './streak.js', './style.css', './fonts/outfit-latin.woff2', './fonts/plus-jakarta-sans-latin.woff2', './icon.svg', './icon-192.png', './icon-512.png', './campaign.json',
-  './tide-pool.ogg', './art/hero.svg', './art/practice.svg', './art/daily.svg', './art/endless.svg', './art/workout.svg'
+  './art/hero.svg', './art/practice.svg', './art/daily.svg', './art/endless.svg', './art/workout.svg'
 ];
 
 self.addEventListener('install', event => {

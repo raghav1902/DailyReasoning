@@ -1,6 +1,8 @@
 {
     "name": "mindfinity",
     "version": "1.0.0",
+    "description": "DailyReasoning — offline aptitude & brain training app by MRAPPS",
+    "author": "MRAPPS",
     "private": true,
     "type": "module",
     "scripts": {

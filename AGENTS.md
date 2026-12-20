@@ -12,7 +12,7 @@ Default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-huma
 
 Single-context (`GLOSSARY.md` + `docs/adr/` at repo root). See `docs/agents/domain.md`.
 
-## Mindfinity UI, Accessibility & Content Rules
+## DailyReasoning UI, Accessibility & Content Rules
 
 - **Brand, tokens & dark mode:** Active palette is forest ink (`#244e3d`), cream paper (`#f6f4ed` / `#fff6d8`), and terracotta accents (`dist/style.css`, `.unslop-anything/chart.md`); keep `:root` accent tokens, `.primary` borders/shadows, `dist/ui.js` tints, and `theme-midnight` dark surfaces aligned with zero leftover purple/blue template hexes or four-point sparkles. Standard light/dark/system appearance must always remain free and selectable without coin unlocks.
 - **Accessible controls, contrast & zoom:** Every view/subpage needs a single `<h1>`; every icon-only button (`iconBtn`) needs an explicit `aria-label`; repeated row actions (bookmarks, theme purchases) need item-specific labels; truncated headers (`.topTitle`) need `title` attributes. Keep all text (including disabled chips and `theme-midnight` metadata/pills) at `>= 12px` and `>= 4.5:1` contrast, avoid horizontal overflow scrollers on `375px` cards, and keep interactive `.tile` targets `>= 24×24px` even at `200%` zoom (`640×400`).

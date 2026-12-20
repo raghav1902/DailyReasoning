@@ -1,4 +1,4 @@
-﻿const { firefox, webkit } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { firefox, webkit } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 
 async function verify(engine) {
@@ -11,15 +11,15 @@ async function verify(engine) {
     await page.getByRole('button',{name:'Start Level 1'}).tap();
     await page.getByRole('button',{name:'4',exact:true}).tap();
     await page.getByText(/Correct\. 2 \+ 2/).waitFor();
-    await page.getByRole('button',{name:'Play puzzle'}).tap();
+    await page.getByRole('button',{name:'Start level'}).tap();
     const answer=await page.evaluate(async()=>(await (await fetch('./campaign.json')).json())[0].puzzle.answer[0]);
     await page.getByRole('button',{name:answer,exact:true}).tap();
     await page.getByText(/1-day streak · Today complete/).waitFor();
-    await page.getByRole('button',{name:'World map'}).tap();
+    await page.getByRole('button',{name:'Logic Lab'}).tap();
     await page.getByRole('button',{name:'Achievements',exact:true}).tap();
     const badge=page.getByRole('progressbar',{name:'First Step progress'});
     assert.equal(await badge.getAttribute('value'),'1');
-    await page.getByRole('button',{name:'Mindfinity home'}).tap();
+    await page.getByRole('button',{name:'DailyReasoning home'}).tap();
     await page.reload();
     await page.getByRole('heading',{name:'1-day streak'}).waitFor();
     for(const width of [320,768,1440]){

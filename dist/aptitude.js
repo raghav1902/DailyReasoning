@@ -426,8 +426,8 @@ function gcd(a, b) {
 export function buildLevelDrill(chapterId, tier = 1, attempt = 0) {
   const ch = chapterById(chapterId);
   const t = [1, 2, 3].includes(Number(tier)) ? Number(tier) : 1;
-  if (ch.bank) return Array.from({length:5},(_,i)=>ch.bank[((attempt*3+t-1)*5+i)%ch.bank.length]);
-  const base = ch.levels[t] || ch.levels[1];
+  if (ch.bank?.length) return Array.from({length:Math.min(5,ch.bank.length)},(_,i)=>ch.bank[((attempt*3+t-1)*5+i)%ch.bank.length]);
+  const base = ch.levels?.[t] || ch.levels?.[1] || [];
   if (!attempt) return base.map(q => ({ ...q }));
   const seed = (attempt * 7919) + (t * 313) + ch.id.split('').reduce((s, c) => s + c.charCodeAt(0), 0);
   const rand = rngFor(seed);
@@ -524,12 +524,12 @@ export function isLevelUnlocked(state, chapterId, tier) {
 }
 
 export function starsForDrill(score, total = 5, tier = 1, sec = 0) {
-  if (score < 3) return 0;
+  if (total <= 0 || score < Math.ceil(total * 0.6)) return 0;
   if (score === total) {
     if (tier === 3 && sec > 240) return 2;
     return 3;
   }
-  return score >= 4 ? 2 : 1;
+  return score >= Math.ceil(total * 0.8) ? 2 : 1;
 }
 
 export function aptitudeSummary(state) {

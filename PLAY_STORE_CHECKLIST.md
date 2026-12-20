@@ -1,8 +1,9 @@
-# DailyReasoning (Mindfinity) — Google Play Store Release Checklist
+# DailyReasoning by MRAPPS — Google Play Store Release Checklist
 
 ## 1. App Identity & Package
 - **Display Name:** `DailyReasoning` (`capacitor.config.json`, `strings.xml`, `manifest.webmanifest`)
-- **Package ID:** `com.hyperbytestudios.mindfinity`
+- **Developer / Studio:** `MRAPPS` (`dist/config.js`, `dist/privacy.html`, `dist/settings-ui.js`, `strings.xml`)
+- **Package ID:** `com.mrapps.mindfinity`
 - **Target Android SDK:** `37` (`minSdkVersion: 26`, configured in `android/variables.gradle`)
 - **Version / Build:** Read dynamically via `@capacitor/app` `App.getInfo()` (`versionCode 1`, `versionName "1.0.0"` in `android/app/build.gradle`)
 - **Offline Bundle:** `dist/` synced into `android/app/src/main/assets/public` via `npm run cap:sync`

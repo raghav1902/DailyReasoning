@@ -1,5 +1,8 @@
 node_modules/
 Mind game/
+docs/graphify-out/
+android/app/src/main/assets/public/cordova.js
+android/app/src/main/assets/public/cordova_plugins.js
 .DS_Store
 Thumbs.db
 *.log
