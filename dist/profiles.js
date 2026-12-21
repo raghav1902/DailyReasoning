@@ -17,7 +17,7 @@ function chapterProgress(apt) {
 }
 
 export const PROFILE_KEYS = [
-  'experience', 'profile', 'player', 'dailySolved', 'stars', 'clean', 'hintBalance', 'adsRemoved', 'placementPro', 'placementAdUnlocks', 'placementProgress', 'adCounter',
+  'experience', 'profile', 'player', 'homeView', 'dailySolved', 'stars', 'clean', 'hintBalance', 'adsRemoved', 'placementPro', 'placementAdUnlocks', 'placementProgress', 'adCounter',
   'practice', 'days', 'playedDays', 'streakShields', 'shieldedDays', 'workout', 'dna', 'mistakes', 'badges', 'aptitude',
   'questionBookmarks', 'reviewQueue', 'topicStats', 'offlineMeta', 'analyticsMeta',
   'last', 'theme', 'unlockedThemes', 'stats', 'settings', 'seen', 'session'
@@ -242,6 +242,7 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     schemaVersion: 2,
     experience: null,
     profile: null,
+    homeView: 'all',
     player: {
       name: '',
       dob: '',
@@ -274,7 +275,7 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     dna: { skills: {}, baseline: null, history: [] },
     mistakes: {},
     badges: {},
-    aptitude: { ...chapterProgress(), read: {}, bookmarks: {}, drills: {}, levels: {} },
+    aptitude: { ...chapterProgress(), read: {}, bookmarks: {}, drills: {}, levels: {}, topicLevels: {} },
     questionBookmarks: {},
     reviewQueue: {},
     topicStats: {},
@@ -372,6 +373,7 @@ export function sanitizeBackupPayload(raw) {
     clean.placementAdUnlocks = out;
   }
   if (clean.placementProgress != null) clean.placementProgress = sanitizePlacementProgress(clean.placementProgress);
+  if (clean.homeView != null) clean.homeView = ['all', 'topics', 'puzzles', 'placement'].includes(clean.homeView) ? clean.homeView : 'all';
   if (clean.adCounter != null) clean.adCounter = clampInt(clean.adCounter, 0, 20, 0);
   if (clean.streakShields != null) clean.streakShields = clampInt(clean.streakShields, 0, 3, 0);
   if (clean.days != null) clean.days = sanitizeDaysMap(clean.days);
@@ -407,13 +409,13 @@ export function sanitizeBackupPayload(raw) {
       }
       return out;
     };
-    const normLevels = obj => {
+    const normLevels = (obj, maxStars = 3) => {
       if (!isPlainObj(obj)) return {};
       const out = {};
       for (const [k, v] of Object.entries(obj)) {
         if (!isPlainObj(v)) continue;
         out[k] = {
-          stars: clampInt(v.stars, 0, 3, 0),
+          stars: clampInt(v.stars, 0, maxStars, 0),
           best: clampInt(v.best, 0, 5, 0),
           attempts: clampInt(v.attempts, 0, 9999, 0),
           bestTime: v.bestTime == null ? null : clampInt(v.bestTime, 0, 3600, 0),
@@ -427,7 +429,8 @@ export function sanitizeBackupPayload(raw) {
       read: normFlags(clean.aptitude.read),
       bookmarks: normFlags(clean.aptitude.bookmarks),
       drills: normDrills(clean.aptitude.drills),
-      levels: normLevels(clean.aptitude.levels)
+      levels: normLevels(clean.aptitude.levels, 3),
+      topicLevels: normLevels(clean.aptitude.topicLevels, 5)
     };
   }
   return clean;
@@ -590,6 +593,7 @@ export function applySnapshot(state, snap, dateStr, defaultReduced = false) {
     return out;
   })();
   state.placementProgress = sanitizePlacementProgress(state.placementProgress);
+  state.homeView = ['all', 'topics', 'puzzles', 'placement'].includes(state.homeView) ? state.homeView : 'all';
   state.last = clampInt(state.last, 1, 1200, 1);
   state.playedDays = sanitizeBoolMap(state.playedDays, isDateLabel);
   state.shieldedDays = sanitizeBoolMap(state.shieldedDays, isDateLabel);

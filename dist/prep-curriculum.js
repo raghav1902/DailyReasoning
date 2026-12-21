@@ -1,14 +1,25 @@
 import {questions} from './prep-questions.js';
 import {trackQuestions} from './track-questions.js';
 
+let sourceLabelMap = null;
+function getSourceLabelMap() {
+  if (sourceLabelMap) return sourceLabelMap;
+  sourceLabelMap = new Map();
+  for (const item of questions) {
+    if (item.source && item.sourceLabel && !sourceLabelMap.has(item.source)) sourceLabelMap.set(item.source, item.sourceLabel);
+  }
+  for (const item of trackQuestions) {
+    if (item.source && item.sourceLabel && !sourceLabelMap.has(item.source)) sourceLabelMap.set(item.source, item.sourceLabel);
+  }
+  return sourceLabelMap;
+}
+
 export function questionSourceLabel(q) {
   const publisher = typeof q.source === 'string' ? q.source.split(' · ')[0].trim() : '';
   if (q.sourceLabel && q.sourceLabel !== 'Online Exam Questions') return q.sourceLabel;
   // Older saved questions can still carry the publisher in place of the paper label.
   if (publisher === 'Online Exam Questions') {
-    const match = questions.find(item => item.source === q.source)
-      || trackQuestions.find(item => item.source === q.source);
-    return match?.sourceLabel || publisher;
+    return getSourceLabelMap().get(q.source) || publisher;
   }
   return publisher || q.sourceLabel || '';
 }

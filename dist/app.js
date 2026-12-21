@@ -4,7 +4,7 @@ import {appConfig,missingReleaseFields,readRuntimeAppInfo} from './config.js';
 import {showRewardedAd,shouldTriggerInterstitial,showInterstitialAd,purchasePlacementPro,isRewardedAdAvailable,isBillingAvailable,HINT_AD_REWARD} from './ads.js';
 import {chapterPassScore,buildDefaultState,migrateState,syncActiveIntoRegistry,rankTitleFor,ageGroups,profiles,ageFromDob,ageGroupFromAge,effectiveReminderTime,applyProfilePreset,validatePlayerName,recordOfflineMutation,acknowledgeOfflineQueue,mergeProfileStates} from './profiles.js';
 import {renderSettingsView,subpageTitles} from './settings-ui.js';
-import {aptitudePillars,curriculum,levelTiers,chapterById,recommendedChapterForSkill,levelKey,ensureAptitudeState,isLevelUnlocked,starsForDrill,aptitudeSummary,aptitudeSkillBreakdown,chapterDiagram,buildChapterQuiz,buildLevelDrill,buildChapterDrill,buildMixedAptitudeQuiz} from './aptitude.js';
+import {aptitudePillars,curriculum,levelTiers,chapterById,recommendedChapterForSkill,levelKey,ensureAptitudeState,isLevelUnlocked,starsForDrill,aptitudeSummary,aptitudeSkillBreakdown,chapterDiagram,buildChapterQuiz,buildLevelDrill,buildChapterDrill,buildMixedAptitudeQuiz,topicLevelStars,topicLevelsForChapter,topicLevelRecord,isTopicLevelUnlocked,topicProgressSummary} from './aptitude.js';
 import {isAdultPrepLearner,isAdultExamMode,allowedMechanicsForWorld,mapMechanicForPlayer,worldPrepSummary,getAdultWorldLevelOverride,resolveOriginMeta,formatOriginBadge} from './world-data.js';
 import {buildNotificationPlan} from './notifications.js';
 import {streakInfo,reconcileStreakShields,canRecoverStreak,MAX_SHIELDS} from './streak.js';
@@ -16,6 +16,7 @@ import {dailyPuzzle,workoutPuzzle,endlessSpecial} from './expert.js';
 import {track,detectPlatformContext,setDebug as setAnalyticsDebug,getEvents as getAnalyticsEvents,clearEvents as clearAnalyticsEvents,computeActivityBuckets,cohortRetentionDay,computeFunnelConversion,computeFeatureAdoption} from './analytics.js';
 import {questionKey,validateRuntimeQuestion,recordTopicAttempt,getWeakTopics,isQuestionBookmarked,toggleQuestionBookmark,listBookmarkedQuestions,enqueueMissedQuestion,resolveReviewedQuestion,listReviewQueue,buildReviewQueueDrill,buildBookmarkDrill,buildWeakTopicDrill,computeSessionDiagnostics} from './learning-engine.js';
 import {PLACEMENT_PACKS,placementPackById,hasPackAccess,isQuestionFreePreview,buildPlacementDrill,unlockPackWithAd,unlockPlacementPro} from './placement-packs.js';
+import {roughSheetHtml,redrawRoughCanvas,initRoughCanvas} from './rough-sheet.js';
 const bootStartMs=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
 const $=s=>document.querySelector(s), main=$('#main'),dialog=$('#dialog');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,7 +51,7 @@ if(initialShieldsUsed>0){
  track('streak_updated',{streak_days:streakInfo(state.playedDays,dateKey(),state.shieldedDays).current,status:'shielded'});
  try{localStorage.setItem('mindfinity.v1',JSON.stringify(state))}catch{}
 }
-let page='home',settingsSub=null,world=0,mapFilter=-1,placementFilter='all',placementExamMode=false,drillTimerId=null,applyingHistory=false,lastHistoryKey='',mode='adventure',game=null,returnGame=null,setup={world:0,mechanic:0,difficulty:1,timed:false,guided:true},campaign=[],campaignLoadFailed=false,audioCtx,flashes=0,toastTimeout,storageOK=true,dnaShowBaseline=false,wakeLockRef=null,wrongFlash=false,wrongTimer=null,tourStep=0,tourActive=false,starterWalkthrough=false,onboardStep=0,prevOnboardStep=0,onboardCelebrating=false,celebrateTimer=null,learnTab='chapters',learnPillar='all',activeChapterId=null,drillSession=null,onboardErrors={};
+let page='home',settingsSub=null,world=0,mapFilter=-1,placementFilter='all',placementExamMode=false,homeTopicId='',drillTimerId=null,applyingHistory=false,lastHistoryKey='',mode='adventure',game=null,returnGame=null,setup={world:0,mechanic:0,difficulty:1,timed:false,guided:true},campaign=[],campaignLoadFailed=false,audioCtx,flashes=0,toastTimeout,storageOK=true,dnaShowBaseline=false,wakeLockRef=null,wrongFlash=false,wrongTimer=null,tourStep=0,tourActive=false,starterWalkthrough=false,onboardStep=0,prevOnboardStep=0,onboardCelebrating=false,celebrateTimer=null,learnTab='chapters',learnPillar='all',activeChapterId=null,drillSession=null,onboardErrors={};
 let pendingViewAnim='',lastLearnView={tab:null,pillar:null},chapterAnimDir='in',settingsAnimDir='',justCompletedChapterId=null,drillRenderState={session:null,index:-1,revealed:false,finished:false};
 const clampRatio=p=>Math.max(0,Math.min(1,Number(p||0)/100)).toFixed(3);
 const progStyle=(pct,fromPct=0,extra='')=>'--prog:'+clampRatio(pct)+';--prog-from:'+clampRatio(fromPct)+';'+extra;
@@ -159,8 +160,15 @@ async function syncNotifications(notifyUser=false,{isTest=false}={}){
   }
  }catch{}
 }
+let lastStyleSig='';
 function style(){
  const s=state.settings,eff=effectiveTheme();
+ const inGameFlag=page==='game'||page==='drill';
+ const inOnbFlag=page==='home'&&(needsOnboarding()||onboardCelebrating);
+ const scaleVal=String(s.fontScale||(s.largeText?1.15:1));
+ const sig=[!!s.reduced,!!s.high,!!s.symbols,!!s.largeText,!!s.largeTargets,s.colorVision||'',inGameFlag,inOnbFlag,scaleVal,eff].join('|');
+ if(sig===lastStyleSig){syncWakeLock();return;}
+ lastStyleSig=sig;
  document.body.classList.toggle('reduced',!!s.reduced);
  document.body.classList.toggle('high',!!s.high);
  document.body.classList.toggle('symbols',!!s.symbols);
@@ -168,9 +176,9 @@ function style(){
  document.body.classList.toggle('largeTargets',!!s.largeTargets);
  document.body.classList.toggle('cv-deut',s.colorVision==='deut');
  document.body.classList.toggle('cv-trit',s.colorVision==='trit');
- document.body.classList.toggle('inGame',page==='game'||page==='drill');
- document.body.classList.toggle('inOnboarding',page==='home'&&(needsOnboarding()||onboardCelebrating));
- document.documentElement?.style?.setProperty?.('--fontScale',String(s.fontScale||(s.largeText?1.15:1)));
+ document.body.classList.toggle('inGame',inGameFlag);
+ document.body.classList.toggle('inOnboarding',inOnbFlag);
+ document.documentElement?.style?.setProperty?.('--fontScale',scaleVal);
  for(const t of themes)document.body.classList.toggle('theme-'+t.id,eff===t.id);
  $('meta[name="theme-color"]')?.setAttribute?.('content',statusColors[eff]||'#244e3d');
  const st=capPlugins()?.StatusBar;
@@ -323,8 +331,8 @@ function nav(){
   if(bw)bw.innerHTML=btn('learn','','back','iconBtn')+'<span class="topTitle" title="'+esc(ch.title)+'">'+esc(ch.title)+'</span>';
   $('.tools').innerHTML=stats();
  }else if(page==='drill'&&drillSession){
-  const label=drillSession.kind==='mixed'?'Mixed Quiz':drillSession.kind==='weak_drill'?'Weak-Topic Drill':drillSession.kind==='review_queue'?'Mistake Review':drillSession.kind==='bookmark_drill'?'Saved Questions':chapterById(drillSession.chapterId).title+(drillSession.kind==='assessment'?' · Quiz':' · L'+drillSession.tier);
-  const backAct=['mixed','weak_drill','review_queue','bookmark_drill'].includes(drillSession.kind)?'learn':'chapter:'+drillSession.chapterId;
+  const label=drillSession.kind==='mixed'?'Mixed Quiz':drillSession.kind==='weak_drill'?'Weak-Topic Drill':drillSession.kind==='review_queue'?'Mistake Review':drillSession.kind==='bookmark_drill'?'Saved Questions':(drillSession.kind==='placement_pack'||drillSession.kind==='topic_level')?drillSession.title:chapterById(drillSession.chapterId).title+(drillSession.kind==='assessment'?' · Quiz':' · L'+drillSession.tier);
+  const backAct=drillSession.kind==='placement_pack'?'placementHub':['mixed','weak_drill','review_queue','bookmark_drill'].includes(drillSession.kind)?'learn':'chapter:'+drillSession.chapterId;
   if(bw)bw.innerHTML=btn(backAct,'','back','iconBtn')+'<span class="topTitle" title="'+esc(label)+'">'+esc(label)+'</span>';
   $('.tools').innerHTML=(drillSession.timed&&!drillSession.finished&&state.settings.showTimer?'<span id="drillTimer" class="pill">'+drillTimeText()+'</span>':'')+stats();
  }else if(page==='setup'&&mode!=='daily'){
@@ -592,13 +600,18 @@ function completeOnboardingWizard(){
   const curStreak=playStreak().current;
   const paceName=goalTarget===1?'Light':goalTarget===5?'Intensive':'Steady';
   const subParts=[activePath?.label,activeExp,paceName+' '+goalTarget+'/day'].filter(Boolean);
-  const homeTop='<div class="homeTop homeGreeting"><div class="homeGreet"><h1>'+greeting+'</h1><span class="homeSubtitle">'+esc(subParts.join(' · '))+'</span></div><div class="homeGoalWrap">'+(curStreak?'<span class="streakMiniPill" title="Current play streak">'+icon('calendar')+curStreak+'d streak</span>':'')+'<div class="goalTrackBox"><div class="homeGoalLabel"><strong>Daily goal</strong><span class="goalMeta">'+goalTxt+(todayCount>=goalTarget?' · Done':'')+'</span></div><progress aria-label="Daily puzzle goal" value="'+Math.min(todayCount,goalTarget)+'" max="'+goalTarget+'"></progress></div></div></div>';
+  const hv=state.homeView||'all';
+  const viewSelect='<select id="homeViewSelect" class="homeViewSelect" aria-label="Switch home mode">'
+   +[['all','All modes'],['topics','Topic Levels'],['puzzles','Logic Puzzles'],['placement','Placement Prep']].map(([id,lbl])=>'<option value="'+id+'"'+(hv===id?' selected':'')+'>'+lbl+'</option>').join('')
+   +'</select>';
+  const homeTop='<div class="homeTop homeGreeting"><div class="homeGreet"><h1>'+greeting+'</h1><span class="homeSubtitle">'+esc(subParts.join(' · '))+'</span></div><div class="homeGoalWrap">'+viewSelect+(curStreak?'<span class="streakMiniPill" title="Current play streak">'+icon('calendar')+curStreak+'d streak</span>':'')+'<div class="goalTrackBox"><div class="homeGoalLabel"><strong>Daily goal</strong><span class="goalMeta">'+goalTxt+(todayCount>=goalTarget?' · Done':'')+'</span></div><progress aria-label="Daily puzzle goal" value="'+Math.min(todayCount,goalTarget)+'" max="'+goalTarget+'"></progress></div></div></div>';
   const wDone=completeIn(w),wStarsHome=Object.entries(state.stars).filter(([i])=>Math.floor((i-1)/100)===w).reduce((s,[,v])=>s+v,0);
   const masteredW=worlds.filter((_,i)=>completeIn(i)===100).length,totalPct=Math.round(100*total()/1200);
   const dailyDone=!!state.days?.[dateKey()];
   const dailySub=dailyDone?'Solved today · replay anytime':'Solve today&rsquo;s puzzle';
-  const homeChapters=curriculum(state.player),homeApt=ensureAptitudeState(state),homeAptSum=aptitudeSummary(state);
+  const homeChapters=curriculum(state.player),homeApt=ensureAptitudeState(state);
   const nextStudyCh=homeChapters.find(ch=>ch.id===pl.firstTopic&&!homeApt.completed[ch.id])||homeChapters.find(ch=>!homeApt.completed[ch.id])||homeChapters[0];
+  const selectedHomeCh=(homeTopicId&&homeChapters.find(ch=>ch.id===homeTopicId))||nextStudyCh;
   const homeRevCount=listReviewQueue(state).length;
   const quickGrid='<section class="modes"><div class="homeSecHead"><h2>Quick modes</h2></div><div class="gameGrid">'
    +'<button class="modeCard" data-act="daily"><div class="tileThumb"><img src="./art/daily.svg" alt=""></div><div class="tileBody"><div class="spread"><strong>Daily</strong>'+(dailyDone?'<span class="miniStatus ok">Done</span>':'<span class="miniStatus">Today</span>')+'</div><span>'+dailySub+'</span></div></button>'
@@ -607,20 +620,42 @@ function completeOnboardingWizard(){
   const currentWorldTitle=worldPrepSummary(w,state)?.subjectTitle||worlds[w];
   const heroEyebrow='Section '+(w+1)+' of 12 · Level '+id;
   const heroCard='<section class="homeFeature'+homeAnimCls+'" style="--tint:'+tints[w]+'"><div class="heroCopy"><div class="heroTop"><span class="eyebrow">'+heroEyebrow+'</span></div><h2>'+esc(currentWorldTitle)+'</h2><div class="heroProg"><div class="spread"><small>'+wDone+' / 100 levels</small><small>★ '+wStarsHome+' / 300</small></div><div class="progress"><i style="'+progStyle(wDone)+'"></i></div></div><div class="heroActions">'+btn('continue',total()||state.session?'Continue playing':'Start Level 1','play','primary heroPrimary')+'</div></div></section>';
-  const aptBanner=(activeFocus!=='brain'&&(nextStudyCh||homeRevCount))
+  const topicPicker=(hv==='topics'&&homeChapters.length>1)
+   ?'<select id="homeTopicSelect" class="homeTopicSelect" aria-label="Choose topic">'+homeChapters.map(ch=>'<option value="'+esc(ch.id)+'"'+(selectedHomeCh?.id===ch.id?' selected':'')+'>'+esc(ch.title)+'</option>').join('')+'</select>'
+   :'';
+  const homeTopicHtml=selectedHomeCh
+   ?'<section class="homeTopicLevels" aria-label="Topic levels on Home"><div class="homeSecHead">'+(topicPicker||'<h2>'+esc(selectedHomeCh.title)+'</h2>')+'<div class="row">'+btn('chapter:'+selectedHomeCh.id,'Open topic','book','subtle compactBtn')+btn('learn','All topics','right','subtle compactBtn')+'</div></div>'+topicLevelGridHtml(selectedHomeCh,{maxVisible:hv==='topics'?0:6})+'</section>'
+   :'';
+  const aptBanner=(activeFocus!=='brain'&&homeRevCount)
    ?'<section class="homeFocusSection homeQuickLinks" aria-label="Study shortcuts">'
-    +(homeRevCount?btn('startReviewDrill','Review missed ('+homeRevCount+')','bulb','secondary compactBtn'):'')
-    +(nextStudyCh?btn('chapter:'+nextStudyCh.id,'Lesson: '+esc(nextStudyCh.title),'book','subtle compactBtn'):'')
+    +btn('startReviewDrill','Review missed ('+homeRevCount+')','bulb','secondary compactBtn')
     +btn('placementHub','Placement Prep','award','subtle compactBtn')
     +btn('expert','Expert cross sums','','subtle compactBtn')
     +'</section>'
-   :'<nav class="homeQuickLinks" aria-label="More options">'+btn('placementHub','Placement Prep','award','subtle compactBtn')+btn('expert','Expert cross sums','','subtle compactBtn')+'</nav>';
-  const blocks=activeFocus==='aptitude'
-   ?[aptBanner,heroCard,quickGrid]
-   :activeFocus==='brain'
-    ?[quickGrid,heroCard,aptBanner]
-    :[heroCard,quickGrid,aptBanner];
+   :(activeFocus!=='brain'
+    ?'<section class="homeFocusSection homeQuickLinks" aria-label="Study shortcuts">'+btn('placementHub','Placement Prep','award','subtle compactBtn')+btn('expert','Expert cross sums','','subtle compactBtn')+'</section>'
+    :'<div class="homeQuickLinks" role="navigation" aria-label="More options">'+btn('placementHub','Placement Prep','award','subtle compactBtn')+btn('expert','Expert cross sums','','subtle compactBtn')+'</div>');
   const appFooter='<footer class="foot homeFooter"><span>DailyReasoning · Offline Aptitude &amp; Logic Lab</span><span>by '+esc(appConfig.developerName)+'</span></footer>';
+  if(hv==='topics'){
+   main.innerHTML=tourCard+homeTop+homeTopicHtml+streakPanel()+appFooter;
+   if(tourActive)positionTour(true);
+   return;
+  }
+  if(hv==='puzzles'){
+   main.innerHTML=tourCard+homeTop+heroCard+quickGrid+'<div class="homeQuickLinks" role="navigation" aria-label="Puzzle options">'+btn('expert','Expert cross sums','','subtle compactBtn')+btn('worlds','All 12 sections','map','subtle compactBtn')+'</div>'+streakPanel()+appFooter;
+   if(tourActive)positionTour(true);
+   return;
+  }
+  if(hv==='placement'){
+   main.innerHTML=tourCard+homeTop+'<section class="homePlacementWrap">'+placementContentHtml()+'</section>'+appFooter;
+   if(tourActive)positionTour(true);
+   return;
+  }
+  const blocks=activeFocus==='aptitude'
+   ?[aptBanner,homeTopicHtml,heroCard,quickGrid]
+   :activeFocus==='brain'
+    ?[quickGrid,heroCard,homeTopicHtml,aptBanner]
+    :[heroCard,quickGrid,homeTopicHtml,aptBanner];
   main.innerHTML=tourCard+homeTop+tourInvite+blocks.join('')+streakPanel()+appFooter;
   if(tourActive)positionTour(true);
  }
@@ -976,6 +1011,27 @@ function learnHub(){
   +'<div class="learnTop"><div class="spread"><div class="grow"><div class="learnTitleRow"><h1 class="pageTitle">Lessons</h1><span class="focusBadge">'+esc(path.label)+'</span><span class="meta">'+esc(state.experience||'Beginner')+'</span>'+btn('setSub:profile','Adjust plan','','subtle compactBtn')+'</div><div class="learnProgBarWrap"><div class="spread"><small class="learnMetaLine">'+sum.readCount+' / '+sum.total+' chapters · '+sum.levelsCleared+' / '+sum.totalLevels+' tiers ('+sum.starsEarned+' ★)</small><small class="meta">'+lvlPct+'%</small></div><div class="progress"><i style="'+progStyle(Math.max(chPct,lvlPct))+'"></i></div></div></div><div class="row">'+btn('placementHub','Placement Prep','award','secondary compactBtn')+btn('startMixedQuiz','Mixed quiz · 5 questions','play','primary compactBtn')+'</div></div></div>'
   +spotlightGrid+modeTabs+pillarBar+'<div class="learnTabBody'+(tabSwitched?' learnTabPane':'')+'">'+bodyHtml+'</div></div>';
 }
+function topicLevelGridHtml(ch,{maxVisible=0}={}){
+ if(!ch)return '';
+ const tp=topicProgressSummary(state,ch);
+ const topicLvls=topicLevelsForChapter(ch);
+ const visibleLvls=maxVisible>0?topicLvls.slice(0,maxVisible):topicLvls;
+ const ringCircumference=175.9;
+ const ringOffset=(ringCircumference*(1-tp.pct/100)).toFixed(1);
+ const topicRingHtml='<div class="topicRingHero" aria-label="Topic mastery"><div class="topicRingWrap"><svg viewBox="0 0 68 68" class="topicRingSvg" aria-hidden="true"><circle cx="34" cy="34" r="28" class="topicRingBg"/><circle cx="34" cy="34" r="28" class="topicRingFill" stroke-dasharray="'+ringCircumference+'" stroke-dashoffset="'+ringOffset+'"/></svg><span class="topicRingPct">'+tp.pct+'%</span></div><div class="topicRingCopy"><strong>'+tp.clearedLevels+' / '+tp.totalLevels+' Levels Cleared</strong><small>★ '+tp.starsEarned+' / '+tp.maxStars+' stars · 5 Qs per level · Pass 3/5 to unlock</small></div></div>';
+ const topicPillsHtml=visibleLvls.map(lvl=>{
+  const open=isTopicLevelUnlocked(state,ch.id,lvl.levelNum);
+  const rec=topicLevelRecord(state,ch.id,lvl.levelNum);
+  const st=rec?(rec.stars||0):0;
+  const numStr=String(lvl.levelNum).padStart(2,'0');
+  const starsHtml=open
+   ?'<span class="topicPillStars" aria-label="'+st+' of 5 stars">'+Array.from({length:5},(_,i)=>'<span class="tStar'+(i<st?' on':'')+'">★</span>').join('')+'</span>'
+   :'<span class="topicPillLock" aria-label="Locked">'+icon('lock')+'</span>';
+  return '<button class="topicLevelPill '+(open?(st>0?'cleared':'open'):'locked')+'" data-act="startTopicLevel:'+ch.id+':'+lvl.levelNum+'" '+(open?'':'disabled')+' title="Level '+numStr+' · '+esc(lvl.label)+'"><span class="topicPillTop"><span class="topicPillNum">'+numStr+'</span>'+starsHtml+'</span><small class="topicPillDiff">'+esc(lvl.label)+'</small></button>';
+ }).join('');
+ const moreLink=(maxVisible>0&&topicLvls.length>maxVisible)?'<div class="topicMoreRow">'+btn('chapter:'+ch.id,'See all '+topicLvls.length+' levels','right','subtle compactBtn')+'</div>':'';
+ return '<div class="topicLevelsSection">'+topicRingHtml+'<div class="topicLevelGrid">'+topicPillsHtml+'</div>'+moreLink+'</div>';
+}
 function openChapter(id){
  const aptitudeChapters=curriculum(state.player);
  if(!aptitudeChapters.some(ch=>ch.id===id)) return learnHub();
@@ -996,6 +1052,7 @@ function openChapter(id){
   ?'<section class="studyBanner starterBanner" role="region" aria-label="Starter walkthrough"><div class="studyCopy"><span class="focusBadge">Starter walkthrough</span><strong>Step through Example 1 below, then try 5 questions or return Home.</strong></div><div class="row">'+btn('startDrill:'+ch.id+':1','Practice 5 Qs','play','primary compactBtn')+btn('home','Go to Home','home','secondary compactBtn')+'</div></section>'
   :'';
  const diagramHtml=chapterDiagram(ch.id);
+ const topicGridHtml=topicLevelGridHtml(ch);
  const conceptBite='<section class="conceptBiteCard" aria-label="Quick concept bite"><div class="spread"><span class="focusBadge">Quick Concept</span><span class="meta">'+esc(ch.readTime)+'</span></div><p class="conceptBiteLead">'+esc(ch.keyIdea||ch.concept[0]||'')+'</p>'+formulaList({...ch,formulas:ch.formulas.slice(0,1)})+'<div class="conceptBiteActions">'+btn('startDrill:'+ch.id+':1','Practice 5 Questions','play','primary')+(ch.practiceLink?btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary'):'')+'</div></section>';
  const conceptHtml='<details class="lessonDetail" '+(isStarterWalkthrough?'open':'')+'><summary>Full concept &amp; visual guide</summary><section class="lessonProse">'+ch.concept.map(p=>'<p>'+esc(p)+'</p>').join('')
   +(diagramHtml?'<figure class="lessonDiagram">'+diagramHtml+(ch.id==='data-interpretation'?'<figcaption>Example sales figures</figcaption>':'')+'</figure>':'')
@@ -1024,7 +1081,22 @@ function openChapter(id){
  const noteHtml='<details class="lessonDetail" id="chapterNotes" tabindex="-1"><summary>My notes</summary><textarea id="chapterNote" aria-label="My notes" class="appInput" rows="4" maxlength="4000" aria-describedby="noteHint" placeholder="Write a rule, a shortcut or a question to revisit.">'+esc(apt.notes[ch.id]||'')+'</textarea><small id="noteHint" class="muted">Saved automatically on this device for this profile.</small></details>';
  const quizHtml='<details class="lessonDetail" id="chapterQuiz" tabindex="-1"><summary>Chapter quiz (10 Qs)</summary><p>Answer 10 questions from this chapter. Score '+chapterPassScore+'/10 to unlock completion.</p>'+(apt.quizBest[ch.id]!=null?'<p>Best score: '+apt.quizBest[ch.id]+'/10</p>':'')+'<div class="practiceBtns">'+btn('chapterTest:'+ch.id,apt.quizBest[ch.id]!=null?'Retake quiz':'Take chapter quiz','play','secondary')+completionButton(ch.id,apt)+'</div></details>';
  const pagerHtml='<div class="chapterPager">'+(prev?btn('chapter:'+prev.id,esc(prev.title),'back','secondary'):'<span></span>')+(next?btn('chapter:'+next.id,esc(next.title)+icon('right'),'','secondary'):'<span></span>')+'</div>';
- main.innerHTML='<article class="chapterPage'+(dirCls?' '+dirCls:'')+'"><header class="lessonHeader"><div class="spread"><span class="eyebrow" style="color:'+pil.color+'">Chapter '+(idx+1)+' · '+esc(pil.name)+'</span><span class="chapterStatusMeta">'+(apt.completed[ch.id]?'<span class="focusBadge'+(justCompletedChapterId===ch.id?' freshCompletion':'')+'">Completed</span>':'')+'<span class="meta">'+esc(ch.readTime)+' read</span></span></div><h1 class="pageTitle">'+esc(ch.title)+'</h1></header>'+starterBanner+conceptBite+conceptHtml+formulasHtml+examplesHtml+practiceHtml+quizHtml+noteHtml+pagerHtml+'</article>';
+ main.innerHTML='<article class="chapterPage'+(dirCls?' '+dirCls:'')+'"><header class="lessonHeader"><div class="spread"><span class="eyebrow" style="color:'+pil.color+'">Chapter '+(idx+1)+' · '+esc(pil.name)+'</span><span class="chapterStatusMeta">'+(apt.completed[ch.id]?'<span class="focusBadge'+(justCompletedChapterId===ch.id?' freshCompletion':'')+'">Completed</span>':'')+'<span class="meta">'+esc(ch.readTime)+' read</span></span></div><h1 class="pageTitle">'+esc(ch.title)+'</h1></header>'+starterBanner+topicGridHtml+conceptBite+conceptHtml+formulasHtml+examplesHtml+practiceHtml+quizHtml+noteHtml+pagerHtml+'</article>';
+}
+function startTopicLevel(id,levelNum=1){
+ if(!curriculum(state.player).some(ch=>ch.id===id))return learnHub();
+ const ch=chapterById(id),lvls=topicLevelsForChapter(ch);
+ const n=Math.max(1,Math.min(lvls.length,Number(levelNum)||1));
+ if(!isTopicLevelUnlocked(state,ch.id,n)){toast('Score at least 3/5 on Level '+String(n-1).padStart(2,'0')+' to unlock.');return;}
+ const lvl=lvls[n-1];
+ if(!lvl||!lvl.questions.length){toast('Level questions unavailable.');return;}
+ activeChapterId=ch.id;
+ const questions=lvl.questions.map(q=>({...q,chapterId:ch.id,topicTitle:ch.title}));
+ drillSession={kind:'topic_level',chapterId:ch.id,levelNum:n,tier:lvl.tier||1,title:ch.title+' · Level '+String(n).padStart(2,'0'),questions,index:0,answers:[],revealed:false,finished:false,score:0,starsEarned:0,timed:false,parSec:0,startTime:Date.now(),qStart:Date.now(),qTimes:[],totalSec:0};
+ markFirstLearningAction('drill','topic_level');
+ track('session_started',{mode:'chapter',category:ch.id,difficulty:lvl.tier||1,question_count:questions.length});
+ screen('drill');
+ renderDrill();
 }
 function drillTimeText(){
  if(!drillSession)return '4:00';
@@ -1159,8 +1231,7 @@ function placementMatchesFilter(pack,filter){
  if(filter==='moderate')return slug==='moderate'||slug==='moderate-hard';
  return slug===filter;
 }
-function placementHub(){
- screen('placement');game=null;returnGame=null;drillSession=null;
+function placementContentHtml(){
  const isOnline=typeof globalThis.navigator==='undefined'||globalThis.navigator.onLine!==false;
  const adReady=isRewardedAdAvailable(placementAdUnitId());
  const billingReady=isBillingAvailable();
@@ -1171,7 +1242,6 @@ function placementHub(){
   ?'<section class="studyBanner"><div class="studyCopy"><span class="packBadge pro">One-Time Pass · '+price+'</span><strong>Placement Pack — Ad-Free Offline Forever</strong><small>Daily puzzles, basic drills, streaks &amp; 1 sample set stay free forever. Upgrade for all full company mocks &amp; solutions.</small></div>'+btn('buyPlacementPro','Unlock '+price,'award','primary compactBtn')+'</section>'
   :'<section class="studyBanner"><div class="studyCopy"><span class="packBadge free">Free Previews Active</span><strong>Try TCS NQT Sample &amp; 2-Question Mock Previews</strong><small>Full company mock unlocks and Play Billing ('+price+') activate in the Google Play Android build.</small></div></section>';
  const progressMap=state.placementProgress||{};
- const attemptedCount=PLACEMENT_PACKS.filter(p=>(progressMap[p.id]?.attempts||0)>0).length;
  const filterTabs=[['all','All ('+PLACEMENT_PACKS.length+')'],['free','Free'],['foundational','Foundational'],['moderate','Moderate'],['advanced','Advanced'],['hard','Hard']];
  const modeToggle='<div class="placementModeBar" role="group" aria-label="Mock test mode"><span class="placementModeLabel">Mock mode:</span><button class="placementFilterChip'+(!placementExamMode?' on':'')+'" data-act="setPlacementMode:study" aria-pressed="'+(!placementExamMode?'true':'false')+'">Study (instant feedback)</button><button class="placementFilterChip'+(placementExamMode?' on':'')+'" data-act="setPlacementMode:exam" aria-pressed="'+(placementExamMode?'true':'false')+'">Exam (review at end)</button></div>';
  const filterBar='<div class="placementFilterRow" role="group" aria-label="Filter placement packs">'+filterTabs.map(([id,label])=>'<button class="placementFilterChip'+(placementFilter===id?' on':'')+'" data-act="placementFilter:'+id+'" aria-pressed="'+(placementFilter===id?'true':'false')+'">'+esc(label)+'</button>').join('')+'</div>';
@@ -1200,8 +1270,14 @@ function placementHub(){
   }).join('');
   return '<section class="placementCompanyGroup"><div class="placementCompanyHead"><h2>'+esc(company)+'</h2><span class="trackCountPill">'+packs.length+(packs.length===1?' mock':' mocks')+'</span></div><div class="placementGrid">'+cards+'</div></section>';
  }).join(''):'<section class="panel placementEmpty"><p class="muted">No packs match this filter.</p>'+btn('placementFilter:all','Show all packs','','secondary compactBtn')+'</section>';
+ return proBanner+modeToggle+filterBar+sectionsHtml;
+}
+function placementHub(){
+ screen('placement');game=null;returnGame=null;drillSession=null;
+ const progressMap=state.placementProgress||{};
+ const attemptedCount=PLACEMENT_PACKS.filter(p=>(progressMap[p.id]?.attempts||0)>0).length;
  const progressSub=attemptedCount>0?' · '+attemptedCount+' of '+PLACEMENT_PACKS.length+' packs attempted':'';
- main.innerHTML='<div class="learnPage viewEnter"><div class="spread"><div class="grow"><h1 class="pageTitle">Placement Prep</h1><p class="lead">Company-tagged mock sets · Try 2 questions free in any pack'+progressSub+'.</p></div>'+btn('home','Home','home','secondary compactBtn')+'</div>'+proBanner+modeToggle+filterBar+sectionsHtml+'</div>';
+ main.innerHTML='<div class="learnPage viewEnter"><div class="spread"><div class="grow"><h1 class="pageTitle">Placement Prep</h1><p class="lead">Company-tagged mock sets · Try 2 questions free in any pack'+progressSub+'.</p></div>'+btn('home','Home','home','secondary compactBtn')+'</div>'+placementContentHtml()+'</div>';
 }
 function startPlacement(packId){
  const attempts=state.placementProgress?.[packId]?.attempts||0;
@@ -1318,8 +1394,28 @@ function finishDrillSession(){
   }
   save('assessment_completed');nav();renderDrill();return;
  }
- ds.starsEarned=starsForDrill(ds.score,ds.questions.length,ds.tier||1,ds.timed?ds.totalSec:0);
- if(ds.kind==='chapter'){
+ ds.starsEarned=ds.kind==='topic_level'?topicLevelStars(ds.score,ds.questions.length):starsForDrill(ds.score,ds.questions.length,ds.tier||1,ds.timed?ds.totalSec:0);
+ if(ds.kind==='topic_level'){
+  const ch=chapterById(ds.chapterId),n=ds.levelNum||1,lk=levelKey(ch.id,n);
+  if(ds.score>=3&&!apt.completed[ch.id]){
+   apt.completed[ch.id]=true;
+   justCompletedChapterId=ch.id;
+   track('lesson_completed',{chapter_id:ch.id,pillar:ch.pillar||'quant',quiz_score:ds.score});
+  }
+  const prev=apt.topicLevels?.[lk]||{stars:0,best:0,attempts:0,lastDay:''};
+  apt.topicLevels??={};
+  apt.topicLevels[lk]={stars:Math.max(prev.stars||0,ds.starsEarned),best:Math.max(prev.best||0,ds.score),attempts:(prev.attempts||0)+1,lastDay:today};
+  if(n<=3){
+   const tStars=starsForDrill(ds.score,ds.questions.length,n,0);
+   const lPrev=apt.levels[lk]||{stars:0,best:0,attempts:0,bestTime:null,lastDay:''};
+   apt.levels[lk]={stars:Math.max(lPrev.stars||0,tStars),best:Math.max(lPrev.best||0,ds.score),attempts:(lPrev.attempts||0)+1,bestTime:lPrev.bestTime,lastDay:today};
+   if(n===1){
+    const dPrev=apt.drills[ch.id]||{best:0,attempts:0,lastDay:''};
+    apt.drills[ch.id]={best:Math.max(dPrev.best||0,ds.score),attempts:(dPrev.attempts||0)+1,lastDay:today};
+   }
+  }
+  recordAptitudeDrill(state,{skillId:ch.skillId,score:ds.score,total:ds.questions.length,date:today});
+ }else if(ds.kind==='chapter'){
   const ch=chapterById(ds.chapterId),t=ds.tier||1,lk=levelKey(ch.id,t),tierMeta=levelTiers[t-1];
   if(ds.starsEarned>0&&!apt.completed[ch.id]){
    apt.completed[ch.id]=true;
@@ -1377,74 +1473,6 @@ function activeRoughCtx(){
  if(page==='game'&&game&&!game.finished)return {ctx:game,idx:0};
  return null;
 }
-function roughSheetHtml(ctx){
- if(!ctx||!ctx.roughOpen)return '';
- const erase=Boolean(ctx.roughEraser);
- return '<section class="roughSheetWrap" aria-label="Rough calculation sheet"><div class="roughToolbar"><span class="roughTitle">Rough Sheet</span><div class="row roughTools"><button class="placementFilterChip'+(!erase?' on':'')+'" data-act="roughTool:pen" aria-pressed="'+(!erase?'true':'false')+'">Pen</button><button class="placementFilterChip'+(erase?' on':'')+'" data-act="roughTool:erase" aria-pressed="'+(erase?'true':'false')+'">Eraser</button><button class="subtle compactBtn" data-act="roughUndo">Undo</button><button class="subtle compactBtn" data-act="roughClear">Clear</button><button class="subtle compactBtn" data-act="toggleRoughSheet" aria-label="Close rough sheet">Done</button></div></div><canvas class="roughCanvas" aria-label="Rough calculation drawing area"></canvas></section>';
-}
-function redrawRoughCanvas(canvas,ctx,idx=0){
- if(!canvas||!ctx)return;
- const c2d=canvas.getContext?.('2d');
- if(!c2d)return;
- const rect=canvas.getBoundingClientRect();
- const w=Math.max(240,Math.round(rect.width||300)),h=Math.max(150,Math.round(rect.height||190));
- const dpr=Math.min(2,window.devicePixelRatio||1);
- if(canvas.width!==w*dpr||canvas.height!==h*dpr){canvas.width=w*dpr;canvas.height=h*dpr;}
- c2d.setTransform(dpr,0,0,dpr,0,0);
- c2d.clearRect(0,0,w,h);
- const strokes=ctx.roughNotes?.[idx]||[];
- const ink=document.body.classList.contains('theme-midnight')?'#e3e9eb':'#202a2e';
- c2d.lineCap='round';c2d.lineJoin='round';
- for(const st of strokes){
-  if(!st.pts?.length)continue;
-  c2d.save();
-  if(st.erase){
-   c2d.globalCompositeOperation='destination-out';
-   c2d.lineWidth=14;
-   c2d.strokeStyle='rgba(0,0,0,1)';
-  }else{
-   c2d.globalCompositeOperation='source-over';
-   c2d.lineWidth=2.2;
-   c2d.strokeStyle=ink;
-  }
-  c2d.beginPath();
-  st.pts.forEach(([nx,ny],i)=>{
-   const x=nx*w,y=ny*h;
-   if(i===0)c2d.moveTo(x,y);else c2d.lineTo(x,y);
-  });
-  if(st.pts.length===1)c2d.lineTo(st.pts[0][0]*w+0.1,st.pts[0][1]*h+0.1);
-  c2d.stroke();
-  c2d.restore();
- }
-}
-function initRoughCanvas(ctx,idx=0){
- const canvas=main.querySelector?.('.roughCanvas');
- if(!canvas||!ctx||!ctx.roughOpen)return;
- redrawRoughCanvas(canvas,ctx,idx);
- let activeStroke=null;
- const pointFor=ev=>{
-  const r=canvas.getBoundingClientRect();
-  return [Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(1,r.width))),Math.max(0,Math.min(1,(ev.clientY-r.top)/Math.max(1,r.height)))];
- };
- canvas.onpointerdown=ev=>{
-  ev.preventDefault();
-  canvas.setPointerCapture?.(ev.pointerId);
-  ctx.roughNotes??={};
-  ctx.roughNotes[idx]??=[];
-  activeStroke={erase:Boolean(ctx.roughEraser),pts:[pointFor(ev)]};
-  ctx.roughNotes[idx].push(activeStroke);
-  redrawRoughCanvas(canvas,ctx,idx);
- };
- canvas.onpointermove=ev=>{
-  if(!activeStroke)return;
-  ev.preventDefault();
-  activeStroke.pts.push(pointFor(ev));
-  redrawRoughCanvas(canvas,ctx,idx);
- };
- const end=()=>{activeStroke=null;};
- canvas.onpointerup=end;
- canvas.onpointercancel=end;
-}
 function renderDrill(){
  const ds=drillSession;
  if(!ds||!ds.questions?.length)return;
@@ -1460,12 +1488,15 @@ function renderDrill(){
   }
   const pct=Math.round(100*ds.score/Math.max(1,totalQ));
   const avgSec=Math.max(1,Math.round((ds.totalSec||totalQ)/Math.max(1,totalQ)));
-  const starStr=ds.starsEarned>0?'★'.repeat(ds.starsEarned)+'☆'.repeat(3-ds.starsEarned):'☆☆☆';
+  const maxStarCount=ds.kind==='topic_level'?5:3;
+  const starStr=ds.starsEarned>0?'★'.repeat(ds.starsEarned)+'☆'.repeat(Math.max(0,maxStarCount-ds.starsEarned)):'☆'.repeat(maxStarCount);
   const streakNow=playStreak().current;
   const diag=computeSessionDiagnostics(ds,state,streakNow);
   const todaySolvedN=state.dailySolved?.[dateKey()]||0;
   const goalTarget=state.player?.dailyGoal||3;
-  const verdict=ds.kind==='chapter'
+  const verdict=ds.kind==='topic_level'
+   ?(ds.score>=3?'Level passed! '+ds.score+' of '+totalQ+' stars earned.':'Score 3/5 or higher to unlock the next level.')
+   :ds.kind==='chapter'
    ?(ds.starsEarned?'Lesson completed.':'Get '+Math.ceil(totalQ*0.6)+' of '+totalQ+' correct to complete this lesson.')
    :ds.kind==='review_queue'
    ?(ds.score===totalQ?'All reviewed questions answered cleanly!':'Missed items stay in your review queue until solved cleanly.')
@@ -1489,16 +1520,19 @@ function renderDrill(){
    main.innerHTML='<section class="drillCard drillDone viewEnter"><div class="drillSummaryHero"><span class="eyebrow">'+esc(ds.title)+'</span><h1 class="pageTitle">'+ds.score+' / '+totalQ+' ('+pct+'%)</h1><p class="lead">'+quizVerdict+'</p><div class="drillStatsRow"><div><strong>'+ds.totalSec+'s</strong><small>Total time</small></div><div><strong>'+avgSec+'s</strong><small>Avg / Q</small></div><div><strong>'+streakNow+'d</strong><small>Streak</small></div></div>'+streakDiagHtml+'</div><div class="practiceBtns">'+completionButton(ch.id,apt)+btn('chapterTest:'+ch.id,'Retake quiz','restart','secondary')+btn('chapter:'+ch.id,'Back to chapter','book','secondary')+(diag.reviewCount?btn('startReviewDrill','Review missed ('+diag.reviewCount+')','bulb','secondary'):'')+'</div><div class="drillRevWrap"><h2>Question Review</h2><ul class="drillRevList">'+reviewRows+'</ul></div></section>';
    return;
   }
-  const canNext=ch&&ds.tier<3&&isLevelUnlocked(state,ch.id,ds.tier+1);
-  const nextAct=canNext?'startDrill:'+ch.id+':'+(ds.tier+1):'';
-  const retryAct=ds.kind==='mixed'?'startMixedQuiz':ds.kind==='weak_drill'?'startWeakDrill'+(ds.targetKey?':'+ds.targetKey:''):ds.kind==='review_queue'?'startReviewDrill':ds.kind==='bookmark_drill'?'startBookmarkDrill':ds.kind==='placement_pack'?'startPlacement:'+ds.packId:'startDrill:'+ch.id+':'+ds.tier;
+  const topicLvls=ds.kind==='topic_level'&&ch?topicLevelsForChapter(ch):[];
+  const canNextTopic=ds.kind==='topic_level'&&ch&&(ds.levelNum||1)<topicLvls.length&&isTopicLevelUnlocked(state,ch.id,(ds.levelNum||1)+1);
+  const canNext=canNextTopic||(ds.kind==='chapter'&&ch&&ds.tier<3&&isLevelUnlocked(state,ch.id,ds.tier+1));
+  const nextAct=canNextTopic?'startTopicLevel:'+ch.id+':'+((ds.levelNum||1)+1):(canNext?'startDrill:'+ch.id+':'+(ds.tier+1):'');
+  const nextLabel=canNextTopic?'Next: Level '+String((ds.levelNum||1)+1).padStart(2,'0'):'Next: Level '+(ds.tier+1);
+  const retryAct=ds.kind==='topic_level'?'startTopicLevel:'+ch.id+':'+(ds.levelNum||1):ds.kind==='mixed'?'startMixedQuiz':ds.kind==='weak_drill'?'startWeakDrill'+(ds.targetKey?':'+ds.targetKey:''):ds.kind==='review_queue'?'startReviewDrill':ds.kind==='bookmark_drill'?'startBookmarkDrill':ds.kind==='placement_pack'?'startPlacement:'+ds.packId:'startDrill:'+ch.id+':'+ds.tier;
   const smartNextCta=diag.reviewCount&&ds.kind!=='review_queue'
    ?btn('startReviewDrill','Review missed ('+diag.reviewCount+')','bulb','secondary')
    :(diag.weakestTopic?.chapterId&&ds.kind!=='weak_drill'?btn('startWeakDrill:ch:'+diag.weakestTopic.chapterId,'Drill '+esc(diag.weakestTopic.topic),'play','secondary'):'');
   const placementPackObj=ds.kind==='placement_pack'?placementPackById(ds.packId):null;
   const solutionGateHtml=(placementPackObj&&ds.showSolutionGate&&!hasPackAccess(state,placementPackObj.id))?placementUnlockBarHtml(placementPackObj,{isResults:true}):'';
   const upgradeCardHtml=placementUpgradeCardHtml();
-  main.innerHTML='<section class="drillCard drillDone viewEnter"><div class="drillSummaryHero"><span class="eyebrow">'+esc(ds.title)+' · Complete</span><div class="drillStars" aria-label="'+ds.starsEarned+' out of 3 stars">'+starStr+'</div><h1 class="pageTitle">'+ds.score+' / '+totalQ+' ('+pct+'%)</h1><p class="lead">'+esc(verdict)+'</p><div class="drillStatsRow"><div><strong>'+ds.totalSec+'s</strong><small>Total time</small></div><div><strong>'+avgSec+'s</strong><small>Avg / Q</small></div><div><strong>'+streakNow+'d</strong><small>Streak</small></div></div>'+streakDiagHtml+topicRowsHtml+'</div>'+solutionGateHtml+'<div class="practiceBtns">'+(canNext?btn(nextAct,'Next: Level '+(ds.tier+1),'play','primary'):'')+btn(retryAct,'Practice again','restart',canNext?'secondary':'primary')+smartNextCta+(ch?btn('chapter:'+ch.id,'Back to chapter','book','secondary'):'')+(ds.kind==='placement_pack'?btn('placementHub','All placement packs','award','secondary'):'')+(ch?.practiceLink?btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary'):'')+btn('learnTab:chapters','All chapters','','subtle')+'</div>'+upgradeCardHtml+'<div class="drillRevWrap"><h2>Answer Breakdown</h2><ul class="drillRevList">'+reviewRows+'</ul></div></section>';
+  main.innerHTML='<section class="drillCard drillDone viewEnter"><div class="drillSummaryHero"><span class="eyebrow">'+esc(ds.title)+' · Complete</span><div class="drillStars" aria-label="'+ds.starsEarned+' out of '+maxStarCount+' stars">'+starStr+'</div><h1 class="pageTitle">'+ds.score+' / '+totalQ+' ('+pct+'%)</h1><p class="lead">'+esc(verdict)+'</p><div class="drillStatsRow"><div><strong>'+ds.totalSec+'s</strong><small>Total time</small></div><div><strong>'+avgSec+'s</strong><small>Avg / Q</small></div><div><strong>'+streakNow+'d</strong><small>Streak</small></div></div>'+streakDiagHtml+topicRowsHtml+'</div>'+solutionGateHtml+'<div class="practiceBtns">'+(canNext?btn(nextAct,nextLabel,'play','primary'):'')+btn(retryAct,'Practice again','restart',canNext?'secondary':'primary')+smartNextCta+(ch?btn('chapter:'+ch.id,'Back to chapter','book','secondary'):'')+(ds.kind==='placement_pack'?btn('placementHub','All placement packs','award','secondary'):'')+(ch?.practiceLink?btn('practiceMech:'+ch.practiceLink.world+':'+ch.practiceLink.mechanic,esc(ch.practiceLink.label),'game','secondary'):'')+btn('learnTab:chapters','All chapters','','subtle')+'</div>'+upgradeCardHtml+'<div class="drillRevWrap"><h2>Answer Breakdown</h2><ul class="drillRevList">'+reviewRows+'</ul></div></section>';
   return;
  }
  if(ds.kind==='placement_pack'){
@@ -1572,7 +1606,7 @@ function renderDrill(){
  const roughBtn='<button class="iconBtn miniIconBtn '+(ds.roughOpen?'savedOn':'')+'" data-act="toggleRoughSheet" aria-pressed="'+(ds.roughOpen?'true':'false')+'" aria-expanded="'+(ds.roughOpen?'true':'false')+'" aria-label="Toggle rough sheet" title="Rough sheet (R)">'+icon('pen')+'</button>';
  main.innerHTML='<section class="drillCard'+(cardAnim?' '+cardAnim:'')+'"><div class="spread drillHeaderRow"><span class="eyebrow">'+(q.topicTitle?esc(q.topicTitle)+' · ':(ds.kind==='assessment'?'Chapter quiz · ':'Level '+(ds.tier||1)+' · '))+'Question '+(ds.index+1)+' of '+totalQ+'</span><div class="row drillMeta">'+metaRight+roughBtn+'<button class="iconBtn miniIconBtn '+(qSaved?'savedOn':'')+'" data-act="bookmarkCurQ" aria-pressed="'+(qSaved?'true':'false')+'" aria-label="'+(qSaved?'Remove question bookmark':'Bookmark this question')+'" title="Bookmark question">'+icon('bookmark')+'</button></div></div><div class="progress"><i style="'+progStyle(pct,prevPct)+'"></i></div><div class="drillStage'+stepCls+'">'+passageHtml+renderRefTable(q.table)+'<h1 class="drillQ">'+esc(q.q)+'</h1><div class="drillChoices">'+choicesHtml+'</div></div><div class="drillRoughSlot">'+roughSheetHtml(ds)+'</div><div class="drillFeedbackSlot">'+feedbackHtml+'</div></section>';
  syncDrillTimer(ds);
- initRoughCanvas(ds,ds.index);
+ initRoughCanvas(main,ds,ds.index);
 }
 let endlessRound=1;
 function configure(m,w=0,k=0){mode=m;if(m==='endless')endlessRound=1;const effK=w>=0?mapMechanicForPlayer(w,k,state):k;setup={world:w,mechanic:effK,difficulty:state.experience==='Pro'?3:state.experience==='Intermediate'?2:1,timed:false,guided:state.settings.tutorial};setupScreen()}
@@ -1864,7 +1898,7 @@ function renderGame(){const g=game;if(!g||page!=='game')return;const p=g.puzzle,
  if(exam){
   const answers=p.optionText.map((text,i)=>btn('choice:'+i,'<span class="examLetter">'+esc(p.choices[i])+'</span><span>'+esc(text)+'</span>','','examOption')).join('');
   main.innerHTML='<section class="gamePanel examGame"><div class="panel boardPanel'+(wrongFlash?' wrongFlash':'')+'"><div class="gameMetaRow">'+originBadge+hudPills+'</div><div class="hud"><h1 class="pageTitle">'+esc(p.title)+'</h1></div><p class="examPrompt" id="examPrompt">'+esc(p.objective)+'</p><div class="examOptions" role="group" aria-labelledby="examPrompt">'+answers+'</div><div class="drillRoughSlot">'+roughSheetHtml(g)+'</div></div><div class="gameDock">'+dockInner+'</div></section>';
-  initRoughCanvas(g,0);
+  initRoughCanvas(main,g,0);
   if(previousFocus)main.querySelector?.('[data-act="'+previousFocus+'"]')?.focus({preventScroll:true});
   return;
  }
@@ -2552,8 +2586,8 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   home();
   break;
  }
- case 'placementFilter':placementFilter=param||'all';placementHub();break;
- case 'setPlacementMode':placementExamMode=(param==='exam');placementHub();break;
+ case 'placementFilter':placementFilter=param||'all';if(page==='home')home();else placementHub();break;
+ case 'setPlacementMode':placementExamMode=(param==='exam');if(page==='home')home();else placementHub();break;
  case 'startPlacement':startPlacement(param);break;
  case 'unlockPlacementSolutions':{
   if(drillSession){drillSession.showSolutionGate=true;renderDrill();}
@@ -2684,6 +2718,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   break;
  }
  case 'startDrill':startDrill(param,Number.isFinite(n2)&&n2>=1?n2:1);break;
+ case 'startTopicLevel':startTopicLevel(param,Number.isFinite(n2)&&n2>=1?n2:1);break;
  case 'startMixedQuiz':startMixedQuiz();break;
  case 'startWeakDrill':startWeakDrill(param&&param2?param+':'+param2:param||null);break;
  case 'startReviewDrill':startReviewDrill();break;
@@ -2720,7 +2755,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
      btnEl.innerHTML=icon('pen')+txt;
     }
    }
-   initRoughCanvas(r.ctx,r.idx);
+   initRoughCanvas(main,r.ctx,r.idx);
   }else if(page==='drill')renderDrill();else render();
   break;
  }
@@ -2812,7 +2847,7 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
 document.addEventListener('pointerdown',()=>{const s=state.settings;if(!s.mute&&s.effects&&s.effectsVolume>0)try{ensureAudio()?.resume?.().catch(()=>{})}catch{}},{once:true,passive:true});
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(el&&!el.disabled){const act=el.dataset.act;if(!act.startsWith('tile:')&&!act.startsWith('choice:')&&!act.startsWith('drillAns:'))uiTap('ui');action(act)}});
 document.addEventListener('input',ev=>{ev.target.classList?.remove('inputError');ev.target.removeAttribute?.('aria-invalid');if(ev.target.id==='playerName'){state.player??={...defaults.player};if(page==='settings')return;state.player.name=ev.target.value.slice(0,24);save()}});
-document.addEventListener('change',ev=>{const el=ev.target;el.classList?.remove('inputError');el.removeAttribute?.('aria-invalid');if(el.dataset?.actToggle==='toggleAnalyticsDebug'){state.analyticsMeta??={};state.analyticsMeta.debug=Boolean(el.checked);setAnalyticsDebug(state.analyticsMeta.debug);save('toggle_diag');if(page==='settings')settings();toast(el.checked?'Developer diagnostics enabled.':'Developer diagnostics disabled.');return}if(el.id==='category'){setup.world=+el.value;setup.mechanic=0;setupScreen()}if(el.id==='mechanic'){setup.mechanic=+el.value;setupScreen()}if(el.id==='changeExperience'){setExperience(el.value);if(page==='settings')settings('profile');toast('Comfort level updated.');return}if(el.id==='playerName'&&page==='settings'){const nc=validatePlayerName(el.value);if(!nc.ok){markFieldError('#playerName',nc.error);return}state.player.name=nc.clean;save();settings();toast('Display name saved.')}if(el.id==='playerDob'||el.id==='changeDob'){const age=ageFromDob(el.value);if(el.value&&age==null){markFieldError('#'+el.id,'Please enter a valid date of birth (age 5–99).');return}state.player??={...defaults.player};state.player.dob=el.value||'';delete state.player.dobRaw;const agId=ageGroupFromAge(age);if(agId&&page!=='settings'){const ag=ageGroups.find(x=>x.id===agId);if(ag){state.player.ageGroup=ag.id;applyProfile(ag.profile)}}save();if(page==='settings')settings();else home()}if(el.id==='playerProfession'||el.id==='changeProfession'){state.player??={...defaults.player};state.player.profession=el.value;save()}if(el.id==='learningGoal'||el.id==='changeLearningGoal'){state.player??={...defaults.player};state.player.learningGoal=['aptitude','balanced','brain'].includes(el.value)?el.value:'balanced';syncFirstTopicToPath(state.player);save();if(page==='settings')settings('profile');else home();return}if(el.id==='changeFirstTopic'){state.player??={...defaults.player};if(curriculum(state.player).some(ch=>ch.id===el.value)){state.player.firstTopic=el.value;save();toast('Starting topic updated.');}return}if(el.id==='favCategory'||el.id==='changeFocusWorld'){state.player??={...defaults.player};state.player.focusWorld=Number(el.value)||0;save();if(page==='home')home()}if(el.id==='onboardStreakNotif'){state.settings.notifStreakSaver=!!el.checked;if(el.checked)state.settings.notifDaily=true;save();syncNotifications()}if(el.id==='experience'){state.player??={...defaults.player};state.player.pendingExp=el.value;onboardErrors.experience='';save();return}if(el.dataset.setting){uiTap();const key=el.dataset.setting,val=el.type==='time'?el.value:el.type==='checkbox'?el.checked:+el.value;if(el.type==='time'&&!/^\d{2}:\d{2}$/.test(val))return;state.settings[key]=val;if(key==='largeText')state.settings.fontScale=val?Math.max(1.15,state.settings.fontScale||1):1;if(key==='autoSave'&&!val)state.session=null;save();nav();if(['notifDaily','notifWorkout','notifStreakSaver','notifTime','quietEnabled','quietStart','quietEnd'].includes(key))syncNotifications(true);if(page==='settings')settings()}});
+document.addEventListener('change',ev=>{const el=ev.target;el.classList?.remove('inputError');el.removeAttribute?.('aria-invalid');if(el.id==='homeViewSelect'){state.homeView=['all','topics','puzzles','placement'].includes(el.value)?el.value:'all';save('home_view');home();return}if(el.id==='homeTopicSelect'){homeTopicId=el.value;home();return}if(el.dataset?.actToggle==='toggleAnalyticsDebug'){state.analyticsMeta??={};state.analyticsMeta.debug=Boolean(el.checked);setAnalyticsDebug(state.analyticsMeta.debug);save('toggle_diag');if(page==='settings')settings();toast(el.checked?'Developer diagnostics enabled.':'Developer diagnostics disabled.');return}if(el.id==='category'){setup.world=+el.value;setup.mechanic=0;setupScreen()}if(el.id==='mechanic'){setup.mechanic=+el.value;setupScreen()}if(el.id==='changeExperience'){setExperience(el.value);if(page==='settings')settings('profile');toast('Comfort level updated.');return}if(el.id==='playerName'&&page==='settings'){const nc=validatePlayerName(el.value);if(!nc.ok){markFieldError('#playerName',nc.error);return}state.player.name=nc.clean;save();settings();toast('Display name saved.')}if(el.id==='playerDob'||el.id==='changeDob'){const age=ageFromDob(el.value);if(el.value&&age==null){markFieldError('#'+el.id,'Please enter a valid date of birth (age 5–99).');return}state.player??={...defaults.player};state.player.dob=el.value||'';delete state.player.dobRaw;const agId=ageGroupFromAge(age);if(agId&&page!=='settings'){const ag=ageGroups.find(x=>x.id===agId);if(ag){state.player.ageGroup=ag.id;applyProfile(ag.profile)}}save();if(page==='settings')settings();else home()}if(el.id==='playerProfession'||el.id==='changeProfession'){state.player??={...defaults.player};state.player.profession=el.value;save()}if(el.id==='learningGoal'||el.id==='changeLearningGoal'){state.player??={...defaults.player};state.player.learningGoal=['aptitude','balanced','brain'].includes(el.value)?el.value:'balanced';syncFirstTopicToPath(state.player);save();if(page==='settings')settings('profile');else home();return}if(el.id==='changeFirstTopic'){state.player??={...defaults.player};if(curriculum(state.player).some(ch=>ch.id===el.value)){state.player.firstTopic=el.value;save();toast('Starting topic updated.');}return}if(el.id==='favCategory'||el.id==='changeFocusWorld'){state.player??={...defaults.player};state.player.focusWorld=Number(el.value)||0;save();if(page==='home')home()}if(el.id==='onboardStreakNotif'){state.settings.notifStreakSaver=!!el.checked;if(el.checked)state.settings.notifDaily=true;save();syncNotifications()}if(el.id==='experience'){state.player??={...defaults.player};state.player.pendingExp=el.value;onboardErrors.experience='';save();return}if(el.dataset.setting){uiTap();const key=el.dataset.setting,val=el.type==='time'?el.value:el.type==='checkbox'?el.checked:+el.value;if(el.type==='time'&&!/^\d{2}:\d{2}$/.test(val))return;state.settings[key]=val;if(key==='largeText')state.settings.fontScale=val?Math.max(1.15,state.settings.fontScale||1):1;if(key==='autoSave'&&!val)state.session=null;save();nav();if(['notifDaily','notifWorkout','notifStreakSaver','notifTime','quietEnabled','quietStart','quietEnd'].includes(key))syncNotifications(true);if(page==='settings')settings()}});
 dialog.addEventListener('cancel',ev=>{if(interstitialLoading||asyncLocks.has('rewardedAd')){ev.preventDefault();return}if(game&&page==='game'){ev.preventDefault();if(game.finished){if(dialog.open)dialog.close();exitActiveGame();}else if(game.timed&&elapsed()>=180000)action('untimed');else action('resume')}});
 document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&page==='home'&&!dialog.open&&document.getElementById?.('appTour')){ev.preventDefault();action('tourFinish');return}

@@ -503,7 +503,7 @@ export function levelKey(chapterId, tier) {
 }
 
 export function ensureAptitudeState(state) {
-  state.aptitude ??= { read: {}, bookmarks: {}, drills: {}, levels: {} };
+  state.aptitude ??= { read: {}, bookmarks: {}, drills: {}, levels: {}, topicLevels: {} };
   state.aptitude.completed ??= {};
   state.aptitude.notes ??= {};
   state.aptitude.quizBest ??= {};
@@ -511,7 +511,77 @@ export function ensureAptitudeState(state) {
   state.aptitude.bookmarks ??= {};
   state.aptitude.drills ??= {};
   state.aptitude.levels ??= {};
+  state.aptitude.topicLevels ??= {};
   return state.aptitude;
+}
+
+export function topicLevelStars(score, total = 5) {
+  if (total <= 0 || score <= 0) return 0;
+  return Math.max(0, Math.min(5, Math.round((score / total) * 5)));
+}
+
+const topicLevelsCache = new WeakMap();
+export function topicLevelsForChapter(ch) {
+  if (!ch) return [];
+  if (topicLevelsCache.has(ch)) return topicLevelsCache.get(ch);
+  const out = [];
+  const tierLabels = ['Foundational', 'Exam Standard', 'Speed & Tricky'];
+  for (const t of [1, 2, 3]) {
+    const qs = ch.levels?.[t];
+    if (Array.isArray(qs) && qs.length) {
+      out.push({ levelNum: out.length + 1, label: tierLabels[t - 1], tier: t, questions: qs.slice(0, 5) });
+    }
+  }
+  if (Array.isArray(ch.bank) && ch.bank.length >= 5) {
+    const extraCount = Math.floor(ch.bank.length / 5);
+    for (let i = 0; i < extraCount; i++) {
+      const qs = ch.bank.slice(i * 5, i * 5 + 5);
+      const label = i < Math.ceil(extraCount / 3) ? 'Applied' : i < Math.ceil((extraCount * 2) / 3) ? 'Advanced' : 'Expert';
+      out.push({ levelNum: out.length + 1, label, tier: 3, questions: qs });
+    }
+  }
+  topicLevelsCache.set(ch, out);
+  return out;
+}
+
+export function topicLevelRecord(state, chapterId, levelNum) {
+  const apt = ensureAptitudeState(state);
+  const rec = apt.topicLevels?.[levelKey(chapterId, levelNum)];
+  if (rec) return rec;
+  if (levelNum <= 3) {
+    const leg = apt.levels?.[levelKey(chapterId, levelNum)];
+    if (leg && (leg.best > 0 || leg.attempts > 0)) {
+      return { stars: topicLevelStars(leg.best || 0, 5), best: leg.best || 0, attempts: leg.attempts || 0, lastDay: leg.lastDay || '' };
+    }
+    if (levelNum === 1 && (apt.drills?.[chapterId]?.best || 0) > 0) {
+      const b = apt.drills[chapterId].best;
+      return { stars: topicLevelStars(b, 5), best: b, attempts: apt.drills[chapterId].attempts || 1, lastDay: apt.drills[chapterId].lastDay || '' };
+    }
+  }
+  return null;
+}
+
+export function isTopicLevelUnlocked(state, chapterId, levelNum) {
+  if (levelNum <= 1) return true;
+  const prev = topicLevelRecord(state, chapterId, levelNum - 1);
+  if (prev && (prev.best || 0) >= 3) return true;
+  if (levelNum <= 3 && isLevelUnlocked(state, chapterId, levelNum)) return true;
+  return false;
+}
+
+export function topicProgressSummary(state, ch) {
+  const levels = topicLevelsForChapter(ch);
+  const totalLevels = levels.length;
+  const maxStars = totalLevels * 5;
+  let clearedLevels = 0, starsEarned = 0;
+  for (const lvl of levels) {
+    const rec = topicLevelRecord(state, ch.id, lvl.levelNum);
+    const st = rec ? (rec.stars || 0) : 0;
+    if (rec && (rec.best || 0) >= 3) clearedLevels++;
+    starsEarned += st;
+  }
+  const pct = maxStars > 0 ? Math.round((100 * starsEarned) / maxStars) : 0;
+  return { totalLevels, clearedLevels, starsEarned, maxStars, pct };
 }
 
 export function isLevelUnlocked(state, chapterId, tier) {
