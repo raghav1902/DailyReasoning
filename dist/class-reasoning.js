@@ -122,7 +122,7 @@ export const classReasoningLessons = [
         { q: 'If CODE is written backward as EDOC, how is SMART written using the same rule?', choices: ['TRAMS', 'TARMS', 'TSMAR', 'MRATS'], ans: 0, explain: 'Reversing the letters of SMART gives TRAMS.' },
         { q: 'Find the missing term: B2, D4, F6, H8, __.', choices: ['I9', 'J10', 'K11', 'J12'], ans: 1, explain: 'Letters skip one each step (B, D, F, H, J) and numbers match position (2, 4, 6, 8, 10) → J10.' },
         { q: 'All roses are flowers. Some flowers are red. Which MUST be true?', choices: ['All roses are red', 'Some roses are red', 'All roses are flowers', 'No flower is red'], ans: 2, explain: 'Only "All roses are flowers" is guaranteed directly by the first statement.' },
-        { q: 'Five books are stacked. Maths is above Science; English is below History; Science is above History. Which is on top?', choices: ['Maths', 'Science', 'History', 'English'], ans: 0, explain: 'Top to bottom order is Maths > Science > History > English, so Maths is on top.' }
+        { q: 'Four books are stacked. Maths is above Science; English is below History; Science is above History. Which is on top?', choices: ['Maths', 'Science', 'History', 'English'], ans: 0, explain: 'Top to bottom order is Maths > Science > History > English, so Maths is on top.' }
       ],
       3: [
         { q: 'A clock shows 3:00. What is the angle between the hour and minute hands?', choices: ['60°', '90°', '120°', '45°'], ans: 1, explain: 'Each hour mark is 30° apart; 3 hours × 30° = 90°.' },
@@ -165,7 +165,7 @@ export const classReasoningLessons = [
         { q: 'In a survey of 40 students, 22 like Physics, 18 like Chemistry, and 6 like both. How many like NEITHER?', choices: ['4', '6', '8', '10'], ans: 1, explain: 'Union = 22 + 18 − 6 = 34 students like at least one; 40 − 34 = 6 like neither.' },
         { q: 'No metal is a gas. Some conductors are gases. Which conclusion is valid?', choices: ['No metal is a conductor', 'Some conductors are not metals', 'All metals are conductors', 'All conductors are gases'], ans: 1, explain: 'The conductors that are gases cannot be metals, so some conductors are not metals.' },
         { q: 'Three switches A, B, C control a lamp. Exactly one of these statements is true: (1) A is on, (2) B is off, (3) A is off. Which statement must be false?', choices: ['(2) must be false', '(1) must be false', '(3) must be false', 'Both (1) and (3) are true'], ans: 0, explain: 'One of (1) or (3) is always true since A is either on or off; since only one statement is true, (2) must be false.' },
-        { q: 'Find the odd logic statement equivalent to "If P, then Q":', choices: ['If Q, then P', 'If not P, then not Q', 'If not Q, then not P', 'P and not Q'], ans: 2, explain: 'Only the contrapositive (If not Q, then not P) is always logically equivalent to If P, then Q.' },
+        { q: 'Which statement is logically equivalent to "If P, then Q"?', choices: ['If Q, then P', 'If not P, then not Q', 'If not Q, then not P', 'P and not Q'], ans: 2, explain: 'Only the contrapositive (If not Q, then not P) is always logically equivalent to If P, then Q.' },
         { q: 'Question: What is integer n? I: n² = 16. II: n > 0. Which is sufficient?', choices: ['I alone', 'II alone', 'I and II together', 'Neither'], ans: 2, explain: 'I alone gives +4 or −4; combining with II (n > 0) uniquely gives n = 4.' }
       ],
       3: [
@@ -304,7 +304,7 @@ export const classReasoningLessons = [
         { q: 'Choose the right verb: "Neither the coach nor the players ___ satisfied with the draw."', choices: ['was', 'were', 'is', 'has been'], ans: 1, explain: 'With "neither ... nor", the verb matches the closer subject "players" (plural → were).' },
         { q: 'Read: "City buses switched to electric batteries. Noise along main roads dropped by a third." What can be inferred?', choices: ['Electric buses eliminated all traffic', 'Switching buses likely helped reduce road noise', 'No cars use main roads now', 'Electric buses are always faster'], ans: 1, explain: 'Only a supported link to reduced noise fits without overclaiming "all traffic" or "always".' },
         { q: 'Order into a paragraph: (1) Thus, small daily habits beat rare cramming. (2) Memory fades quickly without review. (3) Short spaced sessions rebuild recall each time.', choices: ['2-3-1', '1-2-3', '3-1-2', '2-1-3'], ans: 0, explain: 'State the problem (2), explain the fix (3), and conclude with "Thus" (1).' },
-        { q: 'Choose the word that fits BOTH blanks: "He made a ___ effort" and "We had a ___ view from the hill".', choices: ['sharp', 'fair', 'broad', 'loud'], ans: 1, explain: '"Fair" fits both meanings cleanly: a fair (reasonable) effort and a fair (clear/pleasant) view.' },
+        { q: 'Choose the word that fits BOTH blanks: "The umpire made a ___ decision" and "She has ___ hair and blue eyes".', choices: ['sharp', 'fair', 'broad', 'loud'], ans: 1, explain: '"Fair" has two meanings here: a fair decision is a just one, and fair hair is light in colour.' },
         { q: 'In "The speaker’s concise remarks left plenty of time for questions", what does concise mean?', choices: ['Long-winded', 'Brief and clear', 'Confusing', 'Unprepared'], ans: 1, explain: 'Leaving time for questions shows the remarks were brief and clear (concise).' }
       ]
     }

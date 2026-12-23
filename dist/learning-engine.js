@@ -11,6 +11,25 @@ export function questionKey(q, prefix = 'q') {
   return `${prefix}:${hash(raw).toString(36)}`;
 }
 
+/* A question about a passage or a table is only complete with it. */
+const contextOf = q => ({ ...(q?.passage ? { passage: q.passage } : {}), ...(q?.table ? { table: structuredClone(q.table) } : {}) });
+
+/**
+ * Saved and missed questions stored before the passage and table were kept get them back.
+ * Returns how many were repaired.
+ */
+export function restoreQuestionContext(state, questions) {
+  const known = new Map(questions.filter(q => q?.passage || q?.table).map(q => [q.q, q]));
+  let fixed = 0;
+  for (const item of [...Object.values(state?.questionBookmarks || {}), ...Object.values(state?.reviewQueue || {})]) {
+    const source = known.get(item?.q);
+    if (!source || (item.passage || !source.passage) && (item.table || !source.table)) continue;
+    Object.assign(item, contextOf(source));
+    fixed++;
+  }
+  return fixed;
+}
+
 export function validateRuntimeQuestion(q, contextId = 'unknown') {
   if (!q || typeof q !== 'object') {
     track('content_validation_fallback', { content_type: 'question', item_id: String(contextId), reason: 'not_object' });
@@ -44,6 +63,10 @@ export function recordTopicAttempt(state, { topicKey, label, category = 'aptitud
     category: category || prev.category,
     label: label || prev.label || topicKey
   };
+  const d = new Date(now), day = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  state.dayStats ??= {};
+  const today = state.dayStats[day] || { total: 0, right: 0 };
+  state.dayStats[day] = { total: today.total + 1, right: today.right + (isCorrect ? 1 : 0) };
   const keys = Object.keys(state.topicStats);
   if (keys.length > MAX_TOPIC_STATS) {
     keys.sort((a, b) => (state.topicStats[a].lastAt || 0) - (state.topicStats[b].lastAt || 0));
@@ -117,6 +140,7 @@ export function toggleQuestionBookmark(state, q, meta = {}, now = Date.now()) {
     choices: [...q.choices],
     ans: q.ans,
     explain: q.explain || '',
+    ...contextOf(q),
     savedAt: now
   };
   const keys = Object.keys(state.questionBookmarks);
@@ -152,6 +176,7 @@ export function enqueueMissedQuestion(state, q, { chapterId = null, tier = 1, so
     choices: [...q.choices],
     ans: q.ans,
     explain: q.explain || '',
+    ...contextOf(q),
     missedCount: Math.min(20, (prev?.missedCount || 0) + 1),
     lastMissedAt: now,
     lastWrongIdx: Number.isInteger(wrongIdx) ? wrongIdx : (prev?.lastWrongIdx ?? null)
@@ -288,4 +313,18 @@ export function computeSessionDiagnostics(ds, state, streakNow = 0) {
     streakNow,
     dailyGoal
   };
+}
+
+/* Accuracy for each of the last few weeks, oldest first. A week with no answers has pct null. */
+export function weeklyAccuracy(state, todayKey, weeks = 8) {
+  const end = new Date(todayKey + 'T12:00:00Z').getTime(), day = 86400000;
+  return Array.from({ length: weeks }, (_, i) => {
+    const last = end - (weeks - 1 - i) * 7 * day;
+    let total = 0, right = 0;
+    for (let d = 6; d >= 0; d--) {
+      const s = state?.dayStats?.[new Date(last - d * day).toISOString().slice(0, 10)];
+      if (s) { total += s.total; right += s.right; }
+    }
+    return { from: new Date(last - 6 * day).toISOString().slice(0, 10), to: new Date(last).toISOString().slice(0, 10), total, right, pct: total ? Math.round(100 * right / total) : null };
+  });
 }

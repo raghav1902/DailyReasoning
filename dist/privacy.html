@@ -25,33 +25,42 @@
       <p class="lead">Effective date: December 2026 · MRAPPS · Application ID: <code>com.mrapps.mindfinity</code></p>
       <div class="panel" style="gap:12px">
         <h2 style="margin:0">1. Privacy Policy &amp; Local-Only Architecture</h2>
-        <p style="margin:0;line-height:1.6">DailyReasoning is an offline-first brain puzzle and learning app for all ages. DailyReasoning has no user accounts, no developer-operated tracking servers, and stores all puzzle progress locally on your device. When optional AdMob ads or Google Play Billing packs are enabled in release builds, those Google Play Services handle ad delivery and purchase verification under Google’s privacy terms.</p>
+        <p style="margin:0;line-height:1.6">DailyReasoning is an offline-first brain puzzle and learning app for all ages. DailyReasoning has no user accounts of its own, no developer-operated servers, and stores all puzzle progress locally on your device. If you choose Google backup, a copy also goes to your own Google Drive (see section 9). The app may show Google AdMob ads and sell an optional Exam Pack through Google Play. When it does, Google receives the data it needs to deliver ads (such as an advertising ID, IP address and device details) and to process payments, under Google’s privacy terms. We never receive your card or UPI details. Lessons, levels and quizzes work without a connection.</p>
 
         <h2 style="margin:8px 0 0">2. On-Device Profile &amp; Gameplay Data</h2>
-        <p style="margin:0;line-height:1.6">Your display name, age, study plan, daily goal, and gameplay state (stars, hint credits, streaks, unlocked themes, Mind DNA skill profile, question bookmarks, mistake review queue, topic accuracy stats, and notification/accessibility preferences) are stored locally in browser/WebView storage under key <code>mindfinity.v1</code>, alongside offline bundle caching via Service Worker Cache Storage. A strictly local non-PII diagnostic ring buffer (up to 200 performance and learning events) is stored under <code>mindfinity.analytics.v1</code> without personal identifiers, never transmitted off-device, and can be inspected or cleared in <strong>Settings &rarr; Privacy &amp; Data</strong>.</p>
+        <p style="margin:0;line-height:1.6">Your display name, age or date of birth, study plan, exam date, daily goal, and gameplay state (stars, hint credits, streaks, unlocked themes, Mind DNA skill profile, question bookmarks, mistake review queue, topic accuracy stats, and notification/accessibility preferences) are stored locally in browser/WebView storage under key <code>mindfinity.v1</code>, alongside offline bundle caching via Service Worker Cache Storage. A strictly local non-PII diagnostic ring buffer (up to 200 performance and learning events) is stored under <code>mindfinity.analytics.v1</code> without personal identifiers, never transmitted off-device, and can be inspected or cleared in <strong>Settings &rarr; Privacy and data</strong> after you turn on Developer diagnostics mode.</p>
 
         <h2 style="margin:8px 0 0">3. Android Auto Backup &amp; Permissions Audit</h2>
-        <p style="margin:0;line-height:1.6">The Android manifest declares <code>android:allowBackup="false"</code> so local game saves and entitlements are not exposed via Android ADB/cloud backups. Permissions in <code>AndroidManifest.xml</code> are limited to:</p>
+        <p style="margin:0;line-height:1.6">The Android manifest declares <code>android:allowBackup="false"</code> so local game saves and entitlements are not exposed via Android ADB/cloud backups. The app and the Google and Capacitor libraries inside it declare these permissions:</p>
         <ul style="margin:0;padding-left:18px;line-height:1.6">
-          <li><strong>INTERNET:</strong> Declared for the Capacitor local WebView container (zero remote analytics or tracking calls during offline play; optional AdMob SDK requests apply only if release ad IDs are enabled).</li>
+          <li><strong>INTERNET &amp; ACCESS_NETWORK_STATE:</strong> Declared for the Capacitor local WebView container and the Google libraries (used only for ads, Google Play purchases and Google backup when those are switched on).</li>
           <li><strong>VIBRATE:</strong> Used for optional move/win haptic feedback when Haptics is enabled.</li>
-          <li><strong>POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED &amp; WAKE_LOCK:</strong> Used strictly to schedule and restore optional on-device Daily/Workout reminders when enabled.</li>
+          <li><strong>POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED &amp; WAKE_LOCK:</strong> Used strictly to schedule and restore optional on-device streak, daily puzzle and workout reminders when enabled.</li>
+          <li><strong>Google Play Billing (com.android.vending.BILLING):</strong> Declared by the Google Play Billing library for the optional Exam Pack.</li>
+          <li><strong>Advertising ID and Android ad services (AD_ID, ACCESS_ADSERVICES_*):</strong> Declared by the Google Mobile Ads library and used only when ads are switched on.</li>
         </ul>
 
         <h2 style="margin:8px 0 0">4. Children’s Privacy</h2>
-        <p style="margin:0;line-height:1.6">When Under-13 / Kids Mode is selected, DailyReasoning enforces a Parental Gate before Store purchases or external links, disables behavioral/personalized ads, and requests strictly child-directed (G-rated) ad content if ads are enabled.</p>
+        <p style="margin:0;line-height:1.6">Learners under 18, and anyone who has not given an age, get child-directed, non-personalised, G-rated ads only and never see full-screen ads between levels. A parent or guardian check appears before any purchase.</p>
 
         <h2 style="margin:8px 0 0">5. Learning Disclaimer (Mind DNA)</h2>
         <p style="margin:0;line-height:1.6">Mind DNA six-axis metrics, Brain Rank, and performance trends reflect in-game puzzle accuracy, hint independence, difficulty, and pacing solely for personal learning and entertainment. They are not an IQ score, medical advice, or cognitive/clinical diagnosis.</p>
 
         <h2 style="margin:8px 0 0">6. Terms of Use &amp; Your Data Controls</h2>
-        <p style="margin:0;line-height:1.6">DailyReasoning is provided offline for personal recreational and educational use. You can export, import, or reset local data and restore default preferences in <strong>Settings &rarr; Privacy &amp; Data</strong>. Optional Google Play Billing packs (such as <code>placement_pack_pro</code>) and optional rewarded ads operate only when configured and connected in Google Play release builds.</p>
+        <p style="margin:0;line-height:1.6">DailyReasoning is provided offline for personal recreational and educational use. You can copy, restore or delete your progress in <strong>Settings &rarr; Backup and profiles</strong>, and restore default settings in <strong>Settings &rarr; Privacy and data</strong>. Optional Google Play Billing packs (such as <code>placement_pack_pro</code>) and optional rewarded ads operate only when configured and connected in Google Play release builds.</p>
 
         <h2 style="margin:8px 0 0">7. Open Source Licences</h2>
-        <p style="margin:0;line-height:1.6">Built with Capacitor open-source runtime components (<code>@capacitor/core</code>, <code>@capacitor/android</code>, <code>@capacitor/app</code>, <code>@capacitor/haptics</code>, <code>@capacitor/status-bar</code>, <code>@capacitor/local-notifications</code>) under the MIT License.</p>
+        <p style="margin:0;line-height:1.6">Built with Capacitor open-source runtime components (<code>@capacitor/core</code>, <code>@capacitor/android</code>, <code>@capacitor/app</code>, <code>@capacitor/haptics</code>, <code>@capacitor/status-bar</code>, <code>@capacitor/local-notifications</code>) and <code>@capacitor-community/admob</code> under the MIT License, and <code>@capgo/native-purchases</code> under the Mozilla Public License 2.0. The Outfit, Plus Jakarta Sans, Inter and Noto Sans Math fonts are used under the SIL Open Font License 1.1.</p>
 
         <h2 style="margin:8px 0 0">8. Support &amp; Updates</h2>
-        <p style="margin:0;line-height:1.6">Developer: MRAPPS. Official support email and public policy URL will be listed on the Google Play store page and in the app configuration (<code>dist/config.js</code>) upon release.</p>
+        <p style="margin:0;line-height:1.6">Developer: MRAPPS. Official support email and public policy URL will be listed on the Google Play store page and in the app upon release.</p>
+
+        <h2 style="margin:8px 0 0">9. Google Backup (Optional)</h2>
+        <p style="margin:0;line-height:1.6">Learners aged 18 or over can choose <strong>Continue with Google</strong> in <strong>Settings &rarr; Backup and profiles</strong>. The app then saves one backup file (your display name, age, study plan, settings and progress) in the hidden app folder of your own Google Drive, and shows your Google email address so you can see which account is in use. The app asks only for access to that folder and cannot see your other Drive files. The developer does not receive the backup, your email address or your password. Use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+        <p style="margin:0;line-height:1.6">To delete it, open <strong>Settings &rarr; Backup and profiles &rarr; Stop Google backup</strong> and choose <strong>Stop and delete the backup</strong>. You can also remove it in Google Drive under Settings &rarr; Manage apps.</p>
+
+        <h2 style="margin:8px 0 0">10. Home Screen Widget</h2>
+        <p style="margin:0;line-height:1.6">If you add the widget, your streak and the next 14 daily questions are kept in the app&rsquo;s private storage on your phone so the widget can show them. Nothing is sent anywhere.</p>
 
         <div class="actions" style="margin-top:8px">
           <a class="primary" href="./index.html" style="text-decoration:none">Back to DailyReasoning</a>

@@ -1,5 +1,7 @@
 // Use UTC only to compare civil date labels. The caller supplies the player's local date.
 export const MAX_SHIELDS = 3;
+/* Seven days played in one streak earn a shield. */
+export const SHIELD_EVERY = 7;
 
 export function dayNumber(label) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(label)) return NaN;
@@ -78,6 +80,33 @@ export function reconcileStreakShields(state, today) {
   return gapDays;
 }
 
+
+/* Days really played in the streak that is running now. Days covered by a shield hold it together but do not count. */
+export function playedInStreak(played = {}, today, shielded = {}) {
+  const end = dayNumber(today), p = plainMap(played), sh = plainMap(shielded);
+  if (!Number.isInteger(end)) return 0;
+  let count = 0;
+  for (let d = p[today] ? end : end - 1; p[dayLabel(d)] || sh[dayLabel(d)]; d--) if (p[dayLabel(d)]) count++;
+  return count;
+}
+
+/** Days still to play before the next shield. */
+export const daysToShield = (played, today, shielded) => SHIELD_EVERY - playedInStreak(played, today, shielded) % SHIELD_EVERY;
+
+/**
+ * Marks today as played. The one place that does it, so every kind of practice counts the same.
+ * Only the first finish of a day can earn a shield.
+ */
+export function markDayPlayed(state, today) {
+  reconcileStreakShields(state, today);
+  state.playedDays = plainMap(state.playedDays);
+  if (state.playedDays[today]) return { first: false, shield: false };
+  state.playedDays[today] = true;
+  const held = Math.max(0, Math.floor(Number(state.streakShields) || 0));
+  const shield = held < MAX_SHIELDS && playedInStreak(state.playedDays, today, state.shieldedDays) % SHIELD_EVERY === 0;
+  if (shield) state.streakShields = held + 1;
+  return { first: true, shield };
+}
 
 /**
  * Checks if the player missed exactly yesterday (1-day gap) and had an active streak

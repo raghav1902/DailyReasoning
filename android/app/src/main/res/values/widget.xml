@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_surface">#f3f7f5</color>
+    <color name="widget_ink">#1f2a24</color>
+    <color name="widget_muted">#55635b</color>
+    <color name="widget_accent">#244e3d</color>
+    <color name="widget_on_accent">#ffffff</color>
+    <color name="widget_warm">#a54125</color>
+
+    <string name="widget_name">Streak and daily question</string>
+    <string name="widget_about">Your streak and one question a day from your study plan.</string>
+    <string name="widget_done">Done today</string>
+    <string name="widget_keep">Play today to keep it</string>
+    <string name="widget_start">Start a streak today</string>
+    <string name="widget_answer">Answer</string>
+    <string name="widget_see_answer">See the answer</string>
+    <string name="widget_open">Open</string>
+    <string name="widget_daily_title">Daily puzzle</string>
+    <string name="widget_daily_body">A new puzzle is ready for today.</string>
+    <string name="widget_first_open">Open the app once to set up your daily question.</string>
+    <string name="widget_sample_topic">Percentages</string>
+    <string name="widget_sample_question">A price rises by 25%. By what percent must it fall to return to the old price?</string>
+    <plurals name="widget_streak_days">
+        <item quantity="one">%d day streak</item>
+        <item quantity="other">%d day streak</item>
+    </plurals>
+</resources>

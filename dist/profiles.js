@@ -1,4 +1,6 @@
 /* Multi-profile local state management & safe legacy save migration. */
+import { appConfig } from './config.js';
+import { sanitizeEndless, mergeEndless } from './play-modes.js';
 
 export const chapterPassScore = 6;
 function chapterProgress(apt) {
@@ -18,8 +20,8 @@ function chapterProgress(apt) {
 
 export const PROFILE_KEYS = [
   'experience', 'profile', 'player', 'homeView', 'dailySolved', 'stars', 'clean', 'hintBalance', 'adsRemoved', 'placementPro', 'placementAdUnlocks', 'placementProgress', 'adCounter',
-  'practice', 'days', 'playedDays', 'streakShields', 'shieldedDays', 'workout', 'dna', 'mistakes', 'badges', 'aptitude',
-  'questionBookmarks', 'reviewQueue', 'topicStats', 'offlineMeta', 'analyticsMeta',
+  'practice', 'days', 'endless', 'playedDays', 'streakShields', 'shieldedDays', 'workout', 'dna', 'mistakes', 'badges', 'aptitude',
+  'questionBookmarks', 'reviewQueue', 'topicStats', 'dayStats', 'savedQuiz', 'hintDay', 'adDay', 'dailyQuestion', 'offlineMeta', 'analyticsMeta',
   'last', 'theme', 'unlockedThemes', 'stats', 'settings', 'seen', 'session'
 ];
 
@@ -78,7 +80,9 @@ function sanitizeDaysMap(raw) {
     if (!isDateLabel(k) || !v || typeof v !== 'object') continue;
     out[k] = {
       stars: clampInt(v.stars, 1, 3, 1),
-      moves: clampInt(v.moves, 0, 9999, 0)
+      moves: clampInt(v.moves, 0, 9999, 0),
+      ...(Number(v.sec) > 0 ? { sec: clampInt(v.sec, 1, 86400, 1) } : {}),
+      ...(v.late === true ? { late: true } : {})
     };
   }
   return out;
@@ -91,6 +95,58 @@ function sanitizeDailySolved(raw) {
     if (isDateLabel(k)) out[k] = clampInt(v, 0, 9999, 0);
   }
   return out;
+}
+
+/* Lesson and practice results. Every way in (start, restore, profile switch) goes through here, so no part can be forgotten. */
+function sanitizeLevels(raw, maxStars) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!isPlainObj(v)) continue;
+    out[k] = {
+      stars: clampInt(v.stars, 0, maxStars, 0),
+      best: clampInt(v.best, 0, 5, 0),
+      attempts: clampInt(v.attempts, 0, 9999, 0),
+      bestTime: v.bestTime == null ? null : clampInt(v.bestTime, 0, 3600, 0),
+      lastDay: typeof v.lastDay === 'string' ? v.lastDay.slice(0, 10) : ''
+    };
+  }
+  return out;
+}
+
+function sanitizeDrills(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!isPlainObj(v)) continue;
+    out[k] = {
+      best: clampInt(v.best, 0, 5, 0),
+      attempts: clampInt(v.attempts, 0, 9999, 0),
+      lastDay: typeof v.lastDay === 'string' ? v.lastDay.slice(0, 10) : ''
+    };
+  }
+  return out;
+}
+
+function sanitizeAptitude(raw) {
+  const apt = isPlainObj(raw) ? raw : {};
+  return {
+    ...chapterProgress(apt),
+    read: sanitizeBoolMap(apt.read),
+    bookmarks: sanitizeBoolMap(apt.bookmarks),
+    drills: sanitizeDrills(apt.drills),
+    levels: sanitizeLevels(apt.levels, 3),
+    topicLevels: sanitizeLevels(apt.topicLevels, 5)
+  };
+}
+
+/* The table a data question is about. Without it the question cannot be answered. */
+function sanitizeTable(raw) {
+  if (!isPlainObj(raw) || !Array.isArray(raw.headers) || !Array.isArray(raw.rows)) return null;
+  const cell = c => String(c ?? '').slice(0, 200);
+  const rows = raw.rows.filter(Array.isArray).slice(0, 40).map(r => r.slice(0, 12).map(cell));
+  if (!raw.headers.length || !rows.length) return null;
+  return { ...(raw.caption ? { caption: String(raw.caption).slice(0, 300) } : {}), headers: raw.headers.slice(0, 12).map(cell), rows };
 }
 
 function sanitizeQuestionMap(raw, isReview = false) {
@@ -114,6 +170,9 @@ function sanitizeQuestionMap(raw, isReview = false) {
       ans,
       explain: typeof v.explain === 'string' ? v.explain.slice(0, 2000) : ''
     };
+    if (typeof v.passage === 'string' && v.passage.trim()) item.passage = v.passage.slice(0, 6000);
+    const table = sanitizeTable(v.table);
+    if (table) item.table = table;
     if (isReview) {
       item.missedCount = clampInt(v.missedCount, 1, 99, 1);
       item.lastMissedAt = clampInt(v.lastMissedAt, 0, 9999999999999, 0);
@@ -140,6 +199,36 @@ function sanitizeTopicStats(raw) {
       lastAt: clampInt(v.lastAt, 0, 9999999999999, 0),
       category: String(v.category || 'aptitude').slice(0, 32),
       label: String(v.label || k).slice(0, 80)
+    };
+  }
+  return out;
+}
+
+/* Answers per day, for the accuracy trend. About six months is kept. */
+const MAX_DAY_STATS = 200;
+function sanitizeDayStats(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const k of Object.keys(raw).filter(isDateLabel).sort().slice(-MAX_DAY_STATS)) {
+    const total = clampInt(raw[k]?.total, 0, 99999, 0);
+    if (total) out[k] = { total, right: clampInt(raw[k].right, 0, total, 0) };
+  }
+  return out;
+}
+
+/* Half-finished quizzes: one mock and one other quiz per profile. */
+function sanitizeSavedQuiz(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const slot of ['mock', 'quiz']) {
+    const q = raw[slot];
+    if (!isPlainObj(q) || typeof q.kind !== 'string' || !Array.isArray(q.questions) || !Array.isArray(q.answers) || !q.questions.length || q.questions.length > 200) continue;
+    out[slot] = {
+      ...structuredClone(q),
+      index: clampInt(q.index, 0, q.questions.length - 1, 0),
+      score: clampInt(q.score, 0, q.questions.length, 0),
+      elapsed: clampInt(q.elapsed, 0, 86400000, 0),
+      answers: q.questions.map((_, i) => clampInt(q.answers[i] ?? -1, -1, 20, -1))
     };
   }
   return out;
@@ -260,7 +349,7 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     dailySolved: {},
     stars: {},
     clean: {},
-    hintBalance: 3,
+    hintBalance: appConfig.freeHints,
     adsRemoved: false,
     placementPro: false,
     placementAdUnlocks: {},
@@ -268,6 +357,7 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     adCounter: 0,
     practice: 0,
     days: {},
+    endless: sanitizeEndless(null),
     playedDays: {},
     streakShields: 0,
     shieldedDays: {},
@@ -279,6 +369,11 @@ export function buildDefaultState(dateStr, defaultReduced = false) {
     questionBookmarks: {},
     reviewQueue: {},
     topicStats: {},
+    dayStats: {},
+    savedQuiz: {},
+    hintDay: '',
+    adDay: null,
+    dailyQuestion: null,
     offlineMeta: { updatedAt: 0, mutationSeq: 0, pendingQueue: [] },
     analyticsMeta: { firstOpenAt: 0, firstLearningAt: 0, onboardStartedAt: 0, sessionCount: 0, debug: false },
     last: 1,
@@ -377,12 +472,15 @@ export function sanitizeBackupPayload(raw) {
   if (clean.adCounter != null) clean.adCounter = clampInt(clean.adCounter, 0, 20, 0);
   if (clean.streakShields != null) clean.streakShields = clampInt(clean.streakShields, 0, 3, 0);
   if (clean.days != null) clean.days = sanitizeDaysMap(clean.days);
+  if (clean.endless != null) clean.endless = sanitizeEndless(clean.endless);
   if (clean.playedDays != null) clean.playedDays = sanitizeBoolMap(clean.playedDays, isDateLabel);
   if (clean.shieldedDays != null) clean.shieldedDays = sanitizeBoolMap(clean.shieldedDays, isDateLabel);
   if (clean.dailySolved != null) clean.dailySolved = sanitizeDailySolved(clean.dailySolved);
   if (clean.questionBookmarks != null) clean.questionBookmarks = sanitizeQuestionMap(clean.questionBookmarks, false);
   if (clean.reviewQueue != null) clean.reviewQueue = sanitizeQuestionMap(clean.reviewQueue, true);
   if (clean.topicStats != null) clean.topicStats = sanitizeTopicStats(clean.topicStats);
+  if (clean.dayStats != null) clean.dayStats = sanitizeDayStats(clean.dayStats);
+  delete clean.savedQuiz;
   if (clean.settings && isPlainObj(clean.settings)) {
     if (clean.settings.fontScale != null) clean.settings.fontScale = clampNum(clean.settings.fontScale, 0.85, 1.5, 1);
     if (clean.settings.effectsVolume != null) clean.settings.effectsVolume = clampInt(clean.settings.effectsVolume, 0, 100, 45);
@@ -394,45 +492,7 @@ export function sanitizeBackupPayload(raw) {
     if (!validGoals.has(clean.player.learningGoal)) clean.player.learningGoal = 'balanced';
     if (clean.player.dailyGoal != null) clean.player.dailyGoal = [1, 3, 5].includes(Number(clean.player.dailyGoal)) ? Number(clean.player.dailyGoal) : 3;
   }
-  if (clean.aptitude && isPlainObj(clean.aptitude)) {
-    const normFlags = obj => sanitizeBoolMap(obj);
-    const normDrills = obj => {
-      if (!isPlainObj(obj)) return {};
-      const out = {};
-      for (const [k, v] of Object.entries(obj)) {
-        if (!isPlainObj(v)) continue;
-        out[k] = {
-          best: clampInt(v.best, 0, 5, 0),
-          attempts: clampInt(v.attempts, 0, 9999, 0),
-          lastDay: typeof v.lastDay === 'string' ? v.lastDay.slice(0, 10) : ''
-        };
-      }
-      return out;
-    };
-    const normLevels = (obj, maxStars = 3) => {
-      if (!isPlainObj(obj)) return {};
-      const out = {};
-      for (const [k, v] of Object.entries(obj)) {
-        if (!isPlainObj(v)) continue;
-        out[k] = {
-          stars: clampInt(v.stars, 0, maxStars, 0),
-          best: clampInt(v.best, 0, 5, 0),
-          attempts: clampInt(v.attempts, 0, 9999, 0),
-          bestTime: v.bestTime == null ? null : clampInt(v.bestTime, 0, 3600, 0),
-          lastDay: typeof v.lastDay === 'string' ? v.lastDay.slice(0, 10) : ''
-        };
-      }
-      return out;
-    };
-    clean.aptitude = {
-      ...chapterProgress(clean.aptitude),
-      read: normFlags(clean.aptitude.read),
-      bookmarks: normFlags(clean.aptitude.bookmarks),
-      drills: normDrills(clean.aptitude.drills),
-      levels: normLevels(clean.aptitude.levels, 3),
-      topicLevels: normLevels(clean.aptitude.topicLevels, 5)
-    };
-  }
+  if (clean.aptitude && isPlainObj(clean.aptitude)) clean.aptitude = sanitizeAptitude(clean.aptitude);
   return clean;
 }
 
@@ -467,7 +527,8 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
     last: clampInt(raw.last, 1, 1200, 1),
     practice: clampInt(raw.practice, 0, 1000000, 0),
     days: safeDays,
-    hintBalance: raw.hintBalance == null ? 3 : clampInt(raw.hintBalance, 0, 999, 0),
+    endless: sanitizeEndless(raw.endless),
+    hintBalance: raw.hintBalance == null ? appConfig.freeHints : clampInt(raw.hintBalance, 0, 999, 0),
     adsRemoved: raw.adsRemoved === true || raw.placementPro === true,
     placementPro: raw.placementPro === true,
     placementAdUnlocks: (() => {
@@ -492,16 +553,15 @@ export function migrateState(raw, dateStr, defaultReduced = false) {
     },
     mistakes: isPlainObj(raw.mistakes) ? structuredClone(raw.mistakes) : {},
     badges: sanitizeBoolMap(raw.badges),
-    aptitude: {
-      ...chapterProgress(raw.aptitude),
-      read: sanitizeBoolMap(raw.aptitude?.read),
-      bookmarks: sanitizeBoolMap(raw.aptitude?.bookmarks),
-      drills: isPlainObj(raw.aptitude?.drills) ? structuredClone(raw.aptitude.drills) : {},
-      levels: isPlainObj(raw.aptitude?.levels) ? structuredClone(raw.aptitude.levels) : {}
-    },
+    aptitude: sanitizeAptitude(raw.aptitude),
     questionBookmarks: sanitizeQuestionMap(raw.questionBookmarks, false),
     reviewQueue: sanitizeQuestionMap(raw.reviewQueue, true),
     topicStats: sanitizeTopicStats(raw.topicStats),
+    dayStats: sanitizeDayStats(raw.dayStats),
+    savedQuiz: sanitizeSavedQuiz(raw.savedQuiz),
+    hintDay: isDateLabel(raw.hintDay) ? raw.hintDay : '',
+    adDay: isDateLabel(raw.adDay?.day) ? { day: raw.adDay.day, count: clampInt(raw.adDay.count, 0, 50, 0) } : null,
+    dailyQuestion: isDateLabel(raw.dailyQuestion?.day) ? { day: raw.dailyQuestion.day, correct: raw.dailyQuestion.correct === true } : null,
     offlineMeta: {
       updatedAt: clampInt(raw.offlineMeta?.updatedAt, 0, 9999999999999, 0),
       mutationSeq: clampInt(raw.offlineMeta?.mutationSeq, 0, 999999999, 0),
@@ -579,7 +639,7 @@ export function applySnapshot(state, snap, dateStr, defaultReduced = false) {
   state.stars = sanitizeStars(state.stars);
   state.clean = sanitizeBoolMap(state.clean);
   delete state.coins;
-  state.hintBalance = clampInt(state.hintBalance, 0, 999, 3);
+  state.hintBalance = clampInt(state.hintBalance, 0, 999, appConfig.freeHints);
   state.placementPro = state.placementPro === true;
   state.adsRemoved = state.adsRemoved === true || state.placementPro;
   state.placementAdUnlocks = (() => {
@@ -598,17 +658,14 @@ export function applySnapshot(state, snap, dateStr, defaultReduced = false) {
   state.playedDays = sanitizeBoolMap(state.playedDays, isDateLabel);
   state.shieldedDays = sanitizeBoolMap(state.shieldedDays, isDateLabel);
   state.days = sanitizeDaysMap(state.days);
+  state.endless = sanitizeEndless(state.endless);
   state.settings = sanitizeSettings(state.settings, base.settings);
-  state.aptitude = {
-    ...chapterProgress(state.aptitude),
-    read: sanitizeBoolMap(state.aptitude?.read),
-    bookmarks: sanitizeBoolMap(state.aptitude?.bookmarks),
-    drills: isPlainObj(state.aptitude?.drills) ? structuredClone(state.aptitude.drills) : {},
-    levels: isPlainObj(state.aptitude?.levels) ? structuredClone(state.aptitude.levels) : {}
-  };
+  state.aptitude = sanitizeAptitude(state.aptitude);
   state.questionBookmarks = sanitizeQuestionMap(state.questionBookmarks, false);
   state.reviewQueue = sanitizeQuestionMap(state.reviewQueue, true);
   state.topicStats = sanitizeTopicStats(state.topicStats);
+  state.dayStats = sanitizeDayStats(state.dayStats);
+  state.savedQuiz = sanitizeSavedQuiz(state.savedQuiz);
   state.offlineMeta = {
     updatedAt: clampInt(state.offlineMeta?.updatedAt, 0, 9999999999999, 0),
     mutationSeq: clampInt(state.offlineMeta?.mutationSeq, 0, 999999999, 0),
@@ -628,6 +685,34 @@ export function applySnapshot(state, snap, dateStr, defaultReduced = false) {
   };
   state.unlockedThemes = { ...base.unlockedThemes, ...(isPlainObj(state.unlockedThemes) ? state.unlockedThemes : {}), midnight: true };
   state.stats = { ...base.stats, ...(isPlainObj(state.stats) ? state.stats : {}) };
+}
+
+const BACKUP_SKIP = ['session', 'savedQuiz', 'offlineMeta', 'analyticsMeta', 'placementPro', 'adsRemoved', 'placementAdUnlocks', 'adDay'];
+
+/* One learner's progress as text they can keep. Purchases belong to the store account, so they are left out. */
+export function createBackup(state, now = new Date()) {
+  const profile = {};
+  for (const k of PROFILE_KEYS) if (!BACKUP_SKIP.includes(k) && state[k] !== undefined) profile[k] = state[k];
+  return JSON.stringify({ app: 'DailyReasoning', backup: 1, savedAt: now.toISOString(), profile });
+}
+
+export function readBackup(text) {
+  try {
+    const raw = JSON.parse(String(text).trim());
+    if (raw?.app !== 'DailyReasoning' || !isPlainObj(raw.profile)) return null;
+    const profile = sanitizeBackupPayload(raw.profile);
+    if (!profile || !isPlainObj(profile.player)) return null;
+    return { profile, savedAt: Number.isNaN(Date.parse(raw.savedAt)) ? '' : raw.savedAt };
+  } catch {
+    return null;
+  }
+}
+
+/* Replaces the active profile's progress and leaves other profiles, and anything bought here, alone. */
+export function restoreBackup(state, profile, dateStr, defaultReduced = false) {
+  const own = {};
+  for (const k of BACKUP_SKIP) own[k] = k === 'session' ? null : k === 'savedQuiz' ? {} : state[k];
+  return migrateState({ ...profile, ...own, profiles: state.profiles }, dateStr, defaultReduced);
 }
 
 export function switchLocalProfile(state, targetId, dateStr, defaultReduced = false) {
@@ -712,6 +797,30 @@ export function acknowledgeOfflineQueue(state) {
   return count;
 }
 
+/* The better result for each level, whichever copy it came from. */
+function mergeLevels(older, newer) {
+  const out = structuredClone(older || {});
+  for (const [k, v] of Object.entries(newer || {})) {
+    const prev = out[k];
+    out[k] = !prev ? structuredClone(v) : {
+      ...prev,
+      ...v,
+      stars: Math.max(prev.stars || 0, v.stars || 0),
+      best: Math.max(prev.best || 0, v.best || 0),
+      attempts: Math.max(prev.attempts || 0, v.attempts || 0),
+      bestTime: prev.bestTime == null ? (v.bestTime ?? null) : v.bestTime == null ? prev.bestTime : Math.min(prev.bestTime, v.bestTime),
+      lastDay: (v.lastDay || '') > (prev.lastDay || '') ? v.lastDay : prev.lastDay || ''
+    };
+  }
+  return out;
+}
+
+const mergeCounts = (older, newer) => {
+  const out = { ...older };
+  for (const [k, v] of Object.entries(newer)) out[k] = Math.max(out[k] || 0, v);
+  return out;
+};
+
 /**
  * Deterministic non-destructive merge between two snapshots of the same profile
  * (e.g. concurrent tab storage update or offline state reconciliation).
@@ -735,9 +844,12 @@ export function mergeProfileStates(localState, incomingState) {
   merged.playedDays = { ...sanitizeBoolMap(older.playedDays, isDateLabel), ...sanitizeBoolMap(newer.playedDays, isDateLabel) };
   merged.shieldedDays = { ...sanitizeBoolMap(older.shieldedDays, isDateLabel), ...sanitizeBoolMap(newer.shieldedDays, isDateLabel) };
   merged.days = { ...sanitizeDaysMap(older.days), ...sanitizeDaysMap(newer.days) };
+  // A puzzle solved on its own day counts for the streak, so a late replay never replaces it.
+  for (const [k, v] of Object.entries(sanitizeDaysMap(older.days))) if (!v.late) merged.days[k] = v;
+  merged.endless = mergeEndless(older.endless, newer.endless);
   merged.badges = { ...sanitizeBoolMap(older.badges), ...sanitizeBoolMap(newer.badges) };
   merged.unlockedThemes = { ...older.unlockedThemes, ...newer.unlockedThemes, midnight: true };
-  merged.last = Math.max(clampInt(older.last, 1, 1200, 1), clampInt(newer.last, 1, 1200, 1));
+  merged.last = clampInt(newer.last, 1, 1200, 1);
   delete merged.coins;
 
   // Merge aptitude progress monotonically
@@ -748,25 +860,17 @@ export function mergeProfileStates(localState, incomingState) {
     quizBest[k] = Math.max(quizBest[k] || 0, Number(v) || 0);
   }
   const completed = { ...(oldApt.completed || {}), ...(newApt.completed || {}) };
-  const levels = { ...(oldApt.levels || {}) };
-  for (const [k, v] of Object.entries(newApt.levels || {})) {
-    const prev = levels[k];
-    if (!prev) levels[k] = structuredClone(v);
-    else levels[k] = {
-      stars: Math.max(prev.stars || 0, v.stars || 0),
-      best: Math.max(prev.best || 0, v.best || 0),
-      attempts: Math.max(prev.attempts || 0, v.attempts || 0),
-      bestTime: prev.bestTime == null ? v.bestTime : (v.bestTime == null ? prev.bestTime : Math.min(prev.bestTime, v.bestTime)),
-      lastDay: (v.lastDay || '') > (prev.lastDay || '') ? v.lastDay : prev.lastDay
-    };
-  }
   merged.aptitude = {
     ...newApt,
     quizBest,
     completed,
-    bookmarks: incTs > localTs ? { ...(newApt.bookmarks || {}) } : { ...(oldApt.bookmarks || {}) },
+    // A removed bookmark must stay removed, so the newer copy decides.
+    bookmarks: { ...(newApt.bookmarks || {}) },
+    read: { ...(oldApt.read || {}), ...(newApt.read || {}) },
     notes: { ...(oldApt.notes || {}), ...(newApt.notes || {}) },
-    levels
+    drills: mergeLevels(sanitizeDrills(oldApt.drills), sanitizeDrills(newApt.drills)),
+    levels: mergeLevels(sanitizeLevels(oldApt.levels, 3), sanitizeLevels(newApt.levels, 3)),
+    topicLevels: mergeLevels(sanitizeLevels(oldApt.topicLevels, 5), sanitizeLevels(newApt.topicLevels, 5))
   };
 
   // Preserve bookmarks & reviewQueue by newest timestamp when keys collide
@@ -779,6 +883,11 @@ export function mergeProfileStates(localState, incomingState) {
     if (!tStats[k] || v.attempts >= tStats[k].attempts) tStats[k] = v;
   }
   merged.topicStats = tStats;
+  const dayStats = sanitizeDayStats(older.dayStats);
+  for (const [k, v] of Object.entries(sanitizeDayStats(newer.dayStats))) if (!dayStats[k] || v.total >= dayStats[k].total) dayStats[k] = v;
+  merged.dayStats = dayStats;
+  merged.dailySolved = mergeCounts(sanitizeDailySolved(older.dailySolved), sanitizeDailySolved(newer.dailySolved));
+  merged.practice = Math.max(clampInt(older.practice, 0, 1000000, 0), clampInt(newer.practice, 0, 1000000, 0));
   merged.offlineMeta = {
     updatedAt: Math.max(localTs, incTs),
     mutationSeq: Math.max(Number(localState.offlineMeta?.mutationSeq) || 0, Number(incomingState.offlineMeta?.mutationSeq) || 0),

@@ -30,7 +30,7 @@ export function redrawRoughCanvas(canvas, ctx, idx = 0) {
   c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
   c2d.clearRect(0, 0, w, h);
   const strokes = ctx.roughNotes?.[idx] || [];
-  const ink = document.body.classList.contains('theme-midnight') ? '#e3e9eb' : '#202a2e';
+  const ink = document.body.classList.contains('theme-midnight') ? '#e9ece4' : '#1f2a24';
   c2d.lineCap = 'round';
   c2d.lineJoin = 'round';
   for (const st of strokes) {

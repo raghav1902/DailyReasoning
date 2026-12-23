@@ -1,6 +1,7 @@
 // Original practice and worked examples. Each problem returns a prompt, value and calculation.
 import {extraLessons} from './extra-lessons.js';
 import {classReasoningLessons} from './class-reasoning.js';
+import {schoolLessons} from './school-lessons.js';
 const lessons = [
   {
     id: 'class-1', title: 'Counting on',
@@ -355,13 +356,40 @@ const reviewHints = [
   'Differentiate each distance to get its speed. Average the two speeds because the routes are equally likely.'
 ];
 
+// Two per class: the idea from the first lesson, then the idea from the applied lesson. The questions are new, so revision is not a repeat of those lessons.
+const recallProblems = [
+  [n => [`A nest has ${n} eggs. The hen lays 4 more. How many eggs are there now?`, n+4, `${n} + 4`, 'Say the first number, then count on once for each new egg.'],
+   n => [`A box has room for 12 crayons. It has ${n} inside. How many more will fit?`, 12-n, `12 − ${n}`, 'Count on from the crayons inside until you reach 12.']],
+  [n => [`Asha ties ${n} bundles of ten sticks and has 7 loose sticks. How many sticks are there?`, 10*n+7, `10 × ${n} + 7`, 'Count the bundles as tens, then add the loose sticks.'],
+   n => [`A toy costs ₹${n+10}. You pay with a ₹50 note. How many rupees come back?`, 40-n, `50 − ${n+10}`, 'Count up from the price to the amount you paid.']],
+  [n => [`Each van carries 6 people. How many people fill ${n} vans?`, 6*n, `${n} × 6`, 'Every van holds the same number, so multiply the vans by the people in each.'],
+   n => [`On a picture graph each sun means 5 days. How many days do ${n} suns show?`, 5*n, `${n} × 5`, 'Read the key first, then multiply it by the number of pictures.']],
+  [n => [`A photo is ${n+4} cm long and ${n} cm wide. How many cm of ribbon go once around it?`, 4*n+8, `2 × (${n+4} + ${n})`, 'Add the length and the width, then double the total because each side appears twice.'],
+   n => [`A match starts at 3:45 and ends at 4:${n+10}. How many minutes does it last?`, n+25, `15 + ${n+10}`, 'Count the minutes up to 4:00, then add the minutes after it.']],
+  [n => [`A school has ${8*n} pupils in one class. Three quarters of them walk to school. How many walk?`, 6*n, `${8*n} ÷ 4 × 3`, 'Divide by 4 to find one quarter, then take three of them.'],
+   n => [`How many 200 mL glasses can you fill from ${n} litres of juice?`, 5*n, `${1000*n} ÷ 200`, 'Change the litres to millilitres, then divide by the size of one glass.']],
+  [n => [`How many jumps of one fifth take you from 0 to ${n}?`, 5*n, `${n} × 5`, 'Five jumps of one fifth make 1 whole.'],
+   n => [`Boys and girls in a club are in the ratio 3 to 2. The club has ${5*n} members. How many are girls?`, 2*n, `${5*n} ÷ 5 × 2`, 'The ratio has 5 equal parts in all. Find one part, then take two.']],
+  [n => [`A diver is at −${n} metres and swims 6 metres further down. How many metres below the surface is the diver now?`, n+6, `${n} + 6`, 'Going down moves further from zero, so add the two distances.'],
+   n => [`Five players score ${n+6}, ${n}, ${n+2}, ${n+9} and ${n+1} goals. What is the median?`, n+2, `Order the scores: ${n}, ${n+1}, ${n+2}, ${n+6}, ${n+9} → middle value`, 'Put the scores in order. The median is the one in the middle.']],
+  [n => [`Solve 3x − 2 = ${3*n+1}.`, n+1, `(${3*n+1} + 2) ÷ 3`, 'Undo the subtraction first, then divide both sides by 3.'],
+   n => [`A model bridge uses 1 cm for every 6 m. The model is ${n} cm long. How many metres long is the real bridge?`, 6*n, `${n} × 6`, 'Each centimetre on the model stands for 6 real metres, so multiply.']],
+  [n => [`A triangle has angles of ${5*n+30}° and ${5*n+50}°. Find the third angle in degrees.`, 100-10*n, `180 − ${5*n+30} − ${5*n+50}`, 'The three angles add up to 180°, so take away the two you know.'],
+   n => [`A line passes through (1, 3) and (3, ${2*n+3}). Find its slope.`, n, `(${2*n+3} − 3) ÷ (3 − 1)`, 'Divide the change in y by the change in x, taking the points in the same order.']],
+  [n => [`A hall has ${n+10} seats in the first row and 2 more in each row behind it. How many seats are in the sixth row?`, n+20, `${n+10} + 5 × 2`, 'The sixth row is five steps after the first, so add the difference five times.'],
+   n => [`The chance of rain tomorrow is ${3*n}%. What is the percentage chance of no rain?`, 100-3*n, `100 − ${3*n}`, 'It either rains or it does not, so the two chances add up to 100%.']],
+  [n => [`A locker code is one of ${n} letters followed by one of 10 digits. How many codes are possible?`, 10*n, `${n} × 10`, 'Every letter can go with every digit, so multiply the choices.'],
+   n => [`In a league ${n+2} teams each play every other team once. How many matches are there?`, (n+2)*(n+1)/2, `${n+2} × ${n+1} ÷ 2`, 'Multiplying counts each match twice, once for each team, so halve it.']],
+  [n => [`For f(x) = x³ find f′(${n}).`, 3*n*n, `3 × ${n}²`, 'The power rule gives f′(x) = 3x². Put the value of x into it.'],
+   n => [`A spinner pays ₹${3*n} with probability ⅓ and nothing otherwise. Find the expected payout in rupees.`, n, `⅓ × ${3*n}`, 'Multiply the payout by its probability. The other outcome adds zero.']]
+];
+
 const revisionLessons = extraLessons.map((applied, index) => {
   const grade = index + 1;
   const core = lessons.find(lesson => lesson.id === 'class-' + grade);
-  // Carry the rule for each individual problem into its worked solution.
   const reviewed = [core, applied];
-  const problems = reviewed.map(lesson => n => [...lesson.problems[1](n), lesson.concept[0]]);
-  problems.push(n => [...reviewProblems[index](n), reviewHints[index]]);
+  // Each problem carries its own rule into the worked solution.
+  const problems = [...recallProblems[index], n => [...reviewProblems[index](n), reviewHints[index]]];
   return {
     id: 'class-' + grade + '-revision', title: 'Class ' + grade + ' revision',
     concept: reviewed.map(lesson => lesson.concept[0]), rule: core.rule,
@@ -396,7 +424,7 @@ function buildLesson({id,title,concept,trap,rule,problems,sources,allowNegative=
   return {id,title,sources,subtitle:concepts[0],concept:concepts,trap,pillar,skillId,readTime:'2 min',
     formulas:formulaList,noteTitle:'Remember',keyIdea:rule,examples:builtExamples,levels:builtLevels,drills:builtLevels[1]};
 }
-export const pathLessons = [...lessons,...extraLessons,...revisionLessons,...classReasoningLessons].map(buildLesson);
+export const pathLessons = [...lessons,...extraLessons,...schoolLessons,...revisionLessons,...classReasoningLessons].map(buildLesson);
 for (const [schoolId,adultId] of [['class-7-applied','statistical-centre'],['class-10-applied','complement-events']]) {
   pathLessons.push({...pathLessons.find(ch=>ch.id===schoolId),id:adultId});
 }

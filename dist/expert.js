@@ -1,4 +1,5 @@
 import {hash} from './engine.js';
+import {gentleCrossSums,skyline,equationGrid,explainGrid} from './grid-logic.js';
 
 // Rows and columns have fixed sums. Each digit may appear exactly once.
 function completions(grid, totals) {
@@ -176,11 +177,19 @@ export function dailyProductSums(seed, title = 'Daily Product Grid') {
   };
 }
 
+// Shared links store the kind number, so add new kinds at the end and never renumber.
+const explained = p => ({ ...p, explanation: explainGrid(p) });
+
 export function dailyPuzzle(kind, seed) {
-  const k = Math.abs(kind) % 3;
-  if (k === 0) return { ...expertCrossSums(seed), title: 'Daily Cross Sums' };
-  if (k === 1) return expertLineup(seed, 'Daily Lineup');
-  return dailyProductSums(seed, 'Daily Product Grid');
+  switch (Math.abs(kind) % 7) {
+    case 0: return explained({ ...expertCrossSums(seed), title: 'Expert Cross Sums' });
+    case 1: return expertLineup(seed, 'Lineup');
+    case 2: return explained(dailyProductSums(seed, 'Product Grid'));
+    case 3: return gentleCrossSums(seed, 'Cross Sums');
+    case 4: return skyline(seed, 4, 'Skyline');
+    case 5: return equationGrid(seed, 'Equation Grid');
+    default: return skyline(seed, 5, 'Skyline 5×5');
+  }
 }
 
 // Workout-exclusive round 1: 4x4 numbered flash recall sprint.
@@ -282,10 +291,17 @@ export function workoutPuzzle(step, seed, difficulty = 2) {
   return workoutBalance(seed, difficulty);
 }
 
-export function endlessSpecial(round, seed) {
-  const idx = (round - 1) % 4;
-  if (idx === 0) return { ...expertCrossSums(seed), title: 'Endless Cross Sums' };
-  if (idx === 1) return expertLineup(seed, 'Endless Lineup');
-  if (idx === 2) return dailyProductSums(seed, 'Endless Product Grid');
-  return workoutWordChain(seed, 'Endless Word Chain');
+// Logic rounds in Endless. `kind` is 1 to 8 and is part of shared links too.
+export const ENDLESS_WORLDS = [0, 3, 0, 10, 2, 0, 2, 0];
+export function endlessSpecial(kind, seed) {
+  switch ((kind - 1) % 8) {
+    case 0: return explained({ ...expertCrossSums(seed), title: 'Expert Cross Sums' });
+    case 1: return expertLineup(seed, 'Lineup');
+    case 2: return explained(dailyProductSums(seed, 'Product Grid'));
+    case 3: return workoutWordChain(seed, 'Word Chain');
+    case 4: return skyline(seed, 4, 'Skyline');
+    case 5: return equationGrid(seed, 'Equation Grid', { logicOnly: true, extra: 1 });
+    case 6: return skyline(seed, 5, 'Skyline 5×5');
+    default: return gentleCrossSums(seed, 'Cross Sums');
+  }
 }

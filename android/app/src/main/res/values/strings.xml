@@ -5,4 +5,6 @@
     <string name="developer_name">MRAPPS</string>
     <string name="package_name">com.mrapps.mindfinity</string>
     <string name="custom_url_scheme">com.mrapps.mindfinity</string>
+    <!-- Google's sample AdMob app ID. Replace with your own (AdMob > App settings) before release. -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

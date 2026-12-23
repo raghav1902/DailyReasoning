@@ -3,11 +3,21 @@ import { ageFromDob, ageGroupFromAge, effectiveReminderTime } from './profiles.j
 export { ageFromDob, ageGroupFromAge };
 
 const DAILY_HOOKS = [
-  (name, focus) => [`${name}, today’s ${focus} puzzle is ready`, 'Solve today’s Daily Challenge.'],
-  (name, focus) => [`Daily puzzle ready, ${name}`, `Play a quick ${focus} round to keep your streak going.`],
-  (name) => [`3-round workout ready, ${name}`, 'Memory, Words, and Logic — finish all 3.'],
-  (name, focus, rank) => [`${rank} ${name}`, `Try a ${focus} round today.`]
+  name => [`${name}, today’s puzzle is ready`, 'Solve today’s daily puzzle.'],
+  name => [`Daily puzzle ready, ${name}`, 'One new puzzle for today.'],
+  (name, rank) => [`${rank} ${name}`, 'Today’s puzzle is waiting for you.']
 ];
+
+const clock = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+
+function outsideQuietHours(s, date) {
+  const eff = effectiveReminderTime({ ...s, notifTime: clock(date) });
+  if (!eff.shifted) return date;
+  const [h, m] = eff.time.split(':').map(Number), moved = new Date(date);
+  moved.setHours(h, m, 0, 0);
+  if (moved < date) moved.setDate(moved.getDate() + 1);
+  return moved;
+}
 
 export function buildNotificationPlan({ state, todaySolved = false, streakCount = 0, focusName = 'Logic & Puzzles', hardestMech = '', rank = 'Starter', now = new Date() }) {
   const s = state.settings || {};
@@ -24,7 +34,7 @@ export function buildNotificationPlan({ state, todaySolved = false, streakCount 
 
   if (s.notifDaily) {
     const dayIdx = Math.floor((now.getTime() || Date.now()) / 86400000) % DAILY_HOOKS.length;
-    const [title, body] = DAILY_HOOKS[dayIdx](name, focusName, rank);
+    const [title, body] = DAILY_HOOKS[dayIdx](name, rank);
     notifications.push({
       id: 101,
       title,
@@ -47,35 +57,33 @@ export function buildNotificationPlan({ state, todaySolved = false, streakCount 
   }
 
   if (s.notifStreakSaver) {
-    if (!todaySolved) {
-      let title, body;
-      if (streakCount >= 3) {
-        title = `Keep your ${streakCount}-day streak, ${name}`;
-        body = `Finish one puzzle before midnight to keep your ${streakCount}-day streak.`;
-      } else if (streakCount >= 1) {
-        title = `${streakCount}-day streak reminder`;
-        body = `Solve 1 puzzle today for a ${streakCount + 1}-day streak.`;
-      } else {
-        title = `Play a quick puzzle today?`;
-        body = `Start a new streak in ${focusName}.`;
-      }
-      const targetAt = new Date(now);
-      targetAt.setHours(savH, savM, 0, 0);
-      if (targetAt <= now) targetAt.setDate(targetAt.getDate() + 1);
-      notifications.push({
-        id: 103,
-        title,
-        body,
-        schedule: { at: targetAt, isExactNotification: false }
-      });
-      previews.push({ tag: 'Streak · ' + saverBase.time, title, body });
+    // Played today: the alert is for tomorrow evening. Finishing something tomorrow moves it on again.
+    const targetAt = new Date(now);
+    targetAt.setHours(savH, savM, 0, 0);
+    if (todaySolved || targetAt <= now) targetAt.setDate(targetAt.getDate() + 1);
+    let title, body;
+    if (streakCount >= 3) {
+      title = `Keep your ${streakCount}-day streak, ${name}`;
+      body = `Finish one puzzle before midnight to keep your ${streakCount}-day streak.`;
+    } else if (streakCount >= 1) {
+      title = `${streakCount}-day streak reminder`;
+      body = `Solve 1 puzzle today for a ${streakCount + 1}-day streak.`;
+    } else {
+      title = `Play a quick puzzle today?`;
+      body = `Start a new streak in ${focusName}.`;
     }
+    notifications.push({
+      id: 103,
+      title,
+      body,
+      schedule: { at: targetAt, isExactNotification: false }
+    });
+    previews.push({ tag: 'Streak · ' + (targetAt.getDate() === now.getDate() ? 'today ' : 'tomorrow ') + saverBase.time, title, body });
 
-    // 36h inactivity comeback alert (automatically pushed forward each time a puzzle is finished)
-    const comebackAt = new Date(now.getTime() + 36 * 3600 * 1000);
-    const cbTitle = streakCount > 0
-      ? `Your ${streakCount}-day streak is waiting`
-      : `Ready for a puzzle, ${name}?`;
+    // Comeback alert after 36h away, at least 12h after the streak alert and never in Quiet Hours.
+    // By then the streak may have ended, so the text does not promise one.
+    const comebackAt = outsideQuietHours(s, new Date(Math.max(now.getTime() + 36 * 3600 * 1000, targetAt.getTime() + 12 * 3600 * 1000)));
+    const cbTitle = `Ready for a puzzle, ${name}?`;
     const cbBody = hardestMech
       ? `Try ${hardestMech} again in Practice mode.`
       : `Jump back into ${focusName} with a quick round.`;
@@ -85,7 +93,7 @@ export function buildNotificationPlan({ state, todaySolved = false, streakCount 
       body: cbBody,
       schedule: { at: comebackAt, isExactNotification: false }
     });
-    previews.push({ tag: 'Comeback (+36h)', title: cbTitle, body: cbBody });
+    previews.push({ tag: 'If you stay away · ' + comebackAt.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + clock(comebackAt), title: cbTitle, body: cbBody });
   }
 
   return { notifications, previews, effectiveTime: eff.time, shifted: eff.shifted, saverTime: saverBase.time };

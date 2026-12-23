@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220"><defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#596f60" stroke-width=".8"/></pattern></defs><rect width="300" height="220" fill="url(#grid)"/><g transform="rotate(-7 145 108)" font-family="Georgia,serif" font-size="32" text-anchor="middle"><rect x="62" y="23" width="51" height="51" rx="3" fill="#fbf6e8"/><text x="87.5" y="58" fill="#23392f">8</text>
-<rect x="119" y="23" width="51" height="51" rx="3" fill="#fbf6e8"/><text x="144.5" y="58" fill="#23392f">1</text>
-<rect x="176" y="23" width="51" height="51" rx="3" fill="#fbf6e8"/><text x="201.5" y="58" fill="#23392f">6</text>
-<rect x="62" y="80" width="51" height="51" rx="3" fill="#fbf6e8"/><text x="87.5" y="115" fill="#23392f">3</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220"><defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#596f60" stroke-width=".8"/></pattern></defs><rect width="300" height="220" fill="url(#grid)"/><g transform="rotate(-7 145 108)" font-family="Georgia,serif" font-size="32" text-anchor="middle"><rect x="62" y="23" width="51" height="51" rx="3" fill="#ffffff"/><text x="87.5" y="58" fill="#23392f">8</text>
+<rect x="119" y="23" width="51" height="51" rx="3" fill="#ffffff"/><text x="144.5" y="58" fill="#23392f">1</text>
+<rect x="176" y="23" width="51" height="51" rx="3" fill="#ffffff"/><text x="201.5" y="58" fill="#23392f">6</text>
+<rect x="62" y="80" width="51" height="51" rx="3" fill="#ffffff"/><text x="87.5" y="115" fill="#23392f">3</text>
 <rect x="119" y="80" width="51" height="51" rx="3" fill="#a54125"/><text x="144.5" y="115" fill="white">5</text>
-<rect x="176" y="80" width="51" height="51" rx="3" fill="#fbf6e8"/><text x="201.5" y="115" fill="#23392f">7</text>
-<rect x="62" y="137" width="51" height="51" rx="3" fill="#fbf6e8"/><text x="87.5" y="172" fill="#23392f">4</text>
-<rect x="119" y="137" width="51" height="51" rx="3" fill="#fbf6e8"/><text x="144.5" y="172" fill="#23392f">9</text>
-<rect x="176" y="137" width="51" height="51" rx="3" fill="#fbf6e8"/><text x="201.5" y="172" fill="#23392f">2</text></g></svg>
+<rect x="176" y="80" width="51" height="51" rx="3" fill="#ffffff"/><text x="201.5" y="115" fill="#23392f">7</text>
+<rect x="62" y="137" width="51" height="51" rx="3" fill="#ffffff"/><text x="87.5" y="172" fill="#23392f">4</text>
+<rect x="119" y="137" width="51" height="51" rx="3" fill="#ffffff"/><text x="144.5" y="172" fill="#23392f">9</text>
+<rect x="176" y="137" width="51" height="51" rx="3" fill="#ffffff"/><text x="201.5" y="172" fill="#23392f">2</text></g></svg>

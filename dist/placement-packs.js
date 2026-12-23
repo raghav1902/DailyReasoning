@@ -3,6 +3,13 @@ import { hash } from './engine.js';
 
 export const PLACEMENT_FREE_PREVIEW_COUNT = 2;
 
+// The companies a practice set is about come first; every pack stays available.
+const TRACK_COMPANIES = {campus: ['TCS NQT'], wipro: ['Wipro NLTH', 'Infosys SP', 'Accenture'], shared: ['Accenture', 'Wipro NLTH']};
+export function placementPacksFor(track) {
+  const lead = TRACK_COMPANIES[track] || [], rank = p => (lead.indexOf(p.company) + 1) || 99;
+  return [...PLACEMENT_PACKS].sort((a, b) => rank(a) - rank(b));
+}
+
 export const PLACEMENT_PACKS = [
   {
     id: 'tcs-nqt-sample',
@@ -30,7 +37,7 @@ export const PLACEMENT_PACKS = [
     parSec: 1440,
     questionCount: 20,
     syllabus: ['Quantitative Aptitude', 'Logical Reasoning', 'Verbal Ability', 'Data Interpretation'],
-    description: 'Full 15-question timed placement mock with detailed step-by-step solutions.',
+    description: 'Full 20-question timed placement mock with detailed step-by-step solutions.',
     pillars: ['quant', 'logic', 'verbal'],
     seed: 202
   },
@@ -45,7 +52,7 @@ export const PLACEMENT_PACKS = [
     parSec: 1440,
     questionCount: 20,
     syllabus: ['Cryptarithmetic & Puzzles', 'Syllogisms', 'Reading Comprehension', 'Probability'],
-    description: 'Timed reasoning and quantitative mock tailored for Infosys Specialist Programmer & DSE.',
+    description: 'Timed reasoning and quantitative mock in the Infosys Specialist Programmer and DSE pattern.',
     pillars: ['logic', 'quant', 'verbal'],
     seed: 303
   },
@@ -60,7 +67,7 @@ export const PLACEMENT_PACKS = [
     parSec: 1080,
     questionCount: 15,
     syllabus: ['Averages', 'Time & Work', 'Coding-Decoding', 'Verbal Grammar'],
-    description: 'Company-tagged placement mock covering speed math, deduction, and verbal accuracy.',
+    description: 'Practice mock in the Wipro NLTH pattern, covering speed math, deduction, and verbal accuracy.',
     pillars: ['quant', 'logic', 'verbal'],
     seed: 404
   },
@@ -75,7 +82,7 @@ export const PLACEMENT_PACKS = [
     parSec: 1080,
     questionCount: 15,
     syllabus: ['Critical Reasoning', 'Flowchart Logic', 'Computer Fundamentals', 'Verbal'],
-    description: 'Timed cognitive and computing fundamentals mock for Accenture campus drives.',
+    description: 'Timed cognitive and computing fundamentals mock in the Accenture campus test pattern.',
     pillars: ['logic', 'quant', 'verbal'],
     seed: 505
   },
@@ -90,7 +97,7 @@ export const PLACEMENT_PACKS = [
     parSec: 1500,
     questionCount: 20,
     syllabus: ['Combinatorics & Probability', 'Number Theory & Modular Math', 'Game Theory & Deduction', 'Algorithmic & Graph Logic'],
-    description: '20 high-difficulty interview and OA problems covering combinatorics, modular arithmetic, game theory, and graph logic.',
+    description: '20 hard practice problems in the style of product-company tests, covering combinatorics, modular arithmetic, game theory, and graph logic.',
     pillars: ['quant', 'logic', 'verbal'],
     seed: 606
   }
@@ -125,6 +132,14 @@ export function unlockPlacementPro(state) {
   if (!state) return false;
   state.placementPro = true;
   state.adsRemoved = true;
+  return true;
+}
+
+/** Takes the pack away again after a refund. Progress, scores and hints stay. */
+export function lockPlacementPro(state) {
+  if (!state) return false;
+  state.placementPro = false;
+  state.adsRemoved = false;
   return true;
 }
 

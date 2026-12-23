@@ -28,3 +28,16 @@ handlers.fetch({request,respondWith:p=>work=p});
 assert.equal(await work,'updated module');
 files.set('/app.js',old);
 console.log('Localhost refresh and offline fallback passed.');
+
+// The launch screen and manifest load before config.js, so their copy of the tagline and logo colours is checked here.
+{
+ const text=name=>fs.readFileSync(new URL(name,root),'utf8');
+ const {appConfig}=await import('./dist/config.js');
+ const page=text('index.html'),colours=svg=>[...new Set(svg.match(/#[0-9a-f]{6}/gi))].sort().join();
+ assert(page.includes('<span class="splashTag">'+appConfig.tagline+'</span>'),'Launch tagline must match config.js');
+ assert(JSON.parse(text('manifest.webmanifest')).description.startsWith(appConfig.tagline),'Manifest tagline must match config.js');
+ assert.equal(colours(page.match(/<div class="splashBadge">.*?<\/svg>/s)[0]),colours(text('icon.svg')),'Launch logo and icon.svg must use the same colours');
+ assert(page.indexOf('boot.js')<page.indexOf('style.css'),'boot.js must run before the first paint');
+ for(const file of ['boot.js','launch.js'])assert(files.has('/'+file),file+' must be available offline');
+ console.log('Launch screen, logo colours and tagline agree.');
+}

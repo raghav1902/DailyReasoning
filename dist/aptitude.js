@@ -1,5 +1,5 @@
 import {pathLessons} from './path-lessons.js';
-import {prepChapters} from './prep-curriculum.js';
+import {prepChapters,trackPrepChapters} from './prep-curriculum.js';
 import {learningPath} from './learning-paths.js';
 /* Aptitude Curriculum Hub: 25 Chapters × 3 Progressive Levels (75 Levels / 225 ★) + 25 SVG Diagrams + Dynamic Generators */
 import { quantChapters } from './aptitude-quant.js';
@@ -9,7 +9,8 @@ export const aptitudePillars = [
   { id: 'quant',  name: 'Quantitative Math',  short: 'Quant',  skillId: 'math',   color: '#244e3d', desc: 'Numbers, arithmetic, interest, mixtures, algebra, geometry & mensuration.' },
   { id: 'logic',  name: 'Logical Reasoning',  short: 'Logic',  skillId: 'logic',  color: '#145a52', desc: 'Series, clocks, calendars, coding, directions, seating, syllogisms & data sufficiency.' },
   { id: 'verbal', name: 'Verbal Ability',     short: 'Verbal', skillId: 'words',  color: '#9a4606', desc: 'Synonyms, analogies, grammar, para-jumbles & reading comprehension.' },
-  { id: 'visual', name: 'Visual & Data',      short: 'Visual', skillId: 'visual', color: '#9a1b4d', desc: 'Mirrors, rotations, painted cubes, tables, pie charts & sum grids.' }
+  { id: 'visual', name: 'Visual & Data',      short: 'Visual', skillId: 'visual', color: '#9a1b4d', desc: 'Mirrors, rotations, painted cubes, tables, pie charts & sum grids.' },
+  { id: 'subjects', name: 'Subject Knowledge', short: 'Subjects', skillId: 'logic', color: '#4b5a22', desc: 'Computer basics, accounting and geography for exams that test them.' }
 ];
 
 export const levelTiers = [
@@ -23,7 +24,7 @@ export const aptitudeChapters = [...quantChapters, ...otherChapters].map(ch => (
   drills: ch.levels[1]
 }));
 
-const allById = new Map([...aptitudeChapters,...pathLessons,...prepChapters].map(ch=>[ch.id,ch]));
+const allById = new Map([...aptitudeChapters,...pathLessons,...prepChapters,...trackPrepChapters].map(ch=>[ch.id,ch]));
 export function curriculum(player) {
   return (learningPath(player)?.ids || []).map(id=>allById.get(id)).filter(Boolean);
 }
@@ -64,7 +65,8 @@ export function chapterDiagram(id) {
         '<text x="90" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accentInk)">50% (1/2)</text>' +
         '<text x="195" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1d663c">25% (1/4)</text>' +
         '<text x="247" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#9a4606">12.5%</text>' +
-        '<text x="20" y="84" font-size="11" fill="var(--muted)">10% = 1 decimal left · 5% = half of 10% · x% of y = y% of x</text>',
+        '<text x="20" y="84" font-size="11" fill="var(--muted)">10%: move the decimal one place left</text>' +
+        '<text x="20" y="101" font-size="11" fill="var(--muted)">5%: half of 10% · x% of y = y% of x</text>',
         'Percentage bar split into 50%, 25%, and 12.5% benchmarks'
       );
     case 'profit-loss':
@@ -484,6 +486,9 @@ function pickFrom(arr, rand) {
   return arr[Math.floor(rand() * arr.length)];
 }
 
+/** Every lesson for every learner, whatever plan is active. */
+export const allChapters = () => [...allById.values()];
+
 export function chapterById(id) {
   return allById.get(id) || aptitudeChapters[0];
 }
@@ -547,9 +552,11 @@ export function topicLevelsForChapter(ch) {
 export function topicLevelRecord(state, chapterId, levelNum) {
   const apt = ensureAptitudeState(state);
   const rec = apt.topicLevels?.[levelKey(chapterId, levelNum)];
-  if (rec) return rec;
+  if (rec && levelNum > 3) return rec;
   if (levelNum <= 3) {
     const leg = apt.levels?.[levelKey(chapterId, levelNum)];
+    // The same level can be passed from either practice list; the better score counts.
+    if (rec) return leg && (leg.best || 0) > (rec.best || 0) ? { ...rec, best: leg.best, stars: topicLevelStars(leg.best, 5) } : rec;
     if (leg && (leg.best > 0 || leg.attempts > 0)) {
       return { stars: topicLevelStars(leg.best || 0, 5), best: leg.best || 0, attempts: leg.attempts || 0, lastDay: leg.lastDay || '' };
     }

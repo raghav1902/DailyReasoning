@@ -1,5 +1,6 @@
 import {questions} from './prep-questions.js';
 import {trackQuestions} from './track-questions.js';
+import {examSection,planTracks,suitsTrack} from './exam-plans.js';
 
 let sourceLabelMap = null;
 function getSourceLabelMap() {
@@ -78,7 +79,7 @@ const lessons = [
     ]
   },
   {
-    group:'computing',pillar:'logic',skillId:'logic',title:'Computer fundamentals',
+    group:'computing',pillar:'subjects',skillId:'logic',summary:'CPU, memory, storage and file sizes',title:'Computer fundamentals',
     concept:[
       'Trace what happens to a file when you open, edit, and save it: the CPU executes instructions, RAM holds your active working copy temporarily, and non-volatile storage keeps the saved file after power is off.',
       'For aptitude and IT literacy tests, separate input vs. output hardware, volatile vs. persistent memory, and bits (network speeds) vs. bytes (file sizes).'
@@ -94,23 +95,7 @@ const lessons = [
     ]
   },
   {
-    group:'operations',pillar:'verbal',skillId:'words',title:'Workplace communication and office procedures',
-    concept:[
-      'Match each workplace question to the exact record that proves it: when a client asks whether goods shipped, check the dispatch or delivery note with its date and reference number before replying.',
-      'In office operations and business exams, separate internal controls (requisition, goods received note) from external billing (invoice, credit note, receipt) and route mail or visitors using clear escalation.'
-    ],
-    trap:'Do not approve an invoice solely from a purchase order—the invoice only shows what was billed, whereas the goods received note confirms what physically arrived in good condition.',
-    formulas:[
-      {name:'Purchasing records',expr:'requisition → order → delivery note → invoice → receipt',note:'Order requests goods; delivery note/GRN verifies physical receipt; invoice bills; receipt confirms payment.'},
-      {name:'Communication rule',expr:'Verify fact → cite reference → state clear action',note:'Include date, reference ID, and next step so the recipient never has to follow up.'}
-    ],
-    examples:[
-      {q:'A supplier sends an invoice for twelve boxes. Which record should the receiving clerk check before approving payment?',steps:['The invoice only states the quantity the supplier is billing for.','Compare it against the goods received note (GRN) to verify how many boxes physically arrived intact.'],ans:'The goods received note'},
-      {q:'A customer overpaid an invoice by ₹500 due to returned items. Which document adjusts the amount owed?',steps:['An invoice increases what a buyer owes; a return or overcharge reduces it.','The seller issues a credit note to formally reduce the customer’s balance.'],ans:'Credit note'}
-    ]
-  },
-  {
-    group:'accounts',pillar:'quant',skillId:'math',title:'Accounting and financial statements',
+    group:'accounts',pillar:'subjects',skillId:'math',summary:'Transactions, accruals and statements',title:'Accounting and financial statements',
     concept:[
       'Follow both sides of every transaction: under accrual accounting, a credit sale records revenue and accounts receivable today, and later cash collection swaps one asset (receivable) for another (cash).',
       'Always keep the balance sheet identity intact and distinguish capital expenditure (long-term assets) from revenue expenditure (day-to-day running costs) as well as markup (on cost) from margin (on selling price).'
@@ -126,7 +111,7 @@ const lessons = [
     ]
   },
   {
-    group:'geography',pillar:'visual',skillId:'visual',title:'Map skills and physical geography',
+    group:'geography',pillar:'subjects',skillId:'visual',summary:'Maps, contours, scale and time zones',title:'Map skills and physical geography',
     concept:[
       'Read the map legend, contour interval, and scale ratio first: contour lines join equal elevations (closely spaced lines mean steep slopes), while the scale converts paper centimetres into real ground kilometres.',
       'For time-zone and bearing questions, remember Earth rotates 360° in 24 hours (15° per hour, or 4 minutes per degree) and time moves ahead as you travel east.'
@@ -148,15 +133,15 @@ export const prepChapters = lessons.map(lesson => {
   const bank = (lesson.group ? trackQuestions : questions).filter(q => q.group === group);
   const levels = Object.fromEntries([1,2,3].map(t => [t,bank.slice((t-1)*5,t*5)]));
   return {...lesson,id:'prep-'+group,bank,levels,drills:levels[1],readTime:'3 min',
-    subtitle:bank.length+' source questions with answer keys',noteTitle:'Practice method',
-    keyIdea:lesson.concept[0].split('. ')[0]+'.'};
+    subtitle:(lesson.summary?lesson.summary+' · ':'')+bank.length+' questions',noteTitle:'Practice method',
+    keyIdea:lesson.concept[0].split('. ')[0].replace(/\.$/,'')+'.'};
 });
 
-// Consecutive worlds in the same subject use disjoint blocks of 100.
-export const worldSubjects = ['quant','logic','quant','quant','verbal','quant','quant','quant','quant','quant','verbal','verbal'];
-export function examWorldQuestion(world,local) {
-  const subject = worldSubjects[world];
-  const chapter = prepChapters.find(ch => ch.pillar === subject);
-  const offset = worldSubjects.slice(0,world).filter(s => s === subject).length * 100;
-  return chapter?.bank[offset+local];
-}
+// The same three subject lessons, each with only the questions that suit one track.
+export const trackPrepChapters = planTracks.flatMap(track => prepChapters.slice(0,3).map(ch => {
+  const bank = ch.bank.filter(q => suitsTrack(q,track));
+  const levels = Object.fromEntries([1,2,3].map(t => [t,bank.slice((t-1)*5,t*5)]));
+  return {...ch,id:ch.id+'-'+track,bank,levels,drills:levels[1],subtitle:bank.length+' questions chosen for your exam'};
+}));
+
+export const examWorldQuestion = (world,local,track='campus') => examSection(track,world)?.questions[local];

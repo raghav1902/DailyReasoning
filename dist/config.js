@@ -2,6 +2,8 @@
 
 export const appConfig = {
   appName: 'DailyReasoning',
+  // Also written into index.html (launch screen) and manifest.webmanifest, which load before this file.
+  tagline: 'Reason better, every day.',
   packageId: 'com.mrapps.mindfinity',
   developerName: 'MRAPPS',
   copyrightYear: '2026',
@@ -10,14 +12,25 @@ export const appConfig = {
   // Set these values before public Google Play release:
   supportEmail: '',
   websiteUrl: '',
-  playStoreUrl: '',
+  // Built from the package ID. It opens once the app is published on Google Play.
+  playStoreUrl: 'https://play.google.com/store/apps/details?id=com.mrapps.mindfinity',
   privacyPolicyUrl: '',
   admobRewardedHintId: '',
   admobRewardedStreakId: '',
   admobRewardedPlacementId: '',
   admobInterstitialId: '',
+  // Turn on only after the product below is Active in Play Console. Until then every mock is open.
+  examPackOnSale: false,
   placementPackProductId: 'placement_pack_pro',
+  // Shown only until Google Play sends the real local price.
   placementPackPrice: '₹99',
+  // Google's sample ads for trying the app on a phone. Must be false in the uploaded build.
+  useTestAds: false,
+  rewardAdsPerDay: 3,
+  freeHints: 1,
+  examPackHints: 5,
+  // Turn on only after docs/google-backup-setup.md is done. Until then nobody sees "Continue with Google".
+  googleBackupOn: false,
   privacyPolicyPath: './privacy.html',
   changelog: [
     {
@@ -31,15 +44,16 @@ export const appConfig = {
     }
   ],
   faqs: [
-    ['How do hints work?', 'Each profile starts with three hint credits shared across puzzles and drills. Once they run out, a completed rewarded ad reveals one hint when ads are available.'],
+    ['How do hints work?', 'You get one free hint every day, shared across puzzles and quizzes. In a question, a hint rules out one wrong answer.'],
+    ['Can I stop a quiz or mock and finish it later?', 'Yes. Your answers are saved as you go. Home and the Mock tests page show where to carry on.'],
     ['How do Lessons and Quizzes work?', 'Open Lessons to study concise concept notes, formulas, worked examples, 5-question drills, and 10-question chapter quizzes offline.'],
     ['What does Skill Breakdown measure?', 'It summarizes your accuracy, hint independence, difficulty, and pace across six reasoning areas for personal reference.'],
-    ['Where is my progress saved?', 'All profiles, stars, streaks, notes, and preferences are stored locally on this device and work completely offline.']
+    ['Where is my progress saved?', 'On this device. To keep a copy or move to a new phone, use Settings, then Backup and profiles.']
   ],
   permissionsAudit: [
-    { name: 'INTERNET', status: 'Declared by Capacitor WebView container', note: 'Required by Android WebView container metadata; DailyReasoning makes zero remote analytics or API calls during offline play (optional AdMob SDK requests apply only if release ad IDs are configured).' },
+    { name: 'INTERNET', status: 'Declared by Capacitor WebView container', note: 'Required by Android WebView container metadata; Lessons, levels and quizzes work without a connection. It is used only for ads and Google Play purchases when those are switched on.' },
     { name: 'VIBRATE', status: 'Optional UX', note: 'Powers tactile haptic feedback on moves and wins when enabled in Preferences.' },
-    { name: 'POST_NOTIFICATIONS', status: 'Optional (Android 13+ runtime prompt)', note: 'Requested only if you enable Daily Challenge or Brain Workout reminders in Notifications.' },
+    { name: 'POST_NOTIFICATIONS', status: 'Optional (Android 13+ runtime prompt)', note: 'Requested only if you enable Daily puzzle or Daily Workout reminders in Reminders.' },
     { name: 'RECEIVE_BOOT_COMPLETED & WAKE_LOCK', status: 'Local Notification plugin', note: 'Restores scheduled local reminders across device reboots without exact-alarm privileges (SCHEDULE_EXACT_ALARM removed).' }
   ],
   openSourceLicenses: [
@@ -48,7 +62,13 @@ export const appConfig = {
     { name: '@capacitor/app', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
     { name: '@capacitor/haptics', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
     { name: '@capacitor/status-bar', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
-    { name: '@capacitor/local-notifications', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' }
+    { name: '@capacitor/local-notifications', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
+    { name: 'Outfit', version: '1.100', license: 'OFL-1.1', author: 'The Outfit Project Authors' },
+    { name: 'Plus Jakarta Sans', version: '2.071', license: 'OFL-1.1', author: 'The Plus Jakarta Sans Project Authors' },
+    { name: 'Inter (math symbols)', version: '4.001', license: 'OFL-1.1', author: 'The Inter Project Authors' },
+    { name: 'Noto Sans Math (symbols)', version: 'subset', license: 'OFL-1.1', author: 'The Noto Project Authors' },
+    { name: '@capacitor-community/admob', version: '9.x', license: 'MIT', author: 'Capacitor Community' },
+    { name: '@capgo/native-purchases', version: '9.x', license: 'MPL-2.0', author: 'Capgo' }
   ]
 };
 
@@ -58,6 +78,7 @@ export function missingReleaseFields() {
   if (!appConfig.websiteUrl) missing.push('Official websiteUrl');
   if (!appConfig.playStoreUrl) missing.push('Google Play Store URL (playStoreUrl)');
   if (!appConfig.privacyPolicyUrl) missing.push('Public HTTPS privacyPolicyUrl');
+  if (appConfig.useTestAds) missing.push('useTestAds must be false');
   return missing;
 }
 

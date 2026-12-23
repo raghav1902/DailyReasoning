@@ -7,15 +7,17 @@
 - **Target Android SDK:** `37` (`minSdkVersion: 26`, configured in `android/variables.gradle`)
 - **Version / Build:** Read dynamically via `@capacitor/app` `App.getInfo()` (`versionCode 1`, `versionName "1.0.0"` in `android/app/build.gradle`)
 - **Offline Bundle:** `dist/` synced into `android/app/src/main/assets/public` via `npm run cap:sync`
-- **Installed Native Plugins:** `@capacitor/app`, `@capacitor/haptics`, `@capacitor/status-bar`, `@capacitor/local-notifications`
+- **Installed Native Plugins:** `@capacitor/app`, `@capacitor/haptics`, `@capacitor/status-bar`, `@capacitor/local-notifications`, `@capacitor-community/admob` (ads, off), `@capgo/native-purchases` (Google Play payments, off)
 
 ## 2. Central Release Configuration (`dist/config.js`) — Action Required Before Publishing
 Populate these intentionally blank fields inside `dist/config.js` before building your release `.aab`:
 - `supportEmail` — Developer support email shown in **Settings → Help & Support** and **Settings → About**
 - `websiteUrl` — Developer / app homepage shown in **Settings → About**
-- `playStoreUrl` — Public Google Play listing URL used by **Rate DailyReasoning** and **Share app**
+- `playStoreUrl` — Already filled from the package ID. Used by **Rate DailyReasoning** and **Share app**; the page opens once the app is published
 - `privacyPolicyUrl` — Public HTTPS URL hosting `dist/privacy.html` for Google Play Console
 - *(Optional Monetization)* `admobRewardedHintId`, `admobRewardedStreakId`, `admobInterstitialId` — Leave `''` for an ad-free release, or configure real AdMob unit IDs alongside `@capacitor-community/admob` for ad-supported builds.
+
+- *(Optional Google backup)* `googleBackupOn` — Leave `false` until the steps in `docs/google-backup-setup.md` are done.
 
 ## 3. Audited Android Manifest & Permissions
 - `android:allowBackup="false"` — Declared in `AndroidManifest.xml` and disclosed in `dist/privacy.html` so local game saves and entitlements are not exposed via Android ADB/cloud backups.
@@ -35,21 +37,30 @@ Populate these intentionally blank fields inside `dist/config.js` before buildin
 ## 5. Ready Store Assets (`store-assets/`)
 - **App Icon (`512×512`):** `store-assets/icon-512.png`
 - **Feature Graphic (`1024×500`):** `store-assets/feature-graphic-1024x500.png`
-- **Phone Screenshots (`1080×1920`):** `store-assets/screenshots/01-home.png` through `05-progress-skills.png`
+- **Phone Screenshots (`1080×1920`):** `store-assets/screenshots/01-home.png` through `05-progress.png`. After any design change, run `node store-assets/make-screenshots.mjs` to take them again
 - **Privacy Policy:** `dist/privacy.html` (host on HTTPS e.g. GitHub Pages / Cloudflare Pages and paste the live URL in Google Play Console)
 
 ## 6. Play Console Listing & Data Safety Answers
 - **Short description (<=80 chars):**
   `1,200 offline brain puzzles, aptitude lessons & daily focus for all ages.`
 - **Category:** `Education` or `Puzzle`
-- **Data Safety Answers (Default Ad-Free Offline Build):**
-  - Does your app collect or share any user data off-device? **No**
-  - All progress, local profiles, Mind DNA stats, bookmarks, review queue, and the non-PII diagnostic ring buffer (`mindfinity.analytics.v1`) stay strictly on-device (`localStorage` + WebView storage).
-  - *Note:* If you later integrate `@capacitor-community/admob` / Google Play Billing and populate AdMob IDs in `dist/config.js`, update Play Console's **Ads** declaration and **Data Safety** section to reflect Google Play Services SDK data handling.
+- **Data Safety answers.** Pick the row that matches `dist/config.js` in the build you upload. Change the form again whenever a switch changes.
+
+  | What is on | Answer |
+  |---|---|
+  | Nothing (as shipped: no AdMob IDs, `useTestAds`, `examPackOnSale` and `googleBackupOn` all `false`) | Collects or shares user data: **No**. Names, ages, progress and the diagnostic log stay on the phone, and Google does not ask you to declare data that never leaves it. |
+  | Ads (any AdMob ID filled in) | **Yes**, collected and shared, for advertising, analytics and fraud prevention. Declare: **Approximate location** (from the IP address), **App interactions**, **Crash logs and diagnostics**, **Device or other IDs** (advertising ID, app set ID). Encrypted in transit: **Yes**. Also set the **Ads** declaration to Yes. |
+  | Exam Pack (`examPackOnSale: true`) | Card and UPI details go straight to Google Play and the app never sees them, so they are not declared. The app does ask Google Play whether the pack was bought. Google gives no firm rule for this case; declaring **Purchase history** (purpose: app functionality) is the careful answer. |
+  | Google backup (`googleBackupOn: true`) | The learner sends the file to their own Google Drive and MRAPPS never receives it. Google's help says this usually needs no declaration when the developer cannot access the data. Read that section again before you submit. |
+
+  - **Advertising ID declaration** (a separate Play Console form): the AdMob plugin can add the `AD_ID` permission to the build even while ads are off. Check the merged manifest in Android Studio and answer to match it.
+  - **Data deletion question:** Settings has reset and delete-profile buttons, and Stop Google backup can delete the Drive file. AdMob data is deleted through Google's own controls.
+  - Sources: [Google's Data Safety help](https://support.google.com/googleplay/android-developer/answer/10787469), [AdMob data disclosure](https://developers.google.com/admob/android/privacy/play-data-disclosure). Read both again on the day you submit, because Google updates them.
 - **Target Audience / Families:**
   - Suitable for all ages (`Kids (<13)`, `Teen (13–17)`, `Adult (18–49)`, `Senior (50+)`).
-  - Contains no third-party tracking SDKs and enforces a Parental Gate in Kids Mode before Store or external links.
-  - AdMob IDs remain blank (`''`) by default; if ads are enabled later, `dist/ads.js` automatically configures non-personalized, G-rated child-directed requests in Kids Mode.
+  - The build includes Google's AdMob SDK. It is not started until an AdMob ID is filled in. A parent check appears in Kids Mode before Store or external links.
+  - If you select any age group under 13, the Families policy applies to ads too. Read it before you turn ads on.
+  - AdMob IDs remain blank (`''`) by default; if ads are enabled later, `dist/ads.js` automatically configures non-personalized, G-rated child-directed requests for everyone under 18 or with no age given.
 
 ## 7. Pre-Production Launch Gate
 - For new personal Google Play Console accounts, complete the required **14-day closed test** (12+ testers opted in) before applying for production access.

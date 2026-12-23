@@ -5,8 +5,9 @@ import { track } from './analytics.js';
 
 export const HINT_AD_REWARD = 1;
 export const INTERSTITIAL_LEVEL_MIN = 5;
-export const INTERSTITIAL_FREQUENCY = 3;
-export const MIN_INTERSTITIAL_INTERVAL_MS = 90000;
+export const INTERSTITIAL_FREQUENCY = 5;
+export const MIN_INTERSTITIAL_INTERVAL_MS = 180000;
+export const INTERSTITIAL_QUIET_DAYS = 3;
 
 let lastInterstitialAt = 0;
 
@@ -18,15 +19,34 @@ export function isLocalPreview() {
 }
 
 
-async function configureAdMobPrivacy(AdMob, childDirected) {
-  if (!AdMob || typeof AdMob.setRequestConfiguration !== 'function') return;
+/* The ad SDK takes its child-safety settings once, when it starts. So if it started for an adult and a
+ * child's profile is opened later, no ad is requested until the app is restarted. */
+let adsReady = null, adsForChild = false;
+async function startAds(AdMob, childDirected) {
+  if (adsReady) {
+    const ok = await adsReady;
+    return ok && (!childDirected || adsForChild);
+  }
+  adsForChild = childDirected;
+  adsReady = (async () => {
+    if (typeof AdMob.requestConsentInfo === 'function') {
+      let consent = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: childDirected });
+      if (!childDirected && consent?.status === 'REQUIRED' && consent.isConsentFormAvailable) consent = await AdMob.showConsentForm();
+      if (consent?.canRequestAds === false) return false;
+    }
+    await AdMob.initialize?.(childDirected
+      ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: 'General' }
+      : { maxAdContentRating: 'ParentalGuidance' });
+    return true;
+  })();
   try {
-    await AdMob.setRequestConfiguration(
-      childDirected
-        ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: 'G' }
-        : { tagForChildDirectedTreatment: false, tagForUnderAgeOfConsent: false }
-    );
-  } catch {}
+    const ok = await adsReady;
+    if (!ok) adsReady = null;
+    return ok;
+  } catch (err) {
+    adsReady = null;
+    throw err;
+  }
 }
 
 export function isRewardedAdAvailable(adUnitId = '') {
@@ -57,7 +77,7 @@ export async function showRewardedAd({ adUnitId = '', childDirected = false, adT
       track('ad_shown', { ad_type: adType, placement });
     };
     try {
-      await configureAdMobPrivacy(AdMob, childDirected);
+      if (!await startAds(AdMob, childDirected)) throw Object.assign(new Error('ads_not_allowed'), { code: 'ads_not_allowed' });
       let dismissed;
       const closed = new Promise(resolve => { dismissed = resolve; });
       if (typeof AdMob.addListener === 'function') {
@@ -73,6 +93,8 @@ export async function showRewardedAd({ adUnitId = '', childDirected = false, adT
       if (result?.error) throw result.error;
       markShown();
       if (result?.amount > 0) rewardEarned = true;
+      // The reward arrives while the ad is still open; wait for the learner to close it.
+      if (rewardEarned && listeners.length) await closed;
       if (rewardEarned) {
         track('ad_rewarded', { ad_type: adType, placement, reward_amount: rewardAmount });
       } else {
@@ -80,6 +102,10 @@ export async function showRewardedAd({ adUnitId = '', childDirected = false, adT
       }
       return { rewarded: rewardEarned, simulated: false };
     } catch (err) {
+      if (err?.code === 'REWARDED_AD_CANCELLED') {
+        track('ad_dismissed', { ad_type: adType, placement });
+        return { rewarded: false, simulated: false };
+      }
       track('ad_error', { ad_type: adType, placement, error_code: String(err?.code || err?.message || 'load_failed').slice(0, 48) });
       return { rewarded: false, error: true, simulated: false };
     } finally {
@@ -94,13 +120,14 @@ export async function showRewardedAd({ adUnitId = '', childDirected = false, adT
 export const showRewardedHintAd = showRewardedAd;
 
 /**
- * Controlled interstitial frequency:
- * Never in Daily Challenge, Practice, Workout, or Endless;
- * Only in Campaign (adventure) after Level 5, every 3 completed levels, unless adsRemoved is true.
+ * Full-screen ads between levels: never in Daily, Practice, Workout, Endless, quizzes or mocks,
+ * never for under-18s or in the first days, and at most once every few levels.
  */
-export function shouldTriggerInterstitial(game, state, { now = Date.now(), isAnswering = false, celebrating = false } = {}) {
-  if (!game || !state || state.adsRemoved || isAnswering || celebrating) return false;
+export function shouldTriggerInterstitial(game, state, { now = Date.now(), isAnswering = false, celebrating = false, minor = false } = {}) {
+  if (!game || !state || state.adsRemoved || minor || isAnswering || celebrating) return false;
   if (game.mode !== 'adventure' || (game.id || 0) <= INTERSTITIAL_LEVEL_MIN) return false;
+  const joined = Date.parse(state.player?.joinedAt || '');
+  if (Number.isFinite(joined) && now - joined < INTERSTITIAL_QUIET_DAYS * 86400000) return false;
   if (lastInterstitialAt > 0 && now - lastInterstitialAt < MIN_INTERSTITIAL_INTERVAL_MS) return false;
   const nextCount = Math.max(0, Math.floor(Number(state.adCounter) || 0)) + 1;
   if (nextCount >= INTERSTITIAL_FREQUENCY) {
@@ -111,51 +138,97 @@ export function shouldTriggerInterstitial(game, state, { now = Date.now(), isAns
   return false;
 }
 
-export async function showInterstitialAd({ adUnitId = '', childDirected = false, placement = 'campaign_next' } = {}) {
-  const cap = typeof window !== 'undefined' ? window.Capacitor : null;
-  const AdMob = cap?.Plugins?.AdMob;
+const adMob = () => typeof window !== 'undefined' ? window.Capacitor?.Plugins?.AdMob : null;
+let interstitialLoaded = false;
+export const isInterstitialLoaded = () => interstitialLoaded;
+
+/* Loads quietly after a level is finished, so "Next level" never has to wait for an ad. */
+export async function loadInterstitialAd({ adUnitId = '', placement = 'campaign_next' } = {}) {
+  const AdMob = adMob();
+  if (interstitialLoaded || !AdMob?.prepareInterstitial || !adUnitId || globalThis.navigator?.onLine === false) return interstitialLoaded;
   track('ad_requested', { ad_type: 'interstitial', placement });
-
-  if (AdMob && adUnitId && typeof AdMob.prepareInterstitial === 'function') {
-    try {
-      await configureAdMobPrivacy(AdMob, childDirected);
-      await AdMob.prepareInterstitial({ adId: adUnitId, ...(childDirected ? { npa: true } : {}) });
-      track('ad_shown', { ad_type: 'interstitial', placement });
-      await AdMob.showInterstitial();
-      lastInterstitialAt = Date.now();
-      track('ad_dismissed', { ad_type: 'interstitial', placement });
-      return { shown: true, simulated: false };
-    } catch (err) {
-      track('ad_error', { ad_type: 'interstitial', placement, error_code: String(err?.code || err?.message || 'load_failed').slice(0, 48) });
-      return { shown: false, simulated: false };
-    }
+  try {
+    if (!await startAds(AdMob, false)) return false;
+    await AdMob.prepareInterstitial({ adId: adUnitId });
+    interstitialLoaded = true;
+  } catch (err) {
+    track('ad_error', { ad_type: 'interstitial', placement, error_code: String(err?.code || err?.message || 'load_failed').slice(0, 48) });
   }
-
-  track('ad_error', { ad_type: 'interstitial', placement, error_code: 'sdk_unavailable' });
-  return { shown: false, simulated: false };
+  return interstitialLoaded;
 }
 
-/**
- * Google Play Billing hook for Placement Pack Pro (`placement_pack_pro`).
- * Grants entitlement only when a real native billing bridge confirms purchase.
- */
-export async function purchasePlacementPro({ productId = 'placement_pack_pro' } = {}) {
-  const cap = typeof window !== 'undefined' ? window.Capacitor : null;
-  const Billing = cap?.Plugins?.Billing || cap?.Plugins?.PlayBilling || cap?.Plugins?.NativePurchases;
-
-  if (globalThis.navigator?.onLine === false) {
-    return { purchased: false, offline: true, unavailable: false };
-  }
-
-  if (Billing && productId && typeof Billing.purchaseProduct === 'function') {
-    try {
-      const result = await Billing.purchaseProduct({ productIdentifier: productId, productId });
-      const ok = Boolean(result?.purchased || result?.transactionId || result?.purchaseToken);
-      return { purchased: ok, unavailable: false };
-    } catch (err) {
-      return { purchased: false, error: true, unavailable: false, code: String(err?.code || err?.message || 'purchase_failed').slice(0, 48) };
+/* Resolves when the learner has closed the ad, not when it opens. */
+export async function showInterstitialAd({ placement = 'campaign_next' } = {}) {
+  const AdMob = adMob();
+  if (!interstitialLoaded || !AdMob) return { shown: false };
+  interstitialLoaded = false;
+  const listeners = [];
+  try {
+    let done;
+    const closed = new Promise(resolve => { done = resolve; });
+    if (typeof AdMob.addListener === 'function') {
+      listeners.push(await AdMob.addListener('interstitialAdDismissed', () => done({})));
+      listeners.push(await AdMob.addListener('interstitialAdFailedToShow', error => done({ error })));
     }
+    await AdMob.showInterstitial();
+    const result = listeners.length ? await closed : {};
+    if (result.error) throw result.error;
+    lastInterstitialAt = Date.now();
+    track('ad_shown', { ad_type: 'interstitial', placement });
+    track('ad_dismissed', { ad_type: 'interstitial', placement });
+    return { shown: true };
+  } catch (err) {
+    track('ad_error', { ad_type: 'interstitial', placement, error_code: String(err?.code || err?.message || 'show_failed').slice(0, 48) });
+    return { shown: false };
+  } finally {
+    await Promise.allSettled(listeners.map(async listener => listener?.remove?.()));
   }
+}
 
-  return { purchased: false, unavailable: true };
+const billing = () => {
+  const plugins = typeof window !== 'undefined' ? window.Capacitor?.Plugins : null;
+  return plugins?.NativePurchases || plugins?.Billing || plugins?.PlayBilling || null;
+};
+const isPaid = p => ['1', 'PURCHASED'].includes(String(p?.purchaseState ?? '1').toUpperCase());
+
+/** The price Google Play will really charge, in the buyer's currency. Empty when it cannot be read. */
+export async function readPackPrice({ productId = 'placement_pack_pro' } = {}) {
+  try {
+    const r = await billing()?.getProduct?.({ productIdentifier: productId, productType: 'inapp' });
+    return String(r?.product?.priceString || '').slice(0, 24);
+  } catch {
+    return '';
+  }
+}
+
+/** Buys the Exam Pack. Access is given only when Google Play confirms the payment. */
+export async function purchasePlacementPro({ productId = 'placement_pack_pro' } = {}) {
+  const Billing = billing();
+  if (globalThis.navigator?.onLine === false) return { purchased: false, offline: true, unavailable: false };
+  if (!Billing || !productId || typeof Billing.purchaseProduct !== 'function') return { purchased: false, unavailable: true };
+  try {
+    const result = await Billing.purchaseProduct({ productIdentifier: productId, productType: 'inapp', quantity: 1 });
+    const ok = isPaid(result) && Boolean(result?.transactionId || result?.purchaseToken);
+    return { purchased: ok, unavailable: false };
+  } catch (err) {
+    const code = String(err?.code || err?.message || 'purchase_failed').slice(0, 48);
+    if (code === 'ITEM_ALREADY_OWNED') return { purchased: (await restorePlacementPro({ productId })).restored === true, unavailable: false, code };
+    return { purchased: false, unavailable: false, code, pending: code === 'PURCHASE_PENDING', cancelled: code === 'USER_CANCELED', error: true };
+  }
+}
+
+/** Finds an earlier purchase on this Google account: new phone, reinstall, or a UPI payment that finished later. */
+export async function restorePlacementPro({ productId = 'placement_pack_pro' } = {}) {
+  const Billing = billing();
+  if (!Billing || typeof Billing.getPurchases !== 'function') return { restored: false, unavailable: true };
+  if (globalThis.navigator?.onLine === false) return { restored: false, offline: true };
+  try {
+    const list = (await Billing.getPurchases({ productType: 'inapp' }))?.purchases || [];
+    const found = list.find(p => (p.productIdentifier || p.productId) === productId && isPaid(p));
+    // Google refunds a purchase that is not acknowledged within three days.
+    if (found?.purchaseToken && String(found.isAcknowledged) === 'false') await Billing.acknowledgePurchase?.({ purchaseToken: found.purchaseToken });
+    return { restored: Boolean(found) };
+  } catch (err) {
+    return { restored: false, error: true, code: String(err?.code || err?.message || 'restore_failed').slice(0, 48) };
+  }
 }

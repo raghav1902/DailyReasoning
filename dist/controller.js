@@ -1,6 +1,9 @@
+import {appConfig} from './config.js';
 import {recordDnaSolve,recordMistake} from './dna.js';
+import {markDayPlayed} from './streak.js';
 import {starsFor,supportsNotes,nextHole,nextIndex as nextPuzzleIndex,stepHintText,sampleSolution} from './rules.js';
 import {pathStep,complexStep} from './late.js';
+import {isLogicGrid,usesDigitsOnce} from './grid-logic.js';
 
 export {supportsNotes,nextHole,sampleSolution};
 
@@ -76,7 +79,7 @@ export function computeHint(game,state,free=false){
   return {valid:false,changedState:false};
  }
  if(!free){
-  const avail=state.hintBalance==null?3:Math.max(0,Math.floor(Number(state.hintBalance)||0));
+  const avail=state.hintBalance==null?appConfig.freeHints:Math.max(0,Math.floor(Number(state.hintBalance)||0));
   if(avail<=0)return {valid:false,needAd:true,changedState:false};
   state.hintBalance=avail-1;
   game.hints++;
@@ -110,7 +113,7 @@ function clearPeerNotes(p,b,h,value){
  holes.forEach((pIdx,oh)=>{
   const r1=Math.floor(pIdx/p.columns),c1=pIdx%p.columns;
   const sameBox=br&&bc&&Math.floor(r0/br)===Math.floor(r1/br)&&Math.floor(c0/bc)===Math.floor(c1/bc);
-  if(b.notes[oh]&&(r0===r1||c0===c1||sameBox)){
+  if(b.notes[oh]&&(r0===r1||c0===c1||sameBox||usesDigitsOnce(p))){
    b.notes[oh]=b.notes[oh].filter(x=>x!==value);
    if(!b.notes[oh].length)delete b.notes[oh];
   }
@@ -147,7 +150,7 @@ export function applyBoardMove(game,state,kind,i){
   b.filled[h]=value;
   if(b.notes){
    delete b.notes[h];
-   if(state.settings.autoClearNotes&&(p.gridRule||p.rule==='crossSums'))clearPeerNotes(p,b,h,value);
+   if(state.settings.autoClearNotes&&(p.gridRule||isLogicGrid(p)))clearPeerNotes(p,b,h,value);
   }
   b.selected=-1;
   won=p.answer.every((v,j)=>b.filled[j]===v);
@@ -223,7 +226,8 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
  const sec=Math.round(game.elapsed/1000);
  state.stars??={};state.clean??={};state.days??={};state.playedDays??={};state.badges??={};
  recordDnaSolve(state,{world:game.world,difficulty:game.difficulty||1,mode:game.mode,stars,hints:game.hints,errors:game.errors,sec,profile:state.profile||'learner',date:today});
- const masteredReview=recordMistake(state,{world:game.world,mechanic:game.mechanic,stars,hints:game.hints,errors:game.errors,mode:game.mode,date:today});
+ // An exam question is not one of the puzzle types, so it goes to the review list instead.
+ const masteredReview=game.puzzle?.rule!=='examQuestion'&&recordMistake(state,{world:game.world,mechanic:game.mechanic,stars,hints:game.hints,errors:game.errors,mode:game.mode,date:today});
  if(game.mode==='adventure'){
   const previous=state.stars[game.id]||0;
   state.stars[game.id]=Math.max(stars,previous);
@@ -232,7 +236,7 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
   state.session=null;
  }
  if(game.mode==='daily'&&!state.days[game.date]){
-  state.days[game.date]={stars,moves:game.board.moves};
+  state.days[game.date]={stars,moves:game.board.moves,sec,...(game.date<today?{late:true}:{})};
  }
  if(game.mode==='workout'){
   state.workout??={};
@@ -248,15 +252,14 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
  state.stats.solved=(state.stats.solved||0)+1;
  state.stats.totalTime=(state.stats.totalTime||0)+sec;
  if(game.mode!=='practice'&&stars===3)state.stats.bestTime=state.stats.bestTime==null?sec:Math.min(state.stats.bestTime,sec);
- if(game.mode==='endless')state.stats.endless=(state.stats.endless||0)+1;
+ if(game.mode==='endless'&&game.inRun)state.stats.endless=(state.stats.endless||0)+1;
  if(game.mode==='daily')state.stats.daily=(state.stats.daily||0)+1;
- const firstToday=!state.playedDays[today];
- state.playedDays[today]=true;
+ const {first:firstToday,shield:shieldEarned}=markDayPlayed(state,today);
  state.dailySolved??={};
  state.dailySolved[today]=(state.dailySolved[today]||0)+1;
  const earned=[];
  for(const [name,,goal,value] of badges){
   if(value()>=goal&&!state.badges[name]){state.badges[name]=true;earned.push(name)}
  }
- return {stars,sec,masteredReview,firstToday,earned};
+ return {stars,sec,masteredReview,firstToday,shieldEarned,earned};
 }

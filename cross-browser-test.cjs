@@ -15,7 +15,7 @@ async function verify(engine) {
     const answer=await page.evaluate(async()=>(await (await fetch('./campaign.json')).json())[0].puzzle.answer[0]);
     await page.getByRole('button',{name:answer,exact:true}).tap();
     await page.getByText(/1-day streak · Today complete/).waitFor();
-    await page.getByRole('button',{name:'Logic Lab'}).tap();
+    await page.getByRole('button',{name:'Puzzles'}).tap();
     await page.getByRole('button',{name:'Achievements',exact:true}).tap();
     const badge=page.getByRole('progressbar',{name:'First Step progress'});
     assert.equal(await badge.getAttribute('value'),'1');

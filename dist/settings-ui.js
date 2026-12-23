@@ -48,12 +48,29 @@ export const subpageTitles = {
   gameplay: 'Practice settings',
   notifications: 'Reminders',
   accessibility: 'Accessibility',
-  privacy: 'Privacy & Data',
-  help: 'Help & Support',
+  privacy: 'Privacy and data',
+  backup: 'Backup and profiles',
+  help: 'Help and support',
   about: 'About'
 };
 
-export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, experiences, experienceOptions, categories = [], derivedAge = null, notifPlan = null, totalDone, starsTotal, runtimeInfo, storageBytes, cacheCount, isAndroid }) {
+function cloudSection({ link, busy, message }) {
+  const saved = link?.savedAt ? 'Last saved ' + new Date(link.savedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not saved yet';
+  const body = !link
+    ? '<p class="muted backupNote">Keep your progress in your own Google Drive and get it back on a new phone. No new password.</p>' +
+      '<div class="actions"><button class="secondary" data-act="cloudConnect"' + (busy ? ' disabled' : '') + '>' + icon('google') + (busy ? 'Connecting…' : 'Continue with Google') + '</button></div>'
+    : '<p class="backupNote" role="status"><strong>' + esc(link.email || 'Google account') + '</strong><br><span class="muted">' + (busy ? 'Working…' : esc(saved)) + '</span></p>' +
+      (link.problem && !busy ? '<p class="backupNote cloudProblem">' + esc(message(link.problem)) + ' Tap Save now to fix it.</p>' : '') +
+      '<div class="actionList">' +
+        actionRow('cloudSave', 'Save now', 'upload', 'It also saves by itself after you study') +
+        actionRow('cloudRestore', 'Bring back from Google', 'download', 'Replaces the progress on this phone') +
+        actionRow('cloudUnlinkConfirm', 'Stop Google backup', 'trash', 'Keep or delete the copy on Google') +
+      '</div>';
+  return '<section class="settingsGroup"><h2>Google backup</h2><div class="panel">' + body + '</div></section>';
+}
+
+export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, experiences, experienceOptions, categories = [], derivedAge = null, notifPlan = null, totalDone, starsTotal, runtimeInfo, storageBytes, storageOK = true, examPack = null,
+  isAndroid, widget = null, cloud = null }) {
   const s = state.settings, pl = state.player || {};
   const done = totalDone, rank = rankTitleFor(done);
 
@@ -84,13 +101,15 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       ['gameplay','game',gpParts.join(' · ')],
       ['notifications','bell',notifState],
       ['accessibility','eye',accParts.join(' · ') || 'Text, motion and voice'],
+      ['backup','save','Keep a copy, move phones, delete a profile'],
       ['privacy','shield','Saved progress and privacy policy'],
       ['help','help','Guides and puzzle reports'],
-      ['about','info',appConfig.appName + ' · ' + appConfig.developerName + ' · Version ' + runtimeInfo.version]
+      ['about','info','Version, developer and privacy policy']
     ];
     return '<div class="settings settingsIndex">'  +
       '<h1 class="pageTitle">Settings</h1>' +
       '<section class="studyBanner"><div class="studyCopy"><strong>'+esc(learningPath(pl)?.label || 'My study plan')+'</strong><small>'+esc(pl.name || 'Learner')+'</small></div><button class="primary" data-act="learn">Continue learning</button></section>' +
+      (examPack ? '<section class="packOffer"><span class="homeTileCopy"><strong>Exam Pack</strong><small>' + (examPack.owned ? 'Active on this phone. Every mock and ' + appConfig.examPackHints + ' hints a day.' : 'Every mock test and ' + appConfig.examPackHints + ' hints a day. Pay once.') + '</small></span>' + (examPack.owned ? '' : btn('buyPlacementPro', examPack.price, '', 'primary')) + '</section>' : '') +
       '<div class="setCardList">' +
       groups.map(([key, ic, summary]) =>
         '<button class="setRow" data-act="setSub:' + key + '">' +
@@ -99,7 +118,7 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
           '<span class="setChev">' + icon('right') + '</span>' +
         '</button>'
       ).join('') +
-      '</div><footer class="settingsFooter"><small class="meta">' + esc(appConfig.appName) + ' · Built by ' + esc(appConfig.developerName) + '</small></footer></div>';
+      '</div><footer class="settingsFooter"><strong>' + esc(appConfig.appName) + '</strong><small>Version ' + esc(runtimeInfo.version) + ' · Made by ' + esc(appConfig.developerName) + '</small></footer></div>';
   }
 
   if (sub === 'profile') {
@@ -112,13 +131,17 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       : '';
     const expBlock = '<label class="field">Comfort &amp; starting level<select id="changeExperience" class="appSelect">' + experienceOptions(state.experience || 'Beginner') + '</select><small class="muted">Adjusts puzzle difficulty and whether guided hints turn on automatically.</small></label>';
 
+    const examDay = new Date((pl.examDate || '') + 'T12:00:00Z');
+    const examLabel = Number.isNaN(examDay.getTime()) ? '' : examDay.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     const initial = esc((pl.name || 'P').trim().charAt(0).toUpperCase());
+    const joinedOn = new Date((pl.joinedAt || '') + 'T12:00:00Z');
+    const joined = Number.isNaN(joinedOn.getTime()) ? '' : ' · Joined ' + joinedOn.toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
     return '<div class="settings settingsPage">' +
       '<h1 class="pageTitle">Profile and study plan</h1>' +
       '<div class="setBannerCard">' +
         '<div class="avatarBadge big initialBadge">' + initial + '</div>' +
         '<div class="grow"><h2>' + esc(pl.name || 'Explorer') + '</h2>' +
-        '<small class="meta">' + esc(rank) + (derivedAge != null ? ' · Age ' + derivedAge : '') + ' · ' + done + ' / 1,200 levels · Joined ' + esc(pl.joinedAt || '') + '</small></div>' +
+        '<small class="meta">' + esc(rank) + (derivedAge != null ? ' · Age ' + derivedAge : '') + ' · ' + done + ' / 1,200 levels' + joined + '</small></div>' +
       '</div>' +
       '<section class="settingsGroup"><h2>Study preferences</h2><div class="panel">' +
         nameBlock +
@@ -126,6 +149,7 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
         '<label class="field">Learning focus<select id="changeLearningGoal" class="appSelect">' + learningGoalOptions(pl.learningGoal || 'balanced') + '</select><small class="muted">Controls whether Home prioritizes lessons, brain puzzles, or both.</small></label>' +
         topicBlock +
         expBlock +
+        '<div class="field">Exam date<button class="secondary examDateBtn" data-act="examDate">' + icon('calendar') + (examLabel ? esc(examLabel) : 'Add your exam date') + '</button><small class="muted">Shows a countdown and a weekly target on Home.</small></div>' +
         '<div class="field">Daily goal &amp; pace<div class="seg threeCol">' + [[1, '1 / day'], [3, '3 / day'], [5, '5 / day']].map(([g, lbl]) => btn('goal:' + g, lbl, '', pl.dailyGoal === g ? 'on' : '')).join('') + '</div><small class="muted">1/day Light (~3 min) · 3/day Steady (~10 min) · 5/day Intensive (~15 min)</small></div>' +
       '</div></section>' +
       '</div>';
@@ -155,8 +179,8 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       '<h1 class="pageTitle">Practice settings</h1>' +
       '<section class="settingsGroup"><h2>Difficulty &amp; Timing</h2><div class="panel">' +
         swRow(s, 'adaptiveDifficulty', 'Adaptive difficulty', 'Adjusts puzzle difficulty based on recent accuracy') +
-        swRow(s, 'showTimer', 'Show countdown timer', 'Display the clock during timed rounds') +
-        (wakeSupport ? swRow(s, 'keepAwake', 'Keep screen awake', 'Prevent the screen from sleeping while solving') : '') +
+        swRow(s, 'showTimer', 'Show countdown timer', 'Shows the clock in timed rounds. Mock tests always show it.') +
+        (wakeSupport ? swRow(s, 'keepAwake', 'Keep screen awake', 'Stops the screen from sleeping while you solve a puzzle') : '') +
       '</div></section>' +
       '<section class="settingsGroup"><h2>Board Assistance</h2><div class="panel">' +
         swRow(s, 'smartHints', 'Smart hints', 'Show step-by-step clues instead of tile highlights only') +
@@ -171,12 +195,14 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       : '<p class="muted" style="margin:0;font-size:.86rem">Enable at least one reminder above to schedule local alerts.</p>';
     return '<div class="settings settingsPage">' +
       '<h1 class="pageTitle">Reminders</h1>' +
+      (isAndroid ? '' : '<p class="muted">Reminders only arrive in the Android app. Here you can choose them and see a preview.</p>') +
       '<section class="settingsGroup"><h2>Daily Alerts</h2><div class="panel">' +
         swRow(s, 'notifStreakSaver', 'Streak reminder', 'Evening alert if you haven’t played today') +
-        swRow(s, 'notifDaily', 'Daily puzzle', 'Reminder for today’s Daily Challenge') +
-        swRow(s, 'notifWorkout', 'Brain Workout', '3-round Memory, Words & Logic daily nudge') +
+        swRow(s, 'notifDaily', 'Daily puzzle', 'Reminder for today’s puzzle') +
+        swRow(s, 'notifWorkout', 'Daily Workout', '3-round Memory, Words & Logic daily nudge') +
         '<label class="setting"><span><strong>Reminder time</strong><small>Local time (24h)' + (notifPlan?.shifted ? ' · shifted to ' + esc(notifPlan.effectiveTime) + ' for Quiet Hours' : '') + '</small></span><input class="timeInput" type="time" value="' + esc(s.notifTime || '09:00') + '" data-setting="notifTime"></label>' +
       '</div></section>' +
+      (widget?.canPin && !widget.added ? '<section class="settingsGroup"><h2>Home screen</h2><div class="panel"><div class="actionList">' + actionRow('widgetAdd', 'Add the widget', 'grid', 'Your streak and one question a day') + '</div></div></section>' : '') +
       '<section class="settingsGroup"><h2>Quiet Hours</h2><div class="panel">' +
         swRow(s, 'quietEnabled', 'Quiet hours', 'Silence reminders during rest hours') +
         (s.quietEnabled ? '<label class="setting"><span><strong>Quiet start</strong></span><input class="timeInput" type="time" value="' + esc(s.quietStart || '22:00') + '" data-setting="quietStart"></label>' +
@@ -193,33 +219,32 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       '<h1 class="pageTitle">Accessibility</h1>' +
       '<section class="settingsGroup"><h2>Vision &amp; Touch</h2><div class="panel">' +
         swRow(s, 'largeText', 'Large text', 'Increases text size across lessons, menus, and puzzles') +
-        swRow(s, 'largeTargets', 'Larger touch targets', 'Expands tiles, choice pills, and buttons to 50px+ height') +
+        swRow(s, 'largeTargets', 'Larger touch targets', 'Makes puzzle tiles, answer choices and buttons bigger') +
         swRow(s, 'high', 'High contrast', 'Stronger borders and deeper text contrast') +
-        swRow(s, 'symbols', 'Color-blind symbols', 'Adds bold borders and letter labels to colored puzzle tokens') +
+        swRow(s, 'symbols', 'Color-blind symbols', 'Adds bold borders to coloured puzzle pieces') +
         swRow(s, 'reduced', 'Reduced animations', 'Disables motion transitions across screens') +
       '</div></section>' +
       '<section class="settingsGroup"><h2>Voice Read-Aloud</h2><div class="panel">' +
-        swRow(s, 'tts', 'Text-to-speech', 'Reads puzzle rules and hints aloud') +
+        swRow(s, 'tts', 'Text-to-speech', 'Adds a speaker button that reads puzzle rules and hints aloud') +
         (s.tts ? '<label class="setting"><span><strong>Reading speed</strong><small>' + Number(s.ttsRate || 1).toFixed(2) + 'x</small></span><input type="range" min="0.75" max="1.35" step="0.05" value="' + (s.ttsRate || 1) + '" data-setting="ttsRate"></label>' : '') +
       '</div></section></div>';
   }
 
   if (sub === 'privacy') {
     const licRows = appConfig.openSourceLicenses.map(l => '<li><strong>' + esc(l.name) + '</strong> (' + esc(l.license) + ') · ' + esc(l.author) + '</li>').join('');
-    const pendingOffline = state.offlineMeta?.pendingQueue?.length || 0;
     const debugOn = Boolean(state.analyticsMeta?.debug);
     const kb = storageBytes != null ? Math.max(1, Math.round(storageBytes / 1024)) : null;
 
     return '<div class="settings settingsPage">' +
-      '<h1 class="pageTitle">Privacy &amp; Data</h1>' +
-      '<section class="settingsGroup"><h2>On-Device Storage &amp; Sync</h2><div class="panel">' +
+      '<h1 class="pageTitle">Privacy and data</h1>' +
+      '<section class="settingsGroup"><h2>Storage on this device</h2><div class="panel">' +
         (kb != null ? '<div class="kvRow"><span>Local save size</span><strong>' + kb + ' KB</strong></div>' : '') +
-        '<div class="kvRow"><span>Offline queue</span><strong>' + (pendingOffline ? pendingOffline + ' pending' : 'All synced locally') + '</strong></div>' +
+        '<div class="kvRow"><span>Progress saved</span><strong>' + (!storageOK ? 'Could not save' : cloud?.link?.savedAt ? 'On this device and your Google Drive' : 'On this device only') + '</strong></div>' +
         '<label class="setting"><span><strong>Developer diagnostics mode</strong><small>Inspect non-PII local event telemetry &amp; performance timings</small></span><span class="switch"><input type="checkbox" data-act-toggle="toggleAnalyticsDebug" ' + (debugOn ? 'checked' : '') + '><i></i></span></label>' +
         (debugOn ? '<div class="actions">' + btn('openAnalyticsInspector', 'Inspect local events', 'sliders', 'secondary') + '</div>' : '') +
       '</div></section>' +
       '<section class="settingsGroup"><h2>Privacy &amp; Terms</h2><div class="panel legalAcc">' +
-        '<details><summary>Privacy Policy</summary><p>All puzzle progress, stats, reminders, and profile data stay locally on your device with zero tracking or external data collection.</p><p><a href="' + appConfig.privacyPolicyPath + '" target="_blank" rel="noopener noreferrer">Open full Privacy Policy</a></p></details>' +
+        '<details><summary>Privacy Policy</summary><p>All puzzle progress, stats, reminders, and profile data stay on your device.' + (cloud ? ' If you choose Google backup, a copy also goes to your own Google Drive.' : '') + ' When ads or purchases are switched on, Google handles them. Learners under 18 get child-safe ads only.</p><p><a href="' + appConfig.privacyPolicyPath + '" target="_blank" rel="noopener noreferrer">Open full Privacy Policy</a></p></details>' +
         '<details><summary>Terms of Use</summary><p>Provided offline for personal learning and practice. Clearing browser or app storage removes progress saved on this device.</p></details>' +
         '<details><summary>Open Source Licences</summary><ul class="cleanList">' + licRows + '</ul></details>' +
       '</div></section>' +
@@ -230,17 +255,35 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       '</div></section></div>';
   }
 
+  if (sub === 'backup') {
+    const others = (state.profiles?.order || []).filter(id => id !== state.profiles.activeId && state.profiles.list[id]?.player?.name);
+    const name = pl.name || 'Learner';
+    return '<div class="settings settingsPage">' +
+      '<h1 class="pageTitle">Backup and profiles</h1>' +
+      (cloud ? cloudSection(cloud) : '') +
+      '<section class="settingsGroup"><h2>' + (cloud ? 'Backup by hand' : 'Backup') + '</h2><div class="panel">' +
+        (cloud?.link ? '' : '<p class="muted backupNote">Your progress is only on this device. If you clear the app or lose the phone, it is gone. A backup lets you bring it back.</p>') +
+        '<div class="actionList">' +
+          (isAndroid ? '' : actionRow('backupSave', 'Save a backup file', 'save', 'Downloads one small file')) +
+          actionRow('backupCopy', 'Copy backup text', 'copy', 'Paste it into a note or an email to yourself') +
+          actionRow('backupRestore', 'Bring back a backup', 'upload', 'From a file or pasted text') +
+        '</div></div></section>' +
+      '<section class="settingsGroup"><h2>Profiles on this device</h2><div class="panel"><ul class="profileList"><li><strong>' + esc(name) + '</strong><small>' + done + ' levels · in use now</small></li>' +
+        others.map(id => '<li><strong>' + esc(state.profiles.list[id].player.name) + '</strong><small>' + Object.keys(state.profiles.list[id].stars || {}).length + ' levels</small></li>').join('') +
+        '</ul><div class="dangerList">' + btn('deleteProfile', 'Delete ' + name + '’s profile', 'trash') + '</div></div></section></div>';
+  }
+
   if (sub === 'help') {
     const faqHtml = appConfig.faqs.map(([q, a]) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('');
     return '<div class="settings settingsPage">' +
-      '<h1 class="pageTitle">Help &amp; Support</h1>' +
+      '<h1 class="pageTitle">Help and support</h1>' +
       '<section class="settingsGroup"><h2>Guides</h2><div class="panel actionStack">' +
         btn('replayTour', 'Replay quick app tour', 'stars', 'primary') +
         btn('gameplayGuide', 'Controls & shortcuts', 'book') +
       '</div></section>' +
       '<section class="settingsGroup"><h2>FAQ</h2><div class="panel legalAcc">' + faqHtml + '</div></section>' +
-      '<section class="settingsGroup"><h2>Feedback &amp; Support</h2><div class="panel">' +
-        '<p class="muted" style="margin:0;font-size:.86rem">Diagnostic info (version, theme, viewport, and unlocked level count) is attached only if you approve it.</p>' +
+      '<section class="settingsGroup"><h2>Feedback</h2><div class="panel">' +
+        '<p class="muted" style="margin:0;font-size:.86rem">Diagnostic info (app version, platform, theme, screen size and unlocked level count) is attached only if you approve it.</p>' +
         '<div class="actionList">' +
           (appConfig.supportEmail ? actionRow('support:contact', 'Email support', 'users', appConfig.supportEmail) : '') +
           actionRow('support:bug', 'Report a bug', 'shield', 'Share UI, audio, or display issues') +
@@ -255,6 +298,7 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
       '<section class="aboutHero">' +
         '<img src="./icon.svg" alt="DailyReasoning logo">' +
         '<h2 class="brandWordmark">' + (runtimeInfo.name === 'DailyReasoning' ? '<span class="brandDaily">Daily</span><span class="brandReasoning">Reasoning</span>' : esc(runtimeInfo.name)) + '</h2>' +
+        '<p class="brandTag">' + esc(appConfig.tagline) + '</p>' +
         '<p class="meta">Version ' + esc(runtimeInfo.version) + ' · Build ' + esc(runtimeInfo.build) + ' · ' + esc(runtimeInfo.platform) + '</p>' +
       '</section>' +
       '<section class="settingsGroup"><h2>Developer</h2><div class="panel">' +

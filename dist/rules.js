@@ -1,4 +1,5 @@
 import {pathStep,solvePath,complexHint,slideHint} from './late.js';
+import {isLogicGrid,gridClue,gridChoicesHint} from './grid-logic.js';
 
 const controls = {
   fill: 'Tap an empty square, then pick a value.',
@@ -9,7 +10,7 @@ const controls = {
   swap: 'Tap two tiles to swap them.',
   slide: 'Tap a tile next to the gap to slide it.',
   path: 'Start at S and trace a path to G.',
-  manipulate: 'Follow the rule below. Undo reverses your last move.'
+  manipulate: 'Undo takes back your last move.'
 };
 
 export function moveLimit(puzzle) {
@@ -43,7 +44,7 @@ export function ruleText(game) {
     text.push('You have 3 tries per puzzle — 3 mistakes end the round. Earn 3★ with zero mistakes, zero hints, and at most ' + moveLimit(p) + ' moves.');
     if (p.kind === 'pairs') text.push('A mismatched pair counts as two reveals. Exploring a pair does not count as a mistake.');
   }
-  text.push('Your profile starts with three hint credits. When they run out, a completed rewarded ad reveals one hint where ads are available.');
+  text.push('You get one free hint every day. When it is used, a completed rewarded ad reveals one hint where ads are available.');
   return text;
 }
 
@@ -97,6 +98,7 @@ export function boardClue(puzzle, board, index) {
     return 'Row '+(row+1)+' still needs '+rowLeft+' across its gaps; column '+(col+1)+' needs '+colLeft+
       '. Test an unused digit against both totals. Available: '+puzzle.choices.filter(v=>!used.includes(Number(v))).join(', ')+'.';
   }
+  if (isLogicGrid(puzzle)) return gridClue(puzzle, index);
   const {world, mechanic} = puzzle.source || {};
   if (world === 0 && (mechanic === 3 || mechanic === 5)) {
     const [a,b] = puzzle.tiles.slice(row*w, row*w+2);
@@ -165,7 +167,7 @@ export function boardClue(puzzle, board, index) {
   return puzzle.clue;
 }
 
-export const supportsNotes = p => p.kind === 'fill' && !!(p.gridRule || p.binaryRule || p.rule === 'crossSums' || p.rule === 'productSums');
+export const supportsNotes = p => p.kind === 'fill' && !!(p.gridRule || p.binaryRule || isLogicGrid(p));
 
 export function nextHole(p, b) {
   return p.answer.findIndex((_, i) => b.filled[i] == null);
@@ -204,7 +206,7 @@ export function stepHintText(p, b, index, stage) {
     if (stage === 3) return 'Start at the nearest printed number. Count forward or backward by one jump per arrow.';
     return text;
   }
-  if (stage === 2) return 'Check the highlighted square.';
+  if (stage === 2) return isLogicGrid(p) ? gridChoicesHint(p, b.filled, index) : 'Check the highlighted square.';
   if (stage === 3) {
     if (p.kind === 'fill') return text + ' Place ' + p.answer[b.selected >= 0 ? b.selected : nextHole(p, b)] + ' here.';
     if (p.kind === 'swap') return 'Move ' + p.answer[index] + ' to position ' + (index + 1) + '. Select the matching tile and its destination.';

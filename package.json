@@ -9,18 +9,20 @@
         "generate": "node validate.mjs --write",
         "validate:content": "node validate-content.mjs",
         "release:check": "node release-check.mjs",
-        "test": "node validate.mjs && node validate-content.mjs && node controller-test.mjs && node offline-test.mjs && node features-analytics-test.mjs",
+        "test": "node validate.mjs && node validate-content.mjs && node learner-content-test.mjs && node controller-test.mjs && node offline-test.mjs && node features-analytics-test.mjs && node widget-cloud-test.mjs && node regression-test.mjs",
         "start": "node serve.mjs",
         "cap:sync": "npx cap sync android",
         "cap:open": "npx cap open android"
     },
     "dependencies": {
+        "@capacitor-community/admob": "^9.1.2",
         "@capacitor/android": "^9.0.0",
         "@capacitor/app": "^9.0.2",
         "@capacitor/cli": "^9.0.0",
         "@capacitor/core": "^9.0.0",
         "@capacitor/haptics": "^9.0.0",
         "@capacitor/local-notifications": "^9.0.0",
-        "@capacitor/status-bar": "^9.0.2"
+        "@capacitor/status-bar": "^9.0.2",
+        "@capgo/native-purchases": "^9.0.1"
     }
 }

@@ -1,15 +1,15 @@
-const CACHE = 'mindfinity-campaign-v1.1.05';
+const CACHE = 'mindfinity-campaign-v1.1.21';
 const CORE_ASSETS = [
   './', './index.html', './privacy.html', './manifest.webmanifest', './style.css',
-  './app.js', './rough-sheet.js', './controller.js', './engine.js', './rules.js', './expert.js', './streak.js',
+  './app.js', './boot.js', './launch.js', './rough-sheet.js', './controller.js', './engine.js', './rules.js', './guide.js', './expert.js', './grid-logic.js', './play-modes.js', './streak.js',
   './ui.js', './config.js', './ads.js', './analytics.js', './profiles.js', './settings-ui.js',
-  './notifications.js', './dna.js', './learning-engine.js', './learning-paths.js', './world-data.js',
-  './placement-packs.js', './aptitude.js', './early.js', './late.js',
-  './fonts/outfit-latin.woff2', './fonts/plus-jakarta-sans-latin.woff2', './icon.svg', './icon-192.png', './icon-512.png'
+  './notifications.js', './widget.js', './cloud-backup.js', './dna.js', './learning-engine.js', './learning-paths.js', './world-data.js',
+  './placement-packs.js', './exam-mocks.js', './store.js', './aptitude.js', './early.js', './late.js',
+  './fonts/outfit-latin.woff2', './fonts/plus-jakarta-sans-latin.woff2', './fonts/study-math-inter.woff2', './fonts/study-math-symbols.woff2', './icon.svg', './icon-192.png', './icon-512.png'
 ];
 const DEFERRED_ASSETS = [
   './prep-questions.js', './prep-curriculum.js', './track-questions.js', './placement-questions.js',
-  './path-lessons.js', './class-reasoning.js', './extra-lessons.js', './aptitude-quant.js', './aptitude-other.js',
+  './path-lessons.js', './class-reasoning.js', './school-lessons.js', './exam-plans.js', './exam-generators.js', './word-bank.js', './extra-lessons.js', './aptitude-quant.js', './aptitude-other.js',
   './campaign.json', './art/hero.svg', './art/practice.svg', './art/daily.svg', './art/endless.svg', './art/workout.svg'
 ];
 

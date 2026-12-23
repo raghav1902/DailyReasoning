@@ -151,7 +151,7 @@ try {
   await click('tutorialStart');
   for(const [width,height] of [[360,800],[412,915],[740,360]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
-    const layout=await evaluate("(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();const stage=box('.boardStage'),title=box('.hud h1'),board=box('.boardViewport'),dock=box('.gameDock');return {top:title.top-stage.top,bottom:stage.bottom-board.bottom,overlap:board.bottom-dock.top,overflow:document.documentElement.scrollWidth-innerWidth}})()");
+    const layout=await evaluate("(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();const stage=box('.boardStage'),title=box('.hud h1'),board=box('.boardViewport'),dock=box('.gameDock');return {top:title.top-stage.top,bottom:stage.bottom-board.bottom,overlap:Math.min(board.bottom-dock.top,board.right-dock.left),overflow:document.documentElement.scrollWidth-innerWidth}})()");
     assert(layout.overflow<=1 && layout.overlap<=1,JSON.stringify(layout));
     if(height>width)assert(layout.top<0 && layout.bottom>0,JSON.stringify(layout));
     console.log('Level 1 '+width+'x'+height,layout);

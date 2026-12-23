@@ -72,6 +72,14 @@ for (const rel of distFiles) {
   assert.equal(Buffer.compare(a, b), 0, `Synced asset drift detected in ${rel} (run npm run cap:sync)`);
 }
 
+// Native code behind the widget and Google backup
+for (const file of ['StreakWidget', 'WidgetDays', 'HomeWidgetPlugin', 'CloudBackupPlugin']) {
+  assert.ok(exists(`./android/app/src/main/java/${pkgPath}/${file}.java`), `${file}.java missing`);
+}
+assert.match(read(`./android/app/src/main/java/${pkgPath}/MainActivity.java`), /registerPlugin\(HomeWidgetPlugin\.class\)[\s\S]*registerPlugin\(CloudBackupPlugin\.class\)[\s\S]*super\.onCreate/, 'Native plugins must be registered before super.onCreate');
+assert.match(manifest, /android:name="\.StreakWidget"/, 'StreakWidget receiver missing from AndroidManifest');
+assert.match(gradle, /play-services-auth/, 'play-services-auth is needed for Google backup');
+
 const requiredAssets = [
   './dist/index.html',
   './dist/privacy.html',
@@ -82,16 +90,19 @@ const requiredAssets = [
   './store-assets/icon-512.png',
   './store-assets/feature-graphic-1024x500.png',
   './store-assets/screenshots/01-home.png',
-  './store-assets/screenshots/02-sudoku-notes.png',
-  './store-assets/screenshots/03-block-escape.png',
-  './store-assets/screenshots/04-worlds-dark.png',
-  './store-assets/screenshots/05-progress-skills.png'
+  './store-assets/screenshots/02-question.png',
+  './store-assets/screenshots/03-lessons.png',
+  './store-assets/screenshots/04-practice-dark.png',
+  './store-assets/screenshots/05-progress.png',
+  './docs/google-backup-setup.md'
 ];
 for (const asset of requiredAssets) {
   assert.ok(exists(asset), `Missing required release asset: ${asset}`);
 }
 
 const missing = missingReleaseFields();
+const adsOn = ['admobRewardedHintId', 'admobRewardedStreakId', 'admobRewardedPlacementId', 'admobInterstitialId'].some(k => appConfig[k]);
+if (adsOn && strings.includes('ca-app-pub-3940256099942544')) missing.push('Your own admob_app_id in strings.xml (the sample ID is still there)');
 console.log(JSON.stringify({
   status: missing.length === 0 ? 'ready_for_store' : 'pending_owner_metadata',
   appName: appConfig.appName,

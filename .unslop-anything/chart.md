@@ -13,7 +13,7 @@ Visits: on
 Puzzle arcade players on Android phones/tablets and web browsers, playing one-handed or desktop sessions offline or online.
 
 ## Brand
-- Color: forest ink (#244e3d), cream paper and terracotta puzzle accents.
+- Color: forest ink (#244e3d), cool off-white paper (#f3f7f5, never cream) and terracotta puzzle accents.
 - Type: serif puzzle and chapter headings with sans-serif controls.
 - Art: numbered tiles on squared paper.
 

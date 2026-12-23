@@ -1,8 +1,8 @@
 # DailyReasoning by MRAPPS
 
-**DailyReasoning** (by **MRAPPS**, package `com.mrapps.mindfinity` in `mindfinity/`) is an offline-first, all-ages brain training, puzzle, and aptitude study app featuring a **1,200-level campaign** across **12 worlds**, **84 puzzle mechanics**, an age- and goal-personalized **Lessons & Aptitude Study Hub** (`64` chapters across school classes 1–12, placement, and exam prep tracks), a personalized 6-axis **Mind DNA** skill profile, **Adaptive Weak-Topic Drills**, **Question Bookmarks & Mistake Review Queue**, **Post-Session Diagnostic Summaries**, an **8-section Android Settings** hub, and a Capacitor Android wrapper.
+**DailyReasoning** (by **MRAPPS**, package `com.mrapps.mindfinity`) is an offline-first, all-ages brain training, puzzle, and aptitude study app featuring a **1,200-level campaign** across **12 worlds**, **84 puzzle mechanics**, an age- and goal-personalized **Lessons & Aptitude Study Hub** (`127` chapters across `92` school lessons, `15` study/exam tracks, and placement prep), an offline **Rough Sheet** scratchpad, an Android **Home Screen Streak Widget**, optional **Google Drive AppData Backup**, a personalized 6-axis **Mind DNA** skill profile, **Adaptive Weak-Topic Drills**, **Question Bookmarks & Mistake Review Queue**, **Post-Session Diagnostic Summaries**, an **8-section Android Settings** hub, and a Capacitor Android wrapper.
 
-Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Seniors (50+)**, DailyReasoning runs **100% offline** with **zero remote analytics/tracking SDKs**, **zero accounts**, and **zero required backend dependencies** (optional AdMob IDs in `dist/config.js` remain empty `''` out of the box so local and pre-launch builds run ad-free).
+Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Seniors (50+)**, DailyReasoning runs **100% offline** with **zero remote analytics/tracking SDKs**, **zero required accounts**, and **zero required backend dependencies** (optional AdMob IDs, Exam Pack sales, and Google backup flags in `dist/config.js` remain off out of the box so local and pre-launch builds run ad-free).
 
 ---
 
@@ -26,21 +26,25 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 
 - **Adventure Campaign (`1,200` Levels / `3,600 ★`):** 12 themed worlds of 100 levels each, deterministically seeded and solver-verified (`dist/campaign.json`). Filter world levels by mechanic, star rating, or clean no-hint clears.
 - **Daily Brain Workout (Five-Minute Mind):** A crisp 3-stage daily routine (**Memory → Words → Logic**) designed for quick 5-minute sessions.
-- **Daily Challenge & Monthly Calendar:** One deterministic seeded puzzle per calendar date, streak calculation (`dist/streak.js`), 7-day activity tracker, and interactive calendar history.
+- **Daily Puzzle & Calendar:** One seeded puzzle per date on a weekly plan (`dist/play-modes.js`): Cross Sums on Monday up to a 5×5 Skyline on Sunday. Past days can be played from the calendar; late solves fill it without counting for the daily streak.
 - **Practice Mode:** Pick any world category and specific mechanic in **Guided** mode (rule explanations + smart hints) or **Independent** mode. Includes **Learn From Mistakes**, an automated review queue built from mechanics where the player needed extra moves, mistakes, or hints.
-- **Endless & Expert Sums:** Mixed or category-focused endless runs (**Relaxed** or **Timed**), plus Expert **Cross Sums** and **Constraint Lineup** generators (`dist/expert.js`).
+- **Endless & Expert Sums:** Saved runs (**Relaxed** or **Timed**) with a score, best results and a level that follows recent play. Every third round is a logic round. `dist/grid-logic.js` builds the number grids, proves each has one answer, and writes their hints and solutions.
 - **Appearance:** Classic Light, Midnight Dark, and Neon Arcade are available in Settings.
   - Preferences also support **Light**, **Dark**, and **System** (`prefers-color-scheme`) theme switching with native Android Status Bar sync (`@capacitor/status-bar`).
 - **Mobile-First Smooth Gameplay, Premium Typography & Rich Board Visuals:**
-  - Self-hosted **Outfit** (display) and **Plus Jakarta Sans** (UI) `.woff2` fonts (`dist/fonts/`) with proportional mobile heading spacing so puzzle titles stay crisp on every screen size.
-  - Top-aligned non-shifting game stage with docked bottom controls (`Check`, `Notes`, `Undo`, `Hint`, `Restart`) and bottom-sheet modal dialogs on narrow phones.
+  - Self-hosted **Outfit** (display), **Plus Jakarta Sans** (UI), and **Inter / Math Symbols** (`dist/fonts/`) `.woff2` fonts with proportional mobile heading spacing so puzzle titles stay crisp on every screen size.
+  - Responsive single-canvas puzzle stage (`dist/guide.js` provides worked visual rules per mechanic) with docked bottom controls (`Check`, `Notes`, `Undo`, `Hint`, `Restart`) and side-by-side tray layout on wide screens (`>= 1000px`).
+  - Built-in offline squared-paper **Rough Sheet** (`dist/rough-sheet.js`) using HTML5 Canvas and Pointer Events with pen, eraser, undo, and clear tools.
   - Zero-flicker incremental tile/SVG updates during drag and tap moves (no jarring board flashes or layout shakes).
   - Custom inline SVG analog clocks (`Clock & Time`), layered color tube visuals (`Water Sort` / `Tower Sort`), tactile audio chimes (`AudioContext`), native Capacitor haptics (`@capacitor/haptics`), keyboard shortcuts, and offline challenge links (`#c=...`).
+- **Home Screen Widget & Optional Google Drive Backup:**
+  - **Android Home Screen Streak Widget** (`StreakWidget.java`, `WidgetDays.java`, `HomeWidgetPlugin.java`, `dist/widget.js`) showing your current streak and daily prompt.
+  - **Optional Google Drive AppData Backup** (`CloudBackupPlugin.java`, `dist/cloud-backup.js`) — saves progress to the user's hidden Drive app folder with zero developer server; hidden until `googleBackupOn: true` and offered only for ages 18+. See [docs/google-backup-setup.md](./docs/google-backup-setup.md).
 - **Streak Shield, Streak Recovery & Shareable Result Cards (`dist/streak.js`, `dist/app.js`):**
-  - **Streak Shield (saved shields):** Automatically protects missed gap days when enough shields are held without wasting shields on unrecoverable gaps.
+  - **Streak Shield (saved shields):** Seven days played in one streak earn a shield (three at most). Shields automatically protect missed gap days when enough are held, without wasting them on unrecoverable gaps.
   - **1-Day Streak Recovery:** Watch a short rewarded ad on Home to recover a streak broken by a single missed day.
   - **Unique Shareable Result Card:** Win modal renders a dark-indigo gradient summary card with Wordle-style blocks, stars, and streak count — supporting 1-tap **Share Result** (text) and **Save Card** (`900×500` PNG download/share).
-- **Hints:** Each profile starts with three shared credits. A completed rewarded ad reveals one additional hint. Ad-free and offline builds allow continued play after credits run out.
+- **Hints:** Each profile gets one free hint a day (five with the Exam Pack). A completed rewarded ad reveals one additional hint. Ad-free and offline builds allow continued play after credits run out.
 - **Validated 4-Step Onboarding Wizard:** Enforces valid Display Name, Profession/Stage selection, and Skill Level calibration before advancing.
 
 ---
@@ -66,7 +70,7 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 
 ## Aptitude Study Hub (25 Core Chapters / 75 Levels)
 
-Includes `25` core chapters (`75` levels / `225 ★`), alongside `64` total curriculum chapters and `2,749` distinct exam-bank questions across school classes, placements, and competitive exam tracks:
+Includes `25` core chapters (`75` levels / `225 ★`), alongside `127` total curriculum chapters (`92` school lessons with `1,380` practice questions, `15` study/exam tracks, and `1,603` distinct chapter questions across `1,372` prep and `231` track questions):
 
 Implemented across `dist/aptitude.js`, `dist/aptitude-quant.js`, and `dist/aptitude-other.js` inside the **Learn** tab (`view === 'learn'`):
 
@@ -110,7 +114,7 @@ Implemented in `dist/settings-ui.js` and wired into `dist/app.js` and `dist/styl
    - **Show timer**, **Smart hints** (free starter hints + explanatory guidance), **Highlight mistakes** (`wrongFlash` pulse feedback), **Auto-clear notes** (removes pencil marks cleanly when placing final digit/letter), **Confirm before restart**, **Keep screen awake** (Web Screen Wake Lock API while playing), and **Relaxed mode** (removes time pressure).
    - Quick button to **Reset tutorials** so guided rule prompts show again cleanly.
 4. **Notifications (`sub: 'notifications'`)**
-   - Optional **Streak reminder**, **Daily Challenge reminder**, and **Brain Workout reminder** (`dist/notifications.js`), powered natively via `@capacitor/local-notifications` (`schedule`, `cancel`, `requestPermissions`) with zero remote push server.
+   - Optional **Streak reminder**, **Daily Challenge reminder**, and **Daily Workout reminder** (`dist/notifications.js`), powered natively via `@capacitor/local-notifications` (`schedule`, `cancel`, `requestPermissions`) with zero remote push server.
    - Custom **Reminder time** picker (`<input type="time">`) and **Quiet Hours** window (default `22:00`–`07:00`) that automatically shifts reminders scheduled inside quiet hours to the end of quiet hours (`effectiveReminderTime()`).
    - Includes a live **Send test notification** action.
 5. **Accessibility (`sub: 'accessibility'`)**
@@ -141,7 +145,7 @@ Implemented in `dist/settings-ui.js` and wired into `dist/app.js` and `dist/styl
     "activeId": "p1",
     "order": ["p1", "p2"],
     "list": {
-      "p1": { "player": { ... }, "stars": { ... }, "hintBalance": 3, "settings": { ... }, "dna": { ... } }
+      "p1": { "player": { ... }, "stars": { ... }, "hintBalance": 1, "settings": { ... }, "dna": { ... } }
     }
   }
   ```
@@ -163,7 +167,7 @@ DailyReasoning's manifest (`android/app/src/main/AndroidManifest.xml`), Capacito
 | `RECEIVE_BOOT_COMPLETED` / `WAKE_LOCK` | `@capacitor/local-notifications` | Re-registers local reminders after reboot without exact alarms (`SCHEDULE_EXACT_ALARM` explicitly removed via `tools:node="remove"`). |
 
 - **Android Auto-Backup Note:** `android:allowBackup="false"` is declared in `AndroidManifest.xml` so local game saves and entitlements stay strictly on-device and are not exposed via Android ADB/cloud backups; documented transparently in both **Privacy & Data** and `dist/privacy.html`.
-- **Pre-Launch Play Store Placeholders (`dist/config.js`):** `supportEmail`, `websiteUrl`, `playStoreUrl`, and `privacyPolicyUrl` remain intentionally blank (`''`) rather than fabricated. Update `dist/config.js` and host `dist/privacy.html` before public store submission (see [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md)).
+- **Pre-Launch Play Store Placeholders (`dist/config.js`):** `supportEmail`, `websiteUrl`, and `privacyPolicyUrl` remain intentionally blank (`''`) rather than fabricated. `playStoreUrl` is built from the package ID and works once the app is published. Update `dist/config.js` and host `dist/privacy.html` before public store submission (see [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md)).
 
 ---
 
@@ -228,12 +232,15 @@ Run the core test suite from `mindfinity/`:
 npm test
 ```
 
-Runs 5 checks sequentially:
+The main checks, run one after another:
 1. `node validate.mjs` — Regenerates all 1,200 seeded puzzles, verifies solver solvability and uniqueness across 84 mechanics, and validates integrity against `dist/campaign.json`.
-2. `node validate-content.mjs` — Validates all 64 chapters, 13 study tracks, worked examples vs quiz uniqueness, formatting/encoding sanity, and all 1,200 adult exam world questions.
-3. `node controller-test.mjs` — Replays all 1,200 campaign solutions and tests UI controller state flows: Home, Worlds, Daily Challenge, Practice, Daily Workout, Aptitude Learn hub, Progress/Mind DNA, Multi-profile creation/switching/deletion, Legacy v1 backup migration, Settings persistence, Accessibility & Color Vision states, and Quiet Hours calculation.
-4. `node offline-test.mjs` — Verifies every file listed in `dist/sw.js` exists and caches cleanly for offline play (`44` precached entries including `./`).
-5. `node features-analytics-test.mjs` — Tests corrupt `localStorage` recovery, privacy-safe non-PII analytics sanitization & retention/funnel helpers, offline cross-tab merge, adaptive weak-topic drills, question bookmarks, mistake review queue, post-session diagnostic summaries, ad gating, and Settings diagnostics UI.
+2. `node validate-content.mjs` — Validates all 127 chapters, 92 school lessons, 15 study tracks, worked examples vs quiz uniqueness, formatting/encoding sanity, and all 1,200 adult exam world questions.
+3. `node learner-content-test.mjs` — Verifies the 13 exam tracks (`1,200` questions each) and 36 class lessons.
+4. `node controller-test.mjs` — Replays all 1,200 campaign solutions and tests UI controller state flows: Home, Worlds, Daily Challenge, Practice, Daily Workout, Aptitude Learn hub, Progress/Mind DNA, Multi-profile creation/switching/deletion, Legacy v1 backup migration, Settings persistence, Accessibility & Color Vision states, and Quiet Hours calculation.
+5. `node offline-test.mjs` — Verifies every file listed in `dist/sw.js` exists and caches cleanly for offline play (`62` precached entries including `./`).
+6. `node features-analytics-test.mjs` — Tests corrupt `localStorage` recovery, privacy-safe non-PII analytics sanitization & retention/funnel helpers, offline cross-tab merge, adaptive weak-topic drills, question bookmarks, mistake review queue, post-session diagnostic summaries, ad gating, and Settings diagnostics UI.
+7. `node widget-cloud-test.mjs` — Tests Android home screen widget data sync and Google Drive AppData backup rules (including 18+ gating and conflict handling).
+8. `node regression-test.mjs` — One check for each bug fixed so far: saved lesson levels, question passages and tables, tab merging, streak shields, share links, repeated revision questions, age editing, practice sets, the phone's Back button and browser history.
 
 ### Browser End-to-End & Responsive Checks
 
@@ -259,7 +266,7 @@ npm run generate
 
 ## Android & Google Play Build Guide
 
-DailyReasoning ships with Capacitor `^9.0.0` (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/local-notifications`, `@capacitor/status-bar`).
+DailyReasoning ships with Capacitor `^9.0.0` (`@capacitor/core`, `@capacitor/android`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/local-notifications`, `@capacitor/status-bar`, `@capacitor-community/admob`, `@capgo/native-purchases`).
 
 1. **Sync web assets & plugins to Android:**
    ```sh
@@ -269,36 +276,52 @@ DailyReasoning ships with Capacitor `^9.0.0` (`@capacitor/core`, `@capacitor/and
    ```sh
    npm run cap:open
    ```
-3. **Complete Release Configuration:** Follow [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md) for running `npm run release:check` (`node release-check.mjs --strict` after filling `dist/config.js`), setting `supportEmail`, `websiteUrl`, `playStoreUrl`, and `privacyPolicyUrl`, hosting `dist/privacy.html`, signing your release `.aab`, and running Google Play closed testing.
+3. **Complete Release Configuration:** Follow [PLAY_STORE_CHECKLIST.md](./PLAY_STORE_CHECKLIST.md), [docs/earning-setup.md](./docs/earning-setup.md), and [docs/google-backup-setup.md](./docs/google-backup-setup.md) for running `npm run release:check` (`node release-check.mjs --strict` after filling `dist/config.js`), setting `supportEmail`, `websiteUrl`, `playStoreUrl`, and `privacyPolicyUrl`, hosting `dist/privacy.html`, signing your release `.aab`, and running Google Play closed testing.
 
 ---
 
 ## Project Structure
 
 ```text
-mindfinity/
+DailyReasoning/
 ├── dist/                      # Self-contained offline PWA & Capacitor web bundle
 │   ├── index.html             # App shell & animated launch splash SVG
+│   ├── boot.js                # Applies saved theme & motion settings before first paint
+│   ├── launch.js              # Launch animation: moves the logo into the header
+│   ├── rough-sheet.js         # Offline squared-paper HTML5 Canvas scratchpad
 │   ├── privacy.html           # Detailed offline privacy, permissions & backup policy
 │   ├── manifest.webmanifest   # PWA metadata, theme color & app icons
-│   ├── sw.js                  # Service Worker offline precache (44 entries)
+│   ├── sw.js                  # Service Worker offline precache (62 entries)
 │   ├── style.css              # Responsive mobile-first styles, themes & accessibility CSS
 │   ├── app.js                 # Core router, state store, audio/haptics & game loop
 │   ├── analytics.js           # Privacy-safe local event buffer (zero PII) & funnel helpers
 │   ├── learning-engine.js     # Weak-topic drills, question bookmarks, review queue & diagnostics
 │   ├── controller.js          # Game/session controller helpers & hint/reward handlers
+│   ├── guide.js               # Worked visual rules diagram per puzzle mechanic
+│   ├── play-modes.js          # Weekly daily-puzzle schedule & calendar mode helpers
+│   ├── grid-logic.js          # Unique-solution number grid generators & solvers
 │   ├── aptitude.js            # Study Hub chapter builder, SVG diagrams & dynamic drills
 │   ├── aptitude-quant.js      # Quantitative Math chapters & question banks
 │   ├── aptitude-other.js      # Logic, Verbal & Visual chapters & question banks
 │   ├── learning-paths.js      # Age & goal-based school/exam track routing
 │   ├── path-lessons.js        # School class & study-track lesson modules
+│   ├── school-lessons.js      # Additional school class lesson modules
 │   ├── extra-lessons.js       # Supplementary lesson modules
+│   ├── exam-plans.js          # Exam track definitions & section mappings
+│   ├── exam-generators.js     # Dynamic exam practice question generators
+│   ├── exam-mocks.js          # Mock test structures & gating
+│   ├── word-bank.js           # Lexicon & verbal word banks
 │   ├── world-data.js          # Adult prep world overrides & mechanic mapping
 │   ├── prep-curriculum.js     # Exam prep world curriculum & question routing
-│   ├── prep-questions.js      # Exam prep question bank (2,375 questions)
-│   ├── track-questions.js     # Track-specific question bank (374 questions)
+│   ├── prep-questions.js      # Exam prep question bank (1,372 questions)
+│   ├── track-questions.js     # Track-specific question bank (231 questions)
+│   ├── placement-packs.js     # Placement prep packs & mock gating
+│   ├── placement-questions.js # Curated company-tagged placement questions
+│   ├── store.js               # Exam Pack billing & store state helpers
 │   ├── ads.js                 # Optional AdMob / store hook adapter (dormant when IDs blank)
 │   ├── notifications.js       # Local daily/streak reminder scheduling & quiet-hours shift
+│   ├── widget.js              # Android home screen streak widget sync
+│   ├── cloud-backup.js        # Optional Google Drive AppData backup client (18+)
 │   ├── config.js              # Central release metadata, FAQs, permission audit & App.getInfo()
 │   ├── profiles.js            # Multi-profile storage, v1→v2 migration, offline queue & merge
 │   ├── settings-ui.js         # Grouped Android Settings hub & 8 subpages
@@ -311,10 +334,10 @@ mindfinity/
 │   ├── rules.js               # Move budgets, star grading & contextual Smart Hints
 │   ├── streak.js              # Daily play streak & streak shield calculation
 │   ├── campaign.json          # Pre-validated 1,200-level campaign dataset
-│   ├── tide-pool.ogg          # Self-hosted ambient background track
-│   ├── fonts/                 # Self-hosted Outfit & Plus Jakarta Sans .woff2 fonts
+│   ├── fonts/                 # Self-hosted Outfit, Plus Jakarta Sans & math/symbol .woff2 fonts
 │   └── art/                   # SVG hero & mode illustrations
-├── android/                   # Capacitor Android native project (Gradle, Manifest, mipmaps)
+├── android/                   # Capacitor Android project (Gradle, Manifest, widget & backup plugins)
+├── docs/                      # Setup guides (earning-setup.md, google-backup-setup.md)
 ├── store-assets/              # 512px icon, 1024×500 feature graphic & Play Store screenshots
 ├── .unslop-anything/          # Visual/prose quality design contract (chart.md)
 ├── AGENTS.md                  # Repo engineering & UI design conventions
@@ -322,10 +345,13 @@ mindfinity/
 ├── serve.mjs                  # Zero-dependency local & LAN HTTP static server
 ├── validate.mjs               # 1,200-level campaign generator & solver validator
 ├── validate-content.mjs       # Chapter, track, and question-bank content validator
+├── learner-content-test.mjs   # Exam track & class lesson validation suite
 ├── release-check.mjs          # Package identity, manifest, build & store-asset readiness audit
 ├── controller-test.mjs        # Automated controller, Settings & migration test suite
 ├── offline-test.mjs           # Service Worker cache manifest integrity test
 ├── features-analytics-test.mjs # Hardening, adaptive learning, bookmarks & analytics tests
+├── widget-cloud-test.mjs      # Home screen widget & Google backup rule tests
+├── regression-test.mjs        # One check per fixed bug
 ├── browser-test.mjs           # Headless Chrome responsive & E2E browser verification
 ├── responsive-test.cjs        # Multi-viewport responsive layout audit
 ├── cross-browser-test.cjs     # Cross-viewport interaction checks

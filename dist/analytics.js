@@ -30,13 +30,13 @@ export const EVENT_SCHEMA = {
     time_since_open_ms: 'number'
   },
   session_started: {
-    mode: ['adventure', 'practice', 'daily', 'endless', 'workout', 'chapter', 'assessment', 'mixed', 'weak_drill', 'review_queue', 'bookmark_drill', 'placement_pack'],
+    mode: ['adventure', 'practice', 'daily', 'endless', 'workout', 'chapter', 'assessment', 'mixed', 'weak_drill', 'review_queue', 'bookmark_drill', 'placement_pack', 'topic_level', 'practice_set', 'single', 'daily_question'],
     category: 'string',
     difficulty: 'number',
     question_count: 'number'
   },
   session_completed: {
-    mode: ['adventure', 'practice', 'daily', 'endless', 'workout', 'chapter', 'assessment', 'mixed', 'weak_drill', 'review_queue', 'bookmark_drill', 'placement_pack'],
+    mode: ['adventure', 'practice', 'daily', 'endless', 'workout', 'chapter', 'assessment', 'mixed', 'weak_drill', 'review_queue', 'bookmark_drill', 'placement_pack', 'topic_level', 'practice_set', 'single', 'daily_question'],
     category: 'string',
     score_pct: 'number',
     stars: 'number',
