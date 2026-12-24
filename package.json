@@ -9,7 +9,8 @@
         "generate": "node validate.mjs --write",
         "validate:content": "node validate-content.mjs",
         "release:check": "node release-check.mjs",
-        "test": "node validate.mjs && node validate-content.mjs && node learner-content-test.mjs && node controller-test.mjs && node offline-test.mjs && node features-analytics-test.mjs && node widget-cloud-test.mjs && node regression-test.mjs",
+        "test": "node validate.mjs && node validate-content.mjs && node learner-content-test.mjs && node controller-test.mjs && node offline-test.mjs && node features-analytics-test.mjs && node widget-cloud-test.mjs && node regression-test.mjs && node server/auth-test.mjs",
+        "test:auth": "node server/auth-test.mjs",
         "start": "node serve.mjs",
         "cap:sync": "npx cap sync android",
         "cap:open": "npx cap open android"

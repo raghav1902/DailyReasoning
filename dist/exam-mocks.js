@@ -8,6 +8,8 @@ import { curriculum, aptitudePillars } from './aptitude.js';
 import { learningPath } from './learning-paths.js';
 import { questions } from './prep-questions.js';
 import { trackQuestions } from './track-questions.js';
+import { originalQuestions } from './original-bank.js';
+import { OFFICIAL_PATTERNS, SUBJECT_MOCKS, CHAPTER_MOCK_LABELS } from './mock-patterns.js';
 import { validateRuntimeQuestion } from './learning-engine.js';
 
 const PAST_PAPERS = [
@@ -46,21 +48,114 @@ function pastMocks(paper) {
   }));
 }
 
-/* Mocks for one learner: their own plan first, then past questions from other exams. */
+function officialMocks(player) {
+  const track = player?.prepTrack || '', goal = player?.prepGoal || '';
+  return OFFICIAL_PATTERNS.map(p => ({
+    id: 'official-' + p.id,
+    kind: 'official',
+    patternId: p.id,
+    company: p.company,
+    title: p.title,
+    questionCount: p.totalQuestions,
+    parSec: p.totalMinutes * 60,
+    timed: true,
+    positiveMarks: p.positiveMarks,
+    negativeMarks: p.negativeMarks,
+    markingLabel: p.markingLabel,
+    difficulty: p.markingLabel,
+    officialNote: p.officialNote,
+    sections: p.sections,
+    mine: p.category === track || p.category === goal
+  }));
+}
+
+function originalMocksList() {
+  return SUBJECT_MOCKS.map(m => ({
+    ...m,
+    kind: 'original',
+    difficulty: 'Original · ' + m.markingLabel
+  }));
+}
+
+function chapterMocksList() {
+  const counts = {};
+  for (const q of originalQuestions) counts[q.chapter] = (counts[q.chapter] || 0) + 1;
+  return Object.entries(counts)
+    .filter(([, n]) => n >= 10)
+    .map(([ch, n]) => ({
+      id: 'orig-ch-' + ch,
+      kind: 'original-chapter',
+      chapter: ch,
+      company: 'DailyReasoning Original',
+      title: (CHAPTER_MOCK_LABELS[ch] || ch) + ' — Chapter Test',
+      questionCount: n,
+      parSec: n * 60,
+      timed: true,
+      positiveMarks: 1,
+      negativeMarks: 0,
+      markingLabel: '+1 / 0',
+      difficulty: 'Chapter · ' + n + ' Q'
+    }));
+}
+
+/* Mocks for one learner: their own plan first, then verified-pattern mocks, original bank mocks, chapter tests, and past questions from other exams. */
 export function examMocks(player) {
   const track = player?.prepTrack || '', adult = !player?.schoolClass;
   const past = adult && learningPath(player || {}) ? PAST_PAPERS.map(p => ({ mocks: pastMocks(p), mine: p.tracks.includes(track) })) : [];
-  return { plan: planMocks(player || {}), mine: past.filter(p => p.mine).flatMap(p => p.mocks), other: past.filter(p => !p.mine).flatMap(p => p.mocks) };
+  const official = adult ? officialMocks(player) : [];
+  const original = adult ? [...originalMocksList(), ...chapterMocksList()] : [];
+  return {
+    plan: planMocks(player || {}),
+    official,
+    original,
+    mine: past.filter(p => p.mine).flatMap(p => p.mocks),
+    other: past.filter(p => !p.mine).flatMap(p => p.mocks)
+  };
 }
 
 export function examMockById(id, player) {
-  const { plan, mine, other } = examMocks(player);
-  return [...plan, ...mine, ...other].find(m => m.id === id) || null;
+  const { plan, official, original, mine, other } = examMocks(player);
+  return [...plan, ...official, ...original, ...mine, ...other].find(m => m.id === id) || null;
 }
 
 export function buildExamMock(id, player) {
   const mock = examMockById(id, player);
   if (!mock) return null;
+  if (mock.kind === 'original-chapter') {
+    const pool = order(unique(originalQuestions.filter(q => q.chapter === mock.chapter)), mock.id);
+    return {
+      pack: mock,
+      questions: pool.map(q => ({ ...q, chapterId: q.chapter, topicTitle: q.topic }))
+    };
+  }
+  if (mock.kind === 'original') {
+    const src = mock.subject === 'all'
+      ? originalQuestions
+      : originalQuestions.filter(q => q.subject === mock.subject);
+    const pool = order(unique(src), mock.id);
+    return {
+      pack: mock,
+      questions: pool.slice(0, mock.questionCount).map(q => ({ ...q, chapterId: q.chapter, topicTitle: q.topic }))
+    };
+  }
+  if (mock.kind === 'official') {
+    // Draw from originalQuestions FIRST to minimize third-party dependency, then fill remaining slots without repeats.
+    const allPool = unique([...originalQuestions, ...questions, ...trackQuestions]);
+    const used = new Set();
+    const picked = [];
+    for (const sec of mock.sections) {
+      const candidates = order(
+        allPool.filter(q => !used.has(q.q) && (q.group === sec.pillar || q.subject === sec.pillar)),
+        mock.id + ':' + sec.name
+      );
+      for (const q of candidates) {
+        if (picked.filter(x => x.sectionName === sec.name).length >= sec.count) break;
+        used.add(q.q);
+        picked.push({ ...q, sectionName: sec.name, chapterId: q.chapter || null, topicTitle: q.topic || sec.name });
+      }
+    }
+    return { pack: { ...mock, questionCount: picked.length }, questions: picked };
+  }
   if (mock.kind === 'past') {
     const pool = pastQuestions(PAST_PAPERS.find(p => p.key === mock.paper)), from = (mock.no - 1) * mock.questionCount;
     return { pack: mock, questions: pool.slice(from, from + mock.questionCount).map(q => ({ ...q, topicTitle: q.topic })) };

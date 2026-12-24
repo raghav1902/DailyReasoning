@@ -1,8 +1,21 @@
 // Chooses the 1,200 questions each exam learner sees: 12 sections that follow the syllabus of the chosen track.
 import {questions} from './prep-questions.js';
 import {trackQuestions} from './track-questions.js';
+import {originalQuestions} from './original-bank.js';
 import {generateQuestion} from './exam-generators.js';
 import {hash} from './engine.js';
+
+const ORIG_CHAPTER_SKILL = {
+  'number-system': 'num', 'hcf-lcm': 'num', 'percentages': 'percent', 'profit-loss': 'profit',
+  'interest': 'interest', 'ratios': 'ratio', 'averages': 'average', 'tsd': 'tsd',
+  'time-work': 'timework', 'mixtures': 'mixture', 'algebra': 'algebra', 'probability': 'prob',
+  'mensuration': 'geometry', 'geometry': 'geometry', 'number-series': 'series',
+  'clocks-calendars': 'calendar', 'coding-directions': 'direction', 'deduction': 'syllogism',
+  'data-sufficiency': 'ds', 'word-relations': 'vocab', 'grammar-spot': 'grammar',
+  'para-jumbles': 'grammar', 'reading-comp': 'grammar', 'spatial-mirror': 'geometry',
+  'data-interpretation': 'di', 'prep-computing': 'computing', 'prep-accounts': 'accounts',
+  'prep-geography': 'geography'
+};
 
 const TOPIC_SKILLS = [
   [/Vowel|Consonant|Diphthong|Stress|Rhythm|Intonation|Oral Comp/, null],
@@ -60,6 +73,27 @@ const ENTRANCE_MATHS = new Set(['prob', 'vectors', 'trig', 'calculus', 'coordina
 const BROAD_DEFAULT = {quant: 'highermath', logic: null, verbal: 'grammar'};
 
 export function skillOf(q) {
+  if (q.rights === 'original-first-party') {
+    const t = (q.topic || '') + ' ' + (q.q || '');
+    if (q.chapter === 'coding-directions') {
+      if (/blood|relation|family|portrait|pointing|father|mother|sister|brother|uncle|aunt|wife|husband|son|daughter|grand/i.test(q.topic || '')) return 'blood';
+      if (/cod(e|ing)|cipher|shift|phrase|analog|matrix|symbol/i.test(q.topic || '')) return 'coding';
+      if (/direction|shadow|turn|compass|distance|bearing|facing|walk/i.test(q.topic || '')) return 'direction';
+      if (/blood|relation|father-in-law|mother-in-law|maternal|paternal|pointing to/i.test(t)) return 'blood';
+      if (/coded|cipher|written as|in a .* code/i.test(t)) return 'coding';
+      return 'direction';
+    }
+    if (q.chapter === 'deduction') {
+      if (/inequalit/i.test(q.topic || '')) return 'inequality';
+      if (/seat|rank|row|floor|circular|order|schedul|puzzle|height/i.test(q.topic || '')) return 'ranking';
+      if (/operator|swap|substitut/i.test(q.topic || '')) return 'coding';
+      return 'syllogism';
+    }
+    if (q.chapter === 'geometry' && /trigon|height|elevation|depression|\bsin\b|\bcos\b|\btan\b/i.test(t)) return 'trig';
+    if (q.chapter === 'word-relations' && /idiom|phrase|homophone|confus|usage|pair/i.test(t)) return 'usage';
+    if (q.chapter === 'data-interpretation' && /stat|mean|median|mode|variance|iqr|range|weighted/i.test(q.topic || '')) return 'stats';
+    if (ORIG_CHAPTER_SKILL[q.chapter]) return ORIG_CHAPTER_SKILL[q.chapter];
+  }
   if (['computing', 'accounts', 'geography'].includes(q.group)) return q.group;
   if (/Statement I\b[\s\S]*Statement II\b/.test(q.q) && !/conclusion/i.test(q.q)) return 'ds';
   if (!BROAD.test(q.topic)) {
@@ -152,6 +186,11 @@ function tooEasy(q) {
 
 // Whether a real exam-bank question belongs in front of a learner on this track.
 export function suitsTrack(q, track) {
+  if (q.rights === 'original-first-party') {
+    const plan = PLANS[planKey(track)], skill = skillOf(q);
+    if (!skill) return false;
+    return plan.sections.some(s => s.skills.includes(skill));
+  }
   const plan = PLANS[planKey(track)], paper = paperOf(q), skill = skillOf(q);
   if (!skill || FOREIGN.test(q.q + q.choices.join(' ')) || tooEasy(q)) return false;
   if (/placement/i.test(q.q) && !PLACEMENT_TRACKS.has(track)) return false;
@@ -172,7 +211,7 @@ const cache = new Map();
 function buildPlan(track) {
   const plan = PLANS[track], used = new Set(), wanted = plan.sections.map(s => new Set(s.skills));
   const pools = plan.sections.map(() => []);
-  for (const q of [...questions, ...trackQuestions]) {
+  for (const q of [...originalQuestions, ...questions, ...trackQuestions]) {
     if (!suitsTrack(q, track)) continue;
     const skill = skillOf(q), fits = wanted.map((s, i) => s.has(skill) ? i : -1).filter(i => i >= 0);
     if (!fits.length) continue;
@@ -180,9 +219,9 @@ function buildPlan(track) {
     pools[fits.reduce((a, b) => pools[b].length < pools[a].length ? b : a)].push(q);
   }
   return plan.sections.map((section, world) => {
-    const rank = q => plan.papers.indexOf(paperOf(q)) < 0 ? 99 : plan.papers.indexOf(paperOf(q));
-    const real = pools[world].sort((a, b) => rank(a) - rank(b)).filter(q => !used.has(q.q) && used.add(q.q)).slice(0, 70)
-      .sort((a, b) => (HARDNESS[paperOf(a)] || 1) - (HARDNESS[paperOf(b)] || 1));
+    const rank = q => q.rights === 'original-first-party' ? -1 : (plan.papers.indexOf(paperOf(q)) < 0 ? 99 : plan.papers.indexOf(paperOf(q)));
+    const real = pools[world].sort((a, b) => rank(a) - rank(b) || (hash(track + ':' + world + ':' + (a.id || a.q)) - hash(track + ':' + world + ':' + (b.id || b.q)))).filter(q => !used.has(q.q) && used.add(q.q)).slice(0, 100)
+      .sort((a, b) => (a.rights === 'original-first-party' ? a.difficulty || 1 : HARDNESS[paperOf(a)] || 1) - (b.rights === 'original-first-party' ? b.difficulty || 1 : HARDNESS[paperOf(b)] || 1) || (hash(track + ':s1:' + (a.id || a.q)) - hash(track + ':s1:' + (b.id || b.q))));
     const out = [];
     let r = 0, seed = hash(track + ':' + world);
     for (let i = 0; i < 100; i++) {

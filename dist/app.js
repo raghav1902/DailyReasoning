@@ -22,6 +22,10 @@ import {questionKey,validateRuntimeQuestion,restoreQuestionContext,recordTopicAt
 import {PLACEMENT_FREE_PREVIEW_COUNT,placementPacksFor,placementPackById,buildPlacementDrill,unlockPlacementPro,lockPlacementPro} from './placement-packs.js';
 import {PLACEMENT_QUESTIONS} from './placement-questions.js';
 import {examMocks,examMockById,buildExamMock} from './exam-mocks.js';
+import {FORMULA_SHEETS} from './formula-sheets.js';
+import {originalQuestions} from './original-bank.js';
+import {DEMO_PLANS} from './account-ui.js';
+import {getAuthBaseUrl} from './auth-client.js';
 import {playLaunch,carryLogo} from './launch.js';
 import {widgetPlugin,widgetData,dailyQuestion,syncWidget} from './widget.js';
 import {cloudAvailable,linkFor,writeLink,connectCloud,loadCloud,saveCloud,linkProfile,unlinkCloud,cloudMessage} from './cloud-backup.js';
@@ -894,9 +898,13 @@ function map(){
   const row='<button class="aptSection'+(open?' on':'')+(locked?' locked':'')+(full?' full':'')+'" data-act="world:'+i+'"'+(open?' aria-current="true"':'')+'><span class="levelMark" aria-hidden="true">'+(full?icon('check'):i+1)+'</span><span class="homeTileCopy"><strong>'+esc(titleOf(i))+'</strong><small>'+esc(sectionTopics(i,worldPrepSummary(i,state)))+'</small></span><span class="aptSectionEnd">'+(locked?icon('lock')+'<span class="srOnly">Locked</span>':done+'%')+'</span></button>';
   return row+(open?sectionDetail(next):'');
  }).join('');
- main.innerHTML='<div class="aptPage'+(mapAnim?' '+mapAnim:'')+'"><div class="aptHead"><h1 class="pageTitle">'+levelsName()+'</h1><span class="meta">'+doneAll.toLocaleString('en')+' / 1,200 levels</span></div>'+upNext+'<div class="homeTiles aptWays">'+[['workout','bulb','Daily Workout',todayWorkout().done>=3?'Done today':todayWorkout().done+' of 3 rounds'],['practice','play','Practice','Pick a puzzle type'],['endless','infinity','Endless','Round after round'],['placementHub','award','Mock tests','Timed, full length']].map(([act,ic,title,note])=>'<button class="modeCard homeTile" data-act="'+act+'">'+icon(ic)+'<span class="homeTileCopy"><strong>'+title+'</strong><small>'+note+'</small></span></button>').join('')+'</div><h2 class="homeH2 aptListTitle">All sections</h2><div class="aptLayout">'+sections+'</div></div>';
+ const extraBankCard=exam?'<section class="homeNext aptNext"><span class="eyebrow">Extra syllabus practice · Zero filler</span><h2>'+originalQuestions.length+' verified original questions ready</h2><p class="muted">The 1,200 levels above track your sequential progress. Jump straight into extra chapter tests, subject drills, or official-pattern mocks anytime.</p><div class="homeNextActions">'+btn('placementHub','Open 40 mock tests','award','primary')+btn('startPlacement:orig-full-mixed','100-Q mixed mock','play','secondary')+btn('learnTab:formulas','Formula sheets','book','secondary')+'</div></section>':'';
+ main.innerHTML='<div class="aptPage'+(mapAnim?' '+mapAnim:'')+'"><div class="aptHead"><h1 class="pageTitle">'+levelsName()+'</h1><span class="meta">'+doneAll.toLocaleString('en')+' / 1,200 levels</span></div>'+upNext+extraBankCard+'<div class="homeTiles aptWays">'+[['workout','bulb','Daily Workout',todayWorkout().done>=3?'Done today':todayWorkout().done+' of 3 rounds'],['practice','play','Practice','Pick a puzzle type'],['endless','infinity','Endless','Round after round'],['placementHub','award','Mock tests','Timed, full length']].map(([act,ic,title,note])=>'<button class="modeCard homeTile" data-act="'+act+'">'+icon(ic)+'<span class="homeTileCopy"><strong>'+title+'</strong><small>'+note+'</small></span></button>').join('')+'</div><h2 class="homeH2 aptListTitle">All sections</h2><div class="aptLayout">'+sections+'</div></div>';
 }
 
+document.addEventListener('submit',ev=>{
+ if(ev.target?.id==='demoAuthForm'){ev.preventDefault();}
+});
 document.addEventListener('change',event=>{
  if(event.target.id==='mapMechanic'){
   mapFilter=Number(event.target.value);
@@ -1079,6 +1087,12 @@ function learnHub(){
     return '<section class="sheetGroup" id="sheet-'+c.id+'" tabindex="-1"><div class="spread"><div><span class="eyebrow">'+esc(pil.name)+'</span><h3>'+esc(c.title)+'</h3></div><button class="iconBtn miniIconBtn '+(saved?'savedOn':'')+'" data-act="toggleBookmark:'+c.id+'" aria-pressed="'+(saved?'true':'false')+'" aria-label="'+(saved?'Remove bookmark for ':'Bookmark ')+esc(c.title)+'">'+icon('bookmark')+'</button></div>'+formulaList(c)+renderRefTable(c.refTable)+'<div class="row">'+btn('chapter:'+c.id,'Read lesson','book','secondary compactBtn')+btn('chapterPractice:'+c.id,'Practice levels','play','secondary compactBtn')+'</div></section>';
    }).join('')+'</div>':'')+savedQsHtml
    :'<section class="panel emptyStudy"><p class="muted">Bookmark a chapter or question to keep its formulas and explanations here.</p>'+btn('learnTab:chapters','Browse chapters','book','secondary')+'</section>';
+  if(learnTab==='formulas'){
+   const quickSheets=FORMULA_SHEETS.filter(fs=>learnPillar==='all'||fs.subject===learnPillar);
+   if(quickSheets.length){
+    bodyHtml+='<section class="reviewSection"><div class="spread"><h2>Original Quick-Reference Formula Sheets ('+quickSheets.length+')</h2><small class="meta">Formulas, shortcuts &amp; traps</small></div><div class="formulaSheetList">'+quickSheets.map(fs=>'<section class="sheetGroup"><span class="eyebrow">'+esc(fs.subject)+'</span><h3>'+esc(fs.title)+'</h3><ul class="formulaList">'+fs.entries.map(e=>'<li><strong>'+esc(e.name)+'</strong><code>'+esc(e.expr)+'</code><small>'+esc(e.tip)+'</small></li>').join('')+'</ul>'+(fs.trap?'<p class="fieldHint"><strong>Common trap:</strong> '+esc(fs.trap)+'</p>':'')+(fs.shortcut?'<p class="fieldHint"><strong>Speed trick:</strong> '+esc(fs.shortcut)+'</p>':'')+'<div class="row">'+btn('startPlacement:orig-ch-'+fs.chapter,'Practice '+esc(fs.chapter)+' test','play','secondary compactBtn')+'</div></section>').join('')+'</div></section>';
+   }
+  }
  }else{
   // One unit is open at a time to start with: the chosen one, or the one with the next lesson.
   const openUnit=learnPillar==='all'?nextChapter.pillar:learnPillar;
@@ -1458,7 +1472,7 @@ function packOfferCard(){
  return '<section class="packOffer" aria-label="Exam Pack"><span class="homeTileCopy"><strong>Exam Pack</strong><small>Every mock test and '+appConfig.examPackHints+' hints a day. Pay once.</small></span><button class="primary" data-act="buyPlacementPro" aria-label="Exam Pack, '+packPrice()+'. See what you get">'+packPrice()+'</button></section>';
 }
 function placementContentHtml(){
- const {plan,mine,other}=examMocks(state.player),placement=state.player?.prepGoal==='placement',adult=!state.player?.schoolClass;
+ const {plan,official=[],original=[],mine,other}=examMocks(state.player),placement=state.player?.prepGoal==='placement',adult=!state.player?.schoolClass;
  const adReady=isRewardedAdAvailable(adUnits.mock())&&!state.adsRemoved,onSale=packOnSale();
  const seg=(act,on,label)=>'<button class="'+(on?'on':'')+'" data-act="'+act+'" aria-pressed="'+on+'">'+label+'</button>';
  const mode='<section class="mockMode" aria-label="How to take the test"><div class="seg" role="group" aria-label="Test mode">'+seg('setPlacementMode:exam',placementExamMode,'Exam mode')+seg('setPlacementMode:study',!placementExamMode,'Study mode')+'</div><p>'+(placementExamMode?'Timed. Skip, go back, mark questions and change answers. Answers are shown after you submit.':'See the answer and the method after each question.')+'</p>'
@@ -1466,12 +1480,15 @@ function placementContentHtml(){
  const locked=placementPacksFor(state.player?.prepTrack).some(p=>!mockAccess(p.id));
  const companyNote='Written by us to match each test’s pattern. These are not official papers. '+(!locked?'':adReady||onSale?'The first 2 questions of each mock are free.':'The TCS sample is complete. The others show 2 questions for now.');
  const companies=adult?mockSection('Company mocks',companyNote,placementPacksFor(state.player?.prepTrack)):'';
+ const originalSec=adult?mockSection('Original verified mocks','100% original, solver-verified questions with zero copied text.',original):'';
+ const officialSec=adult?mockSection('Official exam patterns','Section counts, duration & marking schemes verified for TCS NQT, SSC CGL, IBPS PO, CAT, RRB Group D & GATE GA.',official):'';
  const unlock=packOfferCard();
  const planNote=adult?'A mix of every topic in your lessons.':'A mix of every topic in your class lessons.';
  const others=other.length?'<details class="mockMore"><summary>More exams</summary>'+(placement?'':companies)+mockSection('Past exam questions','From named exams and years.',other)+'</details>':'';
- return savedQuizRows(['mock'])+mode+unlock+mockSection(state.player?.schoolClass?'Class '+state.player.schoolClass+' practice tests':'Your study plan',planNote,plan)+mockSection('Past questions for your exam','From named exams and years.',mine)+(placement?companies:'')+others;
+ return savedQuizRows(['mock'])+mode+unlock+mockSection(state.player?.schoolClass?'Class '+state.player.schoolClass+' practice tests':'Your study plan',planNote,plan)+originalSec+officialSec+mockSection('Past questions for your exam','From named exams and years.',mine)+(placement?companies:'')+others;
 }
 let searchText='',pendingBackup=null;
+let accountDemoState={tab:'plans',authMode:'login',demoUser:null};
 let searchIndex=null;
 /* Everything in the learner's plan: topics, formulas, then questions. Built on first use. */
 function searchData(){
@@ -1480,8 +1497,8 @@ function searchData(){
  const seen=new Set(),low=(...t)=>t.join(' ').toLowerCase();
  searchIndex={key,
   topics:chapters.map(ch=>({ch,text:low(ch.title,ch.subtitle,ch.keyIdea||'')})),
-  formulas:chapters.flatMap(ch=>ch.formulas.map(f=>({ch,f,text:low(f.name,f.expr,f.note)}))),
-  questions:chapters.flatMap(ch=>[...Object.values(ch.levels||{}).flat(),...(ch.bank||[])].filter(q=>validateRuntimeQuestion(q,ch.id)&&!seen.has(q.q)&&seen.add(q.q)).map(q=>({ch,q,text:low(q.q,q.topic||'')})))};
+  formulas:[...chapters.flatMap(ch=>ch.formulas.map(f=>({ch,f,text:low(f.name,f.expr,f.note)}))),...FORMULA_SHEETS.flatMap(fs=>fs.entries.map(e=>({ch:{id:fs.chapter,title:fs.title},f:{name:e.name,expr:e.expr,note:e.tip},text:low(fs.title,e.name,e.expr,e.tip)})))],
+  questions:[...originalQuestions.filter(q=>validateRuntimeQuestion(q,q.chapter)&&!seen.has(q.q)&&seen.add(q.q)).map(q=>({ch:{id:q.chapter,title:q.topic},q,text:low(q.q,q.topic||'',q.chapter||'')})),...chapters.flatMap(ch=>[...Object.values(ch.levels||{}).flat(),...(ch.bank||[])].filter(q=>validateRuntimeQuestion(q,ch.id)&&!seen.has(q.q)&&seen.add(q.q)).map(q=>({ch,q,text:low(q.q,q.topic||'')})))]};
  return searchIndex;
 }
 function searchHits(){
@@ -1535,7 +1552,8 @@ function startPlacement(packId){
  const {pack,questions}=built,title=!company&&pack.kind==='plan'?pack.title+' · '+pack.company:pack.title;
  // A two-question preview has nothing to submit, so it always uses study mode.
  const exam=placementExamMode&&mockAccess(pack.id);
- drillSession={kind:'placement_pack',packId:pack.id,chapterId:null,tier:2,title,questions,index:0,answers:[],marked:[],revealed:false,finished:false,score:0,starsEarned:0,timed:pack.timed,parSec:pack.parSec,examMode:exam,negative:exam?mockPenalty:0,startTime:Date.now(),qStart:Date.now(),qTimes:[],totalSec:0,showSolutionGate:false};
+ const useOfficialMarking=typeof pack.negativeMarks==='number';
+ drillSession={kind:'placement_pack',packId:pack.id,chapterId:null,tier:2,title,questions,index:0,answers:[],marked:[],revealed:false,finished:false,score:0,starsEarned:0,timed:pack.timed,parSec:pack.parSec,examMode:exam,positiveMarks:typeof pack.positiveMarks==='number'?pack.positiveMarks:1,negative:exam?(useOfficialMarking?pack.negativeMarks:mockPenalty):0,startTime:Date.now(),qStart:Date.now(),qTimes:[],totalSec:0,showSolutionGate:false};
  markFirstLearningAction('drill','placement_pack');
  track('session_started',{mode:'placement_pack',category:pack.company,difficulty:2,question_count:questions.length});
  screen('drill');
@@ -1613,7 +1631,8 @@ function submitPaper(timeUp=false){
   if(ds.answers[i]===q.ans)ds.score++;
  });
  const wrong=answeredCount(ds)-ds.score;
- if(ds.negative)ds.marks=Math.round((ds.score-wrong*ds.negative)*100)/100;
+ const pos=typeof ds.positiveMarks==='number'?ds.positiveMarks:1;
+ if(ds.negative||pos!==1)ds.marks=Math.round((ds.score*pos-wrong*(ds.negative||0))*100)/100;
  finishDrillSession();
  if(timeUp)toast('Time is up. Your answers were submitted.');
 }
@@ -2750,6 +2769,7 @@ function settings(sub=settingsSub){
   storageBytes,
   storageOK,
   isAndroid:runtimeInfoCache.dynamic,
+  accountDemo:accountDemoState,
   widget:widgetInfo,
   cloud:cloudAvailable(state)?{link:linkFor(state),busy:cloudBusy,message:cloudMessage}:null,
   examPack:isAdultPlan()&&(packOnSale()||state.placementPro)?{owned:state.placementPro===true,price:packPrice()}:null
@@ -3071,7 +3091,46 @@ function action(action){if(page==='home' && !state.player?.tourDone && ['continu
   const pPath=learningPath(state.player||{})?.label||'General';
   const body='<div class="accountMenuBody"><div class="reviewHero"><div class="avatarBadge initialBadge">'+pInit+'</div><div class="reviewWho"><strong>'+esc(pName)+'</strong><span>'+esc(pPath)+' · '+esc(state.experience||'Beginner')+'</span></div></div>'+savedProfilesHtml('Switch to')+'</div>';
   const google=cloudAvailable(state)&&!linkFor(state)?btn('cloudConnect','Continue with Google','google','secondary'):'';
-  modal('Your profile',body,btn('setSub:profile','Edit profile','users','primary')+google+btn('leaveProfileConfirm','Switch profile','','secondary')+btn('resume','Close','','subtle'));
+  modal('Your profile',body,btn('setSub:account','Account & plans (Demo)','award','primary')+btn('setSub:profile','Edit profile','users','secondary')+google+btn('leaveProfileConfirm','Switch profile','','secondary')+btn('resume','Close','','subtle'));
+  break;
+ }
+ case 'accountTab':accountDemoState.tab=param||'plans';settings('account');break;
+ case 'accountAuthMode':accountDemoState.authMode=param||'login';settings('account');break;
+ case 'demoGoogleLogin':{
+  if(getAuthBaseUrl()){toast('Ready to send Google ID token to live server.');break;}
+  modal('Google Sign-In Preview','<p>In production, this opens the official <strong>Google Identity Services</strong> popup and sends the signed ID token to <code>POST /api/auth/google</code>.</p><p class="muted">No Google Client ID is set yet — no real account was connected.</p>',btn('demoGoogleConfirm','Simulate UI login (Demo)','','primary')+btn('resume','Close','','secondary'));
+  break;
+ }
+ case 'demoGoogleConfirm':{
+  dialog.close();
+  accountDemoState.demoUser={name:'Demo Learner',email:'demo@example.com',provider:'Google (Preview)'};
+  accountDemoState.tab='auth';
+  toast('Showing signed-in preview state (free tier).');
+  settings('account');
+  break;
+ }
+ case 'demoAuthSubmit':{
+  const mode=param||accountDemoState.authMode||'login';
+  const email=($('#authEmail')?.value||'').trim();
+  const name=($('#authName')?.value||'').trim()||email.split('@')[0]||'Demo Learner';
+  const pw=$('#authPassword')?.value||'';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){toast('Enter a valid email address to test.');break;}
+  if(mode==='reset'){
+   modal('Reset Email Preview','<p>Password reset link would be emailed to <strong>'+esc(email)+'</strong> via <code>POST /api/auth/password-reset/request</code>.</p><p class="muted">SMTP is not configured in demo mode, so no email was sent.</p>',btn('resume','Done','','primary'));
+   break;
+  }
+  if(pw.length<8){toast('Use at least 8 characters for password.');break;}
+  accountDemoState.demoUser={name,email,provider:'Email (Preview)'};
+  toast('Signed-in preview active — no real server call made.');
+  settings('account');
+  break;
+ }
+ case 'demoLogout':accountDemoState.demoUser=null;toast('Logged out of demo preview.');settings('account');break;
+ case 'demoCheckout':{
+  const plan=DEMO_PLANS.find(p=>p.id===param)||DEMO_PLANS[1];
+  modal('Checkout Preview · '+plan.name,
+   '<div class="demoCheckoutBody"><p><strong>'+esc(plan.price)+' '+esc(plan.period)+'</strong></p><p>When live keys are connected, this opens <strong>Razorpay / Stripe</strong> (Web) or <strong>Google Play Billing</strong> (Android). Premium unlocks only after server-side webhook verification.</p><div class="demoBanner">'+icon('shield')+'<span><strong>Testing Mode:</strong> No money was charged and premium was <strong>not</strong> unlocked.</span></div></div>',
+   btn('resume','Got it','','primary'));
   break;
  }
  case 'leaveProfileConfirm':{

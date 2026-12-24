@@ -2458,3 +2458,41 @@ kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 
 .rulesList{display:grid;gap:12px;margin-top:4px}
 .ruleItem{margin:0;line-height:1.45}
 @media(hover:none){.ruleShortcut{display:none}}
+
+/* Account, Google Login & Subscription Plans Demo Preview */
+.accountDemoPage{display:grid;gap:16px;max-width:880px}
+.demoBanner{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surfaceAlt,#e9f0ed);border:1px solid var(--accentBorder,#9cb7ab);color:var(--ink,#1f2a24);font-size:.875rem;line-height:1.45}
+.demoBanner .ico{flex-shrink:0;margin-top:2px;color:var(--purple)}
+.demoBanner.live{border-color:#2c8a56}
+.accountTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.accountTabs button{min-height:44px;font-weight:700}
+.authCard{display:grid;gap:16px;max-width:480px}
+.authForm{display:grid;gap:12px}
+.authSubmit{width:100%;min-height:46px}
+.googleBtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink,#1f2a24);font-weight:700}
+.googleBtn:hover{background:var(--surfaceAlt,#e9f0ed)}
+.authOr{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8125rem}
+.authOr::before,.authOr::after{content:'';flex:1;height:1px;background:var(--line)}
+.demoUserCard{display:grid;gap:14px}
+.demoPlanPill{padding:5px 10px;border-radius:999px;background:var(--surfaceAlt,#e9f0ed);border:1px solid var(--line);font-size:.8125rem;font-weight:700;color:var(--ink)}
+.planGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.planCard{display:grid;gap:14px;align-content:space-between;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff)}
+.planCard.planBest{border-color:var(--purple);box-shadow:0 0 0 2px rgba(36,78,61,.16)}
+.planHead h2{margin:4px 0 6px;font-size:1.25rem}
+.planPrice{margin:0;display:flex;align-items:baseline;gap:6px}
+.planPrice strong{font-size:1.75rem;letter-spacing:-.03em;color:var(--ink)}
+.planPrice span{color:var(--muted);font-size:.875rem}
+.planList{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.875rem;line-height:1.4}
+.planList li{display:flex;align-items:flex-start;gap:8px}
+.planList .ico{width:16px;height:16px;margin-top:2px;color:var(--purple);flex-shrink:0}
+.planBtn{width:100%;min-height:44px}
+.planFootNote{margin-top:12px}
+.lockPreviewCard{display:grid;gap:16px}
+.lockBadge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#fff0db;color:#9a4606;font-size:.8125rem;font-weight:700;margin-bottom:8px}
+.lockBadge .ico{width:15px;height:15px}
+.lockBlurBox{padding:16px;border-radius:12px;border:1px dashed var(--accentBorder,#9cb7ab);background:var(--surfaceAlt,#e9f0ed);color:var(--muted);filter:blur(.3px);display:grid;gap:6px}
+.demoCheckoutBody{display:grid;gap:12px}
+body.theme-midnight .lockBadge{background:#3a2a18;color:#f6c88a}
+body.theme-midnight .planCard.planBest{border-color:#6ca88b;box-shadow:0 0 0 2px rgba(108,168,139,.25)}
+body.theme-midnight .googleBtn{background:var(--surface);border-color:var(--line);color:var(--ink)}
+@media(max-width:650px){.planGrid{grid-template-columns:1fr}.accountTabs button{font-size:.85rem;padding:8px 6px}}

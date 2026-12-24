@@ -4,6 +4,7 @@ import {curriculum} from './aptitude.js';
 import {icon} from './ui.js';
 import {appConfig} from './config.js';
 import {rankTitleFor, effectiveReminderTime, learningGoals} from './profiles.js';
+import {renderAccountDemoView} from './account-ui.js';
 export {effectiveReminderTime};
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -43,6 +44,7 @@ export const professionOptions = current =>
   professions.map(p => '<option value="' + esc(p) + '" ' + (current === p ? 'selected' : '') + '>' + esc(p) + '</option>').join('');
 
 export const subpageTitles = {
+  account: 'Account and plans',
   profile: 'Profile and study plan',
   preferences: 'Appearance and sound',
   gameplay: 'Practice settings',
@@ -70,9 +72,13 @@ function cloudSection({ link, busy, message }) {
 }
 
 export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, experiences, experienceOptions, categories = [], derivedAge = null, notifPlan = null, totalDone, starsTotal, runtimeInfo, storageBytes, storageOK = true, examPack = null,
-  isAndroid, widget = null, cloud = null }) {
+  isAndroid, widget = null, cloud = null, accountDemo = null }) {
   const s = state.settings, pl = state.player || {};
   const done = totalDone, rank = rankTitleFor(done);
+
+  if (sub === 'account') {
+    return renderAccountDemoView(accountDemo || { tab: 'plans', authMode: 'login', demoUser: null });
+  }
 
   if (!sub) {
     const appLabel = s.appearance === 'dark' ? 'Dark' : s.appearance === 'system' ? 'System' : 'Light';
@@ -96,6 +102,7 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
 
     const focusLbl = learningGoals.find(g => g.id === (pl.learningGoal || 'balanced'))?.label || 'Balanced';
     const groups = [
+      ['account','award','Preview login, Google sign-in & subscription plans (Demo)'],
       ['profile','users',(pl.name || 'Explorer') + ' · ' + (learningPath(pl)?.label || 'Choose a study plan') + ' · ' + (pl.dailyGoal || 3) + '/day · ' + focusLbl],
       ['preferences','sliders',appLabel + ' · ' + (s.mute ? 'Muted' : s.effects ? 'Effects ' + s.effectsVolume + '%' : 'Effects off')],
       ['gameplay','game',gpParts.join(' · ')],

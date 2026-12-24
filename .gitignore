@@ -3,6 +3,8 @@ Mind game/
 docs/graphify-out/
 android/app/src/main/assets/public/cordova.js
 android/app/src/main/assets/public/cordova_plugins.js
+.env
+server/data/
 .DS_Store
 Thumbs.db
 *.log
