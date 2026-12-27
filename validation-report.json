@@ -5,9 +5,9 @@
   "unsolvable": 0,
   "invalidSolutions": 0,
   "difficulty": {
-    "1": 258,
+    "1": 303,
     "2": 456,
-    "3": 486
+    "3": 441
   },
   "categories": {
     "Numbers": 100,
@@ -23,6 +23,6 @@
     "Lexicon": 100,
     "Focus": 100
   },
-  "structuralFamilies": 596,
+  "structuralFamilies": 595,
   "mechanics": 84
 }

@@ -43,7 +43,7 @@ function seedFromCampaign(state, skill, chapters = []) {
     stars += st;
     if (state.clean?.[idStr]) clean++;
     const local = (id - 1) % 100;
-    diffSum += Math.min(3, 1 + Math.floor((local + w * 3) / 38));
+    diffSum += Math.min(3, 1 + Math.floor((local + Math.min(w, 6) * 3) / 38));
   }
   const aptLevels = state.aptitude?.levels || {};
   const aptDrills = state.aptitude?.drills || {};

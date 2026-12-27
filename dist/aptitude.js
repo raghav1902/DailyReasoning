@@ -1,9 +1,19 @@
 import {pathLessons} from './path-lessons.js';
 import {prepChapters,trackPrepChapters} from './prep-curriculum.js';
 import {learningPath} from './learning-paths.js';
-/* Aptitude Curriculum Hub: 25 Chapters × 3 Progressive Levels (75 Levels / 225 ★) + 25 SVG Diagrams + Dynamic Generators */
+import {originalQuestions} from './original-bank.js';
+/* Aptitude Curriculum Hub: 25 Chapters × 3 Progressive Levels (75 Levels / 225 ★) + 25 SVG Diagrams + Dynamic Generators + 802 Original Bank Qs */
 import { quantChapters } from './aptitude-quant.js';
 import { otherChapters } from './aptitude-other.js';
+
+const originalByChapter = new Map();
+for (const q of originalQuestions) {
+  if (!originalByChapter.has(q.chapter)) originalByChapter.set(q.chapter, []);
+  originalByChapter.get(q.chapter).push(q);
+}
+for (const list of originalByChapter.values()) {
+  list.sort((a, b) => (a.difficulty || 1) - (b.difficulty || 1) || String(a.id).localeCompare(String(b.id)));
+}
 
 export const aptitudePillars = [
   { id: 'quant',  name: 'Quantitative Math',  short: 'Quant',  skillId: 'math',   color: '#244e3d', desc: 'Numbers, arithmetic, interest, mixtures, algebra, geometry & mensuration.' },
@@ -21,7 +31,8 @@ export const levelTiers = [
 
 export const aptitudeChapters = [...quantChapters, ...otherChapters].map(ch => ({
   ...ch,
-  drills: ch.levels[1]
+  drills: ch.levels[1],
+  bank: originalByChapter.get(ch.id) || []
 }));
 
 const allById = new Map([...aptitudeChapters,...pathLessons,...prepChapters,...trackPrepChapters].map(ch=>[ch.id,ch]));
@@ -428,7 +439,7 @@ function gcd(a, b) {
 export function buildLevelDrill(chapterId, tier = 1, attempt = 0) {
   const ch = chapterById(chapterId);
   const t = [1, 2, 3].includes(Number(tier)) ? Number(tier) : 1;
-  if (ch.bank?.length) return Array.from({length:Math.min(5,ch.bank.length)},(_,i)=>ch.bank[((attempt*3+t-1)*5+i)%ch.bank.length]);
+  if (ch.id.startsWith('prep-') && ch.bank?.length) return Array.from({length:Math.min(5,ch.bank.length)},(_,i)=>ch.bank[((attempt*3+t-1)*5+i)%ch.bank.length]);
   const base = ch.levels?.[t] || ch.levels?.[1] || [];
   if (!attempt) return base.map(q => ({ ...q }));
   const seed = (attempt * 7919) + (t * 313) + ch.id.split('').reduce((s, c) => s + c.charCodeAt(0), 0);
@@ -448,7 +459,7 @@ export function buildLevelDrill(chapterId, tier = 1, attempt = 0) {
 export function buildChapterQuiz(id,seed=Date.now()) {
   const ch=allById.get(id);
   if(!ch) return [];
-  const pool=ch.bank ? [...ch.bank] : [...new Map(Object.values(ch.levels).flat().map(q=>[q.q,q])).values()];
+  const pool=[...new Map([...Object.values(ch.levels||{}).flat(),...(ch.bank||[])].map(q=>[q.q,q])).values()];
   const random=rngFor(seed);
   for(let i=pool.length-1;i>0;i--){
     const j=Math.floor(random()*(i+1));

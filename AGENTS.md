@@ -12,6 +12,10 @@ Default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-huma
 
 Single-context (`GLOSSARY.md` + `docs/adr/` at repo root). See `docs/agents/domain.md`.
 
+### Codebase map (avoid full rescans)
+
+Before exploring or listing files, read `.agents/skills/dailyreasoning-map/SKILL.md` for the task-to-file table (levels, mechanics, questions, lessons, mocks, UI, SW/Android, checks). Open only the mapped files for the requested change and search by symbol inside large bundles.
+
 ## DailyReasoning UI, Accessibility & Content Rules
 
 - **Brand, tokens & dark mode:** Active palette is forest ink (`#244e3d`), cool off-white paper (`#f3f7f5` page, `#ffffff` cards, `#e9f0ed` fills, `#d3ddd8` lines; never cream or beige), and terracotta accents (`dist/style.css`, `.unslop-anything/chart.md`); keep `:root` accent tokens, `.primary` borders/shadows, `dist/ui.js` tints, and `theme-midnight` dark surfaces aligned with zero leftover purple/blue template hexes or four-point sparkles. Standard light/dark/system appearance must always remain free and selectable without coin unlocks.

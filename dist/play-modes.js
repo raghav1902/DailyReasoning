@@ -1,6 +1,6 @@
 import {hash} from './engine.js';
 
-/* ---------- Daily: one kind of puzzle per weekday, harder towards the weekend ---------- */
+/* ---------- Daily: 366-day rotating schedule with weekday difficulty rhythm ---------- */
 
 /* `kind` is the number dailyPuzzle() takes. It is part of shared links, so never renumber it. */
 export const DAILY_WEEK = [
@@ -12,6 +12,160 @@ export const DAILY_WEEK = [
   { kind: 5, world: 0, level: 3, title: 'Equation Grid', icon: 'puzzle', sub: 'Six equations share nine digits.' },
   { kind: 0, world: 0, level: 3, title: 'Expert Cross Sums', icon: 'plus', sub: 'Fewer digits printed, the same totals to reach.' }
 ];
+
+/* How many unique daily puzzle slots make up a full year (covers leap years too). */
+export const DAILY_YEAR_DAYS = 366;
+
+/* Diverse pool combining all 7 Daily logic specials plus 72 curated mechanics from all 12 worlds. */
+export const DAILY_POOL = [
+  ...DAILY_WEEK.map(item => ({ ...item, dailyKind: item.kind })),
+  // World 0 — Numbers
+  { world: 0, mechanic: 0, title: 'Missing Numbers', icon: 'plus', sub: 'Restore the gaps using a constant step.' },
+  { world: 0, mechanic: 1, title: 'Number Sequences', icon: 'chart', sub: 'Track the growing gap to extend the sequence.' },
+  { world: 0, mechanic: 2, title: 'Target Trail', icon: 'flag', sub: 'Tap numbers in order to hit each running total.' },
+  { world: 0, mechanic: 3, title: 'Number Lattice', icon: 'grid', sub: 'Complete every addition row in the lattice.' },
+  { world: 0, mechanic: 4, title: 'Number Arrangement', icon: 'stars', sub: 'Pick every number cleanly from smallest to largest.' },
+  { world: 0, mechanic: 5, title: 'Arithmetic Logic', icon: 'plus', sub: 'Balance each multiplication row to unlock the total.' },
+  { world: 0, mechanic: 6, title: 'Magic Square', icon: 'grid', sub: 'Every row, column and diagonal shares one sum.' },
+  // World 1 — Patterns
+  { world: 1, mechanic: 0, title: 'Shape Sequence', icon: 'shapes', sub: 'Spot the repeating symbol rhythm to finish the line.' },
+  { world: 1, mechanic: 1, title: 'Colour Rhythm', icon: 'stars', sub: 'Extend the alternating colour cycle without breaking it.' },
+  { world: 1, mechanic: 2, title: 'Missing Tiles', icon: 'puzzle', sub: 'Match the structure across rows to fill the blank.' },
+  { world: 1, mechanic: 4, title: 'Mirror Garden', icon: 'shapes', sub: 'Reflect each symbol across the centre line.' },
+  { world: 1, mechanic: 5, title: 'Pattern Matrix', icon: 'grid', sub: 'Follow the row shift to deduce the hidden symbol.' },
+  { world: 1, mechanic: 6, title: 'Visual Analogies', icon: 'eye', sub: 'Apply the same transformation rule to the second row.' },
+  // World 2 — Grids
+  { world: 2, mechanic: 0, title: 'Pocket Sudoku', icon: 'grid', sub: 'A brisk 4×4 Sudoku with one unique answer.' },
+  { world: 2, mechanic: 1, title: 'Six-Square Sudoku', icon: 'grid', sub: 'Fill 1–6 across every row, column and box.' },
+  { world: 2, mechanic: 2, title: 'Classic Sudoku', icon: 'grid', sub: 'A full 9×9 Sudoku verified for one solution.' },
+  { world: 2, mechanic: 3, title: 'Binary Garden', icon: 'grid', sub: 'Balance 0s and 1s with no three in a row.' },
+  { world: 2, mechanic: 4, title: 'Latin Square', icon: 'grid', sub: 'Place every digit once per row and column.' },
+  { world: 2, mechanic: 5, title: 'Number Placement', icon: 'grid', sub: 'Use line elimination to lock each missing digit.' },
+  { world: 2, mechanic: 6, title: 'Arithmetic Cages', icon: 'plus', sub: 'Satisfy both the grid rules and each cage total.' },
+  // World 3 — Deduction
+  { world: 3, mechanic: 0, title: 'Deduction', icon: 'bulb', sub: 'Eliminate options until only one fact fits.' },
+  { world: 3, mechanic: 1, title: 'Object Arrangement', icon: 'users', sub: 'Place every object into its exact clue-bound spot.' },
+  { world: 3, mechanic: 2, title: 'Logic Grid', icon: 'grid', sub: 'Pair each item with its unique matching attribute.' },
+  { world: 3, mechanic: 3, title: 'Rule Filter', icon: 'sliders', sub: 'Test every rule to isolate the qualifying tile.' },
+  { world: 3, mechanic: 4, title: 'Conditional Trail', icon: 'bulb', sub: 'Follow the chain of if–then clues to the end.' },
+  { world: 3, mechanic: 5, title: 'Ordering Challenge', icon: 'users', sub: 'Rank every item strictly from first to last.' },
+  { world: 3, mechanic: 6, title: 'Constraint Chain', icon: 'link', sub: 'Combine linked clues to uncover the unique order.' },
+  // World 4 — Recall
+  { world: 4, mechanic: 0, title: 'Matching Pairs', icon: 'tree', sub: 'Flip matching symbol pairs in as few moves as possible.' },
+  { world: 4, mechanic: 1, title: 'Sequence Recall', icon: 'tree', sub: 'Watch the flash order carefully, then repeat it.' },
+  { world: 4, mechanic: 2, title: 'Grid Memory', icon: 'grid', sub: 'Memorise the lit positions and tap them back.' },
+  { world: 4, mechanic: 3, title: 'Position Memory', icon: 'eye', sub: 'Track where each cue appeared before it fades.' },
+  { world: 4, mechanic: 4, title: 'Colour Memory', icon: 'stars', sub: 'Replay the colour sequence from memory.' },
+  { world: 4, mechanic: 5, title: 'Object Recognition', icon: 'eye', sub: 'Remember each object location and pair them all.' },
+  // World 5 — Geometry
+  { world: 5, mechanic: 0, title: 'Mirror Studio', icon: 'cube', sub: 'Complete the exact reflection across the axis.' },
+  { world: 5, mechanic: 1, title: 'Quarter Turns', icon: 'restart', sub: 'Predict how each shape sits after rotating 90°.' },
+  { world: 5, mechanic: 2, title: 'Silhouette Pairs', icon: 'shapes', sub: 'Match each shape neatly with its matching outline.' },
+  { world: 5, mechanic: 3, title: 'Mosaic Tiles', icon: 'grid', sub: 'Swap tiles into place to restore the target mosaic.' },
+  { world: 5, mechanic: 4, title: 'Compass Rose', icon: 'map', sub: 'Follow the step rule to aim the next direction.' },
+  { world: 5, mechanic: 5, title: 'Folded Paper', icon: 'cube', sub: 'Work out the mirrored pattern after unfolding.' },
+  { world: 5, mechanic: 6, title: 'Shape Workshop', icon: 'shapes', sub: 'Fit every block cleanly inside the target frame.' },
+  { world: 5, mechanic: 7, title: 'Tangram Atelier', icon: 'puzzle', sub: 'Turn and place pieces to fill the silhouette.' },
+  // World 6 — Circuits
+  { world: 6, mechanic: 0, title: 'Domino Trail', icon: 'link', sub: 'Link domino halves in order so touching ends match.' },
+  { world: 6, mechanic: 1, title: 'Circuit Tracing', icon: 'link', sub: 'Connect the circuit from start to finish.' },
+  { world: 6, mechanic: 2, title: 'Pipe Workshop', icon: 'link', sub: 'Rotate each pipe to form one unbroken flow.' },
+  { world: 6, mechanic: 3, title: 'Waypoint Network', icon: 'map', sub: 'Thread through every required stop in order.' },
+  { world: 6, mechanic: 4, title: 'Signal Chain', icon: 'link', sub: 'Link the nodes so the signal passes every gate.' },
+  { world: 6, mechanic: 5, title: 'One-Way Links', icon: 'right', sub: 'Reach the target obeying every one-way arrow.' },
+  { world: 6, mechanic: 6, title: 'Paired Trails', icon: 'link', sub: 'Join matching letters without crossing paths.' },
+  { world: 6, mechanic: 7, title: 'Flow Circuit', icon: 'link', sub: 'Fill the board with clean non-overlapping routes.' },
+  { world: 6, mechanic: 8, title: 'Single Stroke', icon: 'pen', sub: 'Draw every edge exactly once in a single path.' },
+  // World 7 — Labyrinths
+  { world: 7, mechanic: 0, title: 'Garden Maze', icon: 'maze', sub: 'Chart a clear path from start to goal.' },
+  { world: 7, mechanic: 1, title: 'Move Budget', icon: 'maze', sub: 'Reach the exit before your steps run out.' },
+  { world: 7, mechanic: 2, title: 'Portal Crossing', icon: 'maze', sub: 'Use portals wisely to shortcut the labyrinth.' },
+  { world: 7, mechanic: 3, title: 'Key Keeper', icon: 'lock', sub: 'Pick up the key before unlocking the exit.' },
+  { world: 7, mechanic: 4, title: 'Ice Passage', icon: 'maze', sub: 'Slide straight until a wall stops your momentum.' },
+  { world: 7, mechanic: 5, title: 'Arrow Alley', icon: 'maze', sub: 'Navigate the maze following directional clues.' },
+  // World 8 — Sequences
+  { world: 8, mechanic: 0, title: 'Sliding Mosaic', icon: 'grid', sub: 'Slide tiles into the gap to restore order.' },
+  { world: 8, mechanic: 1, title: 'Number Line', icon: 'sliders', sub: 'Rearrange the numbers into ascending sequence.' },
+  { world: 8, mechanic: 2, title: 'Stack Unwind', icon: 'stars', sub: 'Sort every token stack one move at a time.' },
+  { world: 8, mechanic: 3, title: 'Colour Shelves', icon: 'grid', sub: 'Group matching symbols cleanly onto their shelves.' },
+  { world: 8, mechanic: 4, title: 'Tile Exchange', icon: 'restart', sub: 'Swap pairs of tiles to match the target layout.' },
+  { world: 8, mechanic: 5, title: 'Rack Sort', icon: 'sliders', sub: 'Reorder the rack into a tidy matching sequence.' },
+  { world: 8, mechanic: 6, title: 'Water Sort', icon: 'stars', sub: 'Pour matching colours together until every tube clears.' },
+  { world: 8, mechanic: 7, title: 'Tower Sort', icon: 'castle', sub: 'Group matching tokens neatly by tower.' },
+  { world: 8, mechanic: 8, title: 'Block Escape', icon: 'cube', sub: 'Slide blocking pieces aside to free the main block.' },
+  // World 9 — Mastermind
+  { world: 9, mechanic: 0, title: 'Mirror Cipher', icon: 'crown', sub: 'Reflect and shift each symbol using the key.' },
+  { world: 9, mechanic: 1, title: 'Locked Passage', icon: 'lock', sub: 'Unlock gates in order inside the labyrinth.' },
+  { world: 9, mechanic: 2, title: 'Alternating Signal', icon: 'crown', sub: 'Read the alternating rule to crack the sequence.' },
+  { world: 9, mechanic: 3, title: 'Twisted Mosaic', icon: 'puzzle', sub: 'Untangle the shifted tiles into alignment.' },
+  { world: 9, mechanic: 4, title: 'Portal Relay', icon: 'crown', sub: 'Chain portals cleanly to reach the final exit.' },
+  { world: 9, mechanic: 5, title: 'Compass Cipher', icon: 'map', sub: 'Decode each directional turn with the cipher key.' },
+  // World 10 — Lexicon
+  { world: 10, mechanic: 0, title: 'Missing Letter', icon: 'book', sub: 'Use the clue to fill the missing letter.' },
+  { world: 10, mechanic: 1, title: 'Word Scramble', icon: 'book', sub: 'Unscramble the letters to spell the matching word.' },
+  { world: 10, mechanic: 2, title: 'Opposite Match', icon: 'book', sub: 'Pair each word with its exact opposite.' },
+  { world: 10, mechanic: 3, title: 'Synonym Pairs', icon: 'book', sub: 'Match every word with its closest meaning.' },
+  { world: 10, mechanic: 4, title: 'Word Chain', icon: 'link', sub: 'Order words so each starts with the last letter.' },
+  { world: 10, mechanic: 5, title: 'Alphabet Order', icon: 'book', sub: 'Tap the words cleanly in dictionary order.' },
+  // World 11 — Focus
+  { world: 11, mechanic: 0, title: 'Odd One Out', icon: 'eye', sub: 'Spot the single item that breaks the group rule.' },
+  { world: 11, mechanic: 1, title: 'Clock & Time', icon: 'clock', sub: 'Calculate the exact finish time mentally.' },
+  { world: 11, mechanic: 2, title: 'Fraction Match', icon: 'sliders', sub: 'Match each fraction to its simplified form.' },
+  { world: 11, mechanic: 3, title: 'Stroop Focus', icon: 'eye', sub: 'Stay sharp and match the exact target rule.' },
+  { world: 11, mechanic: 4, title: 'Quick Count', icon: 'eye', sub: 'Count the target items accurately at a glance.' },
+  { world: 11, mechanic: 5, title: 'Change Maker', icon: 'award', sub: 'Find the exact change due from each purchase.' }
+];
+
+// Weekday difficulty: Mon=1 (Easy), Tue/Wed=2 (Medium), Thu-Sun=3 (Hard).
+const WEEKDAY_LEVEL = [3, 1, 2, 2, 3, 3, 3];
+
+// Build a deterministic 366-slot schedule avoiding consecutive same-world entries.
+// Classic daily specials keep their natural difficulty on matching weekdays, and all 82 types share the year evenly.
+function buildDailyYear() {
+  const specials = DAILY_POOL.filter(x => x.dailyKind != null);
+  const regular = DAILY_POOL.filter(x => x.dailyKind == null);
+  const worldCount = new Map(), itemCount = new Map(), lastUsed = new Map();
+  const keyOf = it => it.dailyKind != null ? 'd' + it.dailyKind : 'w' + it.world + '-' + it.mechanic;
+  const pickBest = (candidates, prevWorld, dayIdx) => {
+    const ordered = candidates.slice().sort((a, b) => {
+      const ka = keyOf(a), kb = keyOf(b);
+      const ca = itemCount.get(ka) || 0, cb = itemCount.get(kb) || 0;
+      if (ca !== cb) return ca - cb;
+      const la = lastUsed.has(ka) ? dayIdx - lastUsed.get(ka) : 999;
+      const lb = lastUsed.has(kb) ? dayIdx - lastUsed.get(kb) : 999;
+      if (la !== lb) return lb - la;
+      const wa = worldCount.get(a.world) || 0, wb = worldCount.get(b.world) || 0;
+      if (wa !== wb) return wa - wb;
+      return hash('daily-yr/' + dayIdx + '/' + ka) - hash('daily-yr/' + dayIdx + '/' + kb);
+    });
+    return ordered.find(x => x.world !== prevWorld) || ordered[0];
+  };
+  const schedule = [];
+  let prevWorld = -1;
+  // Anchor day 361 (2026-12-27, Sunday) to Skyline 5×5 (kind 6) so the showcase day stays aligned.
+  const anchor = specials.find(s => s.dailyKind === 6);
+  for (let idx = 0; idx < DAILY_YEAR_DAYS; idx++) {
+    // 2026-01-01 is Thursday (dow=4). Map idx directly to 2026's weekday rhythm for natural difficulty.
+    const dow = (4 + idx) % 7;
+    const lvl = WEEKDAY_LEVEL[dow];
+    let picked;
+    if (idx === 360 && anchor) {
+      picked = anchor;
+    } else {
+      const matchingSpecials = specials.filter(s => s.level === lvl && s !== anchor);
+      picked = pickBest([...regular, ...matchingSpecials], prevWorld, idx);
+    }
+    const k = keyOf(picked);
+    itemCount.set(k, (itemCount.get(k) || 0) + 1);
+    worldCount.set(picked.world, (worldCount.get(picked.world) || 0) + 1);
+    lastUsed.set(k, idx);
+    prevWorld = picked.world;
+    schedule.push(picked);
+  }
+  return schedule;
+}
+
+export const DAILY_YEAR = buildDailyYear();
 /* ---------- Shared puzzles: one short code per puzzle, read back by parseShareCode ---------- */
 
 const whole = (text, min, max) => /^\d{1,10}$/.test(text) && Number(text) >= min && Number(text) <= max ? Number(text) : null;
@@ -53,8 +207,23 @@ const pad = n => String(n).padStart(2, '0');
 const noon = date => new Date(date + 'T12:00:00Z');
 
 export function dailyFor(date) {
-  const plan = DAILY_WEEK[noon(date).getUTCDay()];
-  return { ...plan, date, w: plan.world, k: 'daily-' + plan.kind, d: plan.level, dailyKind: plan.kind };
+  const d = noon(date);
+  const yearStart = Date.UTC(d.getUTCFullYear(), 0, 1, 12);
+  const dayNum = Math.floor((d.getTime() - yearStart) / 86400000) + 1;
+  const plan = DAILY_YEAR[(dayNum - 1) % DAILY_YEAR_DAYS];
+  const level = plan.dailyKind != null ? plan.level : WEEKDAY_LEVEL[d.getUTCDay()];
+  const isSpecial = plan.dailyKind != null;
+  return {
+    ...plan,
+    date,
+    dayNum,
+    totalDays: DAILY_YEAR_DAYS,
+    level,
+    w: plan.world,
+    k: isSpecial ? 'daily-' + plan.dailyKind : plan.mechanic,
+    d: level,
+    dailyKind: isSpecial ? plan.dailyKind : null
+  };
 }
 
 export const shiftDay = (date, days) => new Date(noon(date).getTime() + days * 86400000).toISOString().slice(0, 10);
@@ -62,8 +231,8 @@ export const shiftDay = (date, days) => new Date(noon(date).getTime() + days * 8
 /** Days solved on the day itself. Catching up later fills the calendar but not the streak. */
 export const onTimeDays = (days = {}) => Object.fromEntries(Object.entries(days).filter(([, v]) => v && !v.late));
 
-/* How many months back the calendar goes. */
-export const CALENDAR_MONTHS = 3;
+/* How many months back the calendar goes (11 back + current month = 12 months / 1 full year). */
+export const CALENDAR_MONTHS = 11;
 
 /** One calendar month, Monday first. `back` is how many months before today's. */
 export function calendarMonth(today, back = 0, days = {}) {

@@ -4,7 +4,7 @@ import { hash } from './engine.js';
 export const PLACEMENT_FREE_PREVIEW_COUNT = 2;
 
 // The companies a practice set is about come first; every pack stays available.
-const TRACK_COMPANIES = {campus: ['TCS NQT'], wipro: ['Wipro NLTH', 'Infosys SP', 'Accenture'], shared: ['Accenture', 'Wipro NLTH']};
+const TRACK_COMPANIES = {campus: ['TCS NQT', 'Cognizant GenC', 'Capgemini'], wipro: ['Wipro NLTH', 'Infosys SP', 'Accenture', 'Capgemini'], shared: ['Accenture', 'Wipro NLTH', 'Cognizant GenC']};
 export function placementPacksFor(track) {
   const lead = TRACK_COMPANIES[track] || [], rank = p => (lead.indexOf(p.company) + 1) || 99;
   return [...PLACEMENT_PACKS].sort((a, b) => rank(a) - rank(b));
@@ -100,6 +100,36 @@ export const PLACEMENT_PACKS = [
     description: '20 hard practice problems in the style of product-company tests, covering combinatorics, modular arithmetic, game theory, and graph logic.',
     pillars: ['quant', 'logic', 'verbal'],
     seed: 606
+  },
+  {
+    id: 'cognizant-genc-mock-1',
+    company: 'Cognizant GenC',
+    title: 'Cognizant GenC Aptitude Mock 1',
+    badge: 'Ad / Pro',
+    difficulty: 'Moderate',
+    freeSample: false,
+    timed: true,
+    parSec: 1080,
+    questionCount: 15,
+    syllabus: ['Percentages & Profit', 'Time, Work & TSD', 'Syllogisms & Coding', 'Verbal & DI'],
+    description: 'Timed 15-question cognitive mock modeled on the Cognizant GenC aptitude pattern with step-by-step solutions.',
+    pillars: ['quant', 'logic', 'verbal'],
+    seed: 707
+  },
+  {
+    id: 'capgemini-mock-1',
+    company: 'Capgemini',
+    title: 'Capgemini Cognitive & Pseudocode Mock',
+    badge: 'Ad / Pro',
+    difficulty: 'Moderate',
+    freeSample: false,
+    timed: true,
+    parSec: 1080,
+    questionCount: 15,
+    syllabus: ['Quant Fundamentals', 'Pseudocode & Binary', 'Seating & Direction', 'Verbal Accuracy'],
+    description: '15-question timed practice mock covering Capgemini-style quantitative, pseudocode, deduction, and verbal problems.',
+    pillars: ['quant', 'logic', 'verbal'],
+    seed: 808
   }
 ];
 

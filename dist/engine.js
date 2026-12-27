@@ -8,7 +8,7 @@ export function hash(value){let n=2166136261;for(const ch of String(value)){n=Ma
 export function levelPlan(id){const world=Math.floor((id-1)/100),local=(id-1)%100;
  const count=Math.min(mechanics[world].length,2+Math.floor(local/4));
  const mechanic=local<mechanics[world].length?local:(hash('type'+id)%count);
- const difficulty=Math.min(3,1+Math.floor((local+world*3)/38));
+ const difficulty=Math.min(3,1+Math.floor((local+Math.min(world,6)*3)/38));
  return {world,mechanic,difficulty}}
 export function fresh(world,mechanic,difficulty,seed,fallback=[],{allowExpert=false}={}){
  if(mechanic==='expert')return expertCrossSums(seed);

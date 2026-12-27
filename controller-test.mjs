@@ -375,6 +375,26 @@ assert.deepEqual([...new Set(DAILY_WEEK.map(d=>d.kind))].sort(),[0,1,2,3,4,5,6])
 assert.equal(dailyFor('2026-12-21').level,1);assert.equal(dailyFor('2026-12-27').kind,6);
 assert.deepEqual(onTimeDays({a:{stars:3},b:{stars:3,late:true}}),{a:{stars:3}});
 assert.equal(calendarMonth('2026-12-23').lead,1);assert.equal(calendarMonth('2026-01-05',1).title,'December 2025');
+// Full-year daily lineup: 366 unique daily puzzles with zero duplicates across an entire year and 12-month calendar history.
+{const {CALENDAR_MONTHS,DAILY_YEAR,DAILY_YEAR_DAYS,DAILY_POOL,shiftDay}=await import('./dist/play-modes.js');
+ const {dailyPuzzle}=await import('./dist/expert.js');
+ const {fresh,engine,hash}=await import('./dist/engine.js');
+ assert(CALENDAR_MONTHS>=11,'Daily calendar must span at least 12 months');
+ assert.equal(DAILY_YEAR_DAYS,366);
+ assert.equal(DAILY_YEAR.length,366);
+ assert(DAILY_POOL.length>=70,'Daily pool should cover diverse puzzle types across worlds');
+ const seen=new Set();
+ for(let i=0;i<366;i++){
+  const d=shiftDay('2028-01-01',i),plan=dailyFor(d),seed=hash(d);
+  assert.equal(plan.dayNum,i+1);
+  if(i>0)assert.notEqual(dailyFor(shiftDay('2028-01-01',i-1)).world,plan.world,'Adjacent daily puzzles must vary world on '+d);
+  const p=plan.dailyKind!=null?dailyPuzzle(plan.dailyKind,seed):fresh(plan.world,plan.mechanic,plan.level,seed);
+  if(plan.dailyKind==null)assert(engine(plan.world).validate(p),'Invalid daily puzzle on '+d+' ('+plan.title+')');
+  const fp=JSON.stringify([p.kind,p.rule,p.columns,p.tiles,p.objective,p.answer]);
+  assert(!seen.has(fp),'Duplicate daily puzzle on '+d+' ('+plan.title+')');
+  seen.add(fp);
+ }
+ assert.equal(seen.size,366);}
 api.configure('daily');api.action('playDay:2026-01-05');assert.equal(api.game.date,'2026-01-05');await solve();assert.equal(api.state.days['2026-01-05'].late,true);
 api.action('playDay:2999-01-01');assert.equal(api.game.date,'2026-01-05','A future puzzle must stay closed');delete api.state.days['2026-01-05'];
 {const {countGridSolutions,solvableByLogic,isLogicGrid}=await import('./dist/grid-logic.js');

@@ -57,8 +57,10 @@ const trackOf = state => state.player?.prepTrack || 'campus';
 const BANK_SUBJECT = {vocab:'verbal', usage:'verbal', grammar:'verbal', series:'logic', coding:'logic', direction:'logic', blood:'logic', calendar:'logic', syllogism:'logic', inequality:'logic', ranking:'logic', ds:'logic'};
 function sectionLesson(section, track) {
   const skill = section.skills[0];
-  if (['computing', 'accounts'].includes(skill)) return 'prep-' + skill;
-  return 'prep-' + (BANK_SUBJECT[skill] || 'quant') + '-' + track;
+  if (['computing', 'accounts', 'geography'].includes(skill)) return 'prep-' + skill;
+  const sub = BANK_SUBJECT[skill] || 'quant';
+  if (track === 'ailet' && sub === 'quant') return 'prep-logic-ailet';
+  return 'prep-' + sub + '-' + track;
 }
 
 export function worldPrepSummary(world, state) {
@@ -114,7 +116,7 @@ export function getAdultWorldLevelOverride(id, state) {
   const track = trackOf(state), q = examSection(track, world)?.questions[local];
   if (!q) return null;
   const choices = q.choices.map((_,i)=>String.fromCharCode(65+i));
-  return {id,world,mechanic:0,difficulty:1,puzzle:{
+  return {id,world,mechanic:0,difficulty:q.difficulty||1,puzzle:{
     kind:'fill',rule:'examQuestion',columns:1,tiles:[null],choices,answer:[choices[q.ans]],
     title:q.topic,objective:q.q,optionText:q.choices,clues:q.choices.map((option,i)=>choices[i]+'. '+option),
     clue:'Compare each option with the conditions in the question.',

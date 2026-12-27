@@ -56,7 +56,7 @@ function numberPuzzle(m,d,r) {
     return mask(vals,holes,length,numericChoices(holes.map(i=>vals[i]),r),
       m===0?'Restore the missing numbers. Each step is the same size.':'Continue the sequence. Each jump grows by the same amount.',
       m===0?'Compare the distance between the first and last numbers.':'Compare the first two differences.',
-      m===0?'Each term increases by '+b+'.':'The first jump is '+b+' and every jump grows by '+c+'.',r);
+      m===0?'Start at '+vals[0]+' and add '+b+' each step (missing: '+holes.slice().sort((x,y)=>x-y).map(i=>vals[i]).join(', ')+').':'The first jump is '+b+' and every jump grows by '+c+'.',r);
   }
   if(m===2) {
     const vals=shuffle(range(9+d*3).map(i=>i+a),r).slice(0,4+d);
@@ -65,7 +65,7 @@ function numberPuzzle(m,d,r) {
     return seq(vals,chosen.map(v=>vals.indexOf(v)),4,
       'Tap numbers to reach each total: '+totals.join(' → ')+'.',
       'The first tile equals the first total. Then subtract consecutive totals.',
-      'Tap '+chosen.join(', ')+' to reach '+totals.join(', ')+'.');
+      'Start with '+chosen[0]+', then tap '+chosen.slice(1).join(', ')+' to hit '+totals.join(' → ')+'.');
   }
   if(m===3 || m===5) {
     const n=2+d;
@@ -75,7 +75,7 @@ function numberPuzzle(m,d,r) {
     const holes=range(n-1).map(i=>3*i+5);
     return mask(vals,holes,3,numericChoices(holes.map(i=>vals[i]),r),
       'Complete each row. The third tile is the '+(op==='+'?'sum':'product')+' of its neighbours.',
-      'Work across one row at a time.', 'Use '+rows.map(([x,y])=>x+' '+op+' '+y).join(', ')+'.',r);
+      'Work across one row at a time.', 'Compute each row: '+rows.slice(1).map(([x,y])=>x+' '+op+' '+y+' = '+(op==='+'?x+y:x*y)).join(', ')+'.',r);
   }
   if(m===4) {
     const vals=shuffle(range(40).map(i=>i+a),r).slice(0,4+d);
@@ -87,7 +87,8 @@ function numberPuzzle(m,d,r) {
   if(r()>.5) square=range(9).map(i=>square[3*Math.floor(i/3)+2-i%3]);
   const vals=square.map(x=>x*b+a);
   const holes=shuffle([0,1,2],r).map((c,i)=>3*i+c).slice(0,d);
-  return mask(vals,holes,3,numericChoices(holes.map(i=>vals[i]),r),'Make every row, column and diagonal add to '+(15*b+3*a)+'.','Subtract the visible numbers in a row from the target.','Each line totals '+(15*b+3*a)+'.',r);
+  const lineSum=15*b+3*a;
+  return mask(vals,holes,3,numericChoices(holes.map(i=>vals[i]),r),'Make every row, column and diagonal add to '+lineSum+'.','Subtract the visible numbers in a row from the target.','Every row, column and diagonal totals '+lineSum+', giving '+holes.slice().sort((x,y)=>x-y).map(i=>vals[i]).join(', ')+'.',r);
 }
 function patternPuzzle(m,d,r) {
   const labels=shuffle(m===1?colours:signs,r);
@@ -137,7 +138,9 @@ function patternPuzzle(m,d,r) {
   const cycle=labels.slice(0,d+1);
   if(m===1) cycle.splice(1,0,cycle[0]);
   const vals=range(cycle.length*2+d).map(i=>cycle[i%cycle.length]);
-  return mask(vals,ends(vals.length,d),cycle.length,labels.slice(0,Math.max(4,cycle.length)),'Continue the repeating '+(m===1?'colour rhythm.':'shape sequence.'),'Find the shortest repeating group.','Repeat '+cycle.join(' · ')+'.',r);
+  const endHoles=ends(vals.length,d).sort((a,b)=>a-b);
+  const patternExpl='The '+cycle.length+'-tile cycle ('+cycle.join(' · ')+') repeats from the start, filling '+endHoles.map(i=>vals[i]).join(', ')+'.';
+  return mask(vals,endHoles,cycle.length,labels.slice(0,Math.max(4,cycle.length)),'Continue the repeating '+(m===1?'colour rhythm.':'shape sequence.'),'Find the shortest repeating group.',patternExpl,r);
 }
 // Count Latin/Sudoku completions with minimum-remaining-values search.
 // A cutoff of two is sufficient to distinguish unique from ambiguous grids.
@@ -281,7 +284,10 @@ function gridPuzzle(m,d,r) {
   const ref=i=>'R'+(1+Math.floor(i/n))+'C'+(1+i%n);
   const rules=relations.map(({a,b,sum})=>sum===undefined?ref(a)+' < '+ref(b):ref(a)+' + '+ref(b)+' = '+sum);
   const objective='Place 1–'+n+' once in each row and column'+(sudoku?' and each '+br+'×'+bc+' box.':'.')+(rules.length?' '+(m===6?'Cage totals':'Placement rules')+': '+rules.join(' · ')+'.':'');
-  const puzzle=mask(vals,holes,n,digits,objective,'Rule out digits already used in the row and column'+(sudoku?' and surrounding box.':'.')+(rules.length?' Check the extra constraints before placing a digit.':''),'Every row and column contains each digit exactly once.'+(rules.length?' The extra constraints also hold.':''),r);
+  const sortedHoles=holes.slice().sort((a,b)=>a-b);
+  const sampleCells=sortedHoles.slice(0,4).map(i=>ref(i)+' = '+vals[i]).join(', ')+(sortedHoles.length>4?', …':'');
+  const gridExpl='Every row and column'+(sudoku?' and '+br+'×'+bc+' box':'')+' uses 1–'+n+' once. Key cells: '+sampleCells+'.'+(rules.length?' Constraints: '+rules.join(' · ')+'.':'');
+  const puzzle=mask(vals,holes,n,digits,objective,'Rule out digits already used in the row and column'+(sudoku?' and surrounding box.':'.')+(rules.length?' Check the extra constraints before placing a digit.':''),gridExpl,r);
   puzzle.gridRule={size:n,boxRows:br,boxCols:bc,relations};
   return puzzle;
 }
@@ -305,10 +311,10 @@ function logicPuzzle(m,d,r) {
       const clues=['Strictly between '+low+' and '+high+'.','Leaves remainder '+rem+' when divided by '+div+'.'];
       if(d>=2) clues.push(target%2===0?'It is an even number.':'It is an odd number.');
       return {...seq(vals,[vals.indexOf(target)],4,'Find the single number that satisfies all the clues.','Apply the range bounds first, then test the remainder.',
-        'Only '+target+' meets every clue.'),clues};
+        'Filtering by range and remainder eliminates every other option, leaving only '+target+'.'),clues};
     }
     const remainder=vals[0]%div,targets=vals.filter(x=>x%div===remainder).sort((a,b)=>a-b);
-    return seq(vals,targets.map(x=>vals.indexOf(x)),4,'Tap every number with remainder '+remainder+' after division by '+div+', smallest first.','Look for numbers separated by multiples of '+div+'.','The matching tiles are '+targets.join(', ')+'.');
+    return seq(vals,targets.map(x=>vals.indexOf(x)),4,'Tap every number with remainder '+remainder+' after division by '+div+', smallest first.','Look for numbers separated by multiples of '+div+'.','Dividing each tile by '+div+' leaves remainder '+remainder+' for: '+targets.join(', ')+'.');
   }
   if(m===2) {
     const marks=shuffle(signs,r).slice(0,n);
@@ -326,7 +332,7 @@ function logicPuzzle(m,d,r) {
     }
     const holes=missing.map(i=>2*i+1);
     const p=mask(vals,holes,2,marks,'Each object owns a different symbol. Use the clues to complete the table.','Cross off the symbols already placed in the table, then apply the elimination clues.',
-      missing.map(i=>labels[i]+' → '+marks[i]).join(', ')+'.',r);
+      'Eliminating the placed symbols and applying the clues leaves '+missing.map(i=>labels[i]+' → '+marks[i]).join(', ')+'.',r);
     p.clues=shuffle(clues,r);
     return p;
   }

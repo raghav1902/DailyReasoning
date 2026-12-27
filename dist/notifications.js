@@ -45,15 +45,18 @@ export function buildNotificationPlan({ state, todaySolved = false, streakCount 
   }
 
   if (s.notifWorkout) {
+    const woTotal = (prefH * 60 + prefM + 2) % 1440;
+    const woH = Math.floor(woTotal / 60), woM = woTotal % 60;
+    const woTime = String(woH).padStart(2, '0') + ':' + String(woM).padStart(2, '0');
     const title = 'Daily Workout';
     const body = `${name}, 3 quick rounds across Memory, Words & Logic.`;
     notifications.push({
       id: 102,
       title,
       body,
-      schedule: { on: { hour: prefH, minute: Math.min(59, prefM + 2) }, isExactNotification: false }
+      schedule: { on: { hour: woH, minute: woM }, isExactNotification: false }
     });
-    previews.push({ tag: 'Workout · ' + eff.time, title, body });
+    previews.push({ tag: 'Workout · ' + woTime, title, body });
   }
 
   if (s.notifStreakSaver) {

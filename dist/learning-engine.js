@@ -30,23 +30,12 @@ export function restoreQuestionContext(state, questions) {
   return fixed;
 }
 
-export function validateRuntimeQuestion(q, contextId = 'unknown') {
-  if (!q || typeof q !== 'object') {
-    track('content_validation_fallback', { content_type: 'question', item_id: String(contextId), reason: 'not_object' });
-    return false;
-  }
-  if (typeof q.q !== 'string' || !q.q.trim()) {
-    track('content_validation_fallback', { content_type: 'question', item_id: String(contextId), reason: 'missing_prompt' });
-    return false;
-  }
-  if (!Array.isArray(q.choices) || q.choices.length < 2) {
-    track('content_validation_fallback', { content_type: 'question', item_id: String(contextId), reason: 'invalid_choices' });
-    return false;
-  }
-  if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans >= q.choices.length) {
-    track('content_validation_fallback', { content_type: 'question', item_id: String(contextId), reason: 'invalid_answer_index' });
-    return false;
-  }
+export function validateRuntimeQuestion(q, contextId = 'unknown', { silent = false } = {}) {
+  const report = reason => { if (!silent) track('content_validation_fallback', { content_type: 'question', item_id: String(contextId), reason }); return false; };
+  if (!q || typeof q !== 'object') return report('not_object');
+  if (typeof q.q !== 'string' || !q.q.trim()) return report('missing_prompt');
+  if (!Array.isArray(q.choices) || q.choices.length < 2) return report('invalid_choices');
+  if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans >= q.choices.length) return report('invalid_answer_index');
   return true;
 }
 
@@ -153,7 +142,7 @@ export function toggleQuestionBookmark(state, q, meta = {}, now = Date.now()) {
 
 export function listBookmarkedQuestions(state) {
   return Object.values(state?.questionBookmarks || {})
-    .filter(q => validateRuntimeQuestion(q, q?.id || 'bookmark'))
+    .filter(q => validateRuntimeQuestion(q, q?.id || 'bookmark', { silent: true }))
     .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
 }
 
@@ -211,7 +200,7 @@ export function resolveReviewedQuestion(state, keyOrQuestion, isCorrect) {
 
 export function listReviewQueue(state) {
   return Object.values(state?.reviewQueue || {})
-    .filter(q => validateRuntimeQuestion(q, q?.id || 'review_queue'))
+    .filter(q => validateRuntimeQuestion(q, q?.id || 'review_queue', { silent: true }))
     .sort((a, b) => (b.missedCount || 0) - (a.missedCount || 0) || (b.lastMissedAt || 0) - (a.lastMissedAt || 0));
 }
 
@@ -248,7 +237,7 @@ export function buildWeakTopicDrill(state, chapters = [], targetTopicKey = null,
   const pool = [];
   const seen = new Set();
   for (const ch of targetChapters) {
-    const qs = ch.bank ? ch.bank.slice(0, 15) : Object.values(ch.levels || {}).flat();
+    const qs = ch.bank && ch.bank.length ? ch.bank : Object.values(ch.levels || {}).flat();
     for (const q of qs) {
       if (!validateRuntimeQuestion(q, ch.id) || seen.has(q.q)) continue;
       seen.add(q.q);

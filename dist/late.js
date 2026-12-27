@@ -77,7 +77,11 @@ function rearrange(r,d,kind,type){
   [tiles[a],tiles[b]]=[tiles[b],tiles[a]];prev=a;
  }
  const objective=kind==='slide'?'Slide a neighbouring tile into the empty space to rebuild the target.':type==='shelves'?'Group matching symbols into the shelves shown in the target.':type==='numbers'?'Swap tiles to arrange the numbers from smallest to largest.':type==='rack'?'Swap letters to put the rack in alphabetical order.':'Swap two tiles at a time to rebuild the target mosaic.';
- return {kind,tiles,columns:w,answer:target,choices:[],objective,explanation:kind==='slide'?'Move the empty space around each misplaced tile to bring it into position.':'Each swap can place at least one symbol in its target cell.',clue:kind==='slide'?'Work from the top row down. The empty space must touch the tile you slide.':'Find the first misplaced tile and locate its match.'};
+ const misplaced=tiles.filter((v,i)=>v!==target[i]).length;
+ const explain=kind==='slide'
+  ?'Slide tiles along the empty gap to restore '+misplaced+' misplaced position'+(misplaced===1?'':'s')+'. Work row by row from the top left.'
+  :'Start by placing each of the '+misplaced+' misplaced tiles into its matching slot in the target layout.';
+ return {kind,tiles,columns:w,answer:target,choices:[],objective,explanation:explain,clue:kind==='slide'?'Work from the top row down. The empty space must touch the tile you slide.':'Find the first misplaced tile and locate its match.'};
 }
 function ordered(r,d,type){
  const n=d+3,letters=shuffled([...alphabet],r).slice(0,n+1),symbols=shuffled(marks,r).slice(0,n+1);
@@ -138,6 +142,11 @@ function maze(r,d,type){
  const p={kind:'path',columns:w,tiles,answer:[],choices:[],objective:desc[type],rule:type,explanation:desc[type],clue:type==='portal'||type==='relay'?'Find the first portal on the route from S.':type==='key'||type==='locked'?'Trace a route to the key first.':'Trace backwards from the goal to find the right corridor.'};
  if(type==='budget'){p.limit=trail.length-1;p.objective+=' You have '+p.limit+' moves.'}
  p.answer=solvePath(p,[start])||[];
+ if(p.answer.length>1){
+  const rc=idx=>'R'+(1+Math.floor(idx/w))+'C'+(1+idx%w);
+  const stops=p.answer.filter((_,i)=>i===0||i===p.answer.length-1||p.tiles[p.answer[i]]==='K'||p.tiles[p.answer[i]]==='D'||p.tiles[p.answer[i]]==='P'||p.tiles[p.answer[i]]==='1'||p.tiles[p.answer[i]]==='2').map(i=>rc(i)+(p.tiles[i]==='S'?' (S)':p.tiles[i]==='G'?' (G)':p.tiles[i]==='·'||p.tiles[i]==='~'?'':' ('+p.tiles[i]+')'));
+  p.explanation='Shortest valid route takes '+(p.answer.length-1)+' moves: '+stops.join(' → ')+'. '+desc[type];
+ }
  return p;
 }
 function transition(p,from,b,state){
@@ -578,9 +587,25 @@ function stroke(r,d){
  for(let j=0;j<size;j++){
   add(pt(j,j),pt(j+1,j));add(pt(j+1,j),pt(j+1,j+1));add(pt(j+1,j+1),pt(j,j+1));add(pt(j,j+1),pt(j,j));
  }
- // Branches vary the layout, sharing a vertex with the diagonal chain of loops.
- const branch=1+r(size-1);
- add(pt(branch,branch-1),pt(branch+1,branch-1));
+ // Optionally attach one or two extra square loops below/above the diagonal (keeps all degrees even).
+ const loopSpots=[];
+ for(let j=0;j<size-1;j++){loopSpots.push([j,j+1,1]);}
+ for(let j=1;j<size;j++){loopSpots.push([j,j-2,-1]);}
+ const chosenLoops=shuffled(loopSpots,r).slice(0,r(Math.min(3,loopSpots.length+1)));
+ for(const [lx,ly,side] of chosenLoops){
+  const y0=side>0?ly:ly+1,y1=side>0?ly+1:ly;
+  const x0=side>0?lx:lx,x1=side>0?lx+1:lx+1;
+  if(x0<0||x1>size||y0<0||y0>size||y1<0||y1>size)continue;
+  add(pt(x0,y0),pt(x1,y0));add(pt(x1,y0),pt(x1,y1));add(pt(x1,y1),pt(x0,y1));add(pt(x0,y1),pt(x0,y0));
+ }
+ // Attach one odd-degree branch so the Euler trail has clear start/end circles.
+ const branchCandidates=[];
+ for(let j=1;j<size;j++)branchCandidates.push([[j,j-1],[j+1,j-1]]);
+ for(let j=0;j<size-1;j++)branchCandidates.push([[j,j+1],[j,j+2]]);
+ if(size>=3)branchCandidates.push([[0,1],[0,2]],[[size,size-1],[size,size-2]]);
+ const freeBranches=branchCandidates.filter(([a,b])=>!keys.has([pt(a[0],a[1]),pt(b[0],b[1])].sort((x,y)=>x-y).join('-')));
+ const picked=freeBranches.length?freeBranches[r(freeBranches.length)]:[[1,0],[2,0]];
+ add(pt(picked[0][0],picked[0][1]),pt(picked[1][0],picked[1][1]));
  const p={kind:'manipulate',rule:'stroke',columns:w,tiles,edges,choices:[],objective:'Visit every line exactly once. Tap connected circles to draw a single stroke. Tap the current circle to start again.',clue:'With two odd-degree circles, the stroke must begin at one and finish at the other.',explanation:'An Euler trail uses every edge once. Circles may be revisited.'};
  p.answer=euler(p,tiles,-1);return p;
 }
@@ -720,19 +745,34 @@ const wordBank={
   ['STAR','Bright point in the night sky'],['LEAF','Green part of a tree'],['RAIN','Water falling from clouds'],['FROG','Green jumping pond animal'],
   ['HAND','Has five fingers'],['SHIP','Large boat on the ocean'],['BIRD','Feathered animal that flies'],['CAKE','Sweet baked birthday treat'],
   ['WIND','Moving air outside'],['LAMP','Gives light on a desk'],['BOAT','Floats across a river'],['GOLD','Shiny yellow precious metal'],
-  ['MOON','Glows beside the stars'],['TREE','Tall plant with bark and leaves'],['FISH','Swims using fins and gills'],['BOOK','Pages bound together to read']
+  ['MOON','Glows beside the stars'],['TREE','Tall plant with bark and leaves'],['FISH','Swims using fins and gills'],['BOOK','Pages bound together to read'],
+  ['COIN','Round metal piece of money'],['KITE','Flies high on a windy string'],['DRUM','Round instrument struck to play'],['NEST','Cozy home built by a bird'],
+  ['SNOW','Frozen white flakes in winter'],['BELL','Rings clearly when struck'],['CORN','Yellow cob grain grown on farms'],['MILK','White drink rich in calcium'],
+  ['RING','Small circle worn on a finger'],['SALT','Mineral used to season food'],['SAND','Tiny grains found on beaches'],['SOAP','Used with water to wash hands'],
+  ['STEP','One lift of the foot walking'],['TIME','Measured in hours and minutes'],['WAVE','Moving ridge across ocean water'],['WOLF','Wild canine hunting in packs'],
+  ['DESK','Flat table used for writing'],['LION','Big golden cat with a mane'],['ROAD','Paved path built for vehicles'],['SEED','Tiny start of a future plant']
  ],
  2:[
   ['CLOUD','Floats high in the sky'],['STONE','Hard small piece of rock'],['TRAIN','Rides along metal tracks'],['LIGHT','Brightens up a dark room'],
   ['EARTH','The planet we live on'],['WATER','Clear liquid we drink daily'],['SMILE','Happy curved expression'],['BREAD','Baked loaf for sandwiches'],
   ['TIGER','Striped wild big cat'],['PLANE','Flies passengers through clouds'],['SHARK','Ocean predator with fins'],['GRAPE','Small round fruit in bunches'],
-  ['MUSIC','Melodies and rhythms together'],['CLOCK','Tells hours and minutes'],['RIVER','Flowing fresh water stream']
+  ['MUSIC','Melodies and rhythms together'],['CLOCK','Tells hours and minutes'],['RIVER','Flowing fresh water stream'],['BRICK','Baked clay block for walls'],
+  ['FLAME','Bright glowing tongue of fire'],['STORM','Heavy rain with strong winds'],['PEARL','Smooth gem grown in oysters'],['MAPLE','Tree known for sweet syrup'],
+  ['LEMON','Sour bright yellow citrus fruit'],['MANGO','Sweet tropical stone fruit'],['WHALE','Largest mammal living at sea'],['DREAM','Story seen while you sleep'],
+  ['BENCH','Long seat in a park or garden'],['CHAIR','Seat with a back for one'],['PLANT','Grows leaves, roots and stems'],['HEART','Organ that pumps blood steadily'],
+  ['WORLD','All lands, seas and people'],['SOUND','Vibrations heard by the ear'],['BEACH','Sandy shore beside the sea'],['FRUIT','Sweet edible part of a plant'],
+  ['GLOBE','Round model of our planet'],['HONEY','Sweet nectar made by bees'],['JUICE','Fresh liquid pressed from fruit'],['TRAIL','Narrow path through the woods']
  ],
  3:[
   ['PLANET','Orbits around a star'],['GARDEN','Where flowers and herbs grow'],['FOREST','Large land full of trees'],['CASTLE','Stone fortress with towers'],
   ['BRIDGE','Crosses over water or roads'],['ISLAND','Land surrounded by water'],['SILVER','Shiny grey-white metal'],['BRIGHT','Full of strong light'],
   ['ROCKET','Launches into outer space'],['MARKET','Place to buy fresh goods'],['ORANGE','Citrus fruit and warm colour'],['FRIEND','Someone you trust and enjoy'],
-  ['CANDLE','Wax stick with a wick'],['SPRING','Season after winter'],['WINTER','Coldest season of the year']
+  ['CANDLE','Wax stick with a wick'],['SPRING','Season after winter'],['WINTER','Coldest season of the year'],['ANCHOR','Heavy hook holding a ship still'],
+  ['BAKERY','Shop that bakes fresh bread'],['BRANCH','Woody arm growing from a tree'],['CAMERA','Device that captures photographs'],['DESERT','Dry sandy region with rare rain'],
+  ['FLOWER','Colourful bloom on a plant'],['GUITAR','Stringed instrument played by hand'],['HARBOR','Sheltered water port for ships'],['JUNGLE','Thick tropical forest of vines'],
+  ['KETTLE','Pot used to boil hot water'],['LANTERN','Portable lamp with a handle'],['MEADOW','Open green field of wild grass'],['NATURE','Trees, wildlife and landscapes'],
+  ['PENCIL','Wood stick for writing or drawing'],['QUARTZ','Hard crystal mineral in rocks'],['STREAM','Small narrow flowing waterway'],['TRAVEL','Journey from one place to another'],
+  ['VALLEY','Low land nestled between hills'],['WINDOW','Glass opening letting light inside'],['YELLOW','Warm colour of bright sunflowers'],['ZEBRA','Striped black-and-white mammal']
  ]
 };
 function wordMissing(r,d){
@@ -752,17 +792,32 @@ function wordScramble(r,d){
  const answer=[...word].map(ch=>letters.indexOf(ch));
  return {kind:'sequence',rule:'wordScramble',targetWord:word,tiles:letters,columns:word.length,answer,choices:[],clues:['Meaning: '+clue+'.'],objective:'Tap the scrambled letters in order to spell the word.',clue:'Find the starting letter using the meaning clue.',explanation:'The letters spell '+word+' ('+clue.toLowerCase()+').'};
 }
-const oppositeBank=[['Hot','Cold'],['Fast','Slow'],['Big','Small'],['Up','Down'],['Day','Night'],['Open','Close'],['Rich','Poor'],['Hard','Soft'],['Full','Empty'],['Near','Far'],['Loud','Quiet'],['True','False'],['Young','Old'],['Light','Dark'],['High','Low'],['Happy','Sad'],['Dry','Wet'],['Clean','Dirty'],['Start','End'],['Early','Late'],['Sharp','Dull'],['Thick','Thin'],['Brave','Shy'],['Win','Lose']];
-const synonymBank=[['Big','Large'],['Fast','Quick'],['Happy','Glad'],['Small','Tiny'],['Smart','Clever'],['Start','Begin'],['End','Finish'],['Cold','Chilly'],['Warm','Cozy'],['Look','See'],['Help','Aid'],['Gift','Present'],['Loud','Noisy'],['Quiet','Silent'],['Brave','Bold'],['Rich','Wealthy'],['Hard','Tough'],['Easy','Simple'],['Clean','Neat'],['Angry','Mad'],['Safe','Secure'],['Rapid','Swift'],['Bright','Shiny'],['Calm','Peaceful']];
+const oppositeBank=[
+ ['Hot','Cold'],['Fast','Slow'],['Big','Small'],['Up','Down'],['Day','Night'],['Open','Close'],['Rich','Poor'],['Hard','Soft'],
+ ['Full','Empty'],['Near','Far'],['Loud','Quiet'],['True','False'],['Young','Old'],['Light','Dark'],['High','Low'],['Happy','Sad'],
+ ['Dry','Wet'],['Clean','Dirty'],['Start','End'],['Early','Late'],['Sharp','Dull'],['Thick','Thin'],['Brave','Shy'],['Win','Lose'],
+ ['Push','Pull'],['Buy','Sell'],['Give','Take'],['Rise','Fall'],['Deep','Shallow'],['Wide','Narrow'],['Sweet','Bitter'],['Fresh','Stale'],
+ ['Calm','Wild'],['Safe','Risky'],['Warm','Cool'],['Strong','Weak'],['Heavy','Light'],['Smooth','Rough'],['Bright','Dim'],['Simple','Complex'],
+ ['Front','Back'],['Left','Right'],['Inside','Outside'],['Above','Below'],['Ancient','Modern'],['Expand','Shrink'],['Accept','Reject'],['Arrive','Depart']
+];
+const synonymBank=[
+ ['Big','Large'],['Fast','Quick'],['Happy','Glad'],['Small','Tiny'],['Smart','Clever'],['Start','Begin'],['End','Finish'],['Cold','Chilly'],
+ ['Warm','Cozy'],['Look','See'],['Help','Aid'],['Gift','Present'],['Loud','Noisy'],['Quiet','Silent'],['Brave','Bold'],['Rich','Wealthy'],
+ ['Hard','Tough'],['Easy','Simple'],['Clean','Neat'],['Angry','Mad'],['Safe','Secure'],['Rapid','Swift'],['Bright','Shiny'],['Calm','Peaceful'],
+ ['Build','Make'],['Fix','Repair'],['Jump','Leap'],['Walk','Stroll'],['Shout','Yell'],['Keep','Hold'],['Choose','Pick'],['Show','Reveal'],
+ ['Hide','Conceal'],['Stop','Halt'],['Grow','Expand'],['Break','Crack'],['Tired','Weary'],['Kind','Gentle'],['Wise','Clever'],['Fair','Just'],
+ ['Rare','Uncommon'],['Brief','Short'],['Clear','Obvious'],['Wrong','False'],['Truth','Fact'],['Idea','Thought'],['Trip','Journey'],['Goal','Aim']
+];
 function wordTable(r,d,opposite){
  const bank=shuffled(opposite?oppositeBank:synonymBank,r);
  const count=3+d,pairs=bank.slice(0,count),extras=bank.slice(count,count+3).map(x=>x[1]);
  const grid=pairs.flatMap(([a,b])=>[a,b]);
- const holes=shuffled(indices(count),r).slice(0,d).map(i=>2*i+1);
+ const holes=shuffled(indices(count),r).slice(0,d).sort((a,b)=>a-b).map(i=>2*i+1);
  const choices=shuffled([...new Set([...holes.map(i=>grid[i]),...extras])],r);
- return fill(grid,2,holes,choices,'Match each word on the left with its '+(opposite?'opposite':'synonym')+'.','Look up each missing word’s meaning and choose the matching partner.','Cross off words already placed in the right column.','matchPair');
+ const explain=holes.map(i=>opposite?grid[i-1]+' and '+grid[i]+' have opposite meanings':grid[i-1]+' and '+grid[i]+' have similar meanings').join('; ')+'.';
+ return fill(grid,2,holes,choices,'Match each word on the left with its '+(opposite?'opposite':'synonym')+'.',explain,'Cross off words already placed in the right column.','matchPair');
 }
-const chainPool=['STAR','RING','GOAT','TREE','EARTH','HEART','TRAIN','NEST','TIGER','RIVER','ROCKET','TOWER','RAIN','NIGHT','TOAST','TABLE','EAGLE','LEAF','FROG','GARDEN','NORTH','HAND','DRUM','MOON','NAIL','LAMP','PEAR','ROAD','DESK','KITE','ELBOW','WHALE','APPLE','EMBER','ROOF'];
+const chainPool=['STAR','RING','GOAT','TREE','EARTH','HEART','TRAIN','NEST','TIGER','RIVER','ROCKET','TOWER','RAIN','NIGHT','TOAST','TABLE','EAGLE','LEAF','FROG','GARDEN','NORTH','HAND','DRUM','MOON','NAIL','LAMP','PEAR','ROAD','DESK','KITE','ELBOW','WHALE','APPLE','EMBER','ROOF','FLAME','CLOUD','DELTA','AMBER','ROBIN','HAVEN','BRICK','KOALA','ACORN','TORCH','SHARK','KNIFE','ENTRY','YACHT','PEARL','LOTUS','STORM','MAPLE','LEMON','CRANE','FRUIT','WATER','ROUND','DRIFT','ROYAL','SILVER','ROBOT','TULIP','PIANO'];
 function wordChain(r,d){
  const targetLen=3+d;
  let best=null;
@@ -782,7 +837,7 @@ function wordChain(r,d){
  const tiles=shuffled(best,r);
  return {kind:'sequence',rule:'wordChain',tiles,columns:2,answer:best.map(w=>tiles.indexOf(w)),choices:[],objective:'Start at '+best[0]+'. Tap each next word whose first letter matches the last letter of the previous word.',clue:'Follow the ending letter of each word to its unique next match.',explanation:'The linked word chain is '+best.join(' → ')+'.'};
 }
-const alphaPool=['Acorn','Boat','Cloud','Drum','Eagle','Forest','Grape','House','Island','Juice','Kite','Lemon','Mango','Nest','Ocean','Planet','Quilt','River','Silver','Train','Umbrella','Valley','Whale','Yacht','Zebra','Apple','Bridge','Castle','Dolphin','Earth','Garden','Hammer','Igloo','Jacket','Kettle','Lantern','Market','Noodle','Orange','Pencil','Rocket','Shadow','Tiger','Window'];
+const alphaPool=['Acorn','Boat','Cloud','Drum','Eagle','Forest','Grape','House','Island','Juice','Kite','Lemon','Mango','Nest','Ocean','Planet','Quilt','River','Silver','Train','Umbrella','Valley','Whale','Yacht','Zebra','Apple','Bridge','Castle','Dolphin','Earth','Garden','Hammer','Igloo','Jacket','Kettle','Lantern','Market','Noodle','Orange','Pencil','Rocket','Shadow','Tiger','Window','Anchor','Basket','Candle','Desert','Engine','Feather','Harbor','Insect','Jungle','Mirror','Needle','Orbit','Pepper','Quartz','Ribbon','Sailor','Temple','Violin','Wizard','Amber','Button','Coral','Fossil','Meadow','Nickel','Puzzle','Stream','Turtle'];
 function alphaOrder(r,d){
  const byFirst=new Map();
  for(const w of shuffled(alphaPool,r))if(!byFirst.has(w[0]))byFirst.set(w[0],w);
@@ -792,12 +847,14 @@ function alphaOrder(r,d){
  return {kind:'sequence',rule:'alphaOrder',tiles,columns:3,answer:sorted.map(w=>tiles.indexOf(w)),choices:[],objective:'Tap every word in alphabetical order (A to Z).',clue:'Compare the first letter of each remaining word.',explanation:'Alphabetical order: '+sorted.join(' → ')+'.'};
 }
 const categoriesBank={
- Fruits:['Apple','Banana','Mango','Grape','Orange','Peach','Lemon'],
- Animals:['Tiger','Whale','Dolphin','Eagle','Rabbit','Giraffe','Zebra'],
- Vehicles:['Train','Rocket','Bicycle','Ship','Airplane','Scooter','Subway'],
- Weather:['Rain','Thunder','Cloud','Snow','Breeze','Rainbow','Fog'],
- Instruments:['Drum','Piano','Violin','Flute','Guitar','Trumpet','Harp'],
- Shapes:['Circle','Square','Triangle','Oval','Diamond','Hexagon','Star']
+ Fruits:['Apple','Banana','Mango','Grape','Orange','Peach','Lemon','Cherry','Melon'],
+ Animals:['Tiger','Whale','Dolphin','Eagle','Rabbit','Giraffe','Zebra','Panda','Otter'],
+ Vehicles:['Train','Rocket','Bicycle','Ship','Airplane','Scooter','Subway','Tractor','Ferry'],
+ Weather:['Rain','Thunder','Cloud','Snow','Breeze','Rainbow','Fog','Hail','Storm'],
+ Instruments:['Drum','Piano','Violin','Flute','Guitar','Trumpet','Harp','Cello','Banjo'],
+ Shapes:['Circle','Square','Triangle','Oval','Diamond','Hexagon','Star','Cone','Cube'],
+ Sports:['Cricket','Tennis','Hockey','Chess','Archery','Rowing','Cycling','Boxing','Fencing'],
+ Clothing:['Jacket','Scarf','Helmet','Gloves','Sandal','Apron','Sweater','Cap','Belt']
 };
 function oddOneOut(r,d){
  const cats=shuffled(Object.keys(categoriesBank),r);

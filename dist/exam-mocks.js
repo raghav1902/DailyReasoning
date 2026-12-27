@@ -144,8 +144,9 @@ export function buildExamMock(id, player) {
     const used = new Set();
     const picked = [];
     for (const sec of mock.sections) {
+      const allowed = new Set(sec.pillars || [sec.pillar]);
       const candidates = order(
-        allPool.filter(q => !used.has(q.q) && (q.group === sec.pillar || q.subject === sec.pillar)),
+        allPool.filter(q => !used.has(q.q) && (allowed.has(q.group) || allowed.has(q.subject))),
         mock.id + ':' + sec.name
       );
       for (const q of candidates) {

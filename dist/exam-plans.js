@@ -32,7 +32,7 @@ const TOPIC_SKILLS = [
   [/Function|Rational|Polynomial|Binomial|\bSets?\b|Relations|Matri|Complex|Logarithm|Three Dimensional|3D Geometry|Progression|Binary Op/, 'highermath'],
   [/Surd|Indices|Square Root|Simplif|Estimation|Arithmetic|Decimal|Fractions/, 'simplify'],
   [/Number System|Number Theory|HCF|LCM|Factor|Remainder|Divisib|Integers|^Numbers$/, 'num'],
-  [/Shape Pattern/, 'series'], [/Geometry|Shape|Mensuration|Polygon|Circle|Triangle|Similar|Bearing/, 'geometry'],
+  [/Geometry|Shape|Mensuration|Polygon|Circle|Triangle|Similar|Bearing/, 'geometry'],
   [/Shape Pattern|Number Sequence|Number Series|^Series$|Letter Series|Alphanumeric/, 'series'],
   [/Coding|Analogy|Classification|Mathematical Operations/, 'coding'],
   [/Direction Sense|Direction and Distance/, 'direction'], [/Blood/, 'blood'],
@@ -134,11 +134,11 @@ const PLANS = {
   government: {ref: 'SSC syllabus topics', papers: ['RRB Group D', 'RRB NTPC', ...PLACEMENT_PAPERS], sections: [
     S('Numbers and simplification', 'num', 'simplify'), S('Percentages, profit and loss', 'percent', 'profit'), S('Series, coding and analogies', 'series', 'coding'), ENGLISH[0],
     S('Ratios, averages and mixtures', 'ratio', 'average', 'mixture'), S('Time, work and speed', 'timework', 'tsd'), S('Relations, directions and ranking', 'blood', 'direction', 'ranking', 'syllogism'),
-    S('Geometry and mensuration', 'geometry'), ENGLISH[1], S('Interest and algebra', 'interest', 'algebra'), S('Trigonometry and heights', 'trig'), S('Data interpretation and statistics', 'di', 'stats')]},
+    S('Geometry and mensuration', 'geometry'), ENGLISH[1], S('Interest and algebra', 'interest', 'algebra'), S('Trigonometry and heights', 'trig', 'geography'), S('Data interpretation and statistics', 'di', 'stats')]},
   railways: {ref: 'RRB syllabus topics', papers: ['RRB Group D', 'RRB NTPC', ...PLACEMENT_PAPERS], sections: [
     S('Numbers and simplification', 'num', 'simplify'), S('Series, coding and analogies', 'series', 'coding'), S('Percentages, profit and loss', 'percent', 'profit'),
     S('Time, work and speed', 'timework', 'tsd'), S('Relations, directions and ranking', 'blood', 'direction', 'ranking', 'syllogism'), S('Ratios, averages and mixtures', 'ratio', 'average', 'mixture'),
-    S('Geometry and mensuration', 'geometry'), S('Clocks and calendars', 'calendar'), S('Interest and algebra', 'interest', 'algebra'), S('Data and statistics', 'di', 'stats'),
+    S('Geometry and mensuration', 'geometry'), S('Clocks and calendars', 'calendar', 'geography'), S('Interest and algebra', 'interest', 'algebra'), S('Data and statistics', 'di', 'stats'),
     S('Trigonometry and heights', 'trig'), S('Computer basics', 'computing')]},
   bank: {ref: 'Bank exam topics', papers: ['NIMCET', ...PLACEMENT_PAPERS], sections: [
     S('Simplification and number series', 'simplify', 'series'), S('Inequalities and syllogisms', 'inequality', 'syllogism'), S('Data interpretation', 'di', 'stats'), ENGLISH[1],
@@ -169,7 +169,7 @@ const PLANS = {
     S('Matrices, functions and sets', 'highermath'), S('Vectors', 'vectors'), S('Statistics and data', 'stats', 'di')]},
   defence: {ref: 'CDS and AFCAT topics', papers: ['RRB Group D', 'NIMCET', ...PLACEMENT_PAPERS], sections: [
     S('Numbers and simplification', 'num', 'simplify'), ENGLISH[0], S('Percentages, profit and loss', 'percent', 'profit'), S('Time, work and speed', 'timework', 'tsd'), S('Geometry and mensuration', 'geometry'),
-    ENGLISH[1], S('Ratios, averages and mixtures', 'ratio', 'average', 'mixture'), S('Trigonometry and heights', 'trig'), S('Series, coding and analogies', 'series', 'coding'),
+    ENGLISH[1], S('Ratios, averages and mixtures', 'ratio', 'average', 'mixture'), S('Trigonometry and heights', 'trig', 'geography'), S('Series, coding and analogies', 'series', 'coding'),
     S('Interest and algebra', 'interest', 'algebra'), S('Statistics and data', 'stats', 'di'), ENGLISH[2]]}
 };
 export const planTracks = Object.keys(PLANS);
@@ -204,7 +204,7 @@ export function suitsTrack(q, track) {
 const SKILL_NAMES = {num:'Number system', simplify:'Simplification', percent:'Percentages', profit:'Profit and loss', interest:'Interest', ratio:'Ratios', average:'Averages', mixture:'Mixtures',
   timework:'Time and work', tsd:'Speed and distance', algebra:'Algebra', geometry:'Geometry', trig:'Trigonometry', prob:'Counting and probability', stats:'Statistics', di:'Data interpretation', series:'Number series',
   coding:'Coding and analogies', direction:'Directions', blood:'Family relations', calendar:'Clocks and calendars', syllogism:'Deduction', inequality:'Inequalities', ranking:'Ranking and seating', ds:'Data sufficiency',
-  computing:'Computing', accounts:'Accounting', coordinate:'Coordinate geometry', calculus:'Calculus', highermath:'Advanced maths', vectors:'Vectors', vocab:'Vocabulary', usage:'Words and idioms', grammar:'Grammar'};
+  computing:'Computing', accounts:'Accounting', geography:'Maps and geography', coordinate:'Coordinate geometry', calculus:'Calculus', highermath:'Advanced maths', vectors:'Vectors', vocab:'Vocabulary', usage:'Words and idioms', grammar:'Grammar'};
 const named = q => ({...q, topic: SKILL_NAMES[skillOf(q)] || q.topic});
 
 const cache = new Map();

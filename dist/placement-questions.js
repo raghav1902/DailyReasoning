@@ -916,5 +916,279 @@ export const PLACEMENT_QUESTIONS = {
       ans: 3,
       explain: 'Closing speed = 40 + 80 = 120 km/h, so the missiles collide in 120 / 120 = 1 hour. Flying continuously at 150 km/h for 1 hour, the drone covers 150 km.'
     }
+  ],
+  'cognizant-genc-mock-1': [
+    {
+      id: 'cog-g1-01',
+      company: 'Cognizant GenC',
+      topic: 'Percentages & Profit',
+      q: 'An engineer’s monthly salary of ₹40,000 is raised by 15% and later cut by 10%. What is the new monthly salary?',
+      choices: ['₹41,400', '₹42,000', '₹41,000', '₹40,600'],
+      ans: 0,
+      explain: 'After a 15% raise, salary = 40,000 × 1.15 = ₹46,000. After a 10% cut, salary = 46,000 × 0.90 = ₹41,400.'
+    },
+    {
+      id: 'cog-g1-02',
+      company: 'Cognizant GenC',
+      topic: 'Percentages & Profit',
+      q: 'A headset sold for ₹690 earns a 15% profit. What would the profit percentage be if it were sold for ₹750?',
+      choices: ['20%', '25%', '22.5%', '30%'],
+      ans: 1,
+      explain: 'Cost price = 690 ÷ 1.15 = ₹600. At ₹750, profit = ₹150, which is (150 ÷ 600) × 100% = 25%.'
+    },
+    {
+      id: 'cog-g1-03',
+      company: 'Cognizant GenC',
+      topic: 'Time, Work & TSD',
+      q: 'A can complete a task in 15 days and B in 20 days. They work together for 4 days. What fraction of the task remains?',
+      choices: ['7/15', '1/2', '8/15', '3/5'],
+      ans: 2,
+      explain: 'Combined rate = 1/15 + 1/20 = 7/60 per day. In 4 days they complete 28/60 = 7/15. Remaining work = 1 − 7/15 = 8/15.'
+    },
+    {
+      id: 'cog-g1-04',
+      company: 'Cognizant GenC',
+      topic: 'Time, Work & TSD',
+      q: 'A boat moves at 18 km/h in still water and the stream flows at 6 km/h. How long does it take to go 48 km downstream and return 48 km upstream?',
+      choices: ['5 h', '5.5 h', '7 h', '6 h'],
+      ans: 3,
+      explain: 'Downstream speed = 18 + 6 = 24 km/h (time = 48 ÷ 24 = 2 h). Upstream speed = 18 − 6 = 12 km/h (time = 48 ÷ 12 = 4 h). Total = 6 h.'
+    },
+    {
+      id: 'cog-g1-05',
+      company: 'Cognizant GenC',
+      topic: 'Syllogisms & Coding',
+      q: 'Find the next number in the series: 4, 9, 25, 49, 121, ?',
+      choices: ['169', '144', '196', '161'],
+      ans: 0,
+      explain: 'These are squares of consecutive prime numbers: 2², 3², 5², 7², 11². The next prime is 13, and 13² = 169.'
+    },
+    {
+      id: 'cog-g1-06',
+      company: 'Cognizant GenC',
+      topic: 'Syllogisms & Coding',
+      q: 'In a code language, NODE is written as PQFG. How is DATA written in the same code?',
+      choices: ['ECVB', 'FCVC', 'FCVB', 'FDVC'],
+      ans: 1,
+      explain: 'Each letter shifts +2 places forward: D→F, A→C, T→V, A→C, giving FCVC.'
+    },
+    {
+      id: 'cog-g1-07',
+      company: 'Cognizant GenC',
+      topic: 'Percentages & Profit',
+      q: 'A 45-litre mixture holds acid and water in the ratio 4 : 5. If 5 litres of acid are added, what is the new ratio of acid to water?',
+      choices: ['2 : 1', '4 : 3', '1 : 1', '5 : 4'],
+      ans: 2,
+      explain: 'Initial acid = 4/9 × 45 = 20 L; water = 25 L. Adding 5 L acid gives 25 L acid and 25 L water, a 1 : 1 ratio.'
+    },
+    {
+      id: 'cog-g1-08',
+      company: 'Cognizant GenC',
+      topic: 'Verbal & DI',
+      q: 'The average of 6 numbers is 32. When one number is removed, the average of the remaining 5 becomes 30. What number was removed?',
+      choices: ['38', '40', '44', '42'],
+      ans: 3,
+      explain: 'Original sum = 6 × 32 = 192. Remaining sum = 5 × 30 = 150. Removed number = 192 − 150 = 42.'
+    },
+    {
+      id: 'cog-g1-09',
+      company: 'Cognizant GenC',
+      topic: 'Percentages & Profit',
+      q: 'Find the compound interest on ₹5,000 at 20% per annum for 2 years, compounded annually.',
+      choices: ['₹2,200', '₹2,000', '₹2,400', '₹2,100'],
+      ans: 0,
+      explain: 'Amount = 5,000 × (1.20)² = 5,000 × 1.44 = ₹7,200. Compound interest = 7,200 − 5,000 = ₹2,200.'
+    },
+    {
+      id: 'cog-g1-10',
+      company: 'Cognizant GenC',
+      topic: 'Syllogisms & Coding',
+      q: 'Statements: All coders are testers. No tester is an intern. Conclusions: (I) No coder is an intern. (II) Some testers are coders.',
+      choices: ['Only I follows', 'Both I and II follow', 'Only II follows', 'Neither follows'],
+      ans: 1,
+      explain: 'Coders sit inside testers, which have zero overlap with interns, so (I) follows. Converting “All coders are testers” also guarantees (II).'
+    },
+    {
+      id: 'cog-g1-11',
+      company: 'Cognizant GenC',
+      topic: 'Syllogisms & Coding',
+      q: 'Pointing to a photograph, Neha says, “He is the only son of my father’s father.” How is the man related to Neha?',
+      choices: ['Brother', 'Grandfather', 'Father', 'Uncle'],
+      ans: 2,
+      explain: '“My father’s father” is Neha’s paternal grandfather. His only son is Neha’s father.'
+    },
+    {
+      id: 'cog-g1-12',
+      company: 'Cognizant GenC',
+      topic: 'Time, Work & TSD',
+      q: 'A bag holds 4 red and 6 blue balls. One ball is drawn at random. What is the probability that it is red?',
+      choices: ['1/3', '3/5', '1/2', '2/5'],
+      ans: 3,
+      explain: 'Total balls = 4 + 6 = 10. Probability of drawing a red ball = 4/10 = 2/5.'
+    },
+    {
+      id: 'cog-g1-13',
+      company: 'Cognizant GenC',
+      topic: 'Verbal & DI',
+      q: 'Identify the grammatically correct sentence among the options below.',
+      choices: ['Neither of the servers is responding.', 'Neither of the servers are responding.', 'Neither of the server are responding.', 'Neither of the server respond.'],
+      ans: 0,
+      explain: '“Neither of” takes a plural noun (“servers”) and a singular verb (“is”).'
+    },
+    {
+      id: 'cog-g1-14',
+      company: 'Cognizant GenC',
+      topic: 'Verbal & DI',
+      q: 'Choose the word closest in meaning to “PRAGMATIC”.',
+      choices: ['Dreamy', 'Practical', 'Stubborn', 'Careless'],
+      ans: 1,
+      explain: '“Pragmatic” means dealing with things sensibly and realistically, i.e., practical.'
+    },
+    {
+      id: 'cog-g1-15',
+      company: 'Cognizant GenC',
+      topic: 'Verbal & DI',
+      q: 'Quarterly revenues of a startup were ₹20L, ₹25L, ₹30L, and ₹45L across Q1–Q4. What was the average quarterly revenue?',
+      choices: ['₹25L', '₹28L', '₹30L', '₹32L'],
+      ans: 2,
+      explain: 'Total revenue = 20 + 25 + 30 + 45 = ₹120L. Average = 120 ÷ 4 = ₹30L.'
+    }
+  ],
+  'capgemini-mock-1': [
+    {
+      id: 'cap-m1-01',
+      company: 'Capgemini',
+      topic: 'Quant Fundamentals',
+      q: 'A city’s population of 80,000 increases by 5% every year. What is the population after 2 years?',
+      choices: ['88,000', '88,200', '88,400', '84,000'],
+      ans: 1,
+      explain: 'Population after 2 years = 80,000 × 1.05 × 1.05 = 80,000 × 1.1025 = 88,200.'
+    },
+    {
+      id: 'cap-m1-02',
+      company: 'Capgemini',
+      topic: 'Quant Fundamentals',
+      q: 'The HCF and LCM of two numbers are 6 and 180 respectively. If one number is 36, find the other.',
+      choices: ['24', '36', '30', '45'],
+      ans: 2,
+      explain: 'Product of two numbers = HCF × LCM, so the other number = (6 × 180) ÷ 36 = 30.'
+    },
+    {
+      id: 'cap-m1-03',
+      company: 'Capgemini',
+      topic: 'Quant Fundamentals',
+      q: 'At what annual rate of simple interest will a sum of money double itself in 8 years?',
+      choices: ['10%', '15%', '11.5%', '12.5%'],
+      ans: 3,
+      explain: 'To double, interest earned equals principal (SI = P). Rate = (100 × P) ÷ (P × 8) = 12.5% p.a.'
+    },
+    {
+      id: 'cap-m1-04',
+      company: 'Capgemini',
+      topic: 'Quant Fundamentals',
+      q: 'Pipe A fills a tank in 10 hours, while a leak empties a full tank in 15 hours. If both are open together, how long does it take to fill the tank?',
+      choices: ['30 hours', '25 hours', '20 hours', '35 hours'],
+      ans: 0,
+      explain: 'Net fill rate = 1/10 − 1/15 = 1/30 of the tank per hour, so it fills in 30 hours.'
+    },
+    {
+      id: 'cap-m1-05',
+      company: 'Capgemini',
+      topic: 'Seating & Direction',
+      q: 'Find the next number in the series: 2, 6, 12, 20, 30, ?',
+      choices: ['40', '42', '44', '38'],
+      ans: 1,
+      explain: 'Each term follows n × (n + 1): 1×2, 2×3, 3×4, 4×5, 5×6. Next is 6 × 7 = 42.'
+    },
+    {
+      id: 'cap-m1-06',
+      company: 'Capgemini',
+      topic: 'Seating & Direction',
+      q: 'Arjun walks 8 km east and then turns right and walks 6 km south. How far is he from his starting point?',
+      choices: ['14 km', '12 km', '10 km', '8 km'],
+      ans: 2,
+      explain: 'The path forms a right triangle with legs 8 km and 6 km. Distance = √(8² + 6²) = √100 = 10 km.'
+    },
+    {
+      id: 'cap-m1-07',
+      company: 'Capgemini',
+      topic: 'Quant Fundamentals',
+      q: 'In how many distinct ways can all the letters of the word CODE be arranged?',
+      choices: ['12', '16', '20', '24'],
+      ans: 3,
+      explain: 'All 4 letters are unique, so total arrangements = 4! = 4 × 3 × 2 × 1 = 24.'
+    },
+    {
+      id: 'cap-m1-08',
+      company: 'Capgemini',
+      topic: 'Quant Fundamentals',
+      q: 'Find the volume of a cylinder with radius 7 cm and height 10 cm (take π = 22/7).',
+      choices: ['1,540 cm³', '1,440 cm³', '1,500 cm³', '1,620 cm³'],
+      ans: 0,
+      explain: 'Volume = πr²h = (22/7) × 7 × 7 × 10 = 22 × 70 = 1,540 cm³.'
+    },
+    {
+      id: 'cap-m1-09',
+      company: 'Capgemini',
+      topic: 'Pseudocode & Binary',
+      q: 'What are x and y after this pseudocode runs? x = 3; y = 5; x = x + y; y = x − y; x = x − y',
+      choices: ['x = 3, y = 5', 'x = 5, y = 3', 'x = 8, y = 3', 'x = 5, y = 8'],
+      ans: 1,
+      explain: 'Step by step: x becomes 8; then y = 8 − 5 = 3; finally x = 8 − 3 = 5. The values swap.'
+    },
+    {
+      id: 'cap-m1-10',
+      company: 'Capgemini',
+      topic: 'Pseudocode & Binary',
+      q: 'What is the decimal number 45 written in binary?',
+      choices: ['101011', '110101', '101101', '100111'],
+      ans: 2,
+      explain: '45 = 32 + 8 + 4 + 1 = 2⁵ + 2³ + 2² + 2⁰, which writes as 101101 in binary.'
+    },
+    {
+      id: 'cap-m1-11',
+      company: 'Capgemini',
+      topic: 'Quant Fundamentals',
+      q: 'If 12 workers can build a wall in 10 days, how many days will 15 workers take at the same pace?',
+      choices: ['6 days', '9 days', '7 days', '8 days'],
+      ans: 3,
+      explain: 'Total work = 12 × 10 = 120 worker-days. With 15 workers: 120 ÷ 15 = 8 days.'
+    },
+    {
+      id: 'cap-m1-12',
+      company: 'Capgemini',
+      topic: 'Seating & Direction',
+      q: 'Five friends sit in a row facing north: A is immediately left of B, C is immediately right of B, D is immediately right of C, and E is immediately left of A. Who sits in the middle?',
+      choices: ['B', 'A', 'C', 'D'],
+      ans: 0,
+      explain: 'From left to right the order is E, A, B, C, D. The 3rd (middle) seat belongs to B.'
+    },
+    {
+      id: 'cap-m1-13',
+      company: 'Capgemini',
+      topic: 'Seating & Direction',
+      q: 'What is the smaller angle between the hour and minute hands of a clock at 3:00?',
+      choices: ['60°', '90°', '75°', '120°'],
+      ans: 1,
+      explain: 'At 3:00 the minute hand points at 12 and the hour hand points at 3 — a quarter turn, or 90°.'
+    },
+    {
+      id: 'cap-m1-14',
+      company: 'Capgemini',
+      topic: 'Verbal Accuracy',
+      q: 'Choose the right word: “Scarcely had the presentation begun ___ the screen froze.”',
+      choices: ['than', 'then', 'when', 'that'],
+      ans: 2,
+      explain: '“Scarcely” and “hardly” always pair with “when”, never “than”.'
+    },
+    {
+      id: 'cap-m1-15',
+      company: 'Capgemini',
+      topic: 'Verbal Accuracy',
+      q: 'What does the idiom “cut corners” mean?',
+      choices: ['Arrive early', 'Work overtime', 'Cancel a plan', 'Lower quality to save time or cost'],
+      ans: 3,
+      explain: 'To “cut corners” is to do something hastily or cheaply by skipping important steps.'
+    }
   ]
 };

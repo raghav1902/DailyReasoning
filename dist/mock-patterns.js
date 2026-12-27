@@ -16,8 +16,8 @@ export const OFFICIAL_PATTERNS = [
     sections: [
       { name: 'Numerical Ability', pillar: 'quant', count: 20, minutes: 25 },
       { name: 'Verbal Ability', pillar: 'verbal', count: 25, minutes: 25 },
-      { name: 'Reasoning Ability', pillar: 'logic', count: 20, minutes: 25 },
-      { name: 'Advanced Quant & Reasoning', pillar: 'quant', count: 15, minutes: 25 }
+      { name: 'Reasoning Ability', pillar: 'logic', pillars: ['logic', 'visual'], count: 20, minutes: 25 },
+      { name: 'Advanced Quant & Reasoning', pillar: 'quant', pillars: ['quant', 'visual'], count: 15, minutes: 25 }
     ]
   },
   {
@@ -33,7 +33,7 @@ export const OFFICIAL_PATTERNS = [
     negativeMarks: 0.5,
     markingLabel: '+2 / −0.50',
     sections: [
-      { name: 'General Intelligence & Reasoning', pillar: 'logic', count: 25, minutes: 15 },
+      { name: 'General Intelligence & Reasoning', pillar: 'logic', pillars: ['logic', 'visual'], count: 25, minutes: 15 },
       { name: 'Quantitative Aptitude', pillar: 'quant', count: 25, minutes: 15 },
       { name: 'English Comprehension', pillar: 'verbal', count: 25, minutes: 15 }
     ]
@@ -52,7 +52,7 @@ export const OFFICIAL_PATTERNS = [
     markingLabel: '−¼ negative (100 M total)',
     sections: [
       { name: 'English Language', pillar: 'verbal', count: 30, minutes: 20, marks: 30 },
-      { name: 'Quantitative Aptitude', pillar: 'quant', count: 35, minutes: 20, marks: 30 },
+      { name: 'Quantitative Aptitude', pillar: 'quant', pillars: ['quant', 'visual'], count: 35, minutes: 20, marks: 30 },
       { name: 'Reasoning Ability', pillar: 'logic', count: 35, minutes: 20, marks: 40 }
     ]
   },
@@ -70,7 +70,7 @@ export const OFFICIAL_PATTERNS = [
     markingLabel: '+3 / −1 (MCQ)',
     sections: [
       { name: 'VARC', pillar: 'verbal', count: 24, minutes: 40 },
-      { name: 'DILR', pillar: 'logic', count: 22, minutes: 40 },
+      { name: 'DILR', pillar: 'logic', pillars: ['visual', 'logic'], count: 22, minutes: 40 },
       { name: 'Quantitative Ability', pillar: 'quant', count: 22, minutes: 40 }
     ]
   },
@@ -87,7 +87,7 @@ export const OFFICIAL_PATTERNS = [
     negativeMarks: 1 / 3,
     markingLabel: '+1 / −⅓',
     sections: [
-      { name: 'General Intelligence & Reasoning', pillar: 'logic', count: 30, minutes: 27 },
+      { name: 'General Intelligence & Reasoning', pillar: 'logic', pillars: ['logic', 'visual'], count: 30, minutes: 27 },
       { name: 'Mathematics', pillar: 'quant', count: 25, minutes: 23 }
     ]
   },
@@ -105,7 +105,7 @@ export const OFFICIAL_PATTERNS = [
     markingLabel: '5×1M + 5×2M (−⅓ / −⅔)',
     sections: [
       { name: 'Verbal & Analytical Aptitude', pillar: 'verbal', count: 4, minutes: 10 },
-      { name: 'Quantitative & Spatial Aptitude', pillar: 'quant', count: 6, minutes: 15 }
+      { name: 'Quantitative & Spatial Aptitude', pillar: 'quant', pillars: ['visual', 'quant'], count: 6, minutes: 15 }
     ]
   }
 ];

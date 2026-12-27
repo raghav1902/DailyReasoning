@@ -1,5 +1,6 @@
 import {questions} from './prep-questions.js';
 import {trackQuestions} from './track-questions.js';
+import {originalQuestions} from './original-bank.js';
 import {examSection,planTracks,suitsTrack} from './exam-plans.js';
 
 let sourceLabelMap = null;
@@ -130,8 +131,14 @@ const lessons = [
 
 export const prepChapters = lessons.map(lesson => {
   const group = lesson.group || lesson.pillar;
-  const bank = (lesson.group ? trackQuestions : questions).filter(q => q.group === group);
-  const levels = Object.fromEntries([1,2,3].map(t => [t,bank.slice((t-1)*5,t*5)]));
+  const base = (lesson.group ? trackQuestions : questions).filter(q => q.group === group);
+  const extra = lesson.group
+    ? originalQuestions
+        .filter(q => q.chapter === 'prep-' + group)
+        .sort((a, b) => (a.difficulty || 1) - (b.difficulty || 1) || String(a.id).localeCompare(String(b.id)))
+    : [];
+  const bank = [...base, ...extra];
+  const levels = Object.fromEntries([1,2,3].map(t => [t,base.slice((t-1)*5,t*5)]));
   return {...lesson,id:'prep-'+group,bank,levels,drills:levels[1],readTime:'3 min',
     subtitle:(lesson.summary?lesson.summary+' · ':'')+bank.length+' questions',noteTitle:'Practice method',
     keyIdea:lesson.concept[0].split('. ')[0].replace(/\.$/,'')+'.'};

@@ -28,12 +28,23 @@ function completions(grid, totals) {
   return count;
 }
 
+// Well-mixed PRNG for uniform Fisher-Yates shuffles over all 9! = 362,880 grids.
+function mixRng(seed, salt) {
+  let state = hash(seed + '/' + salt) >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export function expertCrossSums(seed) {
   const digits = [1,2,3,4,5,6,7,8,9];
   function shuffle(items,salt) {
-    const out = items.slice();
+    const out = items.slice(), rand = mixRng(seed, salt);
     for(let i=out.length-1;i>0;i--){
-      const j=hash(seed+'/'+salt+'/'+i)%(i+1);
+      const j=Math.floor(rand()*(i+1));
       [out[i],out[j]]=[out[j],out[i]];
     }
     return out;
@@ -146,9 +157,9 @@ function productCompletions(grid, rowSums, colProds) {
 export function dailyProductSums(seed, title = 'Daily Product Grid') {
   const digits = [1,2,3,4,5,6,7,8,9];
   function shuffle(items, salt) {
-    const out = items.slice();
+    const out = items.slice(), rand = mixRng(seed, salt);
     for (let i = out.length - 1; i > 0; i--) {
-      const j = hash(seed + '/' + salt + '/' + i) % (i + 1);
+      const j = Math.floor(rand() * (i + 1));
       [out[i], out[j]] = [out[j], out[i]];
     }
     return out;
@@ -220,7 +231,19 @@ const WORD_CHAINS = [
   ['GRAPE', 'ELDER', 'RADAR', 'ROYAL', 'LEMON'],
   ['BRICK', 'KOALA', 'ACORN', 'NIGHT', 'TORCH'],
   ['SHARK', 'KAYAK', 'KNIFE', 'ENTRY', 'YACHT'],
-  ['PEARL', 'LOTUS', 'STORM', 'MAPLE', 'EAGER']
+  ['PEARL', 'LOTUS', 'STORM', 'MAPLE', 'EAGER'],
+  ['CHAIR', 'ROBOT', 'TULIP', 'PLANT', 'TOWER'],
+  ['BREAD', 'DREAM', 'MANGO', 'OCEAN', 'NOBLE'],
+  ['LIGHT', 'TRAIN', 'NAVEL', 'LANTERN', 'NURSE'],
+  ['FRUIT', 'TIGER', 'RADIO', 'ORBIT', 'TRAIL'],
+  ['SOUND', 'DRIFT', 'TABLE', 'EARTH', 'HONEY'],
+  ['MAGIC', 'CLOCK', 'KOALA', 'AMBER', 'ROAST'],
+  ['GLASS', 'SHARP', 'PRIZE', 'ENJOY', 'YOUTH'],
+  ['BEACH', 'HEART', 'TOAST', 'THORN', 'NOVEL'],
+  ['QUIET', 'TORCH', 'HABIT', 'TRACE', 'EQUAL'],
+  ['CROWN', 'NIGHT', 'TIGER', 'RULER', 'REACH'],
+  ['SPARK', 'KNIGHT', 'TEMPLE', 'EAGLE', 'EMBER'],
+  ['FROST', 'TRAIN', 'NIGHT', 'TULIP', 'PEARL']
 ];
 
 function uniqueChainOrder(words) {

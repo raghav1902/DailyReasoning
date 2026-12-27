@@ -54,29 +54,37 @@ export const otherChapters = [
             "The blank occupies the next odd position."
         ],
         "ans": "20"
+    },
+    {
+        "q": "Find the wrong term in: 2, 5, 11, 20, 32, 48.",
+        "steps": [
+            "Consecutive gaps start 3, 6, 9, 12 — increasing by 3 each time.",
+            "The final gap should be 15, giving 32 + 15 = 47 instead of 48."
+        ],
+        "ans": "48 (should be 47)"
     }
 ],
     levels: {
       1: [
-        { q: 'Find the next number: 4, 11, 18, 25, ?', choices: ['30', '32', '33', '35'], ans: 1, explain: 'Constant arithmetic gap of +7 between terms: 25 + 7 = 32.' },
-        { q: 'Find the missing number: 3, 6, 12, 24, ?, 96', choices: ['36', '42', '48', '54'], ans: 2, explain: 'Geometric sequence doubling each step (×2): 24 × 2 = 48 (48 × 2 = 96).' },
-        { q: 'Find the next number: 100, 91, 82, 73, ?', choices: ['62', '64', '65', '66'], ans: 1, explain: 'Constant decrease of −9 at each step: 73 − 9 = 64.' },
-        { q: 'Find the next number: 1, 4, 9, 16, 25, ?', choices: ['32', '34', '36', '49'], ans: 2, explain: 'Consecutive square numbers 1², 2², 3², 4², 5² → next is 6² = 36.' },
-        { q: 'Find the next number: 5, 10, 20, 35, 55, ?', choices: ['75', '80', '85', '90'], ans: 1, explain: 'Gaps are +5, +10, +15, +20, so next is +25 → 55 + 25 = 80.' }
+        { q: 'Find the next number: 4, 11, 18, 25, ?', choices: ["35", "33", "32", "30"], ans: 2, explain: 'Constant arithmetic gap of +7 between terms: 25 + 7 = 32.' },
+        { q: 'Find the missing number: 3, 6, 12, 24, ?, 96', choices: ["48", "36", "54", "42"], ans: 0, explain: 'Geometric sequence doubling each step (×2): 24 × 2 = 48 (48 × 2 = 96).' },
+        { q: 'Find the next number: 100, 91, 82, 73, ?', choices: ["66", "62", "65", "64"], ans: 3, explain: 'Constant decrease of −9 at each step: 73 − 9 = 64.' },
+        { q: 'Find the next number: 1, 4, 9, 16, 25, ?', choices: ["36", "32", "49", "34"], ans: 0, explain: 'Consecutive square numbers 1², 2², 3², 4², 5² → next is 6² = 36.' },
+        { q: 'Find the next number: 5, 10, 20, 35, 55, ?', choices: ["75", "90", "85", "80"], ans: 3, explain: 'Gaps are +5, +10, +15, +20, so next is +25 → 55 + 25 = 80.' }
       ],
       2: [
-        { q: 'Find the next number: 2, 6, 12, 20, 30, ?', choices: ['38', '40', '42', '44'], ans: 2, explain: 'Second-order differences increase by +2 (+4, +6, +8, +10, +12) → 30 + 12 = 42.' },
-        { q: 'Find the next number: 3, 9, 5, 11, 7, 13, ?', choices: ['8', '9', '11', '15'], ans: 1, explain: 'Alternating odd positions (3, 5, 7, 9) each add 2.' },
-        { q: 'Find the next number: 4, 9, 19, 39, 79, ?', choices: ['149', '158', '159', '169'], ans: 2, explain: 'Each term doubles the previous and adds 1 (×2 + 1): 79 × 2 + 1 = 159.' },
-        { q: 'Find the wrong number: 5, 11, 23, 47, 96, 191', choices: ['11', '23', '96', '191'], ans: 2, explain: 'Pattern is ×2 + 1: 47×2 + 1 = 95, not 96.' },
-        { q: 'Find the next number: 0, 7, 26, 63, 124, ?', choices: ['195', '215', '216', '225'], ans: 1, explain: 'n³ − 1: 1³−1, 2³−1, 3³−1, 4³−1, 5³−1 → 6³ − 1 = 215.' }
+        { q: 'Find the next number: 2, 6, 12, 20, 30, ?', choices: ["38", "44", "42", "40"], ans: 2, explain: 'Second-order differences increase by +2 (+4, +6, +8, +10, +12) → 30 + 12 = 42.' },
+        { q: 'Find the next number: 3, 9, 5, 11, 7, 13, ?', choices: ["8", "9", "15", "11"], ans: 1, explain: 'Alternating odd positions (3, 5, 7, 9) each add 2.' },
+        { q: 'Find the next number: 4, 9, 19, 39, 79, ?', choices: ["158", "169", "159", "149"], ans: 2, explain: 'Each term doubles the previous and adds 1 (×2 + 1): 79 × 2 + 1 = 159.' },
+        { q: 'Find the wrong number: 5, 11, 23, 47, 96, 191', choices: ["191", "23", "11", "96"], ans: 3, explain: 'Pattern is ×2 + 1: 47×2 + 1 = 95, not 96.' },
+        { q: 'Find the next number: 0, 7, 26, 63, 124, ?', choices: ["225", "195", "215", "216"], ans: 2, explain: 'n³ − 1: 1³−1, 2³−1, 3³−1, 4³−1, 5³−1 → 6³ − 1 = 215.' }
       ],
       3: [
-        { q: 'Find the next number: 12, 6, 6, 9, 18, ?', choices: ['36', '40', '45', '54'], ans: 2, explain: 'Multipliers are ×0.5, ×1, ×1.5, ×2, next ×2.5 → 18 × 2.5 = 45.' },
-        { q: 'Find the wrong number: 8, 12, 24, 60, 180, 620', choices: ['12', '24', '180', '620'], ans: 3, explain: 'Multipliers ×1.5, ×2, ×2.5, ×3, next ×3.5 → 180 × 3.5 = 630, not 620.' },
-        { q: 'Find the missing number: 3, 5, 9, 17, 33, ?, 129', choices: ['63', '65', '67', '69'], ans: 1, explain: 'Gaps double: +2, +4, +8, +16, +32 → 33 + 32 = 65.' },
-        { q: 'Find the next number: 2, 12, 36, 80, 150, ?', choices: ['242', '252', '256', '264'], ans: 1, explain: 'n³ + n²: 1+1=2, 8+4=12, 27+9=36, 64+16=80, 125+25=150 → 216 + 36 = 252.' },
-        { q: 'Find the next number: 7, 8, 18, 57, ?', choices: ['228', '230', '232', '236'], ans: 2, explain: '×1+1=8, ×2+2=18, ×3+3=57 → 57×4 + 4 = 232.' }
+        { q: 'Find the next number: 12, 6, 6, 9, 18, ?', choices: ["45", "40", "54", "36"], ans: 0, explain: 'Multipliers are ×0.5, ×1, ×1.5, ×2, next ×2.5 → 18 × 2.5 = 45.' },
+        { q: 'Find the wrong number: 8, 12, 24, 60, 180, 620', choices: ["180", "620", "12", "24"], ans: 1, explain: 'Multipliers ×1.5, ×2, ×2.5, ×3, next ×3.5 → 180 × 3.5 = 630, not 620.' },
+        { q: 'Find the missing number: 3, 5, 9, 17, 33, ?, 129', choices: ["65", "63", "67", "69"], ans: 0, explain: 'Gaps double: +2, +4, +8, +16, +32 → 33 + 32 = 65.' },
+        { q: 'Find the next number: 2, 12, 36, 80, 150, ?', choices: ["264", "252", "256", "242"], ans: 1, explain: 'n³ + n²: 1+1=2, 8+4=12, 27+9=36, 64+16=80, 125+25=150 → 216 + 36 = 252.' },
+        { q: 'Find the next number: 7, 8, 18, 57, ?', choices: ["228", "232", "230", "236"], ans: 1, explain: '×1+1=8, ×2+2=18, ×3+3=57 → 57×4 + 4 = 232.' }
       ]
     }
   },
@@ -124,29 +132,37 @@ export const otherChapters = [
             "Four days after Thursday is Monday."
         ],
         "ans": "Monday"
+    },
+    {
+        "q": "How many times do a clock’s hour and minute hands coincide in 12 hours?",
+        "steps": [
+            "The minute hand overtakes the hour hand roughly every 65.45 minutes.",
+            "Between 11 and 1 o’clock they meet only once (at 12:00), giving 11 times."
+        ],
+        "ans": "11 times"
     }
 ],
     levels: {
       1: [
-        { q: 'Smaller angle between clock hands at 3:00?', choices: ['60°', '75°', '90°', '120°'], ans: 2, explain: 'Using |30H − 5.5M| at 3:00 (H = 3, M = 0): |30 × 3 − 0| = 90°.' },
-        { q: 'Smaller angle between clock hands at 2:20?', choices: ['40°', '50°', '55°', '60°'], ans: 1, explain: 'Angle formula |30H − 5.5M| at 2:20 gives |30×2 − 5.5×20| = |60 − 110| = 50°.' },
-        { q: 'Which of these is a leap year?', choices: ['1900', '2000', '2100', '2023'], ans: 1, explain: '2000 divides by 400; 1900 and 2100 do not.' },
-        { q: 'Today is Wednesday. What day will it be after 61 days?', choices: ['Saturday', 'Sunday', 'Monday', 'Tuesday'], ans: 2, explain: '61 mod 7 = 5 days after Wednesday → Monday.' },
+        { q: 'Smaller angle between clock hands at 3:00?', choices: ["90°", "75°", "120°", "60°"], ans: 0, explain: 'Using |30H − 5.5M| at 3:00 (H = 3, M = 0): |30 × 3 − 0| = 90°.' },
+        { q: 'Smaller angle between clock hands at 2:20?', choices: ["40°", "60°", "50°", "55°"], ans: 2, explain: 'Angle formula |30H − 5.5M| at 2:20 gives |30×2 − 5.5×20| = |60 − 110| = 50°.' },
+        { q: 'Which of these is a leap year?', choices: ["2000", "2100", "1900", "2023"], ans: 0, explain: '2000 divides by 400; 1900 and 2100 do not.' },
+        { q: 'Today is Wednesday. What day will it be after 61 days?', choices: ["Tuesday", "Monday", "Saturday", "Sunday"], ans: 1, explain: '61 mod 7 = 5 days after Wednesday → Monday.' },
         { q: 'A train departs at 11:45 AM and arrives at 2:10 PM. Journey duration?', choices: ['2h 15m', '2h 25m', '2h 35m', '3h 25m'], ans: 1, explain: 'Split at noon: 15 min (11:45 → 12:00) + 2h 10m (12:00 → 2:10) = 2h 25m.' }
       ],
       2: [
-        { q: 'How many times in 12 hours do clock hands point in exact opposite directions (180°)?', choices: ['10', '11', '12', '22'], ans: 1, explain: '11 times in 12 hours (once between 5 and 7 at 6:00).' },
-        { q: 'Smaller angle between clock hands at 8:30?', choices: ['60°', '75°', '85°', '90°'], ans: 1, explain: 'Apply |30H − 5.5M| at 8:30: |30 × 8 − 5.5 × 30| = |240 − 165| = 75°.' },
-        { q: 'Jan 1, 2023 was Sunday. What day was Jan 1, 2025?', choices: ['Tuesday', 'Wednesday', 'Thursday', 'Friday'], ans: 1, explain: '2023 (+1) + 2024 leap (+2) = +3 days from Sunday → Wednesday.' },
+        { q: 'How many times in 12 hours do clock hands point in exact opposite directions (180°)?', choices: ["11", "22", "12", "10"], ans: 0, explain: '11 times in 12 hours (once between 5 and 7 at 6:00).' },
+        { q: 'Smaller angle between clock hands at 8:30?', choices: ["75°", "85°", "60°", "90°"], ans: 0, explain: 'Apply |30H − 5.5M| at 8:30: |30 × 8 − 5.5 × 30| = |240 − 165| = 75°.' },
+        { q: 'Jan 1, 2023 was Sunday. What day was Jan 1, 2025?', choices: ["Friday", "Thursday", "Wednesday", "Tuesday"], ans: 2, explain: '2023 (+1) + 2024 leap (+2) = +3 days from Sunday → Wednesday.' },
         { q: 'How many odd days are there in the first 100 years (Year 1 to 100 AD)?', choices: ['4', '5', '6', '0'], ans: 1, explain: '100 years have 76 ordinary + 24 leap years = 76 + 48 = 124 odd days ≡ 5 odd days (since 100 is not divisible by 400).' },
-        { q: 'How many times are clock hands at right angles (90°) in a full 24-hour day?', choices: ['22', '24', '44', '48'], ans: 2, explain: '22 times in 12 hours × 2 = 44 times in 24 hours.' }
+        { q: 'How many times are clock hands at right angles (90°) in a full 24-hour day?', choices: ["22", "48", "44", "24"], ans: 2, explain: '22 times in 12 hours × 2 = 44 times in 24 hours.' }
       ],
       3: [
-        { q: 'A watch gains 5 minutes every hour and is set right at 8:00 AM. What true time is it when the watch shows 2:30 PM the same day?', choices: ['1:45 PM', '2:00 PM', '2:05 PM', '2:10 PM'], ans: 1, explain: 'Watch runs 65 min per 60 true min. Watch elapsed = 6h 30m = 390 min. True elapsed = 390 × (60/65) = 360 min = 6h → 2:00 PM.' },
-        { q: 'At what minutes past 4 o’clock do the clock hands coincide (0°)?', choices: ['20 min', '21 9/11 min', '22 2/11 min', '24 min'], ans: 1, explain: 'M = (60/11) × 4 = 240/11 = 21 9/11 minutes.' },
-        { q: 'The calendar for the year 2025 matches which upcoming year completely?', choices: ['2030', '2031', '2036', '2037'], ans: 1, explain: 'Sum odd days from 2025: 25(+1), 26(+1), 27(+1), 28(+2), 29(+1), 30(+1) = 7 ≡ 0 → 2031!' },
-        { q: 'If 15 August 2026 is a Saturday, what day was 15 August 2020?', choices: ['Friday', 'Saturday', 'Sunday', 'Monday'], ans: 1, explain: '2020→2026 (after Feb 29, 2020) has 1 leap (2024) + 5 ordinary = 7 odd days ≡ 0 → Saturday.' },
-        { q: 'Through how many degrees does the hour hand turn in 36 minutes?', choices: ['15°', '18°', '20°', '24°'], ans: 1, explain: 'Hour hand moves 0.5°/min: 36 × 0.5° = 18°.' }
+        { q: 'A watch gains 5 minutes every hour and is set right at 8:00 AM. What true time is it when the watch shows 2:30 PM the same day?', choices: ["1:45 PM", "2:10 PM", "2:00 PM", "2:05 PM"], ans: 2, explain: 'Watch runs 65 min per 60 true min. Watch elapsed = 6h 30m = 390 min. True elapsed = 390 × (60/65) = 360 min = 6h → 2:00 PM.' },
+        { q: 'At what minutes past 4 o’clock do the clock hands coincide (0°)?', choices: ["22 2/11 min", "20 min", "24 min", "21 9/11 min"], ans: 3, explain: 'M = (60/11) × 4 = 240/11 = 21 9/11 minutes.' },
+        { q: 'The calendar for the year 2025 matches which upcoming year completely?', choices: ["2030", "2037", "2036", "2031"], ans: 3, explain: 'Sum odd days from 2025: 25(+1), 26(+1), 27(+1), 28(+2), 29(+1), 30(+1) = 7 ≡ 0 → 2031!' },
+        { q: 'If 15 August 2026 is a Saturday, what day was 15 August 2020?', choices: ["Friday", "Sunday", "Monday", "Saturday"], ans: 3, explain: '2020→2026 (after Feb 29, 2020) has 1 leap (2024) + 5 ordinary = 7 odd days ≡ 0 → Saturday.' },
+        { q: 'Through how many degrees does the hour hand turn in 36 minutes?', choices: ["24°", "18°", "20°", "15°"], ans: 1, explain: 'Hour hand moves 0.5°/min: 36 × 0.5° = 18°.' }
       ]
     }
   },
@@ -191,29 +207,37 @@ export const otherChapters = [
             "B becomes A. Keep the original order."
         ],
         "ans": "BZA"
+    },
+    {
+        "q": "Using A = 1, B = 2, …, Z = 26, if CAT = 24, what is DOG?",
+        "steps": [
+            "Check the rule: C (3) + A (1) + T (20) = 24.",
+            "Sum DOG: D (4) + O (15) + G (7) = 26."
+        ],
+        "ans": "26"
     }
 ],
     levels: {
       1: [
-        { q: 'If MIND is coded as NJOE, how is PLAY coded?', choices: ['QLBZ', 'QMBZ', 'PMBZ', 'QMAZ'], ans: 1, explain: '+1 shift on each letter: P→Q, L→M, A→B, Y→Z.' },
-        { q: 'Using EJOTY (E=5, J=10, O=15, T=20, Y=25), what is the position of R?', choices: ['17', '18', '19', '21'], ans: 1, explain: 'Count backward from T = 20: S = 19, R = 18.' },
-        { q: 'Ravi walks 6 m East, then 8 m North. Distance from start?', choices: ['10 m', '12 m', '14 m', '15 m'], ans: 0, explain: 'Right triangle legs 6 m and 8 m → √(6² + 8²) = √100 = 10 m.' },
-        { q: 'You face West, turn 90° clockwise, then turn 180°. Direction now?', choices: ['North', 'East', 'South', 'West'], ans: 2, explain: '90° clockwise from West faces North; a 180° turn reverses North to South.' },
-        { q: 'Pointing to a man, Neha says, "He is the only son of my mother’s father." How is he related to Neha?', choices: ['Brother', 'Father', 'Maternal Uncle', 'Cousin'], ans: 2, explain: 'Mother’s father’s only son = Maternal Uncle.' }
+        { q: 'If MIND is coded as NJOE, how is PLAY coded?', choices: ["PMBZ", "QMBZ", "QMAZ", "QLBZ"], ans: 1, explain: '+1 shift on each letter: P→Q, L→M, A→B, Y→Z.' },
+        { q: 'Using EJOTY (E=5, J=10, O=15, T=20, Y=25), what is the position of R?', choices: ["21", "18", "19", "17"], ans: 1, explain: 'Count backward from T = 20: S = 19, R = 18.' },
+        { q: 'Ravi walks 6 m East, then 8 m North. Distance from start?', choices: ["15 m", "14 m", "12 m", "10 m"], ans: 3, explain: 'Right triangle legs 6 m and 8 m → √(6² + 8²) = √100 = 10 m.' },
+        { q: 'You face West, turn 90° clockwise, then turn 180°. Direction now?', choices: ["South", "East", "West", "North"], ans: 0, explain: '90° clockwise from West faces North; a 180° turn reverses North to South.' },
+        { q: 'Pointing to a man, Neha says, "He is the only son of my mother’s father." How is he related to Neha?', choices: ["Father", "Maternal Uncle", "Cousin", "Brother"], ans: 1, explain: 'Mother’s father’s only son = Maternal Uncle.' }
       ],
       2: [
-        { q: 'If CAT is coded as 24 (3+1+20) and DOG as 26, what is BIRD?', choices: ['33', '35', '37', '39'], ans: 0, explain: 'Sum alphabetical positions (A=1..Z=26): B(2) + I(9) + R(18) + D(4) = 33.' },
-        { q: 'Walk 10 m North, turn right walk 12 m, turn right walk 5 m. Shortest distance from start?', choices: ['11 m', '13 m', '15 m', '17 m'], ans: 1, explain: 'Net 5 m North, 12 m East → √(5² + 12²) = 13 m.' },
-        { q: 'At sunrise, Ravi and Amit face each other. Ravi’s shadow falls to his own left. Which direction is Amit facing?', choices: ['North', 'South', 'East', 'West'], ans: 1, explain: 'Shadow is West = Ravi’s left ⇒ Ravi faces North ⇒ Amit faces South.' },
-        { q: 'A and B are siblings. C and D are their married parents. C is their mother. How is C related to D?', choices: ['Sister', 'Mother', 'Wife', 'Daughter'], ans: 2, explain: 'Since C and D are married parents and C is the mother, C is D’s wife.' },
-        { q: 'If "sky" is called "sea", "sea" is "water", "water" is "air", where do fish live?', choices: ['sky', 'sea', 'water', 'air'], ans: 3, explain: 'Fish live in water, and "water" is called "air".' }
+        { q: 'If CAT is coded as 24 (3+1+20) and DOG as 26, what is BIRD?', choices: ["37", "35", "39", "33"], ans: 3, explain: 'Sum alphabetical positions (A=1..Z=26): B(2) + I(9) + R(18) + D(4) = 33.' },
+        { q: 'Walk 10 m North, turn right walk 12 m, turn right walk 5 m. Shortest distance from start?', choices: ["15 m", "11 m", "13 m", "17 m"], ans: 2, explain: 'Net 5 m North, 12 m East → √(5² + 12²) = 13 m.' },
+        { q: 'At sunrise, Ravi and Amit face each other. Ravi’s shadow falls to his own left. Which direction is Amit facing?', choices: ["West", "North", "South", "East"], ans: 2, explain: 'Shadow is West = Ravi’s left ⇒ Ravi faces North ⇒ Amit faces South.' },
+        { q: 'A and B are siblings. C and D are their married parents. C is their mother. How is C related to D?', choices: ["Mother", "Sister", "Wife", "Daughter"], ans: 2, explain: 'Since C and D are married parents and C is the mother, C is D’s wife.' },
+        { q: 'If "sky" is called "sea", "sea" is "water", "water" is "air", where do fish live?', choices: ["air", "water", "sky", "sea"], ans: 0, explain: 'Fish live in water, and "water" is called "air".' }
       ],
       3: [
-        { q: 'In a code, TIGER is written as QDFHS (reverse then −1 each). How is FISH written?', choices: ['GRHE', 'ERHG', 'GHRF', 'GREH'], ans: 0, explain: 'Reverse FISH → HSIF. Subtract 1 from each: H→G, S→R, I→H, F→E → GRHE.' },
-        { q: 'A + B means A is B’s mother; A − B means A is B’s brother; A × B means A is B’s father. In P × Q + R − S, how is P related to R?', choices: ['Father', 'Uncle', 'Maternal Grandfather', 'Brother'], ans: 2, explain: 'P is father of Q, and Q is mother of R ⇒ P is R’s maternal grandfather.' },
-        { q: 'A clock is placed so that at 12 noon its minute hand points North-East. Where does the hour hand point at 1:30 PM?', choices: ['North', 'East', 'South-East', 'South'], ans: 1, explain: 'Dial is rotated +45° CW (12 = NE). At 1:30, hour hand is normally 45° CW from 12 (NE) + 45° = East!' },
-        { q: 'A code doubles the sum of the letter positions (A = 1 through Z = 26). BAD is 14. What is CAT?', choices: ['24', '42', '48', '52'], ans: 2, explain: 'Sum of positions × 2: (3 + 1 + 20) × 2 = 24 × 2 = 48.' },
-        { q: 'P walks 8 m South, turns left walks 15 m, turns left walks 8 m. How far and in which direction is P from start?', choices: ['15 m East', '15 m West', '23 m East', '17 m North-East'], ans: 0, explain: 'South 8 and North 8 cancel; left from South faces East → 15 m East.' }
+        { q: 'In a code, TIGER is written as QDFHS (reverse then −1 each). How is FISH written?', choices: ["GREH", "GHRF", "GRHE", "ERHG"], ans: 2, explain: 'Reverse FISH → HSIF. Subtract 1 from each: H→G, S→R, I→H, F→E → GRHE.' },
+        { q: 'A + B means A is B’s mother; A − B means A is B’s brother; A × B means A is B’s father. In P × Q + R − S, how is P related to R?', choices: ["Brother", "Uncle", "Father", "Maternal Grandfather"], ans: 3, explain: 'P is father of Q, and Q is mother of R ⇒ P is R’s maternal grandfather.' },
+        { q: 'A clock is placed so that at 12 noon its minute hand points North-East. Where does the hour hand point at 1:30 PM?', choices: ["East", "North", "South-East", "South"], ans: 0, explain: 'Dial is rotated +45° CW (12 = NE). At 1:30, hour hand is normally 45° CW from 12 (NE) + 45° = East!' },
+        { q: 'A code doubles the sum of the letter positions (A = 1 through Z = 26). BAD is 14. What is CAT?', choices: ["24", "48", "52", "42"], ans: 1, explain: 'Sum of positions × 2: (3 + 1 + 20) × 2 = 24 × 2 = 48.' },
+        { q: 'P walks 8 m South, turns left walks 15 m, turns left walks 8 m. How far and in which direction is P from start?', choices: ["15 m East", "23 m East", "17 m North-East", "15 m West"], ans: 0, explain: 'South 8 and North 8 cancel; left from South faces East → 15 m East.' }
       ]
     }
   },
@@ -252,29 +276,37 @@ export const otherChapters = [
             "The helmet rule applies to that person."
         ],
         "ans": "Yes"
+    },
+    {
+        "q": "All books are pages. No page is plastic. Does “No book is plastic” follow?",
+        "steps": [
+            "Every book sits completely inside the pages circle.",
+            "Since pages share zero overlap with plastic, no book can be plastic."
+        ],
+        "ans": "Yes"
     }
 ],
     levels: {
       1: [
-        { q: 'Maya is taller than Raj, and Raj is taller than Sam. Shortest?', choices: ['Maya', 'Raj', 'Sam', 'Cannot tell'], ans: 2, explain: 'Ordering from tallest to shortest gives Maya > Raj > Sam, so Sam is shortest.' },
-        { q: 'Four books P, Q, R, S are stacked. Q is on P. S is at bottom. R is between S and P. Top book?', choices: ['P', 'Q', 'R', 'S'], ans: 1, explain: 'From bottom to top: S (bottom), R (above S), P (above R), Q (on P) → Q is on top.' },
-        { q: 'Anu is 9th from left and 14th from right in a queue. Total people?', choices: ['21', '22', '23', '24'], ans: 1, explain: 'Total = Left + Right − 1 (Anu counted twice) = 9 + 14 − 1 = 22.' },
-        { q: 'All pens are blue. Some blue items are plastic. Does "All pens are plastic" follow?', choices: ['Yes, always', 'No, not necessarily', 'Only if no pencils exist', 'Cannot tell'], ans: 1, explain: 'Plastic overlap inside blue need not include pens.' },
-        { q: 'If "only members can enter" and Sara enters, what must be true?', choices: ['Sara is a member', 'All members entered', 'Sara owns it', 'Nobody else is inside'], ans: 0, explain: 'Because entering is restricted strictly to members, Sara entering proves Sara is a member.' }
+        { q: 'Maya is taller than Raj, and Raj is taller than Sam. Shortest?', choices: ["Maya", "Raj", "Cannot tell", "Sam"], ans: 3, explain: 'Ordering from tallest to shortest gives Maya > Raj > Sam, so Sam is shortest.' },
+        { q: 'Four books P, Q, R, S are stacked. Q is on P. S is at bottom. R is between S and P. Top book?', choices: ["P", "S", "Q", "R"], ans: 2, explain: 'From bottom to top: S (bottom), R (above S), P (above R), Q (on P) → Q is on top.' },
+        { q: 'Anu is 9th from left and 14th from right in a queue. Total people?', choices: ["22", "21", "24", "23"], ans: 0, explain: 'Total = Left + Right − 1 (Anu counted twice) = 9 + 14 − 1 = 22.' },
+        { q: 'All pens are blue. Some blue items are plastic. Does "All pens are plastic" follow?', choices: ["No, not necessarily", "Cannot tell", "Only if no pencils exist", "Yes, always"], ans: 0, explain: 'Plastic overlap inside blue need not include pens.' },
+        { q: 'If "only members can enter" and Sara enters, what must be true?', choices: ["Sara owns it", "Sara is a member", "All members entered", "Nobody else is inside"], ans: 1, explain: 'Because entering is restricted strictly to members, Sara entering proves Sara is a member.' }
       ],
       2: [
-        { q: 'In a row of 40 students, Riya is 14th from the left. Her rank from the right?', choices: ['26th', '27th', '28th', '29th'], ans: 1, explain: 'Opposite-end rank = Total − Left + 1 = 40 − 14 + 1 = 27th.' },
-        { q: 'Statements: All apples are fruits. No fruit is bitter. Which conclusion follows?', choices: ['Some apples are bitter', 'No apple is bitter', 'All fruits are apples', 'Some bitter things are fruits'], ans: 1, explain: 'Apples sit completely inside Fruits, which is completely separate from Bitter → No apple is bitter.' },
-        { q: 'Five runners finish a race. Anu finishes right ahead of Ben. Dev is last. Diya beats Anu, and Eli beats Diya. Winner?', choices: ['Anu', 'Diya', 'Eli', 'Ben'], ans: 2, explain: 'Chaining clues from 1st to 5th gives Eli > Diya > Anu > Ben > Dev, so Eli wins.' },
-        { q: 'Statements: Some doctors are teachers. All teachers are artists. Conclusion I: Some doctors are artists. II: All artists are teachers.', choices: ['Only I follows', 'Only II follows', 'Both follow', 'Neither follows'], ans: 0, explain: 'Overlap of Doctors with Teachers lies inside Artists (I holds); All Artists being Teachers is unforced.' },
-        { q: 'In a class, Raj ranks 7th from top and 28th from bottom. How many students in total?', choices: ['33', '34', '35', '36'], ans: 1, explain: 'Total = Top + Bottom − 1 (avoid double-counting Raj) = 7 + 28 − 1 = 34.' }
+        { q: 'In a row of 40 students, Riya is 14th from the left. Her rank from the right?', choices: ["27th", "28th", "26th", "29th"], ans: 0, explain: 'Opposite-end rank = Total − Left + 1 = 40 − 14 + 1 = 27th.' },
+        { q: 'Statements: All apples are fruits. No fruit is bitter. Which conclusion follows?', choices: ["Some apples are bitter", "Some bitter things are fruits", "All fruits are apples", "No apple is bitter"], ans: 3, explain: 'Apples sit completely inside Fruits, which is completely separate from Bitter → No apple is bitter.' },
+        { q: 'Five runners finish a race. Anu finishes right ahead of Ben. Dev is last. Diya beats Anu, and Eli beats Diya. Winner?', choices: ["Diya", "Anu", "Eli", "Ben"], ans: 2, explain: 'Chaining clues from 1st to 5th gives Eli > Diya > Anu > Ben > Dev, so Eli wins.' },
+        { q: 'Statements: Some doctors are teachers. All teachers are artists. Conclusion I: Some doctors are artists. II: All artists are teachers.', choices: ["Only II follows", "Only I follows", "Both follow", "Neither follows"], ans: 1, explain: 'Overlap of Doctors with Teachers lies inside Artists (I holds); All Artists being Teachers is unforced.' },
+        { q: 'In a class, Raj ranks 7th from top and 28th from bottom. How many students in total?', choices: ["33", "36", "34", "35"], ans: 2, explain: 'Total = Top + Bottom − 1 (avoid double-counting Raj) = 7 + 28 − 1 = 34.' }
       ],
       3: [
-        { q: 'In a row facing North, A is 12th from left and B is 15th from right. After swapping seats, A becomes 20th from left. Total people?', choices: ['33', '34', '35', '36'], ans: 1, explain: 'A’s new seat is B’s old seat (20th from left and 15th from right) → 20 + 15 − 1 = 34.' },
-        { q: 'Statements: No cat is a dog. Some dogs are pets. Conclusion I: Some pets are not cats. II: All pets are cats.', choices: ['Only I follows', 'Only II follows', 'Either I or II', 'Neither follows'], ans: 0, explain: 'The dogs that are pets cannot be cats, so at least those pets are not cats (I follows).' },
-        { q: 'Five boxes (1=bottom to 5=top): White is at bottom (1), Yellow is at top (5), Blue is immediately above Red, and Green is above Blue. Which box is in the middle (spot 3)?', choices: ['Red', 'Blue', 'Green', 'White'], ans: 1, explain: 'From bottom to top: 1-White, 2-Red, 3-Blue, 4-Green, 5-Yellow → Blue is at spot 3.' },
+        { q: 'In a row facing North, A is 12th from left and B is 15th from right. After swapping seats, A becomes 20th from left. Total people?', choices: ["34", "35", "33", "36"], ans: 0, explain: 'A’s new seat is B’s old seat (20th from left and 15th from right) → 20 + 15 − 1 = 34.' },
+        { q: 'Statements: No cat is a dog. Some dogs are pets. Conclusion I: Some pets are not cats. II: All pets are cats.', choices: ["Only II follows", "Neither follows", "Either I or II", "Only I follows"], ans: 3, explain: 'The dogs that are pets cannot be cats, so at least those pets are not cats (I follows).' },
+        { q: 'Five boxes (1=bottom to 5=top): White is at bottom (1), Yellow is at top (5), Blue is immediately above Red, and Green is above Blue. Which box is in the middle (spot 3)?', choices: ["Red", "Green", "Blue", "White"], ans: 2, explain: 'From bottom to top: 1-White, 2-Red, 3-Blue, 4-Green, 5-Yellow → Blue is at spot 3.' },
         { q: 'If "Some trains are buses" and "Some buses are cars", does "Some trains are cars" follow?', choices: ['Yes, definitely', 'No, not necessarily', 'Yes, if no buses are vans', 'Only when cars > trains'], ans: 1, explain: 'Train–Bus overlap and Bus–Car overlap need not touch each other.' },
-        { q: 'Six people sit in a row facing North: A and B sit at the two ends. C sits immediately right of A. D sits immediately left of B. E sits between C and F. Who sits 4th from the left?', choices: ['C', 'E', 'F', 'D'], ans: 2, explain: 'A(1), C(2), E(3), F(4), D(5), B(6) → F is 4th from left.' }
+        { q: 'Six people sit in a row facing North: A and B sit at the two ends. C sits immediately right of A. D sits immediately left of B. E sits between C and F. Who sits 4th from the left?', choices: ["D", "F", "E", "C"], ans: 1, explain: 'A(1), C(2), E(3), F(4), D(5), B(6) → F is 4th from left.' }
       ]
     }
   },
@@ -312,6 +344,14 @@ export const otherChapters = [
             "Subtracting one from an even integer always gives an odd integer."
         ],
         "ans": "II alone"
+    },
+    {
+        "q": "Is integer n odd? I. n² is odd. II. n > 10.",
+        "steps": [
+            "Squaring any even integer yields an even number, so I guarantees n is odd.",
+            "II only sets a lower bound and reveals nothing about parity."
+        ],
+        "ans": "I alone"
     }
 ],
     levels: {
@@ -382,29 +422,37 @@ export const otherChapters = [
             "A compass is a measuring or navigation tool."
         ],
         "ans": "compass"
+    },
+    {
+        "q": "Thermometer : Temperature :: Hygrometer : ?",
+        "steps": [
+            "Identify the relation: the first item is an instrument measuring the second.",
+            "A hygrometer measures humidity."
+        ],
+        "ans": "Humidity"
     }
 ],
     levels: {
       1: [
-        { q: 'Closest in meaning to "Concise"?', choices: ['Long', 'Brief', 'Loud', 'Careless'], ans: 1, explain: '"Concise" means expressing much in few words — brief and clear.' },
-        { q: 'Opposite of "Transparent"?', choices: ['Clear', 'Fragile', 'Opaque', 'Bright'], ans: 2, explain: '"Transparent" lets light pass clearly; "Opaque" blocks light completely.' },
-        { q: 'Doctor : Hospital :: Teacher : ?', choices: ['Library', 'School', 'Desk', 'Book'], ans: 1, explain: 'Profession-to-workplace analogy: a Doctor works in a Hospital, just as a Teacher works in a School.' },
-        { q: 'Odd one out: Apple, Mango, Carrot, Banana.', choices: ['Apple', 'Mango', 'Carrot', 'Banana'], ans: 2, explain: 'Classify by category first: Apple, Mango, and Banana are fruits, while Carrot is a root vegetable.' },
-        { q: 'Closest in meaning to "Reluctant"?', choices: ['Eager', 'Unwilling', 'Certain', 'Rapid'], ans: 1, explain: '"Reluctant" describes doing something with hesitation—so "unwilling" fits, while "eager" is its opposite.' }
+        { q: 'Closest in meaning to "Concise"?', choices: ["Brief", "Long", "Loud", "Careless"], ans: 0, explain: '"Concise" means expressing much in few words — brief and clear.' },
+        { q: 'Opposite of "Transparent"?', choices: ["Bright", "Opaque", "Fragile", "Clear"], ans: 1, explain: '"Transparent" lets light pass clearly; "Opaque" blocks light completely.' },
+        { q: 'Doctor : Hospital :: Teacher : ?', choices: ["Book", "Library", "Desk", "School"], ans: 3, explain: 'Profession-to-workplace analogy: a Doctor works in a Hospital, just as a Teacher works in a School.' },
+        { q: 'Odd one out: Apple, Mango, Carrot, Banana.', choices: ["Carrot", "Banana", "Mango", "Apple"], ans: 0, explain: 'Classify by category first: Apple, Mango, and Banana are fruits, while Carrot is a root vegetable.' },
+        { q: 'Closest in meaning to "Reluctant"?', choices: ["Eager", "Rapid", "Unwilling", "Certain"], ans: 2, explain: '"Reluctant" describes doing something with hesitation—so "unwilling" fits, while "eager" is its opposite.' }
       ],
       2: [
-        { q: 'Closest in meaning to "Pragmatic"?', choices: ['Idealistic', 'Practical', 'Reckless', 'Stubborn'], ans: 1, explain: '"Pragmatic" means focusing on what works in real life—practical rather than purely theoretical.' },
-        { q: 'Opposite of "Ephemeral"?', choices: ['Brief', 'Permanent', 'Fragile', 'Hidden'], ans: 1, explain: '"Ephemeral" means lasting only a short time (like morning dew); its opposite is "permanent".' },
-        { q: 'Thermometer : Temperature :: Odometer : ?', choices: ['Speed', 'Distance', 'Weight', 'Pressure'], ans: 1, explain: 'Bridge: "A thermometer measures temperature; an odometer measures distance travelled" (a speedometer measures speed).' },
-        { q: 'Choose the odd pair out.', choices: ['Knife : Cut', 'Pen : Write', 'Book : Read', 'Broom : Sweep'], ans: 2, explain: 'Knife, pen, and broom are tools paired with the action they perform; a book is the object being read.' },
-        { q: 'Closest in meaning to "Alleviate"?', choices: ['Worsen', 'Lessen', 'Delay', 'Reject'], ans: 1, explain: '"Alleviate" means to make pain or difficulty lighter—to ease or lessen it (not erase it completely).' }
+        { q: 'Closest in meaning to "Pragmatic"?', choices: ["Stubborn", "Reckless", "Idealistic", "Practical"], ans: 3, explain: '"Pragmatic" means focusing on what works in real life—practical rather than purely theoretical.' },
+        { q: 'Opposite of "Ephemeral"?', choices: ["Hidden", "Brief", "Permanent", "Fragile"], ans: 2, explain: '"Ephemeral" means lasting only a short time (like morning dew); its opposite is "permanent".' },
+        { q: 'Thermometer : Temperature :: Odometer : ?', choices: ["Pressure", "Speed", "Weight", "Distance"], ans: 3, explain: 'Bridge: "A thermometer measures temperature; an odometer measures distance travelled" (a speedometer measures speed).' },
+        { q: 'Choose the odd pair out.', choices: ["Knife : Cut", "Book : Read", "Pen : Write", "Broom : Sweep"], ans: 1, explain: 'Knife, pen, and broom are tools paired with the action they perform; a book is the object being read.' },
+        { q: 'Closest in meaning to "Alleviate"?', choices: ["Delay", "Lessen", "Reject", "Worsen"], ans: 1, explain: '"Alleviate" means to make pain or difficulty lighter—to ease or lessen it (not erase it completely).' }
       ],
       3: [
         { q: 'Closest in meaning to "Ubiquitous"?', choices: ['Rare', 'Present everywhere', 'Secretive', 'Outdated'], ans: 1, explain: '"Ubiquitous" (from Latin ubique, everywhere) means seeming to appear everywhere at once.' },
-        { q: 'Opposite of "Ambiguous"?', choices: ['Vague', 'Explicit', 'Complex', 'Doubtful'], ans: 1, explain: '"Ambiguous" has unclear double meaning; "explicit" is clear and direct.' },
-        { q: 'Drought : Famine :: Recession : ?', choices: ['Prosperity', 'Unemployment', 'Inflation', 'Currency'], ans: 1, explain: 'Cause-to-consequence bridge: Drought leads to Famine; Recession leads to Unemployment.' },
-        { q: 'Which word has the root meaning "talkative"?', choices: ['Taciturn', 'Loquacious', 'Reticent', 'Reserved'], ans: 1, explain: 'Root "loqu" = speak; "loquacious" means talkative (the other three mean quiet).' },
-        { q: 'Closest in meaning to "Candid"?', choices: ['Deceptive', 'Frank', 'Timid', 'Formal'], ans: 1, explain: '"Candid" means truthful and straightforward without hiding flaws—so "frank" matches best.' }
+        { q: 'Opposite of "Ambiguous"?', choices: ["Explicit", "Doubtful", "Complex", "Vague"], ans: 0, explain: '"Ambiguous" has unclear double meaning; "explicit" is clear and direct.' },
+        { q: 'Drought : Famine :: Recession : ?', choices: ["Unemployment", "Prosperity", "Inflation", "Currency"], ans: 0, explain: 'Cause-to-consequence bridge: Drought leads to Famine; Recession leads to Unemployment.' },
+        { q: 'Which word has the root meaning "talkative"?', choices: ["Taciturn", "Reticent", "Loquacious", "Reserved"], ans: 2, explain: 'Root "loqu" = speak; "loquacious" means talkative (the other three mean quiet).' },
+        { q: 'Closest in meaning to "Candid"?', choices: ["Formal", "Deceptive", "Frank", "Timid"], ans: 2, explain: '"Candid" means truthful and straightforward without hiding flaws—so "frank" matches best.' }
       ]
     }
   },
@@ -442,29 +490,37 @@ export const otherChapters = [
             "Use the possessive to stand for Ravi’s route."
         ],
         "ans": "My route is shorter than Ravi’s."
+    },
+    {
+        "q": "Fix the error: “Neither of the two routes are safe after dark.”",
+        "steps": [
+            "Ignore the prepositional phrase “of the two routes.”",
+            "“Neither” is singular, so pair it with the singular verb “is.”"
+        ],
+        "ans": "Neither of the two routes is safe after dark."
     }
 ],
     levels: {
       1: [
-        { q: 'Choose the grammatically correct sentence (subject–verb agreement).', choices: ['Neither of the answers are right.', 'Neither of the answers is right.', 'Neither of the answer is right.', 'Neither answers are right.'], ans: 1, explain: '"Neither of + plural noun" takes a singular verb ("is").' },
-        { q: 'Fill in the blank: "She has been studying here ___ 2022."', choices: ['for', 'from', 'since', 'by'], ans: 2, explain: 'Use "since" with a specific starting point in time (2022), and "for" with a duration.' },
-        { q: 'Choose the correct verb: "Each of the students ___ a notebook."', choices: ['have', 'has', 'are having', 'were having'], ans: 1, explain: '"Each" is an indefinite singular pronoun, so it takes the singular verb "has".' },
+        { q: 'Choose the grammatically correct sentence (subject–verb agreement).', choices: ["Neither answers are right.", "Neither of the answer is right.", "Neither of the answers is right.", "Neither of the answers are right."], ans: 2, explain: '"Neither of + plural noun" takes a singular verb ("is").' },
+        { q: 'Fill in the blank: "She has been studying here ___ 2022."', choices: ["for", "by", "since", "from"], ans: 2, explain: 'Use "since" with a specific starting point in time (2022), and "for" with a duration.' },
+        { q: 'Choose the correct verb: "Each of the students ___ a notebook."', choices: ["has", "have", "were having", "are having"], ans: 0, explain: '"Each" is an indefinite singular pronoun, so it takes the singular verb "has".' },
         { q: 'Fill in the blank: "Divide the prize money ___ the four winners."', choices: ['between', 'among', 'beside', 'into'], ans: 1, explain: 'Use "among" when sharing across three or more distinct recipients ("four winners").' },
-        { q: 'Pick the correct phrasing.', choices: ['He prefers tea than coffee.', 'He prefers tea over than coffee.', 'He prefers tea to coffee.', 'He is preferring tea than coffee.'], ans: 2, explain: 'The verb "prefer" idiomatically pairs with the preposition "to" (prefer A to B).' }
+        { q: 'Pick the correct phrasing.', choices: ["He prefers tea to coffee.", "He prefers tea over than coffee.", "He is preferring tea than coffee.", "He prefers tea than coffee."], ans: 0, explain: 'The verb "prefer" idiomatically pairs with the preposition "to" (prefer A to B).' }
       ],
       2: [
-        { q: 'Fill in the blank: "The manager, along with the interns, ___ attending the meeting."', choices: ['are', 'is', 'were', 'have'], ans: 1, explain: 'Verb agrees with first subject "The manager" (singular) → "is".' },
-        { q: 'Choose the grammatically correct sentence (correlative conjunctions).', choices: ['No sooner had he arrived when it rained.', 'No sooner had he arrived than it rained.', 'No sooner he arrived than it rained.', 'No sooner did he arrived than it rained.'], ans: 1, explain: '"No sooner" pairs with "than" and requires inversion ("had he arrived").' },
-        { q: 'Fill in the blank: "Neither the coach nor the players ___ satisfied with the score."', choices: ['was', 'is', 'were', 'has been'], ans: 2, explain: 'With "Neither A nor B", the verb agrees with the nearer subject ("players" → plural "were").' },
-        { q: 'Pick the error-free sentence.', choices: ['He is senior than me by two years.', 'He is more senior to me by two years.', 'He is senior to me by two years.', 'He is senior from me by two years.'], ans: 2, explain: '"Senior/junior/superior" take "to" (and never "more").' },
-        { q: 'Fill in the blank: "If I ___ a bird, I would fly across the mountains."', choices: ['am', 'was', 'were', 'will be'], ans: 2, explain: 'Unreal/hypothetical condition uses subjunctive "were".' }
+        { q: 'Fill in the blank: "The manager, along with the interns, ___ attending the meeting."', choices: ["are", "have", "were", "is"], ans: 3, explain: 'Verb agrees with first subject "The manager" (singular) → "is".' },
+        { q: 'Choose the grammatically correct sentence (correlative conjunctions).', choices: ["No sooner he arrived than it rained.", "No sooner had he arrived when it rained.", "No sooner did he arrived than it rained.", "No sooner had he arrived than it rained."], ans: 3, explain: '"No sooner" pairs with "than" and requires inversion ("had he arrived").' },
+        { q: 'Fill in the blank: "Neither the coach nor the players ___ satisfied with the score."', choices: ["has been", "were", "is", "was"], ans: 1, explain: 'With "Neither A nor B", the verb agrees with the nearer subject ("players" → plural "were").' },
+        { q: 'Pick the error-free sentence.', choices: ["He is more senior to me by two years.", "He is senior to me by two years.", "He is senior than me by two years.", "He is senior from me by two years."], ans: 1, explain: '"Senior/junior/superior" take "to" (and never "more").' },
+        { q: 'Fill in the blank: "If I ___ a bird, I would fly across the mountains."', choices: ["am", "was", "will be", "were"], ans: 3, explain: 'Unreal/hypothetical condition uses subjunctive "were".' }
       ],
       3: [
-        { q: 'Pick the sentence with NO dangling modifier.', choices: ['Walking down the street, the trees looked tall.', 'Having finished the test, the bell rang.', 'Walking down the street, she noticed the tall trees.', 'Being a rainy day, I stayed indoors.'], ans: 2, explain: 'The opening participial phrase must modify the subject immediately after the comma ("she" was walking, not "the trees").' },
-        { q: 'Pick the correct sentence.', choices: ['One of my friend live in Pune.', 'One of my friends lives in Pune.', 'One of my friends live in Pune.', 'One of my friend lives in Pune.'], ans: 1, explain: '"One of [plural noun]" + [singular verb] → "friends lives".' },
-        { q: 'Fill in the blank: "Hardly had we stepped out ___ the storm began."', choices: ['than', 'when', 'then', 'while'], ans: 1, explain: 'Correlative conjunctions "Hardly / Scarcely" always pair with "when" (not "than").' },
-        { q: 'Choose the grammatically parallel sentence.', choices: ['She likes reading, swimming, and to jog.', 'She likes to read, swimming, and jogging.', 'She likes reading, swimming, and jogging.', 'She likes read, swim, and jogging.'], ans: 2, explain: 'Parallel gerund list: reading, swimming, and jogging.' },
-        { q: 'Fill in the blank: "The number of applicants ___ doubled this year."', choices: ['have', 'has', 'are', 'were'], ans: 1, explain: '"The number of..." takes a singular verb ("has"); "A number of..." takes plural.' }
+        { q: 'Pick the sentence with NO dangling modifier.', choices: ["Walking down the street, the trees looked tall.", "Walking down the street, she noticed the tall trees.", "Being a rainy day, I stayed indoors.", "Having finished the test, the bell rang."], ans: 1, explain: 'The opening participial phrase must modify the subject immediately after the comma ("she" was walking, not "the trees").' },
+        { q: 'Pick the correct sentence.', choices: ["One of my friends lives in Pune.", "One of my friend lives in Pune.", "One of my friends live in Pune.", "One of my friend live in Pune."], ans: 0, explain: '"One of [plural noun]" + [singular verb] → "friends lives".' },
+        { q: 'Fill in the blank: "Hardly had we stepped out ___ the storm began."', choices: ["when", "than", "while", "then"], ans: 0, explain: 'Correlative conjunctions "Hardly / Scarcely" always pair with "when" (not "than").' },
+        { q: 'Choose the grammatically parallel sentence.', choices: ["She likes read, swim, and jogging.", "She likes to read, swimming, and jogging.", "She likes reading, swimming, and jogging.", "She likes reading, swimming, and to jog."], ans: 2, explain: 'Parallel gerund list: reading, swimming, and jogging.' },
+        { q: 'Fill in the blank: "The number of applicants ___ doubled this year."', choices: ["were", "have", "has", "are"], ans: 2, explain: '"The number of..." takes a singular verb ("has"); "A number of..." takes plural.' }
       ]
     }
   },
@@ -502,6 +558,14 @@ export const otherChapters = [
             "A directs the reader to the rear steps, which C locates."
         ],
         "ans": "B, A, C"
+    },
+    {
+        "q": "Arrange: (A) She switched off the porch lamp and locked the door. (B) The path crunched softly as she walked towards the gate. (C) Once the latch clicked, she paused on the top step.",
+        "steps": [
+            "A sets up locking the door before anything after it can happen.",
+            "C directly refers to “the latch” clicking, and B follows her step off the porch."
+        ],
+        "ans": "A, C, B"
     }
 ],
     levels: {
@@ -509,8 +573,8 @@ export const otherChapters = [
         {
             "q": "Put these lines in order. P) Through that hole I could see the table. Q) I unrolled the map. R) I slid a white card underneath to make it clearer. S) A pinhole marked the old well.",
             "choices": [
-                "S-Q-P-R",
                 "Q-P-S-R",
+                "S-Q-P-R",
                 "Q-S-P-R",
                 "Q-S-R-P"
             ],
@@ -520,31 +584,31 @@ export const otherChapters = [
         {
             "q": "Put these lines in order. P) A spoon handle stuck out over the shelf. Q) The door clicked shut. R) I turned the spoon sideways. S) The cupboard door would not close.",
             "choices": [
-                "P-S-R-Q",
+                "S-P-R-Q",
                 "S-R-P-Q",
-                "S-P-Q-R",
-                "S-P-R-Q"
+                "P-S-R-Q",
+                "S-P-Q-R"
             ],
-            "ans": 3,
+            "ans": 0,
             "explain": "S states the problem, P gives the cause (spoon handle), R fixes it, and Q gives the outcome."
         },
         {
             "q": "Put these lines in order. P) That handwritten ticket got me through the gate. Q) I took the slip to the guard. R) The ticket machine spat out a blank slip. S) She wrote my stop on its back.",
             "choices": [
-                "R-Q-S-P",
+                "R-Q-P-S",
                 "Q-R-S-P",
-                "R-S-Q-P",
-                "R-Q-P-S"
+                "R-Q-S-P",
+                "R-S-Q-P"
             ],
-            "ans": 0,
+            "ans": 2,
             "explain": "R introduces 'a blank slip'; Q takes 'the slip' to the guard, S introduces 'She', and P refers to 'That handwritten ticket'."
         },
         {
             "q": "Put these lines in order. P) The dial stopped at four kilos. Q) I noted the reading. R) A cat sat on the scale. S) By the time I looked up the cat was gone.",
             "choices": [
-                "P-R-Q-S",
-                "R-P-Q-S",
                 "R-Q-P-S",
+                "R-P-Q-S",
+                "P-R-Q-S",
                 "R-P-S-Q"
             ],
             "ans": 1,
@@ -553,12 +617,12 @@ export const otherChapters = [
         {
             "q": "Put these lines in order. P) I dipped just that corner again. Q) This time the whole cloth matched. R) When we lifted it, one corner was still white. S) We dipped the cloth in dye.",
             "choices": [
+                "S-R-Q-P",
                 "R-S-P-Q",
                 "S-P-R-Q",
-                "S-R-P-Q",
-                "S-R-Q-P"
+                "S-R-P-Q"
             ],
-            "ans": 2,
+            "ans": 3,
             "explain": "S dips the cloth; R lifts 'it' and spots 'one corner', P treats 'that corner', and Q confirms 'This time' it matched."
         }
     ],
@@ -566,34 +630,34 @@ export const otherChapters = [
         {
             "q": "Put these lines in order. P) Under that leg I tucked a folded receipt. Q) One stool rocked on the tiles. R) The stool stood level for the rest of lunch. S) I pressed each leg in turn to find the short one.",
             "choices": [
-                "S-Q-P-R",
+                "Q-S-P-R",
                 "Q-P-S-R",
                 "Q-S-R-P",
-                "Q-S-P-R"
+                "S-Q-P-R"
             ],
-            "ans": 3,
+            "ans": 0,
             "explain": "Q introduces the rocking stool, S locates 'the short one', P wedges 'that leg', and R gives the result."
         },
         {
             "q": "Put these lines in order. P) Its clapper lay on the mat. Q) At the next customer's entrance the bell rang again. R) I threaded the clapper back onto its wire. S) The bell over the shop door fell silent.",
             "choices": [
+                "S-P-Q-R",
                 "S-P-R-Q",
-                "P-S-R-Q",
                 "S-R-P-Q",
-                "S-P-Q-R"
+                "P-S-R-Q"
             ],
-            "ans": 0,
+            "ans": 1,
             "explain": "S names 'The bell', P links via 'Its clapper', R repairs it, and Q finishes when it rings again."
         },
         {
             "q": "Put these lines in order. P) The miller signed for the letter at the gate. Q) The postman recognised the drawn windmill on the envelope. R) A letter arrived with no house number. S) That drawing led him to the miller's cottage.",
             "choices": [
-                "Q-R-S-P",
                 "R-Q-S-P",
                 "R-S-Q-P",
-                "R-Q-P-S"
+                "R-Q-P-S",
+                "Q-R-S-P"
             ],
-            "ans": 1,
+            "ans": 0,
             "explain": "R introduces 'A letter'; Q spots 'the drawn windmill', S tracks 'That drawing' to the miller, and P delivers it."
         },
         {
@@ -610,12 +674,12 @@ export const otherChapters = [
         {
             "q": "Put these lines in order. P) In the empty space he chalked a ten. Q) Passengers who saw the new time sat down again. R) A porter rubbed out the nine. S) The board listed a train at nine.",
             "choices": [
-                "R-S-P-Q",
+                "S-R-P-Q",
                 "S-P-R-Q",
-                "S-R-Q-P",
-                "S-R-P-Q"
+                "R-S-P-Q",
+                "S-R-Q-P"
             ],
-            "ans": 3,
+            "ans": 0,
             "explain": "S puts 'nine' on the board, R rubs out 'the nine', P fills 'the empty space' with ten, and Q shows passengers reacting to 'the new time'."
         }
     ],
@@ -623,32 +687,32 @@ export const otherChapters = [
         {
             "q": "Put these lines in order. P) The chart bore a circle around Friday evening. Q) A crate came back from the island. R) Beside that circle someone had pencilled our boat's name. S) Under its lid we found a tide chart.",
             "choices": [
-                "Q-S-P-R",
-                "S-Q-P-R",
                 "Q-P-S-R",
-                "Q-S-R-P"
+                "Q-S-P-R",
+                "Q-S-R-P",
+                "S-Q-P-R"
             ],
-            "ans": 0,
+            "ans": 1,
             "explain": "Q introduces 'A crate'; S looks 'Under its lid' to find 'a tide chart', P examines 'The chart' for 'a circle', and R notes what sits 'Beside that circle'."
         },
         {
             "q": "Put these lines in order. P) I marked its position on a proof. Q) We replaced the roller and printed the proof again. R) The mark lined up with a nick in the roller. S) The printer left a pale stripe on each page.",
             "choices": [
-                "P-S-R-Q",
-                "S-P-R-Q",
+                "S-P-Q-R",
                 "S-R-P-Q",
-                "S-P-Q-R"
+                "P-S-R-Q",
+                "S-P-R-Q"
             ],
-            "ans": 1,
+            "ans": 3,
             "explain": "S introduces 'a pale stripe', P marks 'its position', R matches 'The mark' to 'the roller', and Q replaces 'the roller'."
         },
         {
             "q": "Put these lines in order. P) She stitched along that line after the fitting. Q) The tailor pinned the opening closed. R) A seam split during the fitting. S) Following the pins she drew a chalk line.",
             "choices": [
                 "Q-R-S-P",
-                "R-S-Q-P",
+                "R-Q-P-S",
                 "R-Q-S-P",
-                "R-Q-P-S"
+                "R-S-Q-P"
             ],
             "ans": 2,
             "explain": "R starts with the split seam, Q pins 'the opening', S follows 'the pins' to draw 'a chalk line', and P stitches 'along that line'."
@@ -667,12 +731,12 @@ export const otherChapters = [
         {
             "q": "Put these lines in order. P) She pencilled the request onto her programme. Q) At the end she turned to that pencilled line. R) Inside was a request for the last waltz. S) The pianist found a folded note under the lid.",
             "choices": [
+                "S-R-Q-P",
                 "S-R-P-Q",
-                "R-S-P-Q",
                 "S-P-R-Q",
-                "S-R-Q-P"
+                "R-S-P-Q"
             ],
-            "ans": 0,
+            "ans": 1,
             "explain": "S finds 'a folded note', R reads 'Inside' for 'a request', P copies 'the request', and Q returns to 'that pencilled line'."
         }
     ]
@@ -712,6 +776,14 @@ export const otherChapters = [
             "Neither observation identifies where the coats became wet."
         ],
         "ans": "No"
+    },
+    {
+        "q": "A bus pass reads: “Valid Mon–Fri on local routes; express routes require an extra ticket.” Is a Tuesday express ride free?",
+        "steps": [
+            "Check both conditions: weekday matches (Tuesday), route type does not (express).",
+            "Express routes still need an extra ticket on every day."
+        ],
+        "ans": "No"
     }
 ],
     levels: {
@@ -720,48 +792,48 @@ export const otherChapters = [
             "passage": "The last ferry takes bicycles on weekdays. On Saturday the cycle rack goes ashore for cleaning.",
             "q": "When can a cyclist use the rack?",
             "choices": [
+                "Only on Sunday",
                 "Saturday morning",
-                "Tuesday",
                 "Saturday evening",
-                "Only on Sunday"
+                "Tuesday"
             ],
-            "ans": 1,
+            "ans": 3,
             "explain": "The ferry carries bicycles on weekdays (Monday–Friday), and Saturday is ruled out for cleaning. Tuesday is a weekday, so it qualifies."
         },
         {
             "passage": "Receipts printed before noon say Room 6. Please cross out the 6 and write 9. The appointment time is correct.",
             "q": "What should the visitor change?",
             "choices": [
-                "The room number",
                 "The date",
-                "The time",
-                "The receipt number"
+                "The receipt number",
+                "The room number",
+                "The time"
             ],
-            "ans": 0,
+            "ans": 2,
             "explain": "The note instructs crossing out 6 and writing 9—which is the room number—while explicitly confirming the appointment time stays unchanged."
         },
         {
             "passage": "Nila left the jam jars upside down on a towel. When she lifted them, one damp ring marked the cloth.",
             "q": "What did Nila see?",
             "choices": [
+                "A wet outline",
                 "A broken lid",
-                "A torn towel",
                 "A chipped jar",
-                "A wet outline"
+                "A torn towel"
             ],
-            "ans": 3,
+            "ans": 0,
             "explain": "Stick strictly to direct observation: she saw a damp ring (a wet outline) on the towel; a broken lid or chipped jar is an unproven guess."
         },
         {
             "passage": "The spare key hangs under the clock. Please put it straight back, even if the next shift is already here.",
             "q": "What does “it” refer to?",
             "choices": [
-                "The clock",
-                "The shift",
                 "The key",
-                "The hook"
+                "The clock",
+                "The hook",
+                "The shift"
             ],
-            "ans": 2,
+            "ans": 0,
             "explain": "Test the pronoun by substituting the noun: you put the spare key straight back—neither the wall clock nor the shift can be hung back up."
         },
         {
@@ -770,8 +842,8 @@ export const otherChapters = [
             "choices": [
                 "A pencil",
                 "Red ink",
-                "A rubber stamp",
-                "Blue chalk"
+                "Blue chalk",
+                "A rubber stamp"
             ],
             "ans": 1,
             "explain": "Match the stage in the prompt ('last changes' = 'final corrections'): the second sentence explicitly reserves red ink for that final stage."
@@ -782,60 +854,60 @@ export const otherChapters = [
             "passage": "At Friday's rehearsal, Dev sat in row five with the other guests and could hear the flute clearly over the strings. The brass section had been sent upstairs to tune, so the hall felt unusually quiet.\n\nAfter the interval he moved to the balcony to check sightlines. From there he saw the flautist lift her instrument, but the drums—now joined by the returning brass—drowned out the upper woodwinds completely.",
             "q": "Which comparison can Dev make?",
             "choices": [
-                "The flute was easier for him to hear in row five",
+                "The flute was out of tune",
                 "The balcony was empty",
                 "The drums were absent in row five",
-                "The flute was out of tune"
+                "The flute was easier for him to hear in row five"
             ],
-            "ans": 0,
+            "ans": 3,
             "explain": "He reports hearing the flute from only one of his two seats."
         },
         {
             "passage": "Tuesday's delivery sheet lists six crates. The porter counted five at the door and signed for five. The driver kept a copy.",
             "q": "Which count does the signature confirm?",
             "choices": [
-                "Six loaded",
-                "Six received",
                 "One lost in transit",
-                "Five received"
+                "Six received",
+                "Five received",
+                "Six loaded"
             ],
-            "ans": 3,
+            "ans": 2,
             "explain": "Although six crates were listed on the sheet, the porter counted five at the door and signed only for five—confirming five received."
         },
         {
             "passage": "A repair slip reads “Handle stiff when cold. Moves freely after lunch.” The mechanic has underlined “when cold.”",
             "q": "Which test best follows the mechanic's note?",
             "choices": [
+                "Try the handle before the room warms up",
                 "Replace the handle immediately",
                 "Weigh the door after lunch",
-                "Try the handle before the room warms up",
                 "Count how often the door opens"
             ],
-            "ans": 2,
+            "ans": 0,
             "explain": "The underlining draws attention to the condition under which the fault occurs."
         },
         {
             "passage": "The gardener tied blue thread to the orchard trees she had already measured for winter pruning, leaving the unmeasured ones unmarked so her apprentice could tell them apart the next morning.\n\nBy dusk she had reached the far fence, where three trunks still had bare branches and no thread. Cold rain forced her to pack up her tape before finishing the row.",
             "q": "What does a thread record?",
             "choices": [
+                "An order to prune",
                 "A dead branch",
-                "A completed measurement",
                 "The tree's age",
-                "An order to prune"
+                "A completed measurement"
             ],
-            "ans": 1,
+            "ans": 3,
             "explain": "The passage states she tied blue thread to trees she had 'already measured', leaving unmeasured trunks unmarked—so thread records a completed measurement."
         },
         {
             "passage": "The box office holds unpaid seats until the first bell. After that, the people waiting by the window may buy them.",
             "q": "What changes at the first bell?",
             "choices": [
-                "Unclaimed seats can go on sale",
                 "The performance ends",
-                "Every ticket becomes free",
-                "Paid seats lose their numbers"
+                "Unclaimed seats can go on sale",
+                "Paid seats lose their numbers",
+                "Every ticket becomes free"
             ],
-            "ans": 0,
+            "ans": 1,
             "explain": "The hold on unpaid seats expires at the first bell, releasing unclaimed seats for waiting buyers to purchase."
         }
     ],
@@ -844,48 +916,48 @@ export const otherChapters = [
             "passage": "In the hardware ledger, someone crossed out “twelve lamps” and wrote “eleven lamps and one shade.” The invoice total in the far column stayed untouched, and the supplier had not issued a separate credit note.\n\nAt the bottom of the margin, the clerk initialled only the new wording rather than the arithmetic column, leaving no note on how the figure had originally been split.",
             "q": "What does the correction establish?",
             "choices": [
-                "The buyer received a refund",
                 "The shade cost as much as a lamp",
+                "The description of the goods changed",
                 "The clerk inspected the goods",
-                "The description of the goods changed"
+                "The buyer received a refund"
             ],
-            "ans": 3,
+            "ans": 1,
             "explain": "The text records a revised description and an unchanged total. Individual prices are absent."
         },
         {
             "passage": "Two archival photographs show the same corner shopfront from across the lane. In one print a brass station clock hangs in the display window; in the other, a tall ceramic vase stands on the same velvet riser.\n\nBoth prints bear the same year written in soft pencil on the back, yet neither gives a month, and the shopkeeper's granddaughter cannot recall when the clock was taken down for cleaning.",
             "q": "What would help establish which photograph came first?",
             "choices": [
+                "A dated record of the window display changing",
                 "The height of the window",
                 "The price of the vase",
-                "A dated record of the window display changing",
                 "The photographer's favourite lens"
             ],
-            "ans": 2,
+            "ans": 0,
             "explain": "A date linked to the change would place the displays in time."
         },
         {
             "passage": "“We had no complaints on Friday,” the steward wrote. Underneath, another hand added “Comment box at locksmith all day.”",
             "q": "What doubt does the second note raise?",
             "choices": [
-                "The steward had taken Friday off",
-                "Visitors may have lacked their usual way to complain",
+                "The locksmith read all the comments",
                 "Every visitor was unhappy",
-                "The locksmith read all the comments"
+                "Visitors may have lacked their usual way to complain",
+                "The steward had taken Friday off"
             ],
-            "ans": 1,
+            "ans": 2,
             "explain": "The box was absent, so silence is weak evidence of satisfaction."
         },
         {
             "passage": "The coastal route card allows forty minutes for the morning run from the depot to the pier, assuming light traffic along the quay.\n\nA pencilled note pinned beside the timetable reads “allow ten more on market mornings,” though the dispatcher left no explanation of whether stalls, parked vans, or extra passenger stops cause the slowdown.",
             "q": "Which claim goes beyond the route card?",
             "choices": [
-                "Market stalls block the pier gate",
                 "Extra time is advised on market mornings",
                 "The ordinary allowance is forty minutes",
+                "Market stalls block the pier gate",
                 "The note adds ten minutes"
             ],
-            "ans": 0,
+            "ans": 2,
             "explain": "The note records a delay allowance and leaves its cause unspecified."
         },
         {
@@ -893,11 +965,11 @@ export const otherChapters = [
             "q": "What limits the afternoon record?",
             "choices": [
                 "All birds left at noon",
+                "The observer relied on sound amid noise",
                 "The hedge disappeared",
-                "The observer stopped looking outside",
-                "The observer relied on sound amid noise"
+                "The observer stopped looking outside"
             ],
-            "ans": 3,
+            "ans": 1,
             "explain": "The saw affects what the observer can hear, and wings remain visible."
         }
     ]
@@ -947,29 +1019,37 @@ export const otherChapters = [
             "From southwest, pass west and reach northwest."
         ],
         "ans": "Northwest"
+    },
+    {
+        "q": "What time appears in a vertical mirror when the real clock reads 3:20?",
+        "steps": [
+            "Subtract the real time from 11:60 (equivalent to 12:00).",
+            "11:60 − 3:20 = 8:40."
+        ],
+        "ans": "8:40"
     }
 ],
     levels: {
       1: [
-        { q: 'An arrow points East (→). After one 90° clockwise turn, where does it point?', choices: ['North (↑)', 'South (↓)', 'West (←)', 'East (→)'], ans: 1, explain: 'On a compass dial, turning 90° clockwise rotates East (3 o’clock) down to South (6 o’clock).' },
-        { q: 'An arrow points North (↑). After three 90° clockwise turns, where does it point?', choices: ['North (↑)', 'East (→)', 'South (↓)', 'West (←)'], ans: 3, explain: 'Three 90° CW turns = one 90° CCW turn → West.' },
-        { q: 'An analog clock shows 3:00. What time appears in a vertical mirror?', choices: ['3:00', '6:00', '9:00', '12:00'], ans: 2, explain: 'Vertical mirror time flips across 12:00 (subtract from 11:60): 11:60 − 3:00 = 9:00.' },
-        { q: 'A paper is folded in half once and 2 separate holes are punched. Holes when unfolded?', choices: ['2', '3', '4', '6'], ans: 2, explain: 'Each fold doubles the paper layers (2¹ = 2 layers), so 2 holes multiply to 2 × 2 = 4.' },
-        { q: 'A 3×3×3 painted cube is cut into 27 small cubes. How many have NO painted faces?', choices: ['0', '1', '6', '8'], ans: 1, explain: 'Unpainted cubes lie strictly inside the core: (n − 2)³ = (3 − 2)³ = 1 central cube.' }
+        { q: 'An arrow points East (→). After one 90° clockwise turn, where does it point?', choices: ["East (→)", "West (←)", "South (↓)", "North (↑)"], ans: 2, explain: 'On a compass dial, turning 90° clockwise rotates East (3 o’clock) down to South (6 o’clock).' },
+        { q: 'An arrow points North (↑). After three 90° clockwise turns, where does it point?', choices: ["West (←)", "South (↓)", "East (→)", "North (↑)"], ans: 0, explain: 'Three 90° CW turns = one 90° CCW turn → West.' },
+        { q: 'An analog clock shows 3:00. What time appears in a vertical mirror?', choices: ["12:00", "9:00", "6:00", "3:00"], ans: 1, explain: 'Vertical mirror time flips across 12:00 (subtract from 11:60): 11:60 − 3:00 = 9:00.' },
+        { q: 'A paper is folded in half once and 2 separate holes are punched. Holes when unfolded?', choices: ["2", "4", "3", "6"], ans: 1, explain: 'Each fold doubles the paper layers (2¹ = 2 layers), so 2 holes multiply to 2 × 2 = 4.' },
+        { q: 'A 3×3×3 painted cube is cut into 27 small cubes. How many have NO painted faces?', choices: ["6", "1", "0", "8"], ans: 1, explain: 'Unpainted cubes lie strictly inside the core: (n − 2)³ = (3 − 2)³ = 1 central cube.' }
       ],
       2: [
-        { q: 'An analog clock shows 4:25. What time appears in a vertical mirror?', choices: ['7:25', '7:35', '8:25', '8:35'], ans: 1, explain: 'Subtract from 11:60 for vertical mirror image: 11:60 − 4:25 = 7:35.' },
-        { q: 'A square paper is folded in half twice (4 layers) and 2 holes are punched. Total holes when unfolded?', choices: ['4', '6', '8', '16'], ans: 2, explain: 'Two folds create 2² = 4 layers, so punching 2 holes yields 2 × 4 = 8 holes.' },
-        { q: 'A 4×4×4 painted cube is cut into 64 unit cubes. How many have NO painted faces?', choices: ['4', '6', '8', '16'], ans: 2, explain: 'Unpainted interior core cubes = (n − 2)³ = (4 − 2)³ = 2³ = 8.' },
-        { q: 'A 4×4×4 painted cube is cut into 64 unit cubes. How many have exactly 2 painted faces?', choices: ['12', '16', '24', '32'], ans: 2, explain: 'Two-face painted cubes sit on the 12 edges excluding corners: 12 × (4 − 2) = 24.' },
-        { q: 'On a standard die where opposite faces sum to 7, which face is opposite to 2?', choices: ['3', '4', '5', '6'], ans: 2, explain: 'Opposite faces on a standard die sum to 7 → 7 − 2 = 5.' }
+        { q: 'An analog clock shows 4:25. What time appears in a vertical mirror?', choices: ["7:25", "8:35", "8:25", "7:35"], ans: 3, explain: 'Subtract from 11:60 for vertical mirror image: 11:60 − 4:25 = 7:35.' },
+        { q: 'A square paper is folded in half twice (4 layers) and 2 holes are punched. Total holes when unfolded?', choices: ["16", "6", "8", "4"], ans: 2, explain: 'Two folds create 2² = 4 layers, so punching 2 holes yields 2 × 4 = 8 holes.' },
+        { q: 'A 4×4×4 painted cube is cut into 64 unit cubes. How many have NO painted faces?', choices: ["16", "8", "6", "4"], ans: 1, explain: 'Unpainted interior core cubes = (n − 2)³ = (4 − 2)³ = 2³ = 8.' },
+        { q: 'A 4×4×4 painted cube is cut into 64 unit cubes. How many have exactly 2 painted faces?', choices: ["16", "12", "32", "24"], ans: 3, explain: 'Two-face painted cubes sit on the 12 edges excluding corners: 12 × (4 − 2) = 24.' },
+        { q: 'On a standard die where opposite faces sum to 7, which face is opposite to 2?', choices: ["3", "6", "4", "5"], ans: 3, explain: 'Opposite faces on a standard die sum to 7 → 7 − 2 = 5.' }
       ],
       3: [
-        { q: 'A 5×5×5 painted cube is cut into 125 unit cubes. How many have ONLY 1 painted face?', choices: ['24', '36', '54', '60'], ans: 2, explain: 'One-face cubes form the center of each of the 6 faces: 6 × (5 − 2)² = 6 × 9 = 54.' },
-        { q: 'A 5×5×5 painted cube is cut into 125 unit cubes. How many have at least 2 painted faces?', choices: ['36', '40', '44', '48'], ans: 2, explain: '3-face corners (8) + 2-face edges (12 × 3 = 36) = 44.' },
-        { q: 'Which capital letter looks IDENTICAL in both a vertical mirror AND a water (horizontal) reflection?', choices: ['A', 'M', 'H', 'E'], ans: 2, explain: 'H has both vertical and horizontal symmetry; A/M lack horizontal, E lacks vertical.' },
-        { q: 'An analog clock shows 12:20. What time appears in a vertical mirror?', choices: ['11:40', '12:40', '11:20', '1:40'], ans: 0, explain: 'When the hour is 12, subtract from 23:60: 23:60 − 12:20 = 11:40.' },
-        { q: 'A 3×3×3 cube is painted blue on its top and bottom faces, and red on its four side faces. Cut into 27 small cubes, how many have NO blue paint?', choices: ['9', '12', '15', '18'], ans: 0, explain: 'Top and bottom layers have blue paint; only the middle 3×3 horizontal layer (9 cubes) has no blue paint.' }
+        { q: 'A 5×5×5 painted cube is cut into 125 unit cubes. How many have ONLY 1 painted face?', choices: ["54", "60", "36", "24"], ans: 0, explain: 'One-face cubes form the center of each of the 6 faces: 6 × (5 − 2)² = 6 × 9 = 54.' },
+        { q: 'A 5×5×5 painted cube is cut into 125 unit cubes. How many have at least 2 painted faces?', choices: ["44", "48", "40", "36"], ans: 0, explain: '3-face corners (8) + 2-face edges (12 × 3 = 36) = 44.' },
+        { q: 'Which capital letter looks IDENTICAL in both a vertical mirror AND a water (horizontal) reflection?', choices: ["H", "M", "A", "E"], ans: 0, explain: 'H has both vertical and horizontal symmetry; A/M lack horizontal, E lacks vertical.' },
+        { q: 'An analog clock shows 12:20. What time appears in a vertical mirror?', choices: ["1:40", "11:20", "11:40", "12:40"], ans: 2, explain: 'When the hour is 12, subtract from 23:60: 23:60 − 12:20 = 11:40.' },
+        { q: 'A 3×3×3 cube is painted blue on its top and bottom faces, and red on its four side faces. Cut into 27 small cubes, how many have NO blue paint?', choices: ["12", "18", "9", "15"], ans: 2, explain: 'Top and bottom layers have blue paint; only the middle 3×3 horizontal layer (9 cubes) has no blue paint.' }
       ]
     }
   },
@@ -1009,21 +1089,29 @@ export const otherChapters = [
             "Divide 13 by Friday’s 52 and multiply by 100."
         ],
         "ans": "25%"
+    },
+    {
+        "q": "A shop sold 40 shirts at ₹300 each in Jan and 50 shirts at ₹400 each in Feb. Find combined revenue.",
+        "steps": [
+            "Jan revenue = 40 × ₹300 = ₹12,000; Feb revenue = 50 × ₹400 = ₹20,000.",
+            "Add both months: ₹12,000 + ₹20,000 = ₹32,000."
+        ],
+        "ans": "₹32,000"
     }
 ],
     levels: {
       1: [
-        { table: planetRotations, q: 'Using the table, about how many minutes longer does Mars take to rotate once than Earth?', choices: ['7 minutes', '42 minutes', '60 minutes', '70 minutes'], ans: 1, explain: 'Subtract the periods first: 24.6 − 23.9 = 0.7 hours. Each hour has 60 minutes, so the difference is about 42 minutes.' },
-        { q: 'Sales rise from ₹25k in Feb to ₹30k in Mar. Percentage increase?', choices: ['15%', '20%', '22%', '25%'], ans: 1, explain: '% change = (Increase / Original) × 100 = (30 − 25) / 25 × 100 = 20%.' },
-        { q: 'A pie chart slice covers 25% of a budget. Central angle?', choices: ['45°', '72°', '90°', '108°'], ans: 2, explain: 'Each 1% of a full 360° circle equals 3.6°, so 25% = 25 × 3.6° = 90°.' },
-        { q: 'Budget: Rent ₹12k, Food ₹8k, Travel ₹4k, Savings ₹6k (Total ₹30k). % spent on Rent?', choices: ['30%', '35%', '40%', '45%'], ans: 2, explain: 'Rent share of total budget = (12k / 30k) × 100 = 40%.' },
-        { q: 'Sum of all digits 1 to 9 in a 3×3 Cross Sums grid?', choices: ['36', '42', '45', '50'], ans: 2, explain: 'Sum of integers 1 to 9 = n(n + 1)/2 = 9 × 10 / 2 = 45.' }
+        { table: planetRotations, q: 'Using the table, about how many minutes longer does Mars take to rotate once than Earth?', choices: ["7 minutes", "60 minutes", "70 minutes", "42 minutes"], ans: 3, explain: 'Subtract the periods first: 24.6 − 23.9 = 0.7 hours. Each hour has 60 minutes, so the difference is about 42 minutes.' },
+        { q: 'Sales rise from ₹25k in Feb to ₹30k in Mar. Percentage increase?', choices: ["22%", "15%", "25%", "20%"], ans: 3, explain: '% change = (Increase / Original) × 100 = (30 − 25) / 25 × 100 = 20%.' },
+        { q: 'A pie chart slice covers 25% of a budget. Central angle?', choices: ["90°", "108°", "72°", "45°"], ans: 0, explain: 'Each 1% of a full 360° circle equals 3.6°, so 25% = 25 × 3.6° = 90°.' },
+        { q: 'Budget: Rent ₹12k, Food ₹8k, Travel ₹4k, Savings ₹6k (Total ₹30k). % spent on Rent?', choices: ["35%", "40%", "45%", "30%"], ans: 1, explain: 'Rent share of total budget = (12k / 30k) × 100 = 40%.' },
+        { q: 'Sum of all digits 1 to 9 in a 3×3 Cross Sums grid?', choices: ["50", "36", "45", "42"], ans: 2, explain: 'Sum of integers 1 to 9 = n(n + 1)/2 = 9 × 10 / 2 = 45.' }
       ],
       2: [
         {
           table: quarterlySales,
           q: 'What percentage of total Q2 sales came from the West region?',
-          choices: ['30%', '35%', '37.5%', '40%'],
+          choices: ["30%", "40%", "37.5%", "35%"],
           ans: 2,
           explain: 'Q2 total = 150 + 100 + 150 = 400. West share = 150 / 400 = 3/8 = 37.5%.'
         },
@@ -1034,28 +1122,28 @@ export const otherChapters = [
           ans: 2,
           explain: 'North: +30/120 = 25%; South: +20/80 = 25%; West: +50/100 = 50%.'
         },
-        { table: planetRotations, q: 'Using Earth as the baseline, by what percentage is the rotation period of Mars longer? Round to one decimal place.', choices: ['0.7%', '2.8%', '2.9%', '7.0%'], ans: 2, explain: 'The difference is 0.7 hours. Divide by Earth’s 23.9 hours and multiply by 100: 0.7 / 23.9 × 100 ≈ 2.9%.' },
-        { q: 'In a 3×3 grid using 1–9 once each, Row 1 sums to 14 and Row 2 sums to 16. Row 3 sum?', choices: ['13', '14', '15', '16'], ans: 2, explain: 'Digits 1–9 always sum to 45 total, so Row 3 = 45 − (14 + 16) = 15.' },
-        { q: 'Expenditure rose from ₹40,000 to ₹50,000 while income stayed ₹80,000. By how much did savings % drop (in percentage points)?', choices: ['10 pp', '12.5 pp', '15 pp', '20 pp'], ans: 1, explain: 'Old savings = 40k/80k = 50%; New savings = 30k/80k = 37.5% → drop of 12.5 percentage points.' }
+        { table: planetRotations, q: 'Using Earth as the baseline, by what percentage is the rotation period of Mars longer? Round to one decimal place.', choices: ["2.8%", "2.9%", "0.7%", "7.0%"], ans: 1, explain: 'The difference is 0.7 hours. Divide by Earth’s 23.9 hours and multiply by 100: 0.7 / 23.9 × 100 ≈ 2.9%.' },
+        { q: 'In a 3×3 grid using 1–9 once each, Row 1 sums to 14 and Row 2 sums to 16. Row 3 sum?', choices: ["15", "13", "16", "14"], ans: 0, explain: 'Digits 1–9 always sum to 45 total, so Row 3 = 45 − (14 + 16) = 15.' },
+        { q: 'Expenditure rose from ₹40,000 to ₹50,000 while income stayed ₹80,000. By how much did savings % drop (in percentage points)?', choices: ["12.5 pp", "10 pp", "15 pp", "20 pp"], ans: 0, explain: 'Old savings = 40k/80k = 50%; New savings = 30k/80k = 37.5% → drop of 12.5 percentage points.' }
       ],
       3: [
         {
           table: factoryOutput,
           q: 'How many NON-DEFECTIVE units did Plant A and Plant B produce together in 2025?',
-          choices: ['1,095', '1,100', '1,107', '1,120'],
-          ans: 2,
+          choices: ["1,107", "1,120", "1,100", "1,095"],
+          ans: 0,
           explain: 'Plant A good = 500 × 0.96 = 480. Plant B good = 660 × 0.95 = 627. Total = 480 + 627 = 1,107.'
         },
         {
           table: factoryOutput,
           q: 'What is the ratio of Plant A’s defective units in 2025 to Plant B’s defective units in 2024?',
-          choices: ['2 : 3', '3 : 4', '4 : 5', '5 : 6'],
-          ans: 0,
+          choices: ["3 : 4", "2 : 3", "5 : 6", "4 : 5"],
+          ans: 1,
           explain: 'Plant A 2025 defects = 4% of 500 = 20. Plant B 2024 defects = 5% of 600 = 30. Ratio = 20 : 30 = 2 : 3.'
         },
-        { q: 'How many sets of three distinct digits from 1 to 9 sum to 22? Ignore order.', choices: ['1', '2', '3', '4'], ans: 1, explain: 'Without 9 the largest sum is 8 + 7 + 6 = 21. With 9 the other digits must sum to 13. Only 5 + 8 and 6 + 7 work.' },
-        { q: 'Revenue grew 25% in 2024 and 20% in 2025 to reach ₹300 Cr. What was revenue in 2023?', choices: ['₹180 Cr', '₹200 Cr', '₹210 Cr', '₹225 Cr'], ans: 1, explain: 'R × 1.25 × 1.20 = 1.50 R = 300 ⇒ R = ₹200 Cr.' },
-        { q: 'In a survey of 200 people, 120 like Tea, 110 like Coffee, and 50 like both. How many like NEITHER?', choices: ['10', '20', '30', '40'], ans: 1, explain: 'At least one = 120 + 110 − 50 = 180. Neither = 200 − 180 = 20.' }
+        { q: 'How many sets of three distinct digits from 1 to 9 sum to 22? Ignore order.', choices: ["1", "4", "2", "3"], ans: 2, explain: 'Without 9 the largest sum is 8 + 7 + 6 = 21. With 9 the other digits must sum to 13. Only 5 + 8 and 6 + 7 work.' },
+        { q: 'Revenue grew 25% in 2024 and 20% in 2025 to reach ₹300 Cr. What was revenue in 2023?', choices: ["₹225 Cr", "₹210 Cr", "₹180 Cr", "₹200 Cr"], ans: 3, explain: 'R × 1.25 × 1.20 = 1.50 R = 300 ⇒ R = ₹200 Cr.' },
+        { q: 'In a survey of 200 people, 120 like Tea, 110 like Coffee, and 50 like both. How many like NEITHER?', choices: ["40", "20", "30", "10"], ans: 1, explain: 'At least one = 120 + 110 − 50 = 180. Neither = 200 − 180 = 20.' }
       ]
     }
   }
