@@ -1,0 +1,910 @@
+{
+  "standalone": [
+    {
+      "source": "CampusRecruitmentBook.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\01-campus-recruitment-book.md",
+      "pages": 101,
+      "empty_pages": 4,
+      "chars": 207717,
+      "bytes": 219106,
+      "seconds": 3.66,
+      "original_path": "C:\\Users\\ragha\\Videos\\CampusRecruitmentBook.pdf"
+    },
+    {
+      "source": "CampusRecruitmentBook (1).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\02-campus-recruitment-book-v2.md",
+      "pages": 126,
+      "empty_pages": 2,
+      "chars": 282243,
+      "bytes": 297414,
+      "seconds": 3.76,
+      "original_path": "C:\\Users\\ragha\\Videos\\CampusRecruitmentBook (1).pdf"
+    },
+    {
+      "source": "CMP332_Quantative Aptitude.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\03-cmp332-quantitative-aptitude.md",
+      "pages": 246,
+      "empty_pages": 9,
+      "chars": 257724,
+      "bytes": 275646,
+      "seconds": 2.62,
+      "original_path": "C:\\Users\\ragha\\Videos\\CMP332_Quantative Aptitude.pdf"
+    },
+    {
+      "source": "QUANTITATIVE APTITUTE FULL EBOOK.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\04-quantitative-aptitude-full-ebook.md",
+      "pages": 676,
+      "empty_pages": 0,
+      "chars": 703309,
+      "bytes": 753227,
+      "seconds": 13.71,
+      "original_path": "C:\\Users\\ragha\\Videos\\QUANTITATIVE APTITUTE FULL EBOOK.pdf"
+    },
+    {
+      "source": "dokumen.pub_quantitative-aptitude-for-competitive-examinations-by-rs-aggarwal-reprint-2017nbsped-9352534026-9789352534029_1769142935.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\05-rs-aggarwal-quantitative-aptitude.md",
+      "pages": 961,
+      "empty_pages": 2,
+      "chars": 2864722,
+      "bytes": 3152128,
+      "seconds": 55.88,
+      "original_path": "C:\\Users\\ragha\\Videos\\dokumen.pub_quantitative-aptitude-for-competitive-examinations-by-rs-aggarwal-reprint-2017nbsped-9352534026-9789352534029_1769142935.pdf"
+    },
+    {
+      "source": "best-4000-smart-question-bank-ssc-quantitative-aptitude-in-english-next-generation-smartbook-by-testbook-and-s-chand-870bfcbb.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\06-testbook-best-4000-ssc-quant.md",
+      "pages": 48,
+      "empty_pages": 3,
+      "chars": 87511,
+      "bytes": 124581,
+      "seconds": 1.7,
+      "original_path": "C:\\Users\\ragha\\Videos\\best-4000-smart-question-bank-ssc-quantitative-aptitude-in-english-next-generation-smartbook-by-testbook-and-s-chand-870bfcbb.pdf"
+    }
+  ],
+  "standalone_skipped": [
+    {
+      "path": "C:\\Users\\ragha\\Videos\\CMP332_Quantative Aptitude (1).pdf",
+      "reason": "Exact SHA-256 duplicate of CMP332_Quantative Aptitude.pdf (228B897412C9)"
+    }
+  ],
+  "zip_extracted": [
+    {
+      "source": "PlacementMaterial-main/500 most asked apti ques in tcs, wipro, infos(105pgs).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\500-most-asked-apti-ques-in-tcs-wipro-infos-105pgs.md",
+      "pages": 105,
+      "empty_pages": 0,
+      "chars": 244075,
+      "bytes": 258130,
+      "seconds": 5.39,
+      "type": "pdf",
+      "sha256_12": "3a4154f1fb9a"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055159642542047333.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055159642542047333.md",
+      "pages": 6,
+      "empty_pages": 0,
+      "chars": 10092,
+      "bytes": 10559,
+      "seconds": 0.18,
+      "type": "pdf",
+      "sha256_12": "63dc176f02b3"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055159642542047334.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055159642542047334.md",
+      "pages": 10,
+      "empty_pages": 0,
+      "chars": 18227,
+      "bytes": 19068,
+      "seconds": 0.14,
+      "type": "pdf",
+      "sha256_12": "b2e6853e6a63"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055159642542047335.docx",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055159642542047335.md",
+      "type": "docx",
+      "pages": 1,
+      "empty_pages": 0,
+      "chars": 2463,
+      "bytes": 2562,
+      "seconds": 0.0,
+      "sha256_12": "f6df7fcb202a"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793146.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793146.md",
+      "pages": 6,
+      "empty_pages": 0,
+      "chars": 2213,
+      "bytes": 2607,
+      "seconds": 0.03,
+      "type": "pdf",
+      "sha256_12": "146d98f6760f"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793147.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793147.md",
+      "pages": 5,
+      "empty_pages": 0,
+      "chars": 2893,
+      "bytes": 3286,
+      "seconds": 0.05,
+      "type": "pdf",
+      "sha256_12": "22b3459d6f47"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793150.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793150.md",
+      "pages": 20,
+      "empty_pages": 0,
+      "chars": 21379,
+      "bytes": 22825,
+      "seconds": 9.16,
+      "type": "pdf",
+      "sha256_12": "80a6ef1e1437"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793151.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793151.md",
+      "pages": 10,
+      "empty_pages": 0,
+      "chars": 11512,
+      "bytes": 13267,
+      "seconds": 0.25,
+      "type": "pdf",
+      "sha256_12": "351054c4960b"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793152.docx",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793152.md",
+      "type": "docx",
+      "pages": 1,
+      "empty_pages": 0,
+      "chars": 1702,
+      "bytes": 1771,
+      "seconds": 0.0,
+      "sha256_12": "4504126d354e"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793153.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793153.md",
+      "pages": 4,
+      "empty_pages": 0,
+      "chars": 5172,
+      "bytes": 5583,
+      "seconds": 0.06,
+      "type": "pdf",
+      "sha256_12": "60d8661016c9"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793154.docx",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793154.md",
+      "type": "docx",
+      "pages": 1,
+      "empty_pages": 0,
+      "chars": 17063,
+      "bytes": 17495,
+      "seconds": 0.01,
+      "sha256_12": "619cc30a88f2"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793155.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793155.md",
+      "pages": 12,
+      "empty_pages": 0,
+      "chars": 17260,
+      "bytes": 18177,
+      "seconds": 0.14,
+      "type": "pdf",
+      "sha256_12": "0b87686f7c76"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793156.docx",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793156.md",
+      "type": "docx",
+      "pages": 1,
+      "empty_pages": 0,
+      "chars": 5658,
+      "bytes": 5809,
+      "seconds": 0.0,
+      "sha256_12": "6ee457e35257"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6055506645834793158.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6055506645834793158.md",
+      "pages": 8,
+      "empty_pages": 0,
+      "chars": 17826,
+      "bytes": 18492,
+      "seconds": 0.17,
+      "type": "pdf",
+      "sha256_12": "4d1c7eb5d3ff"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6226494280345583907.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6226494280345583907.md",
+      "pages": 20,
+      "empty_pages": 0,
+      "chars": 10701,
+      "bytes": 11786,
+      "seconds": 0.18,
+      "type": "pdf",
+      "sha256_12": "5a5e9f034606"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6226494280345583908.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6226494280345583908.md",
+      "pages": 5,
+      "empty_pages": 0,
+      "chars": 6652,
+      "bytes": 7085,
+      "seconds": 0.07,
+      "type": "pdf",
+      "sha256_12": "8a4f7bfbf237"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/5_6226494280345583910.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__5-6226494280345583910.md",
+      "pages": 6,
+      "empty_pages": 0,
+      "chars": 11724,
+      "bytes": 12212,
+      "seconds": 0.09,
+      "type": "pdf",
+      "sha256_12": "a62b9c9fe05c"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668773.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668773.md",
+      "pages": 15,
+      "empty_pages": 0,
+      "chars": 21630,
+      "bytes": 22872,
+      "seconds": 0.23,
+      "type": "pdf",
+      "sha256_12": "7ccd4f260ae5"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668774.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668774.md",
+      "pages": 12,
+      "empty_pages": 0,
+      "chars": 19935,
+      "bytes": 20945,
+      "seconds": 0.2,
+      "type": "pdf",
+      "sha256_12": "6d6a79d03358"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668775.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668775.md",
+      "pages": 10,
+      "empty_pages": 0,
+      "chars": 14113,
+      "bytes": 15015,
+      "seconds": 0.16,
+      "type": "pdf",
+      "sha256_12": "19d7e1405672"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668776.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668776.md",
+      "pages": 9,
+      "empty_pages": 0,
+      "chars": 10525,
+      "bytes": 11338,
+      "seconds": 0.12,
+      "type": "pdf",
+      "sha256_12": "d129e3ca5749"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668777.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668777.md",
+      "pages": 14,
+      "empty_pages": 0,
+      "chars": 24084,
+      "bytes": 25241,
+      "seconds": 0.31,
+      "type": "pdf",
+      "sha256_12": "afd7c9b1a35e"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668778.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668778.md",
+      "pages": 4,
+      "empty_pages": 0,
+      "chars": 2998,
+      "bytes": 3452,
+      "seconds": 0.05,
+      "type": "pdf",
+      "sha256_12": "7e996ac96435"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668779.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668779.md",
+      "pages": 8,
+      "empty_pages": 0,
+      "chars": 19569,
+      "bytes": 20468,
+      "seconds": 0.28,
+      "type": "pdf",
+      "sha256_12": "0d3b1c28bf38"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668780.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668780.md",
+      "pages": 16,
+      "empty_pages": 0,
+      "chars": 13271,
+      "bytes": 14574,
+      "seconds": 0.26,
+      "type": "pdf",
+      "sha256_12": "48ab14a55063"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668781.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668781.md",
+      "pages": 5,
+      "empty_pages": 0,
+      "chars": 4784,
+      "bytes": 5362,
+      "seconds": 0.1,
+      "type": "pdf",
+      "sha256_12": "ea2e2d4b7da7"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668782.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668782.md",
+      "pages": 4,
+      "empty_pages": 0,
+      "chars": 3629,
+      "bytes": 4134,
+      "seconds": 0.06,
+      "type": "pdf",
+      "sha256_12": "5052bbd7736e"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6077880573588668783.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6077880573588668783.md",
+      "pages": 15,
+      "empty_pages": 0,
+      "chars": 17574,
+      "bytes": 18991,
+      "seconds": 0.3,
+      "type": "pdf",
+      "sha256_12": "7ed5debf6e46"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6080003232325697657.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6080003232325697657.md",
+      "pages": 8,
+      "empty_pages": 0,
+      "chars": 8008,
+      "bytes": 8691,
+      "seconds": 0.13,
+      "type": "pdf",
+      "sha256_12": "5c5271f63d6f"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6080003232325697658.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6080003232325697658.md",
+      "pages": 14,
+      "empty_pages": 0,
+      "chars": 20332,
+      "bytes": 21506,
+      "seconds": 0.22,
+      "type": "pdf",
+      "sha256_12": "564bb18e5ade"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture premium materials/5_6080003232325697659.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture-premium-materials__5-6080003232325697659.md",
+      "pages": 5,
+      "empty_pages": 0,
+      "chars": 7294,
+      "bytes": 7859,
+      "seconds": 0.11,
+      "type": "pdf",
+      "sha256_12": "56f59fbc882f"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture questions with answers .pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__accenture-questions-with-answers.md",
+      "pages": 9,
+      "empty_pages": 0,
+      "chars": 10937,
+      "bytes": 12431,
+      "seconds": 0.24,
+      "type": "pdf",
+      "sha256_12": "3b99800d4f15"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture.docx",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__accenture.md",
+      "type": "docx",
+      "pages": 1,
+      "empty_pages": 0,
+      "chars": 13690,
+      "bytes": 14128,
+      "seconds": 0.01,
+      "sha256_12": "e45e7e90e4c1"
+    },
+    {
+      "source": "PlacementMaterial-main/ACCENTURE/Accenture.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\accenture__accenture-d5b868.md",
+      "pages": 13,
+      "empty_pages": 0,
+      "chars": 14451,
+      "bytes": 15613,
+      "seconds": 0.2,
+      "type": "pdf",
+      "sha256_12": "d5b8688931e6"
+    },
+    {
+      "source": "PlacementMaterial-main/Aptitude question and solutions 2.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\aptitude-question-and-solutions-2.md",
+      "pages": 52,
+      "empty_pages": 0,
+      "chars": 72676,
+      "bytes": 76416,
+      "seconds": 0.67,
+      "type": "pdf",
+      "sha256_12": "9f50de21d45e"
+    },
+    {
+      "source": "PlacementMaterial-main/Capgemni premium materials/5_6080003232325697674.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\capgemni-premium-materials__5-6080003232325697674.md",
+      "pages": 26,
+      "empty_pages": 0,
+      "chars": 37533,
+      "bytes": 39943,
+      "seconds": 0.52,
+      "type": "pdf",
+      "sha256_12": "27b5b8c61829"
+    },
+    {
+      "source": "PlacementMaterial-main/Capgemni premium materials/5_6080003232325697675.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\capgemni-premium-materials__5-6080003232325697675.md",
+      "pages": 15,
+      "empty_pages": 0,
+      "chars": 11246,
+      "bytes": 12213,
+      "seconds": 0.16,
+      "type": "pdf",
+      "sha256_12": "706dea120cb2"
+    },
+    {
+      "source": "PlacementMaterial-main/Capgemni premium materials/5_6080132373402353907.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\capgemni-premium-materials__5-6080132373402353907.md",
+      "pages": 11,
+      "empty_pages": 0,
+      "chars": 16147,
+      "bytes": 17085,
+      "seconds": 0.18,
+      "type": "pdf",
+      "sha256_12": "b005e85127b4"
+    },
+    {
+      "source": "PlacementMaterial-main/Capgemni premium materials/5_6080132373402353908.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\capgemni-premium-materials__5-6080132373402353908.md",
+      "pages": 55,
+      "empty_pages": 0,
+      "chars": 67080,
+      "bytes": 71852,
+      "seconds": 1.25,
+      "type": "pdf",
+      "sha256_12": "88811bab1ce4"
+    },
+    {
+      "source": "PlacementMaterial-main/Capgemni premium materials/5_6080132373402353909.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\capgemni-premium-materials__5-6080132373402353909.md",
+      "pages": 44,
+      "empty_pages": 0,
+      "chars": 68661,
+      "bytes": 72678,
+      "seconds": 0.97,
+      "type": "pdf",
+      "sha256_12": "04252f4e3e21"
+    },
+    {
+      "source": "PlacementMaterial-main/Capgemni premium materials/5_6080132373402353910.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\capgemni-premium-materials__5-6080132373402353910.md",
+      "pages": 22,
+      "empty_pages": 0,
+      "chars": 12099,
+      "bytes": 13433,
+      "seconds": 0.2,
+      "type": "pdf",
+      "sha256_12": "a7143ec87f5e"
+    },
+    {
+      "source": "PlacementMaterial-main/Capgemni premium materials/5_6080132373402353911.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\capgemni-premium-materials__5-6080132373402353911.md",
+      "pages": 5,
+      "empty_pages": 0,
+      "chars": 7460,
+      "bytes": 8021,
+      "seconds": 0.09,
+      "type": "pdf",
+      "sha256_12": "f2d4612df917"
+    },
+    {
+      "source": "PlacementMaterial-main/Copy of (www.entrance-exam.net)-(www.entrance-exam.net)-Grammar_Practice_for_Elementary_Students.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\copy-of-www-entrance-exam-net-www-entrance-exam-net-grammar-practice-for-element.md",
+      "pages": 178,
+      "empty_pages": 178,
+      "chars": 0,
+      "bytes": 5917,
+      "seconds": 0.08,
+      "type": "pdf",
+      "sha256_12": "facfed85d2e9"
+    },
+    {
+      "source": "PlacementMaterial-main/Dell-Aptitude-Questions-and-Answers.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\dell-aptitude-questions-and-answers.md",
+      "pages": 8,
+      "empty_pages": 0,
+      "chars": 8145,
+      "bytes": 9466,
+      "seconds": 0.19,
+      "type": "pdf",
+      "sha256_12": "06d022e8af9e"
+    },
+    {
+      "source": "PlacementMaterial-main/Dell-Logical-Reasoning-Questions-and-Answers.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\dell-logical-reasoning-questions-and-answers.md",
+      "pages": 5,
+      "empty_pages": 0,
+      "chars": 6164,
+      "bytes": 7030,
+      "seconds": 0.13,
+      "type": "pdf",
+      "sha256_12": "888050d4c31c"
+    },
+    {
+      "source": "PlacementMaterial-main/Dell-Verbal-Ability-Questions-and-Answers.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\dell-verbal-ability-questions-and-answers.md",
+      "pages": 5,
+      "empty_pages": 0,
+      "chars": 5459,
+      "bytes": 6276,
+      "seconds": 0.12,
+      "type": "pdf",
+      "sha256_12": "2427e2bd274b"
+    },
+    {
+      "source": "PlacementMaterial-main/Durgasoft CRT Aptitude.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\durgasoft-crt-aptitude.md",
+      "pages": 107,
+      "empty_pages": 0,
+      "chars": 182904,
+      "bytes": 203470,
+      "seconds": 3.61,
+      "type": "pdf",
+      "sha256_12": "dad787262d97"
+    },
+    {
+      "source": "PlacementMaterial-main/FACE Aptitude primer .pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\face-aptitude-primer.md",
+      "pages": 20,
+      "empty_pages": 1,
+      "chars": 36188,
+      "bytes": 38061,
+      "seconds": 0.43,
+      "type": "pdf",
+      "sha256_12": "62fa16b3ef31"
+    },
+    {
+      "source": "PlacementMaterial-main/Geometry and Equations Final.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\geometry-and-equations-final.md",
+      "pages": 13,
+      "empty_pages": 0,
+      "chars": 3720,
+      "bytes": 4290,
+      "seconds": 0.07,
+      "type": "pdf",
+      "sha256_12": "12248e751cfc"
+    },
+    {
+      "source": "PlacementMaterial-main/Norman Lewis - Word Power Made Easy (Fully Revised _ Expanded) (New Paperback Edition).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\norman-lewis-word-power-made-easy-fully-revised-expanded-new-paperback-edition.md",
+      "pages": 562,
+      "empty_pages": 0,
+      "chars": 747862,
+      "bytes": 789503,
+      "seconds": 29.32,
+      "type": "pdf",
+      "sha256_12": "d94662cbd6ee"
+    },
+    {
+      "source": "PlacementMaterial-main/Quant questions with answers .pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\quant-questions-with-answers.md",
+      "pages": 49,
+      "empty_pages": 1,
+      "chars": 59628,
+      "bytes": 63040,
+      "seconds": 0.62,
+      "type": "pdf",
+      "sha256_12": "ae9a28488e9d"
+    },
+    {
+      "source": "PlacementMaterial-main/Series (aptitude) q _ a .pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-placement-material\\series-aptitude-q-a.md",
+      "pages": 4,
+      "empty_pages": 0,
+      "chars": 5505,
+      "bytes": 5840,
+      "seconds": 0.06,
+      "type": "pdf",
+      "sha256_12": "f055623ef0c2"
+    }
+  ],
+  "zip_duplicates": [
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/5_6055506645834793157.docx",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055159642542047335.docx",
+      "sha256_12": "f6df7fcb202a"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/5_6226494280345583909.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055506645834793155.pdf",
+      "sha256_12": "0b87686f7c76"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/5_6226494280345583911.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055159642542047333.pdf",
+      "sha256_12": "63dc176f02b3"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/Accenture IDC.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055506645834793155.pdf",
+      "sha256_12": "0b87686f7c76"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/Accenture aptitude.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055506645834793151.pdf",
+      "sha256_12": "351054c4960b"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/Accenture paper.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055506645834793158.pdf",
+      "sha256_12": "4d1c7eb5d3ff"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/Accenture paperr.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055159642542047333.pdf",
+      "sha256_12": "63dc176f02b3"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/Accenture questions with answers 2.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055506645834793151.pdf",
+      "sha256_12": "351054c4960b"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/Accenture-Aptitude-Questions-and-Answers.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055506645834793151.pdf",
+      "sha256_12": "351054c4960b"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/Accenture-Logical-Reasoning-Questions-and-Answers.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/Accenture questions with answers .pdf",
+      "sha256_12": "3b99800d4f15"
+    },
+    {
+      "file": "PlacementMaterial-main/ACCENTURE/Accwnture paper.pdf",
+      "duplicate_of": "PlacementMaterial-main/ACCENTURE/5_6055159642542047334.pdf",
+      "sha256_12": "b2e6853e6a63"
+    },
+    {
+      "file": "PlacementMaterial-main/GOOD Interview c program and notes.pdf",
+      "duplicate_of": "PlacementMaterial-main/CODE BY K V S N.pdf",
+      "sha256_12": "423025c3c2b3"
+    },
+    {
+      "file": "PlacementMaterial-main/Placement material q_a.pdf",
+      "duplicate_of": "PlacementMaterial-main/Aptitude question and solutions 2.pdf",
+      "sha256_12": "9f50de21d45e"
+    },
+    {
+      "file": "PlacementMaterial-main/cracking interview.pdf",
+      "duplicate_of": "PlacementMaterial-main/Cracking the Coding Interview.pdf",
+      "sha256_12": "ee4f971edac5"
+    }
+  ],
+  "zip_skipped_non_aptitude": [],
+  "errors": [],
+  "zip_other_extracted": [
+    {
+      "source": "PlacementMaterial-main/Algorithm notes for professionals(257pgs).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\algorithm-notes-for-professionals-257pgs.md",
+      "type": "pdf",
+      "pages": 257,
+      "empty_pages": 0,
+      "chars": 385932,
+      "bytes": 404717,
+      "seconds": 173.67
+    },
+    {
+      "source": "PlacementMaterial-main/All imp c programs(94pgs).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\all-imp-c-programs-94pgs.md",
+      "type": "pdf",
+      "pages": 94,
+      "empty_pages": 0,
+      "chars": 68847,
+      "bytes": 75386,
+      "seconds": 1.07
+    },
+    {
+      "source": "PlacementMaterial-main/C arrays q_a with explana.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\c-arrays-q-a-with-explana.md",
+      "type": "pdf",
+      "pages": 28,
+      "empty_pages": 0,
+      "chars": 16139,
+      "bytes": 17878,
+      "seconds": 0.25
+    },
+    {
+      "source": "PlacementMaterial-main/C programs input  outputs questions) 13pgs).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\c-programs-input-outputs-questions-13pgs.md",
+      "type": "pdf",
+      "pages": 13,
+      "empty_pages": 0,
+      "chars": 11921,
+      "bytes": 13111,
+      "seconds": 0.05
+    },
+    {
+      "source": "PlacementMaterial-main/CODE BY K V S N.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\code-by-k-v-s-n.md",
+      "type": "pdf",
+      "pages": 61,
+      "empty_pages": 0,
+      "chars": 43133,
+      "bytes": 48832,
+      "seconds": 1.29
+    },
+    {
+      "source": "PlacementMaterial-main/Code with c raspberrypi)(92pg).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\code-with-c-raspberrypi-92pg.md",
+      "type": "pdf",
+      "pages": 92,
+      "empty_pages": 0,
+      "chars": 109442,
+      "bytes": 116941,
+      "seconds": 1.33
+    },
+    {
+      "source": "PlacementMaterial-main/Comprehensive interview material (online study4u)(61pgs).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\comprehensive-interview-material-online-study4u-61pgs.md",
+      "type": "pdf",
+      "pages": 61,
+      "empty_pages": 0,
+      "chars": 123683,
+      "bytes": 129322,
+      "seconds": 1.94
+    },
+    {
+      "source": "PlacementMaterial-main/Cracking the Coding Interview.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\cracking-the-coding-interview.md",
+      "type": "pdf",
+      "pages": 310,
+      "empty_pages": 13,
+      "chars": 445660,
+      "bytes": 468703,
+      "seconds": 4.74
+    },
+    {
+      "source": "PlacementMaterial-main/Dbms interview questions .pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\dbms-interview-questions.md",
+      "type": "pdf",
+      "pages": 4,
+      "empty_pages": 0,
+      "chars": 5327,
+      "bytes": 5680,
+      "seconds": 0.08
+    },
+    {
+      "source": "PlacementMaterial-main/Dbms interview questions s.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\dbms-interview-questions-s.md",
+      "type": "pdf",
+      "pages": 20,
+      "empty_pages": 0,
+      "chars": 25372,
+      "bytes": 26593,
+      "seconds": 0.28
+    },
+    {
+      "source": "PlacementMaterial-main/Dbms interview questions ss.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\dbms-interview-questions-ss.md",
+      "type": "pdf",
+      "pages": 6,
+      "empty_pages": 0,
+      "chars": 10988,
+      "bytes": 11607,
+      "seconds": 0.16
+    },
+    {
+      "source": "PlacementMaterial-main/Durgasoft python book .pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\durgasoft-python-book.md",
+      "type": "pdf",
+      "pages": 365,
+      "empty_pages": 0,
+      "chars": 448084,
+      "bytes": 508159,
+      "seconds": 10.51
+    },
+    {
+      "source": "PlacementMaterial-main/Ehthical hacking book tutorials point.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\ehthical-hacking-book-tutorials-point.md",
+      "type": "pdf",
+      "pages": 92,
+      "empty_pages": 1,
+      "chars": 116836,
+      "bytes": 123549,
+      "seconds": 1.73
+    },
+    {
+      "source": "PlacementMaterial-main/HR interview handwritten notes.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\hr-interview-handwritten-notes.md",
+      "type": "pdf",
+      "pages": 15,
+      "empty_pages": 0,
+      "chars": 315,
+      "bytes": 900,
+      "seconds": 0.01
+    },
+    {
+      "source": "PlacementMaterial-main/Imp coding questions with solutions .pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\imp-coding-questions-with-solutions.md",
+      "type": "pdf",
+      "pages": 11,
+      "empty_pages": 0,
+      "chars": 13043,
+      "bytes": 14129,
+      "seconds": 0.33
+    },
+    {
+      "source": "PlacementMaterial-main/Interview questions (161pgs).pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\interview-questions-161pgs.md",
+      "type": "pdf",
+      "pages": 161,
+      "empty_pages": 0,
+      "chars": 48749,
+      "bytes": 57235,
+      "seconds": 1.92
+    },
+    {
+      "source": "PlacementMaterial-main/NITK Placement Gyan 2015.pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\nitk-placement-gyan-2015.md",
+      "type": "pdf",
+      "pages": 332,
+      "empty_pages": 0,
+      "chars": 451020,
+      "bytes": 475875,
+      "seconds": 5.11
+    },
+    {
+      "source": "PlacementMaterial-main/TCS XYZ company HR interview handwritten notes .pdf",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\tcs-xyz-company-hr-interview-handwritten-notes.md",
+      "type": "pdf",
+      "pages": 7,
+      "empty_pages": 0,
+      "chars": 147,
+      "bytes": 478,
+      "seconds": 0.01
+    },
+    {
+      "source": "PlacementMaterial-main/interview questions.docx",
+      "output": "d:\\MRAPPS\\DailyReasoning\\.scratch\\unfiltered-data\\zip-other-placement\\interview-questions.md",
+      "type": "docx",
+      "pages": 1,
+      "empty_pages": 0,
+      "chars": 4077,
+      "bytes": 4262,
+      "seconds": 0.01
+    }
+  ]
+}

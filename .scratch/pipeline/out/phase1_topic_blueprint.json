@@ -1,0 +1,562 @@
+{
+  "clocks-calendars": {
+    "subject": "logic",
+    "chapter": "clocks-calendars",
+    "topic_label": "Clocks & Calendars",
+    "reference_item_count": 44,
+    "difficulty": {
+      "L1": 36,
+      "L2": 7,
+      "L3": 1
+    },
+    "sources": {
+      "GeeksforGeeks Quizzes (scraped web JSON)": 27,
+      "LearnTheta (scraped web JSON)": 17
+    },
+    "sample_concepts": [
+      "Clocks",
+      "Calendars",
+      "Analogies"
+    ]
+  },
+  "coding-directions": {
+    "subject": "logic",
+    "chapter": "coding-directions",
+    "topic_label": "Coding, Directions & Blood Relations",
+    "reference_item_count": 92,
+    "difficulty": {
+      "L2": 37,
+      "L1": 40,
+      "L3": 15
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 61,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 30,
+      "PlacementMaterial ZIP: capgemni-premium-materials__5-6080132373402353909.md": 1
+    },
+    "sample_concepts": [
+      "Directions",
+      "Blood Relations",
+      "Coding Decoding",
+      "Selecting Words"
+    ]
+  },
+  "data-sufficiency": {
+    "subject": "logic",
+    "chapter": "data-sufficiency",
+    "topic_label": "Data Sufficiency",
+    "reference_item_count": 7,
+    "difficulty": {
+      "L3": 7
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 6,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 1
+    },
+    "sample_concepts": [
+      "Algebra"
+    ]
+  },
+  "deduction": {
+    "subject": "logic",
+    "chapter": "deduction",
+    "topic_label": "Syllogisms, Deduction & Ordering",
+    "reference_item_count": 117,
+    "difficulty": {
+      "L3": 63,
+      "L2": 24,
+      "L1": 30
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 65,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 51,
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 1
+    },
+    "sample_concepts": [
+      "Verbal Classification",
+      "Analogies",
+      "Course of Action",
+      "Statement and Conclusion",
+      "Directions",
+      "Theme Detection",
+      "Statement and Argument",
+      "Logical Deduction"
+    ]
+  },
+  "number-series": {
+    "subject": "logic",
+    "chapter": "number-series",
+    "topic_label": "Number Series & Sequences",
+    "reference_item_count": 130,
+    "difficulty": {
+      "L2": 18,
+      "L3": 6,
+      "L1": 106
+    },
+    "sources": {
+      "GeeksforGeeks Quizzes (scraped web JSON)": 43,
+      "LearnTheta (scraped web JSON)": 41,
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 41,
+      "PracticeAptitudeTests 30 MCQs": 5
+    },
+    "sample_concepts": [
+      "Progressions",
+      "Number Series",
+      "Letter and Symbol Series",
+      "Verbal Classification",
+      "Theme Detection",
+      "Letter Series"
+    ]
+  },
+  "algebra": {
+    "subject": "quant",
+    "chapter": "algebra",
+    "topic_label": "Algebra, Equations & Indices",
+    "reference_item_count": 139,
+    "difficulty": {
+      "L2": 9,
+      "L1": 127,
+      "L3": 3
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 99,
+      "LearnTheta (scraped web JSON)": 23,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 15,
+      "PlacementMaterial ZIP: capgemni-premium-materials__5-6080132373402353909.md": 2
+    },
+    "sample_concepts": [
+      "Algebra",
+      "Logarithms",
+      "Simplification and Approximation",
+      "Theme Detection",
+      "Adjectives"
+    ]
+  },
+  "averages": {
+    "subject": "quant",
+    "chapter": "averages",
+    "topic_label": "Averages & Age Problems",
+    "reference_item_count": 231,
+    "difficulty": {
+      "L1": 120,
+      "L3": 19,
+      "L2": 92
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 102,
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 92,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 35,
+      "PracticeAptitudeTests 30 MCQs": 1,
+      "PlacementMaterial ZIP: capgemni-premium-materials__5-6080132373402353909.md": 1
+    },
+    "sample_concepts": [
+      "Average",
+      "Problem on Age",
+      "Progressions"
+    ]
+  },
+  "geometry": {
+    "subject": "quant",
+    "chapter": "geometry",
+    "topic_label": "Geometry Basics",
+    "reference_item_count": 48,
+    "difficulty": {
+      "L2": 9,
+      "L1": 36,
+      "L3": 3
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 34,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 12,
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 2
+    },
+    "sample_concepts": [
+      "Mensuration 2D",
+      "Geometry",
+      "Trigonometry & Height and Distances"
+    ]
+  },
+  "hcf-lcm": {
+    "subject": "quant",
+    "chapter": "hcf-lcm",
+    "topic_label": "HCF & LCM",
+    "reference_item_count": 60,
+    "difficulty": {
+      "L1": 58,
+      "L2": 2
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 45,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 10,
+      "LearnTheta (scraped web JSON)": 5
+    },
+    "sample_concepts": [
+      "LCM and HCF"
+    ]
+  },
+  "interest": {
+    "subject": "quant",
+    "chapter": "interest",
+    "topic_label": "Simple & Compound Interest",
+    "reference_item_count": 88,
+    "difficulty": {
+      "L3": 11,
+      "L2": 49,
+      "L1": 28
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 36,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 30,
+      "LearnTheta (scraped web JSON)": 22
+    },
+    "sample_concepts": [
+      "Simple Interest",
+      "Compound Interest"
+    ]
+  },
+  "mensuration": {
+    "subject": "quant",
+    "chapter": "mensuration",
+    "topic_label": "Mensuration (2D & 3D)",
+    "reference_item_count": 161,
+    "difficulty": {
+      "L3": 4,
+      "L2": 22,
+      "L1": 135
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 116,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 24,
+      "LearnTheta (scraped web JSON)": 21
+    },
+    "sample_concepts": [
+      "Mensuration 2D",
+      "Geometry",
+      "Mensuration 3D"
+    ]
+  },
+  "mixtures": {
+    "subject": "quant",
+    "chapter": "mixtures",
+    "topic_label": "Mixtures & Alligation",
+    "reference_item_count": 82,
+    "difficulty": {
+      "L2": 78,
+      "L3": 2,
+      "L1": 2
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 57,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 15,
+      "LearnTheta (scraped web JSON)": 10
+    },
+    "sample_concepts": [
+      "Mixture and Alligations"
+    ]
+  },
+  "number-system": {
+    "subject": "quant",
+    "chapter": "number-system",
+    "topic_label": "Number System & Divisibility",
+    "reference_item_count": 866,
+    "difficulty": {
+      "L1": 574,
+      "L2": 147,
+      "L3": 145
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 526,
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 252,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 54,
+      "PlacementMaterial ZIP: capgemni-premium-materials__5-6080132373402353909.md": 15,
+      "PracticeAptitudeTests 30 MCQs": 5,
+      "PlacementMaterial ZIP: accenture__5-6226494280345583907.md": 5
+    },
+    "sample_concepts": [
+      "Numbers",
+      "Work and Wages",
+      "Algebra",
+      "Mensuration 2D",
+      "Geometry",
+      "Mensuration 3D",
+      "Progressions",
+      "Clocks",
+      "Simplification and Approximation"
+    ]
+  },
+  "percentages": {
+    "subject": "quant",
+    "chapter": "percentages",
+    "topic_label": "Percentages",
+    "reference_item_count": 199,
+    "difficulty": {
+      "L2": 76,
+      "L1": 76,
+      "L3": 47
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 95,
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 87,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 15,
+      "PracticeAptitudeTests 30 MCQs": 1,
+      "PlacementMaterial ZIP: capgemni-premium-materials__5-6080132373402353909.md": 1
+    },
+    "sample_concepts": [
+      "Percentages",
+      "Mensuration 2D",
+      "Simplification and Approximation"
+    ]
+  },
+  "probability": {
+    "subject": "quant",
+    "chapter": "probability",
+    "topic_label": "Probability & Permutations",
+    "reference_item_count": 153,
+    "difficulty": {
+      "L3": 25,
+      "L1": 35,
+      "L2": 93
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 87,
+      "LearnTheta (scraped web JSON)": 40,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 25,
+      "PlacementMaterial ZIP: aptitude-question-and-solutions-2.md": 1
+    },
+    "sample_concepts": [
+      "Algebra",
+      "Permutation and Combination",
+      "Probability"
+    ]
+  },
+  "profit-loss": {
+    "subject": "quant",
+    "chapter": "profit-loss",
+    "topic_label": "Profit, Loss & Discount",
+    "reference_item_count": 71,
+    "difficulty": {
+      "L3": 10,
+      "L1": 33,
+      "L2": 28
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 32,
+      "LearnTheta (scraped web JSON)": 25,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 14
+    },
+    "sample_concepts": [
+      "Profit and Loss",
+      "Change of Voice"
+    ]
+  },
+  "ratios": {
+    "subject": "quant",
+    "chapter": "ratios",
+    "topic_label": "Ratio, Proportion & Partnership",
+    "reference_item_count": 131,
+    "difficulty": {
+      "L2": 66,
+      "L1": 39,
+      "L3": 26
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 63,
+      "LearnTheta (scraped web JSON)": 48,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 18,
+      "PracticeAptitudeTests 30 MCQs": 2
+    },
+    "sample_concepts": [
+      "Ratio, Proportion",
+      "Mensuration 3D"
+    ]
+  },
+  "time-work": {
+    "subject": "quant",
+    "chapter": "time-work",
+    "topic_label": "Time, Work & Pipes",
+    "reference_item_count": 106,
+    "difficulty": {
+      "L2": 73,
+      "L3": 20,
+      "L1": 13
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 53,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 28,
+      "LearnTheta (scraped web JSON)": 23,
+      "PracticeAptitudeTests 30 MCQs": 2
+    },
+    "sample_concepts": [
+      "Work and Wages",
+      "Pipes and Cistern",
+      "Mensuration 3D",
+      "Change of Speech"
+    ]
+  },
+  "tsd": {
+    "subject": "quant",
+    "chapter": "tsd",
+    "topic_label": "Time, Speed, Trains & Boats",
+    "reference_item_count": 118,
+    "difficulty": {
+      "L1": 62,
+      "L3": 12,
+      "L2": 44
+    },
+    "sources": {
+      "Standalone PDF: 04-quantitative-aptitude-full-ebook": 45,
+      "LearnTheta (scraped web JSON)": 36,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 36,
+      "PlacementMaterial ZIP: accenture__5-6226494280345583907.md": 1
+    },
+    "sample_concepts": [
+      "Time, Speed, and Distance",
+      "Race",
+      "Trains, Boats, and Streams"
+    ]
+  },
+  "prep-computing": {
+    "subject": "subjects",
+    "chapter": "prep-computing",
+    "topic_label": "Computer fundamentals",
+    "reference_item_count": 1,
+    "difficulty": {
+      "L3": 1
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 1
+    },
+    "sample_concepts": []
+  },
+  "prep-geography": {
+    "subject": "subjects",
+    "chapter": "prep-geography",
+    "topic_label": "Map skills and physical geography",
+    "reference_item_count": 1,
+    "difficulty": {
+      "L3": 1
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 1
+    },
+    "sample_concepts": []
+  },
+  "grammar-spot": {
+    "subject": "verbal",
+    "chapter": "grammar-spot",
+    "topic_label": "Grammar & Sentence Correction",
+    "reference_item_count": 156,
+    "difficulty": {
+      "L1": 144,
+      "L3": 3,
+      "L2": 9
+    },
+    "sources": {
+      "GeeksforGeeks Quizzes (scraped web JSON)": 134,
+      "LearnTheta (scraped web JSON)": 21,
+      "PlacementMaterial ZIP: accenture__5-6226494280345583907.md": 1
+    },
+    "sample_concepts": [
+      "Spotting Errors",
+      "Selecting Words",
+      "Spellings",
+      "Sentence Formation",
+      "Sentence Correction",
+      "Ordering of Words",
+      "Completing Statements",
+      "Sentence Improvement",
+      "Comprehension",
+      "One Word Substitutes",
+      "Idioms and Phrases",
+      "Change of Voice"
+    ]
+  },
+  "para-jumbles": {
+    "subject": "verbal",
+    "chapter": "para-jumbles",
+    "topic_label": "Para-Jumbles & Sentence Ordering",
+    "reference_item_count": 19,
+    "difficulty": {
+      "L3": 18,
+      "L2": 1
+    },
+    "sources": {
+      "GeeksforGeeks Quizzes (scraped web JSON)": 12,
+      "LearnTheta (scraped web JSON)": 7
+    },
+    "sample_concepts": [
+      "Para Jumbles",
+      "Paragraph Formation"
+    ]
+  },
+  "reading-comp": {
+    "subject": "verbal",
+    "chapter": "reading-comp",
+    "topic_label": "Reading Comprehension & Vocab",
+    "reference_item_count": 22,
+    "difficulty": {
+      "L3": 15,
+      "L2": 6,
+      "L1": 1
+    },
+    "sources": {
+      "GeeksforGeeks Quizzes (scraped web JSON)": 12,
+      "LearnTheta (scraped web JSON)": 9,
+      "PlacementMaterial ZIP: accenture__5-6055159642542047333.md": 1
+    },
+    "sample_concepts": [
+      "Theme Detection",
+      "Cloze Test",
+      "Comprehension"
+    ]
+  },
+  "word-relations": {
+    "subject": "verbal",
+    "chapter": "word-relations",
+    "topic_label": "Synonyms, Antonyms & Analogies",
+    "reference_item_count": 20,
+    "difficulty": {
+      "L1": 20
+    },
+    "sources": {
+      "GeeksforGeeks Quizzes (scraped web JSON)": 11,
+      "LearnTheta (scraped web JSON)": 8,
+      "PracticeAptitudeTests 30 MCQs": 1
+    },
+    "sample_concepts": [
+      "Synonyms",
+      "Antonyms"
+    ]
+  },
+  "data-interpretation": {
+    "subject": "visual",
+    "chapter": "data-interpretation",
+    "topic_label": "Data Interpretation & Grids",
+    "reference_item_count": 23,
+    "difficulty": {
+      "L3": 10,
+      "L1": 4,
+      "L2": 9
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 15,
+      "GeeksforGeeks Quizzes (scraped web JSON)": 8
+    },
+    "sample_concepts": [
+      "Data Interpretation"
+    ]
+  },
+  "spatial-mirror": {
+    "subject": "visual",
+    "chapter": "spatial-mirror",
+    "topic_label": "Mirrors, Turns & Painted Cubes",
+    "reference_item_count": 1,
+    "difficulty": {
+      "L1": 1
+    },
+    "sources": {
+      "LearnTheta (scraped web JSON)": 1
+    },
+    "sample_concepts": []
+  }
+}

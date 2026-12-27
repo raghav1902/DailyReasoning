@@ -1,0 +1,15 @@
+{
+  "topics_count": 66,
+  "unique_urls_fetched": 196,
+  "concepts_ok": 66,
+  "concepts_chars": 238530,
+  "solved_ok": 65,
+  "solved_chars": 370576,
+  "quizzes_ok": 65,
+  "quiz_unique_questions": 772,
+  "quiz_with_answer": 772,
+  "quiz_with_explanation": 770,
+  "quiz_with_images": 15,
+  "failed_urls": [],
+  "elapsed_seconds": 38.85
+}

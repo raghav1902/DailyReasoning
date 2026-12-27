@@ -1,0 +1,363 @@
+{
+  "total_raw_candidates_parsed": 4333,
+  "total_kept_clean_reference_items": 3086,
+  "total_dropped": 1247,
+  "dropped_by_reason": {
+    "missing_answer_key": 1014,
+    "incomplete_or_duplicate_options": 92,
+    "duplicate_near_raw": 49,
+    "duplicate_exact_raw": 42,
+    "too_short_or_empty_stem": 27,
+    "image_dependent": 13,
+    "duplicate_of_existing_app": 9,
+    "out_of_syllabus_code_or_hr": 1
+  },
+  "out_of_syllabus_files_skipped": 19,
+  "out_of_syllabus_files": [
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\algorithm-notes-for-professionals-257pgs.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 404717
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\all-imp-c-programs-94pgs.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 75386
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\c-arrays-q-a-with-explana.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 17878
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\c-programs-input-outputs-questions-13pgs.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 13111
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\code-by-k-v-s-n.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 48832
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\code-with-c-raspberrypi-92pg.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 116941
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\comprehensive-interview-material-online-study4u-61pgs.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 129322
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\cracking-the-coding-interview.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 468703
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\dbms-interview-questions-s.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 26593
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\dbms-interview-questions-ss.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 11607
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\dbms-interview-questions.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 5680
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\durgasoft-python-book.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 508159
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\ehthical-hacking-book-tutorials-point.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 123549
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\hr-interview-handwritten-notes.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 900
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\imp-coding-questions-with-solutions.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 14129
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\interview-questions-161pgs.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 57235
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\interview-questions.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 4262
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\nitk-placement-gyan-2015.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 475875
+    },
+    {
+      "source_file": ".scratch\\unfiltered-data\\zip-other-placement\\tcs-xyz-company-hr-interview-handwritten-notes.md",
+      "reason": "Out of syllabus (CS/Python/C/DBMS/HR/Algorithms/Cybersecurity interview notes)",
+      "bytes": 478
+    }
+  ],
+  "by_subject": {
+    "quant": 2453,
+    "logic": 390,
+    "verbal": 217,
+    "visual": 24,
+    "subjects": 2
+  },
+  "by_chapter": {
+    "quant > number-system": 866,
+    "quant > averages": 231,
+    "quant > percentages": 199,
+    "quant > mensuration": 161,
+    "verbal > grammar-spot": 156,
+    "quant > probability": 153,
+    "quant > algebra": 139,
+    "quant > ratios": 131,
+    "logic > number-series": 130,
+    "quant > tsd": 118,
+    "logic > deduction": 117,
+    "quant > time-work": 106,
+    "logic > coding-directions": 92,
+    "quant > interest": 88,
+    "quant > mixtures": 82,
+    "quant > profit-loss": 71,
+    "quant > hcf-lcm": 60,
+    "quant > geometry": 48,
+    "logic > clocks-calendars": 44,
+    "visual > data-interpretation": 23,
+    "verbal > reading-comp": 22,
+    "verbal > word-relations": 20,
+    "verbal > para-jumbles": 19,
+    "logic > data-sufficiency": 7,
+    "subjects > prep-geography": 1,
+    "visual > spatial-mirror": 1,
+    "subjects > prep-computing": 1
+  },
+  "by_difficulty": {
+    "L1": 1720,
+    "L2": 899,
+    "L3": 467
+  },
+  "per_source_stats": {
+    "CodeAndDebug 500 Questions PDF": {
+      "raw_parsed": 481,
+      "dropped_no_answer": 481
+    },
+    "GeeksforGeeks Quizzes (scraped web JSON)": {
+      "raw_parsed": 772,
+      "kept_clean_ref": 660,
+      "dropped_incomplete": 28,
+      "dropped_image": 13,
+      "dropped_dup_near": 31,
+      "dropped_broken": 14,
+      "dropped_no_answer": 10,
+      "dropped_dup_exact": 16
+    },
+    "LearnTheta (scraped web JSON)": {
+      "raw_parsed": 1319,
+      "kept_clean_ref": 1263,
+      "dropped_incomplete": 28,
+      "dropped_dup_app": 9,
+      "dropped_dup_near": 16,
+      "dropped_dup_exact": 3
+    },
+    "PlacementMaterial ZIP: 500-most-asked-apti-ques-in-tcs-wipro-infos-105pgs.md": {
+      "raw_parsed": 8,
+      "dropped_no_answer": 7,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture-premium-materials__5-6077880573588668773.md": {
+      "raw_parsed": 10,
+      "dropped_no_answer": 9,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture-premium-materials__5-6077880573588668774.md": {
+      "raw_parsed": 10,
+      "dropped_no_answer": 10
+    },
+    "PlacementMaterial ZIP: accenture-premium-materials__5-6077880573588668775.md": {
+      "raw_parsed": 8,
+      "dropped_no_answer": 7,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture-premium-materials__5-6077880573588668776.md": {
+      "raw_parsed": 2,
+      "kept_clean_ref": 2
+    },
+    "PlacementMaterial ZIP: accenture-premium-materials__5-6077880573588668779.md": {
+      "raw_parsed": 7,
+      "kept_clean_ref": 4,
+      "dropped_no_answer": 2,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture-premium-materials__5-6077880573588668780.md": {
+      "raw_parsed": 2,
+      "dropped_no_answer": 2
+    },
+    "PlacementMaterial ZIP: accenture-premium-materials__5-6077880573588668783.md": {
+      "raw_parsed": 14,
+      "dropped_no_answer": 13,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture-premium-materials__5-6080003232325697658.md": {
+      "raw_parsed": 8,
+      "dropped_no_answer": 7,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture__5-6055159642542047333.md": {
+      "raw_parsed": 5,
+      "kept_clean_ref": 4,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture__5-6055159642542047334.md": {
+      "raw_parsed": 35,
+      "dropped_no_answer": 33,
+      "dropped_incomplete": 2
+    },
+    "PlacementMaterial ZIP: accenture__5-6055506645834793146.md": {
+      "raw_parsed": 14,
+      "dropped_no_answer": 9,
+      "dropped_broken": 5
+    },
+    "PlacementMaterial ZIP: accenture__5-6055506645834793147.md": {
+      "raw_parsed": 14,
+      "dropped_no_answer": 14
+    },
+    "PlacementMaterial ZIP: accenture__5-6055506645834793150.md": {
+      "raw_parsed": 1,
+      "dropped_no_answer": 1
+    },
+    "PlacementMaterial ZIP: accenture__5-6055506645834793155.md": {
+      "raw_parsed": 25,
+      "dropped_no_answer": 25
+    },
+    "PlacementMaterial ZIP: accenture__5-6055506645834793158.md": {
+      "raw_parsed": 28,
+      "dropped_no_answer": 27,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture__5-6226494280345583907.md": {
+      "raw_parsed": 12,
+      "kept_clean_ref": 7,
+      "dropped_no_answer": 5
+    },
+    "PlacementMaterial ZIP: accenture__5-6226494280345583908.md": {
+      "raw_parsed": 19,
+      "dropped_no_answer": 19
+    },
+    "PlacementMaterial ZIP: accenture__5-6226494280345583910.md": {
+      "raw_parsed": 18,
+      "dropped_no_answer": 17,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture__accenture-d5b868.md": {
+      "raw_parsed": 14,
+      "dropped_no_answer": 13,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: accenture__accenture.md": {
+      "raw_parsed": 4,
+      "dropped_no_answer": 4
+    },
+    "PlacementMaterial ZIP: aptitude-question-and-solutions-2.md": {
+      "raw_parsed": 16,
+      "dropped_no_answer": 14,
+      "kept_clean_ref": 1,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: capgemni-premium-materials__5-6080132373402353907.md": {
+      "raw_parsed": 1,
+      "dropped_no_answer": 1
+    },
+    "PlacementMaterial ZIP: capgemni-premium-materials__5-6080132373402353908.md": {
+      "raw_parsed": 2,
+      "dropped_no_answer": 2
+    },
+    "PlacementMaterial ZIP: capgemni-premium-materials__5-6080132373402353909.md": {
+      "raw_parsed": 38,
+      "dropped_no_answer": 12,
+      "kept_clean_ref": 20,
+      "dropped_incomplete": 5,
+      "dropped_oos": 1
+    },
+    "PlacementMaterial ZIP: durgasoft-crt-aptitude.md": {
+      "raw_parsed": 7,
+      "dropped_no_answer": 7
+    },
+    "PlacementMaterial ZIP: face-aptitude-primer.md": {
+      "raw_parsed": 1,
+      "dropped_incomplete": 1
+    },
+    "PlacementMaterial ZIP: norman-lewis-word-power-made-easy-fully-revised-expanded-new-paperback-edition.md": {
+      "raw_parsed": 14,
+      "dropped_no_answer": 14
+    },
+    "PracticeAptitudeTests 30 MCQs": {
+      "raw_parsed": 27,
+      "kept_clean_ref": 17,
+      "dropped_broken": 8,
+      "dropped_no_answer": 2
+    },
+    "SlideShare 500 Apti Questions (CN Pragadeeswara Prabhu)": {
+      "raw_parsed": 9,
+      "dropped_no_answer": 8,
+      "dropped_incomplete": 1
+    },
+    "Standalone PDF: 01-campus-recruitment-book": {
+      "raw_parsed": 10,
+      "dropped_no_answer": 8,
+      "dropped_incomplete": 2
+    },
+    "Standalone PDF: 02-campus-recruitment-book-v2": {
+      "raw_parsed": 14,
+      "dropped_no_answer": 13,
+      "dropped_incomplete": 1
+    },
+    "Standalone PDF: 03-cmp332-quantitative-aptitude": {
+      "raw_parsed": 12,
+      "dropped_no_answer": 12
+    },
+    "Standalone PDF: 04-quantitative-aptitude-full-ebook": {
+      "raw_parsed": 1336,
+      "kept_clean_ref": 1108,
+      "dropped_incomplete": 12,
+      "dropped_dup_exact": 23,
+      "dropped_no_answer": 191,
+      "dropped_dup_near": 2
+    },
+    "Standalone PDF: 05-rs-aggarwal-quantitative-aptitude": {
+      "raw_parsed": 1,
+      "dropped_incomplete": 1
+    },
+    "Standalone PDF: 06-testbook-best-4000-ssc-quant": {
+      "raw_parsed": 15,
+      "dropped_no_answer": 15
+    },
+    "copy-of-www-entrance-exam-net-www-entrance-exam-net-grammar-practice-for-element.md": {
+      "skipped_image_only_pdf": 1
+    }
+  },
+  "existing_app_question_counts": {
+    "prep-questions": 1372,
+    "track-questions": 231,
+    "placement-questions:tcs-nqt-sample": 10,
+    "placement-questions:tcs-nqt-mock-1": 20,
+    "placement-questions:infosys-sp-mock-1": 20,
+    "placement-questions:wipro-nlth-mock-1": 15,
+    "placement-questions:accenture-cognitive-mock": 15,
+    "placement-questions:product-hard-mock-1": 20
+  }
+}

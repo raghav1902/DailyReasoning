@@ -1,0 +1,157 @@
+{
+  "exact_duplicates": 42,
+  "near_duplicates": 49,
+  "duplicates_of_existing_app": 9,
+  "samples": [
+    {
+      "kind": "near",
+      "kept": "page:2:Question 105",
+      "dropped": "page:2:Question 165",
+      "stem_preview": "A question has been given in this question and a statement related to it. Read the passage carefully"
+    },
+    {
+      "kind": "near",
+      "kept": "page:3:Question 218",
+      "dropped": "page:4:Question 334",
+      "stem_preview": "Comprehension\nRead the following passage and answer the questions.\nWhen uranium isotope-235 is bomba"
+    },
+    {
+      "kind": "near",
+      "kept": "page:2:Question 173",
+      "dropped": "page:4:Question 345",
+      "stem_preview": "Comprehension\nDirections (Questions 36 to 40): Answer these questions on the basis of the informatio"
+    },
+    {
+      "kind": "near",
+      "kept": "page:1:Question 56",
+      "dropped": "page:5:Question 402",
+      "stem_preview": "Comprehension\nDirections: Answer the questions based on the information given below.\nA textile compa"
+    },
+    {
+      "kind": "near",
+      "kept": "page:4:Question 391",
+      "dropped": "page:5:Question 448",
+      "stem_preview": "Comprehension\nRead the following passage and answer the questions.\nMomentum (P): Momentum is the pro"
+    },
+    {
+      "kind": "near",
+      "kept": "page:2:Question 116",
+      "dropped": "page:5:Question 459",
+      "stem_preview": "Comprehension\nDirections: Answer the questions based on the information given below.\nSeller 'A' and "
+    },
+    {
+      "kind": "exact",
+      "kept": "page:1:Question 48",
+      "dropped": "page:6:Question 508",
+      "stem_preview": "Read the given statement and conclusions carefully. Assuming that the information given in the state"
+    },
+    {
+      "kind": "near",
+      "kept": "page:4:Question 391",
+      "dropped": "page:6:Question 562",
+      "stem_preview": "Comprehension\nRead the following passage and answer the questions.\nMomentum (P): Momentum is the pro"
+    },
+    {
+      "kind": "near",
+      "kept": "page:4:Question 391",
+      "dropped": "page:7:Question 617",
+      "stem_preview": "Comprehension\nRead the following passage and answer the questions.\nMomentum (P): Momentum is the pro"
+    },
+    {
+      "kind": "near",
+      "kept": "page:8:Question 729",
+      "dropped": "page:8:Question 785",
+      "stem_preview": "Comprehension\nRead the following passages and respond to the questions that follow each passage. You"
+    },
+    {
+      "kind": "near",
+      "kept": "page:2:Question 173",
+      "dropped": "page:8:Question 796",
+      "stem_preview": "Comprehension\nDirections (Questions 36 to 40): Answer these questions on the basis of the informatio"
+    },
+    {
+      "kind": "near",
+      "kept": "page:9:Question 823",
+      "dropped": "page:9:Question 879",
+      "stem_preview": "Three of the following four are alike in a certain way and thus form a group. Which is the one that "
+    },
+    {
+      "kind": "near",
+      "kept": "page:8:Question 729",
+      "dropped": "page:10:Question 952",
+      "stem_preview": "Comprehension\nRead the following passages and respond to the questions that follow each passage. You"
+    },
+    {
+      "kind": "near",
+      "kept": "page:8:Question 729",
+      "dropped": "page:11:Question 1005",
+      "stem_preview": "Comprehension\nRead the following passages and respond to the questions that follow each passage. You"
+    },
+    {
+      "kind": "near",
+      "kept": "page:2:Question 168",
+      "dropped": "page:11:Question 1010",
+      "stem_preview": "Select the option which is NOT an ANTONYM of another word by way of adding the prefix ‘in-’."
+    },
+    {
+      "kind": "near",
+      "kept": "page:7:Question 628",
+      "dropped": "page:11:Question 1015",
+      "stem_preview": "Comprehension\nDirections: Read the following information carefully and answer the questions based on"
+    },
+    {
+      "kind": "exact",
+      "kept": "page:1:Question 22",
+      "dropped": "page:11:Question 1088",
+      "stem_preview": "Find the odd one out from the given alternatives."
+    },
+    {
+      "kind": "exact",
+      "kept": "page:12:Question 1117",
+      "dropped": "page:13:Question 1215",
+      "stem_preview": "Find the sum of 3 + 32 + 33 + .......... + 38."
+    },
+    {
+      "kind": "near",
+      "kept": "page:11:Question 1073",
+      "dropped": "page:14:Question 1306",
+      "stem_preview": "If you roll a fair six-sided dice, what is the probability of rolling a number greater than 3?"
+    },
+    {
+      "kind": "near",
+      "kept": "gfg:8144:https://www.geeksforgeeks.org/quizzes/percentages-gq/",
+      "dropped": "gfg:8145:https://www.geeksforgeeks.org/quizzes/percentages-gq/",
+      "stem_preview": "Ram spends 20% of is salary on food, 15 % of remaining on cloths, and 400 on entertainment. If his s"
+    },
+    {
+      "kind": "near",
+      "kept": "gfg:8178:https://www.geeksforgeeks.org/quizzes/age-gq/",
+      "dropped": "gfg:8177:https://www.geeksforgeeks.org/quizzes/age-gq/",
+      "stem_preview": "The sum of the ages of a mother and daughter is 45 years. 5 years ago, the product of their ages was"
+    },
+    {
+      "kind": "exact",
+      "kept": "gfg:74357:https://www.geeksforgeeks.org/quizzes/letter-series/",
+      "dropped": "gfg:74369:https://www.geeksforgeeks.org/quizzes/letter-series/",
+      "stem_preview": "ACEG, BDFH, CEGI, ___"
+    },
+    {
+      "kind": "exact",
+      "kept": "gfg:73754:https://www.geeksforgeeks.org/quizzes/spotting-errors/",
+      "dropped": "gfg:73756:https://www.geeksforgeeks.org/quizzes/spotting-errors/",
+      "stem_preview": "Read each sentence carefully to identify if there is any grammatical error.\nIf there is an error, it"
+    },
+    {
+      "kind": "exact",
+      "kept": "gfg:73754:https://www.geeksforgeeks.org/quizzes/spotting-errors/",
+      "dropped": "gfg:73764:https://www.geeksforgeeks.org/quizzes/spotting-errors/",
+      "stem_preview": "Read each sentence carefully to identify if there is any grammatical error.\nIf there is an error, it"
+    },
+    {
+      "kind": "exact",
+      "kept": "gfg:73754:https://www.geeksforgeeks.org/quizzes/spotting-errors/",
+      "dropped": "gfg:73765:https://www.geeksforgeeks.org/quizzes/spotting-errors/",
+      "stem_preview": "Read each sentence carefully to identify if there is any grammatical error.\nIf there is an error, it"
+    }
+  ]
+}
