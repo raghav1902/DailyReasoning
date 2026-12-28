@@ -225,7 +225,7 @@ export function completeGame(game,state,{today,defaultsStats,badges,unlockedFn,n
  const stars=starsFor(game);
  const sec=Math.round(game.elapsed/1000);
  state.stars??={};state.clean??={};state.days??={};state.playedDays??={};state.badges??={};
- recordDnaSolve(state,{world:game.world,difficulty:game.difficulty||1,mode:game.mode,stars,hints:game.hints,errors:game.errors,sec,profile:state.profile||'learner',date:today});
+ recordDnaSolve(state,{world:game.world,skillId:game.puzzle?.skillId,difficulty:game.difficulty||1,mode:game.mode,stars,hints:game.hints,errors:game.errors,sec,profile:state.profile||'learner',date:today});
  // An exam question is not one of the puzzle types, so it goes to the review list instead.
  const masteredReview=game.puzzle?.rule!=='examQuestion'&&recordMistake(state,{world:game.world,mechanic:game.mechanic,stars,hints:game.hints,errors:game.errors,mode:game.mode,date:today});
  if(game.mode==='adventure'){

@@ -63,7 +63,7 @@ export const appConfig = {
     { name: '@capacitor/haptics', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
     { name: '@capacitor/status-bar', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
     { name: '@capacitor/local-notifications', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
-    { name: 'Outfit', version: '1.100', license: 'OFL-1.1', author: 'The Outfit Project Authors' },
+    { name: 'Rethink Sans', version: '1.001', license: 'OFL-1.1', author: 'The Rethink Sans Project Authors' },
     { name: 'Plus Jakarta Sans', version: '2.071', license: 'OFL-1.1', author: 'The Plus Jakarta Sans Project Authors' },
     { name: 'Inter (math symbols)', version: '4.001', license: 'OFL-1.1', author: 'The Inter Project Authors' },
     { name: 'Noto Sans Math (symbols)', version: 'subset', license: 'OFL-1.1', author: 'The Noto Project Authors' },

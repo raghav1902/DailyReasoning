@@ -5,13 +5,13 @@ import {examMocks, buildExamMock} from './dist/exam-mocks.js';
 import {WORDS, wordPeers} from './dist/word-bank.js';
 import {tracks, learningPath, defaultTrack} from './dist/learning-paths.js';
 import {curriculum, chapterById} from './dist/aptitude.js';
-import {getAdultWorldLevelOverride, worldPrepSummary} from './dist/world-data.js';
+import {questionLevel, worldPrepSummary} from './dist/world-data.js';
 import {schoolLessons} from './dist/school-lessons.js';
-import {placementPacksFor, PLACEMENT_PACKS} from './dist/placement-packs.js';
-import {questions} from './dist/prep-questions.js';
-import {trackQuestions} from './dist/track-questions.js';
+import {placementPacksFor, PLACEMENT_PACKS, buildPlacementDrill} from './dist/placement-packs.js';
+import {originalQuestions} from './dist/original-bank.js';
+import {fullBank} from './dist/practice-bank.js';
+import {askedKey, markAsked, hasSeen} from './dist/question-supply.js';
 
-const PAPER = /^(RRB Group D|RRB NTPC|CAT|NIMCET|JEE Main)\b/, SUBJECTS = ['computing', 'accounts', 'geography'];
 const examTracks = tracks.filter(t => t[0] !== 'general').map(t => t[1]);
 assert.deepEqual([...planTracks].sort(), [...examTracks].sort(), 'every placement and exam track needs a question plan');
 
@@ -27,7 +27,8 @@ for (const [goal, track] of tracks.filter(t => t[0] !== 'general')) {
       assert(Number.isInteger(q.ans) && q.choices[q.ans] !== undefined, track + ': ' + q.q);
       assert.equal(new Set(q.choices).size, q.choices.length, track + ': ' + q.q);
       assert(!/\bundefined\b|\bNaN\b/.test(q.choices.join()), track + ': ' + q.q);
-      seen.add(q.q);
+      seen.add(askedKey(q));
+      assert(!/(matrix|table|passage) above/i.test(q.q) || q.passage || q.table, 'missing context: ' + q.q);
     }
     assert(chapterById(worldPrepSummary(world, {player}).bankId) || !worldPrepSummary(world, {player}).bankId);
   }
@@ -36,30 +37,50 @@ for (const [goal, track] of tracks.filter(t => t[0] !== 'general')) {
   firstLevels.add([...seen].slice(0, 100).join());
   for (const id of learningPath(player).ids) assert(chapterById(id), 'missing lesson ' + id);
   // The same question must come back each time, or saved stars would point at something else.
-  assert.equal(getAdultWorldLevelOverride(501, {player}).puzzle.objective, examSection(track, 5).questions[0].q);
+  assert.equal(questionLevel(1501, {player}).puzzle.objective, examSection(track, 5).questions[0].q);
 }
 assert.equal(firstLevels.size, examTracks.length, 'two exams open with the same section');
 
-// Questions that need a chart, passage or earlier question that is not there cannot be answered.
-for (const q of [...questions, ...trackQuestions]) {
-  assert(!/-Based Questions/.test(q.topic), 'no chart data: ' + q.q);
-  assert(!/__\d+__|printed in bold|(provided|information) in Question \d+|from (the )?question \d+/i.test(q.q), 'missing context: ' + q.q);
-  const shown = [q.q, ...q.choices, q.explain].join(' ');
-  assert(!/₦|naira|(?<![A-Z])\$ ?\d/i.test(shown) || PAPER.test(q.sourceLabel), 'foreign money: ' + q.q);
-  assert(!/<svg|<\/|\|\s*:?-{2,}|\)\/\(\d+\)|∈t|\\_/.test(shown), 'raw markup: ' + q.q);
-  assert(!/correct (option|answer) is \(?[A-Da-d]\)?\.?$|answer key|likely typo/i.test(q.explain), 'explanation points at a letter or a key: ' + q.q);
-  if (q.table) assert(q.table.rows.every(r => r.length === q.table.headers.length), 'uneven table: ' + q.q);
-  // Nothing is kept that no learner can reach.
-  assert(PAPER.test(q.sourceLabel) || SUBJECTS.includes(q.group) || planTracks.some(t => suitsTrack(q, t)), 'unused question: ' + q.q);
+// Only our own questions ship: nothing copied from an exam paper, a book or a website.
+const OURS = /^DailyReasoning/;
+for (const q of [...originalQuestions, ...fullBank()]) {
+  assert(OURS.test(q.sourceLabel || q.source), 'outside source: ' + q.q);
+  assert(q.skill || originalQuestions.includes(q), q.q);
+  if (q.skill && !['vectors', 'coordinate', 'calculus', 'highermath'].includes(q.skill)) assert(planTracks.some(t => suitsTrack(q, t)), 'unused question: ' + q.q);
 }
 
-// Every mock must fill all its places with different questions.
-for (const player of [...examTracks.map(t => ({age: 22, prepGoal: tracks.find(x => x[1] === t)[0], prepTrack: t})), ...[1, 7, 12].map(c => ({age: c + 5, schoolClass: String(c)}))]) {
-  const {plan, mine, other} = examMocks(player);
-  for (const set of [plan, mine, other]) {
-    const asked = set.flatMap(m => { const list = buildExamMock(m.id, player).questions; assert.equal(list.length, m.questionCount, m.id + ' is short'); return list.map(q => q.q); });
-    assert.equal(new Set(asked).size, asked.length, 'mocks repeat a question for ' + (player.prepTrack || 'class ' + player.schoolClass));
+// An exam level that was answered once comes back with a new question on the same topic, with its passage or table.
+{
+  const state = {player: {age: 22, prepGoal: 'competitive', prepTrack: 'csat'}};
+  let context = 0;
+  for (let id = 1; id <= 3600; id += 20) {
+    const first = questionLevel(id, state).puzzle, q = {q: first.objective, passage: first.passage, table: first.table};
+    if (first.passage || first.table) context++;
+    markAsked(state, q); assert(hasSeen(state, q));
+    assert.equal(questionLevel(id, state).puzzle.objective, first.objective);
+    const again = questionLevel(id, state, {replay: true}).puzzle;
+    assert.notEqual(askedKey({q: again.objective, passage: again.passage, table: again.table}), askedKey(q), 'level ' + id + ' repeats');
+    assert.equal(again.title, first.title);
   }
+  assert(context > 5, 'levels lost their passages');
+}
+
+// Every mock fills all its places, and taking it again brings a new paper.
+for (const player of [...examTracks.map(t => ({age: 22, prepGoal: tracks.find(x => x[1] === t)[0], prepTrack: t})), ...[1, 7, 12].map(c => ({age: c + 5, schoolClass: String(c)}))]) {
+  const {plan, official, original} = examMocks(player), who = player.prepTrack || 'class ' + player.schoolClass;
+  for (const m of [...plan, ...(player.prepTrack === 'bank' ? [...official, ...original] : [])]) {
+    const state = {};
+    for (let run = 0; run < 3; run++) {
+      const list = buildExamMock(m.id, player, {state, seed: run * 7919 + 1}).questions;
+      assert.equal(list.length, m.questionCount, m.id + ' is short');
+      assert.equal(new Set(list.map(askedKey)).size, list.length, m.id + ' repeats a question for ' + who);
+      for (const q of list) { assert(!hasSeen(state, q), m.id + ' brings back: ' + q.q); markAsked(state, q); }
+    }
+  }
+}
+for (const pack of PLACEMENT_PACKS) {
+  const state = {};
+  for (let run = 0; run < 3; run++) for (const q of buildPlacementDrill(pack.id, {state, seed: run + 1}).questions) { assert(!hasSeen(state, q), pack.id + ' brings back: ' + q.q); markAsked(state, q); }
 }
 
 // Vocabulary options are the same kind of word, so grammar does not give the answer away.

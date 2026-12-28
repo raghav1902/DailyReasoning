@@ -7,13 +7,17 @@ description: Add or expand DailyReasoning campaign levels past 1200, add worlds,
 
 Use this workflow instead of scanning the repo when expanding levels, worlds, or puzzle types. For unrelated tasks, check `.agents/skills/dailyreasoning-map/SKILL.md`.
 
+## Add more question levels to an exam or class
+
+These are separate from the campaign. Change `SECTION_SIZE` and `STAGES` in `dist/level-books.js` and, for exams, the `START`/`RANGE` difficulty steps in `dist/exam-plans.js`. Level ids are `section * size + position`, so a new size needs a move of saved ids like the one in `syncBook`, and `MAX_LEVEL` in `dist/profiles.js` must cover the largest book. A new exam only needs an entry in `PLANS` and in `tracks` (`dist/learning-paths.js`). Then run `node level-books-test.mjs`.
+
 ## Add more campaign levels (or change 100 levels/world)
 
 Update only these exact spots (search for `1200` inside large files instead of reading them whole):
 
 1. `dist/engine.js` — `levelPlan()` (and `mechanics` if adding puzzle types).
 2. `dist/ui.js` — `worlds`, `categories`, `tints`, `worldIcons` (only if adding worlds).
-3. `dist/world-data.js` — `KID_ONLY_MECHANICS`, `getAdultWorldLevelOverride()`, `worldPrepSummary()` (and `dist/exam-plans.js` if adult exam-track sections also expand).
+3. `dist/world-data.js` — `KID_ONLY_MECHANICS`, `questionLevel()`, `worldPrepSummary()`.
 4. `dist/app.js` — search and update `levelOpen`, `sectionOpen`, `unlocked`, `nextInSection`, `nextAfter`, `completeIn`, and section/map labels that divide by `100` or cap at `1200`.
 5. `dist/profiles.js` — `1200` bounds in star, `clean`, and `last` sanitizers and merge logic.
 6. `dist/play-modes.js` — `lvl` range check (`at(1, 1, 1200)`).

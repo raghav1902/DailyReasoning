@@ -10,7 +10,7 @@ Open only the mapped files for the content area you are editing (search inside l
 ## Target files by content type
 
 - **Aptitude chapters & tiers (`L1`–`L3`):** `dist/aptitude.js`, `dist/aptitude-quant.js`, `dist/aptitude-other.js`, `dist/original-bank.js`.
-- **Adult exam-track questions (1,200/track):** `dist/exam-plans.js`, `dist/exam-generators.js`, `dist/prep-questions.js`, `dist/track-questions.js`, `dist/original-bank.js`, `dist/world-data.js`.
+- **Adult exam-track questions (1,200/track):** `dist/exam-plans.js`, `dist/exam-generators.js`, `dist/more-generators.js`, `dist/verbal-generators.js`, `dist/original-bank.js`, `dist/world-data.js`.
 - **School learning paths & lessons:** `dist/learning-paths.js`, `dist/path-lessons.js`, `dist/extra-lessons.js`, `dist/school-lessons.js`, `dist/class-reasoning.js`, `dist/prep-curriculum.js`.
 - **Placement packs & company mocks:** `dist/placement-packs.js`, `dist/placement-questions.js`, `dist/exam-mocks.js`, `dist/mock-patterns.js`.
 - **Formulas & word lists:** `dist/formula-sheets.js`, `dist/word-bank.js`.

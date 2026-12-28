@@ -1,3 +1,4 @@
+import {evenOut} from './gen-tools.js';
 // Curated, verified Placement Prep question banks for company-tagged mock sets.
 // Each item: { id, company, topic, q, choices: [4 distinct], ans: 0..3, explain }
 
@@ -52,7 +53,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'tcs-s-06',
       company: 'TCS NQT',
       topic: 'Ratios & Proportions',
-      q: 'A 60-litre mixture contains milk and water in the ratio 2 : 1. How many litres of water must be added to make the ratio 1 : 2?',
+      q: 'A dairy tank holds 60 litres, with 2 parts milk to 1 part water. How much water turns this into 1 part milk to 2 parts water?',
       choices: ['30 litres', '75 litres', '45 litres', '60 litres'],
       ans: 3,
       explain: 'Initially, milk = 40 L and water = 20 L. To make milk : water = 1 : 2 with milk unchanged at 40 L, total water must be 80 L. Water to add = 80 − 20 = 60 litres.'
@@ -108,7 +109,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'tcs-m1-02',
       company: 'TCS NQT',
       topic: 'Quantitative Aptitude',
-      q: 'A sum of money doubles itself in 8 years at simple interest. In how many years will it become 4 times itself at the same rate?',
+      q: 'Meera’s deposit grows to twice its size in 8 years at simple interest. How long, from the start, until it is 4 times its size?',
       choices: ['24 years', '16 years', '20 years', '32 years'],
       ans: 0,
       explain: 'To double, interest earned equals principal P in 8 years (rate = 12.5% p.a.). To become 4P, interest needed is 3P, which takes 3 × 8 = 24 years.'
@@ -180,7 +181,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'tcs-m1-10',
       company: 'TCS NQT',
       topic: 'Verbal Ability',
-      q: 'Choose the word closest in meaning to "MITIGATE":',
+      q: 'A report uses the word “mitigate”. Which option could replace it?',
       choices: ['Aggravate', 'Alleviate', 'Proliferate', 'Instigate'],
       ans: 1,
       explain: '"Mitigate" means to make less severe or painful. "Alleviate" is the closest synonym; the others mean worsen, provoke, or multiply.'
@@ -344,7 +345,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'inf-m1-08',
       company: 'Infosys SP',
       topic: 'Probability',
-      q: 'Two fair six-sided dice are rolled together. What is the probability that the sum of the numbers is 9?',
+      q: 'Arjun throws two fair dice once. What is the chance that they total exactly 9?',
       choices: ['1/12', '1/9', '1/6', '5/36'],
       ans: 1,
       explain: 'Total outcomes = 36. Pairs summing to 9 are (3,6), (4,5), (5,4), (6,3) — 4 outcomes. Probability = 4/36 = 1/9.'
@@ -353,7 +354,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'inf-m1-09',
       company: 'Infosys SP',
       topic: 'Probability',
-      q: 'A bag contains 4 red, 5 blue, and 3 green balls. If two balls are drawn at random without replacement, what is the probability that both are blue?',
+      q: 'A drawer has 4 red, 5 blue and 3 green socks. Two are pulled out in the dark, one after the other. What is the probability that both are blue?',
       choices: ['25/144', '1/6', '5/33', '5/36'],
       ans: 2,
       explain: 'Total balls = 12. P(both blue) = (5/12) × (4/11) = 20/132 = 5/33.'
@@ -371,7 +372,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'inf-m1-11',
       company: 'Infosys SP',
       topic: 'Probability',
-      q: 'A fair coin is tossed 3 times. What is the probability of getting at least two heads?',
+      q: 'Three friends each flip a fair coin. What is the probability that two or more of the coins land heads?',
       choices: ['1/2', '5/8', '1/4', '3/8'],
       ans: 0,
       explain: 'Total outcomes = 8. Favorable (2 or 3 heads): HHT, HTH, THH, HHH = 4 outcomes. Probability = 4/8 = 1/2.'
@@ -410,7 +411,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'inf-m1-15',
       company: 'Infosys SP',
       topic: 'Cryptarithmetic & Puzzles',
-      q: 'How many 3-digit numbers can be formed using the digits 1, 2, 3, 4, 5 without repetition that are divisible by 5?',
+      q: 'Five cards are numbered 1 to 5. Three are placed side by side to make a 3-digit number. How many of the possible numbers are multiples of 5?',
       choices: ['24', '12', '16', '20'],
       ans: 1,
       explain: 'For divisibility by 5, the units digit must be 5 (1 choice). The hundreds and tens digits are chosen from the remaining 4 digits in 4 × 3 = 12 ways.'
@@ -511,7 +512,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'wip-m1-06',
       company: 'Wipro NLTH',
       topic: 'Time & Work',
-      q: 'A is twice as efficient as B. Together they finish a job in 14 days. How many days would A alone take?',
+      q: 'Kabir works at double Dev’s speed. Side by side they paint a school in 14 days. How long would Kabir need on his own?',
       choices: ['28 days', '21 days', '24 days', '35 days'],
       ans: 1,
       explain: 'Let B’s rate = 1 u/day and A’s rate = 2 u/day. Total work = 14 × (2 + 1) = 42 units. A alone takes 42 / 2 = 21 days.'
@@ -547,7 +548,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'wip-m1-10',
       company: 'Wipro NLTH',
       topic: 'Coding-Decoding',
-      q: 'If A + B means A is the mother of B, A × B means A is the father of B, and A − B means A is the brother of B, what does P + Q − R mean?',
+      q: 'In a family code, + reads “is the mother of”, × reads “is the father of” and − reads “is the brother of”. What does P + Q − R tell you?',
       choices: ['P is the aunt of R', 'R is the mother of P', 'P is the sister of R', 'P is the mother of R'],
       ans: 3,
       explain: 'Q − R means Q is R’s brother, and P + Q means P is Q’s mother. Therefore P is also R’s mother.'
@@ -940,7 +941,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'cog-g1-03',
       company: 'Cognizant GenC',
       topic: 'Time, Work & TSD',
-      q: 'A can complete a task in 15 days and B in 20 days. They work together for 4 days. What fraction of the task remains?',
+      q: 'Asha needs 15 days to catalogue a library and Bilal needs 20. After 4 days of working side by side, what fraction is still to be done?',
       choices: ['7/15', '1/2', '8/15', '3/5'],
       ans: 2,
       explain: 'Combined rate = 1/15 + 1/20 = 7/60 per day. In 4 days they complete 28/60 = 7/15. Remaining work = 1 − 7/15 = 8/15.'
@@ -958,7 +959,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'cog-g1-05',
       company: 'Cognizant GenC',
       topic: 'Syllogisms & Coding',
-      q: 'Find the next number in the series: 4, 9, 25, 49, 121, ?',
+      q: 'These numbers follow one rule: 4, 9, 25, 49, 121. Which number continues the list?',
       choices: ['169', '144', '196', '161'],
       ans: 0,
       explain: 'These are squares of consecutive prime numbers: 2², 3², 5², 7², 11². The next prime is 13, and 13² = 169.'
@@ -1021,7 +1022,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'cog-g1-12',
       company: 'Cognizant GenC',
       topic: 'Time, Work & TSD',
-      q: 'A bag holds 4 red and 6 blue balls. One ball is drawn at random. What is the probability that it is red?',
+      q: 'A jar has 4 red sweets and 6 blue ones. You take one without looking. What is the probability that it is red?',
       choices: ['1/3', '3/5', '1/2', '2/5'],
       ans: 3,
       explain: 'Total balls = 4 + 6 = 10. Probability of drawing a red ball = 4/10 = 2/5.'
@@ -1039,7 +1040,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'cog-g1-14',
       company: 'Cognizant GenC',
       topic: 'Verbal & DI',
-      q: 'Choose the word closest in meaning to “PRAGMATIC”.',
+      q: 'A report uses the word “pragmatic”. Which option could replace it?',
       choices: ['Dreamy', 'Practical', 'Stubborn', 'Careless'],
       ans: 1,
       explain: '“Pragmatic” means dealing with things sensibly and realistically, i.e., practical.'
@@ -1077,7 +1078,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'cap-m1-03',
       company: 'Capgemini',
       topic: 'Quant Fundamentals',
-      q: 'At what annual rate of simple interest will a sum of money double itself in 8 years?',
+      q: 'Nikhil wants his savings to become twice as large in 8 years at simple interest. What yearly rate does he need?',
       choices: ['10%', '15%', '11.5%', '12.5%'],
       ans: 3,
       explain: 'To double, interest earned equals principal (SI = P). Rate = (100 × P) ÷ (P × 8) = 12.5% p.a.'
@@ -1095,7 +1096,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'cap-m1-05',
       company: 'Capgemini',
       topic: 'Seating & Direction',
-      q: 'Find the next number in the series: 2, 6, 12, 20, 30, ?',
+      q: 'Tiles are laid in growing patterns of 2, 6, 12, 20 and 30. How many tiles does the next pattern need?',
       choices: ['40', '42', '44', '38'],
       ans: 1,
       explain: 'Each term follows n × (n + 1): 1×2, 2×3, 3×4, 4×5, 5×6. Next is 6 × 7 = 42.'
@@ -1122,7 +1123,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'cap-m1-08',
       company: 'Capgemini',
       topic: 'Quant Fundamentals',
-      q: 'Find the volume of a cylinder with radius 7 cm and height 10 cm (take π = 22/7).',
+      q: 'A round tin is 10 cm tall and its base has a radius of 7 cm. How much can it hold? (Use π = 22/7.)',
       choices: ['1,540 cm³', '1,440 cm³', '1,500 cm³', '1,620 cm³'],
       ans: 0,
       explain: 'Volume = πr²h = (22/7) × 7 × 7 × 10 = 22 × 70 = 1,540 cm³.'
@@ -1167,7 +1168,7 @@ export const PLACEMENT_QUESTIONS = {
       id: 'cap-m1-13',
       company: 'Capgemini',
       topic: 'Seating & Direction',
-      q: 'What is the smaller angle between the hour and minute hands of a clock at 3:00?',
+      q: 'A lesson begins at exactly 3 o’clock. How many degrees lie between the two clock hands?',
       choices: ['60°', '90°', '75°', '120°'],
       ans: 1,
       explain: 'At 3:00 the minute hand points at 12 and the hour hand points at 3 — a quarter turn, or 90°.'
@@ -1192,3 +1193,6 @@ export const PLACEMENT_QUESTIONS = {
     }
   ]
 };
+
+// Number answers fall anywhere by size, not only in the middle.
+Object.values(PLACEMENT_QUESTIONS).flat().forEach(evenOut);

@@ -146,7 +146,7 @@ const closeDialog=()=>{if(api.dialog.open)api.dialog.close()};
  api.action('home');shows(/Continue Level 2/);
  const stars=api.state.stars;
  api.state.stars={};api.state.last=1;api.action('home');shows(/Start Level 1/);
- api.state.stars=Object.fromEntries(Array.from({length:1200},(_,i)=>[i+1,3]));api.action('home');shows(/Replay Level \d+/);
+ api.state.stars=Object.fromEntries(Array.from({length:3600},(_,i)=>[i+1,3]));api.action('home');shows(/Replay Level \d+/);
  api.state.stars=stars;
  // The tour always has its targets, whatever Home was set to show.
  api.state.homeView='placement';api.action('replayTour');

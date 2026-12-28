@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_surface">#f3f7f5</color>
-    <color name="widget_ink">#1f2a24</color>
-    <color name="widget_muted">#55635b</color>
-    <color name="widget_accent">#244e3d</color>
+    <color name="widget_surface">#ffffff</color>
+    <color name="widget_ink">#14121f</color>
+    <color name="widget_muted">#5b5868</color>
+    <color name="widget_accent">#2b3bff</color>
     <color name="widget_on_accent">#ffffff</color>
-    <color name="widget_warm">#a54125</color>
+    <color name="widget_warm">#c2410c</color>
 
     <string name="widget_name">Streak and daily question</string>
     <string name="widget_about">Your streak and one question a day from your study plan.</string>

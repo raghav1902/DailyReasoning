@@ -1,5 +1,5 @@
 import { PLACEMENT_QUESTIONS } from './placement-questions.js';
-import { hash } from './engine.js';
+import { hasSeen, makeSet } from './question-supply.js';
 
 export const PLACEMENT_FREE_PREVIEW_COUNT = 2;
 
@@ -184,26 +184,26 @@ function collectPoolForPack(pack) {
   }));
 }
 
-export function buildPlacementDrill(packId, { shuffle = false, seedOffset = 0 } = {}) {
+/* The skills behind each topic name of the packs, so a question that was answered can be replaced by a new one like it. */
+const TOPIC_MAKERS = {
+  'Percentages': ['percent'], 'Ratios & Proportions': ['ratio'], 'Number Series': ['series'], 'Syllogisms': ['syllogism'], 'Averages': ['average'], 'Time & Work': ['timework'], 'Probability': ['prob'],
+  'Quantitative Aptitude': ['percent', 'profit', 'ratio', 'timework', 'tsd', 'num'], 'Quant Fundamentals': ['num', 'percent', 'average', 'ratio'], 'Percentages & Profit': ['percent', 'profit'], 'Time, Work & TSD': ['timework', 'tsd'],
+  'Combinatorics & Probability': ['prob'], 'Number Theory & Modular Math': ['num'], 'Logical Reasoning': ['series', 'coding', 'blood', 'direction', 'ranking'], 'Critical Reasoning': ['syllogism', 'ds'], 'Coding-Decoding': ['coding'],
+  'Cryptarithmetic & Puzzles': ['ranking', 'coding'], 'Game Theory & Deduction': ['syllogism', 'ranking'], 'Algorithmic & Graph Logic': ['computing', 'ranking'], 'Syllogisms & Coding': ['syllogism', 'coding'], 'Seating & Direction': ['ranking', 'direction'],
+  'Flowchart Logic': ['computing'], 'Computer Fundamentals': ['computing'], 'Pseudocode & Binary': ['computing'], 'Data Interpretation': ['di'], 'Verbal & DI': ['vocab', 'grammar', 'di'],
+  'Verbal Ability': ['vocab', 'grammar', 'usage', 'jumble'], 'Verbal': ['vocab', 'grammar', 'usage'], 'Verbal Grammar': ['grammar'], 'Verbal Accuracy': ['grammar', 'usage'], 'Reading Comprehension': ['reading']
+};
+/* The written questions come first. Any that the learner has answered give way to new ones on the same topic. */
+export function buildPlacementDrill(packId, { state = {}, seed } = {}) {
   const pack = placementPackById(packId);
   if (!pack) return null;
-  const pool = collectPoolForPack(pack);
-  if (shuffle && pool.length > 1) {
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = hash(`${pack.id}:${seedOffset}:${i}:${pack.seed}`) % (i + 1);
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-  }
-  const chosen = [];
-  const seenQ = new Set();
-  for (const q of pool) {
-    if (seenQ.has(q.q)) continue;
-    seenQ.add(q.q);
-    chosen.push(q);
-    if (chosen.length >= pack.questionCount) break;
-  }
-  return {
-    pack,
-    questions: chosen
-  };
+  const used = new Set(), level = /Hard|Advanced/.test(pack.difficulty) ? 2 : pack.freeSample ? 0 : 1;
+  const questions = collectPoolForPack(pack).slice(0, pack.questionCount).map((q, i) => {
+    if (!hasSeen(state, q)) { used.add(q.q); return q; }
+    const [made] = makeSet(TOPIC_MAKERS[q.topic] || ['percent'], 1, { level, ...(seed ? { seed: seed + i * 7919 } : {}), skip: x => used.has(x.q) || hasSeen(state, x) });
+    if (!made) return q;
+    used.add(made.q);
+    return { ...made, topic: q.topic, topicTitle: q.topic, chapterId: null, company: pack.company, id: q.id };
+  });
+  return { pack, questions };
 }

@@ -1,13 +1,15 @@
 /* Adaptive Weak-Topic Practice, Question Bookmarks, Mistake Review Queue & Diagnostic Summary */
 import { hash } from './engine.js';
 import { track } from './analytics.js';
+import { freshMix, levelOf } from './question-supply.js';
 
 const MAX_BOOKMARKS = 200;
 const MAX_REVIEW_QUEUE = 200;
 const MAX_TOPIC_STATS = 250;
 
 export function questionKey(q, prefix = 'q') {
-  const raw = typeof q === 'string' ? q : (q?.q || '');
+  // Several questions can share one wording, so the passage or table is part of the key.
+  const raw = typeof q === 'string' ? q : (q?.q || '') + (q?.passage ? '\u0001' + q.passage : '') + (q?.table ? '\u0001' + JSON.stringify(q.table.rows) : '');
   return `${prefix}:${hash(raw).toString(36)}`;
 }
 
@@ -39,12 +41,36 @@ export function validateRuntimeQuestion(q, contextId = 'unknown', { silent = fal
   return true;
 }
 
-export function recordTopicAttempt(state, { topicKey, label, category = 'aptitude', isCorrect, timeSpentMs = 0, now = Date.now() }) {
+const MAX_RECENT = 12;
+/* How strong a topic is now, 0 to 100. The latest answers count most, hard questions count more than easy ones,
+ * and a handful of answers is not enough for a high score. Returns null before the first answer. */
+export function strengthOf(stat) {
+  if (!stat?.attempts) return null;
+  const list = Array.isArray(stat.recent) && stat.recent.length ? stat.recent : null, sure = Math.min(1, (stat.attempts + 2) / 8);
+  if (!list) return Math.round(80 * sure * stat.correct / stat.attempts);
+  let got = 0, all = 0;
+  list.forEach((x, i) => { const w = .88 ** (list.length - 1 - i); all += w; if (x > 0) got += w * [0, .65, .85, 1][x]; });
+  return Math.round(100 * sure * got / all);
+}
+/* The same for a group of lessons, such as a subject. Lessons not started count as zero. */
+export function groupStrength(state, chapters) {
+  const list = chapters.map(ch => strengthOf(state?.topicStats?.['ch:' + ch.id]));
+  return list.some(x => x !== null) ? Math.round(list.reduce((n, x) => n + (x || 0), 0) / list.length) : null;
+}
+
+export function recordTopicAttempt(state, { topicKey, label, category = 'aptitude', isCorrect, timeSpentMs = 0, tier = 1, now = Date.now() }) {
   if (!state || !topicKey) return;
   state.topicStats ??= {};
   const prev = state.topicStats[topicKey] || { attempts: 0, correct: 0, totalMs: 0, lastAt: 0, category, label: label || topicKey };
   const clampedMs = Math.max(0, Math.min(600000, Math.round(Number(timeSpentMs) || 0)));
+  // The level moves up after three right in a row at that level or above, and down after two wrong at or below it.
+  const at = Math.max(1, Math.min(3, Number(tier) || 1));
+  let level = levelOf(prev), run = Number(prev.run) || 0;
+  if (isCorrect && at >= level) { run = Math.max(0, run) + 1; if (run >= 3) { level = Math.min(3, level + 1); run = 0; } }
+  else if (!isCorrect && at <= level) { run = Math.min(0, run) - 1; if (run <= -2) { level = Math.max(1, level - 1); run = 0; } }
   state.topicStats[topicKey] = {
+    level, run,
+    recent: [...(Array.isArray(prev.recent) ? prev.recent : []), isCorrect ? at : -at].slice(-MAX_RECENT),
     attempts: prev.attempts + 1,
     correct: prev.correct + (isCorrect ? 1 : 0),
     totalMs: prev.totalMs + clampedMs,
@@ -68,7 +94,9 @@ export function getTopicPerformance(state) {
   return Object.entries(stats)
     .filter(([, v]) => v && v.attempts > 0)
     .map(([key, v]) => {
-      const accuracyPct = Math.round((v.correct / v.attempts) * 100);
+      // The last few answers say more about today than the first ones ever given.
+      const recent = Array.isArray(v.recent) && v.recent.length >= 5 ? v.recent : null;
+      const accuracyPct = Math.round(100 * (recent ? recent.filter(x => x > 0).length / recent.length : v.correct / v.attempts));
       const avgMs = Math.round(v.totalMs / v.attempts);
       // Weakness score: higher when accuracy is low and response time is high
       const errWeight = (100 - accuracyPct) * 1.4;
@@ -102,15 +130,21 @@ export function getWeakTopics(state, chapters = [], { limit = 5, category = null
     .slice(0, limit);
 }
 
+/* Items saved before the passage was part of the key are still found under the old one. */
+function savedKey(map, q) {
+  const key = questionKey(q), old = questionKey(q?.q || '');
+  return !map?.[key] && map?.[old] && (map[old].passage || '') === (q?.passage || '') ? old : key;
+}
+
 export function isQuestionBookmarked(state, q) {
-  const key = typeof q === 'string' && q.startsWith('q:') ? q : questionKey(q);
+  const key = typeof q === 'string' && q.startsWith('q:') ? q : savedKey(state?.questionBookmarks, q);
   return Boolean(state?.questionBookmarks?.[key]);
 }
 
 export function toggleQuestionBookmark(state, q, meta = {}, now = Date.now()) {
   if (!state || !validateRuntimeQuestion(q, meta.chapterId || 'bookmark')) return { bookmarked: false, key: '' };
   state.questionBookmarks ??= {};
-  const key = questionKey(q);
+  const key = savedKey(state.questionBookmarks, q);
   if (state.questionBookmarks[key]) {
     delete state.questionBookmarks[key];
     return { bookmarked: false, key };
@@ -149,7 +183,7 @@ export function listBookmarkedQuestions(state) {
 export function enqueueMissedQuestion(state, q, { chapterId = null, tier = 1, sourceType = 'aptitude', topic = '', wrongIdx = null, world = null, mechanic = null, now = Date.now() } = {}) {
   if (!state || !validateRuntimeQuestion(q, chapterId || 'review')) return null;
   state.reviewQueue ??= {};
-  const key = questionKey(q);
+  const key = savedKey(state.reviewQueue, q);
   const prev = state.reviewQueue[key];
   state.reviewQueue[key] = {
     id: key,
@@ -168,6 +202,8 @@ export function enqueueMissedQuestion(state, q, { chapterId = null, tier = 1, so
     ...contextOf(q),
     missedCount: Math.min(20, (prev?.missedCount || 0) + 1),
     lastMissedAt: now,
+    step: 0,
+    due: now,
     lastWrongIdx: Number.isInteger(wrongIdx) ? wrongIdx : (prev?.lastWrongIdx ?? null)
   };
   const keys = Object.keys(state.reviewQueue);
@@ -178,30 +214,34 @@ export function enqueueMissedQuestion(state, q, { chapterId = null, tier = 1, so
   return state.reviewQueue[key];
 }
 
-export function resolveReviewedQuestion(state, keyOrQuestion, isCorrect) {
-  if (!state?.reviewQueue) return { removed: false, remaining: 0 };
-  const key = typeof keyOrQuestion === 'string' && keyOrQuestion.startsWith('q:') ? keyOrQuestion : questionKey(keyOrQuestion);
+/* Spaced review: a question answered right comes back after 3 days, then 10, then 30. Right all four times, it is learned and leaves.
+ * A wrong answer starts it again. */
+export const REVIEW_GAPS = [3, 10, 30];
+const DAY = 86400000;
+export function resolveReviewedQuestion(state, keyOrQuestion, isCorrect, now = Date.now()) {
+  if (!state?.reviewQueue) return { removed: false, learned: false, remaining: 0 };
+  const key = typeof keyOrQuestion === 'string' && keyOrQuestion.startsWith('q:') ? keyOrQuestion : savedKey(state.reviewQueue, keyOrQuestion);
   const item = state.reviewQueue[key];
-  if (!item) return { removed: false, remaining: Object.keys(state.reviewQueue).length };
-  let removed = false;
-  if (isCorrect) {
-    if ((item.missedCount || 1) <= 1) {
-      delete state.reviewQueue[key];
-      removed = true;
-    } else {
-      item.missedCount -= 1;
-    }
-  } else {
-    item.missedCount = Math.min(20, (item.missedCount || 1) + 1);
-    item.lastMissedAt = Date.now();
-  }
-  return { removed, remaining: Object.keys(state.reviewQueue).length };
+  let learned = false;
+  if (item && isCorrect) {
+    const step = Number(item.step) || 0;
+    if (step >= REVIEW_GAPS.length) { delete state.reviewQueue[key]; learned = true; }
+    // A few hours early still counts, so a morning learner is not told to wait until the afternoon.
+    else Object.assign(item, { step: step + 1, due: now + REVIEW_GAPS[step] * DAY - DAY / 4 });
+  } else if (item) Object.assign(item, { missedCount: Math.min(20, (item.missedCount || 1) + 1), lastMissedAt: now, step: 0, due: now });
+  return { removed: Boolean(item && isCorrect), learned, remaining: listReviewQueue(state, now).length };
 }
 
-export function listReviewQueue(state) {
-  return Object.values(state?.reviewQueue || {})
-    .filter(q => validateRuntimeQuestion(q, q?.id || 'review_queue', { silent: true }))
+const reviewItems = state => Object.values(state?.reviewQueue || {}).filter(q => validateRuntimeQuestion(q, q?.id || 'review_queue', { silent: true }));
+/* What to review now: questions just missed, and older ones whose turn has come. */
+export function listReviewQueue(state, now = Date.now()) {
+  return reviewItems(state)
+    .filter(q => !(q.due > now))
     .sort((a, b) => (b.missedCount || 0) - (a.missedCount || 0) || (b.lastMissedAt || 0) - (a.lastMissedAt || 0));
+}
+/* Answered right once or more and waiting for the next check, soonest first. */
+export function upcomingReviews(state, now = Date.now()) {
+  return reviewItems(state).filter(q => q.due > now).sort((a, b) => a.due - b.due);
 }
 
 export function buildReviewQueueDrill(state, limit = 10) {
@@ -234,30 +274,7 @@ export function buildWeakTopicDrill(state, chapters = [], targetTopicKey = null,
     ? chapters.filter(c => chIds.includes(c.id))
     : chapters.slice(0, 5);
 
-  const pool = [];
-  const seen = new Set();
-  for (const ch of targetChapters) {
-    const qs = ch.bank && ch.bank.length ? ch.bank : Object.values(ch.levels || {}).flat();
-    for (const q of qs) {
-      if (!validateRuntimeQuestion(q, ch.id) || seen.has(q.q)) continue;
-      seen.add(q.q);
-      pool.push({
-        ...q,
-        chapterId: ch.id,
-        topicTitle: ch.title,
-        skillId: ch.skillId,
-        topicKey: 'ch:' + ch.id
-      });
-    }
-  }
-  // Deterministic shuffle
-  let s = (Number(seed) || 1) >>> 0;
-  const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, 5);
+  return freshMix(state, targetChapters, { count: 10, tier: [1, 2], seed: (Number(seed) || 1) >>> 0 });
 }
 
 export function computeSessionDiagnostics(ds, state, streakNow = 0) {

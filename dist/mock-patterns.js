@@ -12,7 +12,7 @@ export const OFFICIAL_PATTERNS = [
     totalQuestions: 80,
     positiveMarks: 1,
     negativeMarks: 0,
-    markingLabel: '+1 / 0 (no negative)',
+    markingLabel: 'No negative marking',
     sections: [
       { name: 'Numerical Ability', pillar: 'quant', count: 20, minutes: 25 },
       { name: 'Verbal Ability', pillar: 'verbal', count: 25, minutes: 25 },
@@ -49,7 +49,7 @@ export const OFFICIAL_PATTERNS = [
     totalQuestions: 100,
     positiveMarks: 1,
     negativeMarks: 0.25,
-    markingLabel: '−¼ negative (100 M total)',
+    markingLabel: '−¼ for a wrong answer',
     sections: [
       { name: 'English Language', pillar: 'verbal', count: 30, minutes: 20, marks: 30 },
       { name: 'Quantitative Aptitude', pillar: 'quant', pillars: ['quant', 'visual'], count: 35, minutes: 20, marks: 30 },
@@ -111,12 +111,12 @@ export const OFFICIAL_PATTERNS = [
 ];
 
 export const SUBJECT_MOCKS = [
-  { id: 'orig-subj-quant', subject: 'quant', company: 'DailyReasoning Original', title: 'Quantitative Aptitude — Original Drill (50 Q)', questionCount: 50, parSec: 3600, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: '+1 / 0' },
-  { id: 'orig-subj-logic', subject: 'logic', company: 'DailyReasoning Original', title: 'Logical Reasoning — Original Drill (40 Q)', questionCount: 40, parSec: 2400, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: '+1 / 0' },
-  { id: 'orig-subj-verbal', subject: 'verbal', company: 'DailyReasoning Original', title: 'Verbal Ability — Original Drill (40 Q)', questionCount: 40, parSec: 2400, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: '+1 / 0' },
-  { id: 'orig-subj-visual', subject: 'visual', company: 'DailyReasoning Original', title: 'Visual & DI — Original Drill (25 Q)', questionCount: 25, parSec: 1800, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: '+1 / 0' },
-  { id: 'orig-subj-subjects', subject: 'subjects', company: 'DailyReasoning Original', title: 'Computing, Accounts & Geo — Original (30 Q)', questionCount: 30, parSec: 1800, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: '+1 / 0' },
-  { id: 'orig-full-mixed', subject: 'all', company: 'DailyReasoning Original', title: 'Full Original Mixed Mock (100 Q)', questionCount: 100, parSec: 5400, timed: true, positiveMarks: 1, negativeMarks: 0.25, markingLabel: '+1 / −¼' }
+  { id: 'orig-subj-quant', subject: 'quant', company: 'DailyReasoning Original', title: 'Quantitative Aptitude', questionCount: 50, parSec: 3600, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: 'No negative marking' },
+  { id: 'orig-subj-logic', subject: 'logic', company: 'DailyReasoning Original', title: 'Logical Reasoning', questionCount: 40, parSec: 2400, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: 'No negative marking' },
+  { id: 'orig-subj-verbal', subject: 'verbal', company: 'DailyReasoning Original', title: 'Verbal Ability', questionCount: 40, parSec: 2400, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: 'No negative marking' },
+  { id: 'orig-subj-visual', subject: 'visual', company: 'DailyReasoning Original', title: 'Visual reasoning and data', questionCount: 25, parSec: 1800, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: 'No negative marking' },
+  { id: 'orig-subj-subjects', subject: 'subjects', company: 'DailyReasoning Original', title: 'Computing, accounts and geography', questionCount: 30, parSec: 1800, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: 'No negative marking' },
+  { id: 'orig-full-mixed', subject: 'all', company: 'DailyReasoning Original', title: 'Full mixed mock', questionCount: 100, parSec: 5400, timed: true, positiveMarks: 1, negativeMarks: 0.25, markingLabel: '−¼ for a wrong answer' }
 ];
 
 export const CHAPTER_MOCK_LABELS = {

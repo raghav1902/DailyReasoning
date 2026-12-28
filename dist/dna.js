@@ -1,4 +1,5 @@
 import {isAdultPrepLearner} from './world-data.js';
+import {puzzleStars} from './level-books.js';
 
 /* Mind DNA: six-dimensional gameplay skill profile (non-clinical learning mirror). */
 
@@ -35,7 +36,7 @@ export function ensureDna(state) {
 /** Backfill a baseline Mind DNA estimate from legacy campaign stars or aptitude progress if telemetry is empty. */
 function seedFromCampaign(state, skill, chapters = []) {
   let solved = 0, stars = 0, clean = 0, diffSum = 0;
-  for (const [idStr, st] of Object.entries(state.stars || {})) {
+  for (const [idStr, st] of Object.entries(puzzleStars(state))) {
     const id = Number(idStr);
     const w = Math.floor((id - 1) / 100);
     if (skillForWorld(w, state).id !== skill.id) continue;
@@ -92,9 +93,9 @@ function updateDnaTrends(state, dna, date) {
   }
 }
 
-export function recordDnaSolve(state, { world, difficulty = 1, mode = 'adventure', stars = 3, hints = 0, errors = 0, sec = 30, profile = 'learner', date = '' }) {
+export function recordDnaSolve(state, { world, skillId = '', difficulty = 1, mode = 'adventure', stars = 3, hints = 0, errors = 0, sec = 30, profile = 'learner', date = '' }) {
   const dna = ensureDna(state);
-  const skill = skillForWorld(world, state);
+  const skill = dnaSkills.find(s => s.id === skillId) || skillForWorld(world, state);
   let bucket = dna.skills[skill.id];
   if (bucket.solved === 0 && Object.keys(state.stars || {}).length > 0) {
     const seeded = seedFromCampaign(state, skill);

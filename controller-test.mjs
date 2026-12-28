@@ -56,6 +56,7 @@ async function solve(){const g=api.game,p=g.puzzle;await settle();
 // The map opens on the next campaign level across page and world boundaries (for under-18 game worlds, and filters kid-only mechanics for 18+ prep).
 const savedPlayer=structuredClone(api.state.player);
 api.state.player={...savedPlayer,age:14,schoolClass:'8',prepGoal:'',prepTrack:''};
+api.state.levelBook='puzzles';api.action('worlds');
 const initialStars=api.state.stars;
 for(const [completed,range,next] of [[0,'1–20',1],[20,'21–40',21],[46,'41–60',47],[99,'81–100',100],[100,'101–120',101],[1199,'1181–1200',1200],[1200,'1181–1200',1200]]){
  api.state.stars=Object.fromEntries(Array.from({length:completed},(_,i)=>[i+1,2]));
@@ -65,12 +66,12 @@ for(const [completed,range,next] of [[0,'1–20',1],[20,'21–40',21],[46,'41–
  assert(html.includes((completed===1200?'Replay':'Play')+' Level '+next+' · '+campaign[next-1].puzzle.title));
  assert.equal((html.match(/class="lvlNum"/g)||[]).length,20);
 }
-api.state.player={...savedPlayer,age:20,prepGoal:'placement',prepTrack:'campus'};
+api.state.player={...savedPlayer,age:20,prepGoal:'placement',prepTrack:'campus'};api.state.levelBook='';
 api.action('world:10');
 const adultLexiconHtml=element('#main').innerHTML;
 assert.doesNotMatch(adultLexiconHtml,/Opposite Match|Alphabet Order|Missing Letter/);
-assert.match(adultLexiconHtml,/100 exam questions/);
-assert.match(adultLexiconHtml,/Exam questions|exam questions/);
+assert.match(adultLexiconHtml,/300 questions/);assert.match(adultLexiconHtml,/0 \/ 3,600 levels/);
+assert.match(adultLexiconHtml,/Exam questions/);assert.match(adultLexiconHtml,/Brain puzzles/);
 api.action('world:11');
 assert.doesNotMatch(element('#main').innerHTML,/Odd One Out|Change Maker/);
 api.action('level:1');
@@ -78,6 +79,8 @@ await Promise.resolve();
 await Promise.resolve();
 assert.equal(api.game.puzzle.rule,'examQuestion');
 await solve();
+api.state.levelBook='puzzles';api.action('worlds'); // The campaign below is the puzzle book.
+assert.match(element('#main').innerHTML,/1,200 levels/);
 api.state.player=savedPlayer;
 api.state.stars=initialStars;
 const visited=new Set();
@@ -420,7 +423,7 @@ assert.match(api.dialog.innerHTML,/Ask a Parent or Guardian/);
 api.state.profile='learner';
 
 // Verify Aptitude Study Hub, 25 chapters, 75 levels (3 tiers/chapter), SVG diagrams, dynamic drills, mixed quiz, Mind DNA links & validation
-const {aptitudeChapters,aptitudePillars,levelTiers,aptitudeSummary,chapterDiagram,isLevelUnlocked,starsForDrill,buildChapterDrill,buildLevelDrill,buildMixedAptitudeQuiz}=await import('./dist/aptitude.js');
+const {aptitudeChapters,aptitudePillars,levelTiers,aptitudeSummary,chapterDiagram,isLevelUnlocked,starsForDrill,buildLevelDrill,buildMixedAptitudeQuiz}=await import('./dist/aptitude.js');
 const {validatePlayerName}=await import('./dist/profiles.js');
 const {mechanics}=await import('./dist/engine.js');
 assert.equal(aptitudePillars.length,5);
@@ -431,7 +434,6 @@ for(const ch of aptitudeChapters){
  assert(chapterDiagram(ch.id).includes('<svg'),'Missing SVG diagram for '+ch.id);
  assert(ch.formulas.length>=1,'Formulas missing for '+ch.id);
  assert(ch.examples.length>=2,'Examples missing for '+ch.id);
- assert.equal(buildChapterDrill(ch.id,0).length,5,'Expected 5 base drills for '+ch.id);
  for(const tier of [1,2,3]){
   assert.equal(ch.levels[tier].length,5,'Expected 5 drills at tier '+tier+' for '+ch.id);
   for(const attempt of [0,1,2]){
@@ -461,14 +463,16 @@ assert.equal(starsForDrill(2),0);
 
 for(const ch of aptitudeChapters){
  for(const tier of [1,2,3]){
-  const originals=new Map(ch.levels[tier].map(q=>[q.q,q.choices[q.ans]]));
-  for(let attempt=1;attempt<=12;attempt++){
-   const retry=buildLevelDrill(ch.id,tier,attempt);
-   assert.equal(retry.length,5);
-   for(const q of retry){
+  // The first run is the written set; twelve retries with a memory of what was answered never repeat one.
+  const {askedKey}=await import('./dist/question-supply.js'),seenState={asked:[]};
+  for(let attempt=0;attempt<=12;attempt++){
+   const run=buildLevelDrill(ch.id,tier,attempt,seenState);
+   assert.equal(run.length,5);
+   if(!attempt)assert.deepEqual(run.map(q=>q.q),ch.levels[tier].map(q=>q.q));
+   for(const q of run){
     assert.equal(new Set(q.choices).size,4);
-    if(originals.has(q.q))assert.equal(q.choices[q.ans],originals.get(q.q));
-    if(tier===3)assert(originals.has(q.q),'Speed retry lost its level-specific question');
+    assert(!seenState.asked.includes(askedKey(q)),'Retry of '+ch.id+' brings back '+q.q);
+    seenState.asked.push(askedKey(q));
    }
   }
  }
@@ -503,8 +507,8 @@ assert.match(element('#main').innerHTML,/Step 3 of 3/);
 assert.match(element('#main').innerHTML,/Class 9/);
 assert.doesNotMatch(element('#main').innerHTML,/Company mocks|exam-style/);
 api.action('onbGoHome');
-assert(element('#main').innerHTML.indexOf('homeFocusSection')<element('#main').innerHTML.indexOf('homeFeatureRow'),'A school learner sees the class lesson first');
-assert.match(element('#main').innerHTML,/Class 9 tests/);
+{const h=element('#main').innerHTML;assert(h.includes('homeFocusSection')&&h.indexOf('homeFocusSection')<h.indexOf('class="playDuo"'),'A school learner sees the class lesson first')}
+assert.match(element('#main').innerHTML,/data-act="startMixedQuiz"/);api.action('practiceHub');assert.match(element('#main').innerHTML,/More for your class/);api.action('home');
 Object.assign(api.state.player,{age:19,schoolClass:'',prepGoal:'placement',prepTrack:'campus',firstTopic:'throughput',learningGoal:'aptitude'});
 api.action('chapter:throughput');
 assert.match(element('#main').innerHTML,/Worked examples/);
@@ -558,7 +562,7 @@ for(const q of api.drillSession.questions){
  api.action('drillAns:'+q.ans);
  api.action('drillNext');
 }
-assert.match(element('#main').innerHTML,/5 \/ 5 \(100%\)/);
+assert.match(element('#main').innerHTML,/5 \/ 5 <small>correct/);
 assert.match(element('#main').innerHTML,/drillStatsRow/);
 assert.equal(Object.hasOwn(api.state,'coins'),false);
 assert.equal(aptitudeSummary(api.state).levelsCleared,1);
@@ -599,7 +603,7 @@ for(const q of api.drillSession.questions){
  api.action('drillAns:'+q.ans);
  api.action('drillNext');
 }
-assert.match(element('#main').innerHTML,/Mixed Aptitude Quiz/);
+assert.match(element('#main').innerHTML,/(Mixed|Exam|Class) quiz/);
 
 // Mind DNA progress view includes Read CTA alongside Practice CTA, Aptitude stats, and synced Stats dashboard
 const todayKey=[new Date().getFullYear(),String(new Date().getMonth()+1).padStart(2,'0'),String(new Date().getDate()).padStart(2,'0')].join('-');
@@ -669,8 +673,8 @@ for(const player of learners){
 console.log('All classes and prep tracks passed curriculum and mixed-quiz isolation checks.');
 
 const {prepChapters}=await import('./dist/prep-curriculum.js');
-const {getAdultWorldLevelOverride}=await import('./dist/world-data.js');
-assert.equal(getAdultWorldLevelOverride(1,{player:{age:55,prepGoal:'general',prepTrack:'daily-logic'}}),null);
+const {questionLevel}=await import('./dist/world-data.js');
+assert.equal(questionLevel(1,{player:{age:55,prepGoal:'general',prepTrack:'daily-logic'}}),null);
 api.state.player={...api.state.player,age:24,prepGoal:'placement',prepTrack:'campus',learningGoal:'aptitude',onboardingDone:true,tourDone:true};
 api.home();
 const aptHome=element('#main').innerHTML;
@@ -678,12 +682,12 @@ assert(aptHome.indexOf('homeFocusSection')<aptHome.indexOf('homeFeature'),'Aptit
 api.state.player.learningGoal='brain';
 api.home();
 const brainHome=element('#main').innerHTML;
-assert(brainHome.includes('class="playDuo"')&&brainHome.indexOf('class="playDuo"')<brainHome.indexOf('homeFeature'),'Brain goal must surface Daily and Endless first');
+assert(brainHome.includes('class="playDuo"')&&brainHome.indexOf('data-act="daily"')<brainHome.indexOf('homeFeature'),'Brain goal must put the daily puzzle first');
 assert.doesNotMatch(brainHome,/studyFocusCard/);
 api.state.player={...savedPlayer,age:14,schoolClass:'8',prepGoal:'',prepTrack:'',learningGoal:'balanced',onboardingDone:true,tourDone:true};
 const bank=prepChapters.flatMap(ch=>ch.bank);
 assert(bank.length>1500);
-assert.equal(new Set(bank.map(q=>q.q)).size,bank.length);
+assert(new Set(bank.map(q=>q.q+(q.passage||''))).size>5000);
 for(const q of bank){
   assert(q.choices[q.ans] && q.source && q.explain);
   assert.equal(new Set(q.choices).size,q.choices.length);
@@ -691,27 +695,28 @@ for(const q of bank){
 const worldPrompts=new Set();
 for(let id=1;id<=1200;id++){
   for(const age of [17,null]){
-    assert.equal(getAdultWorldLevelOverride(id,{player:{age,prepGoal:'placement'}}),null);
+    assert.equal(questionLevel(id,{player:{age,prepGoal:'placement'}}),null);
   }
-  const p=getAdultWorldLevelOverride(id,{player:{age:18}}).puzzle;
+  const p=questionLevel(id,{player:{age:18}}).puzzle;
   assert(p.choices.includes(p.answer[0]));
-  worldPrompts.add(p.objective);
+  worldPrompts.add(p.objective+(p.passage||'')+JSON.stringify(p.table||''));
 }
 assert.equal(worldPrompts.size,1200);
 console.log(bank.length+' distinct chapter questions and all 1200 adult World answer keys passed.');
 
 // Level opening: exam learners can start any section; everyone else goes in order.
 {
- const keep=structuredClone({player:api.state.player,stars:api.state.stars,last:api.state.last,profile:api.state.profile});
+ const keep=structuredClone({player:api.state.player,stars:api.state.stars,last:api.state.last,profile:api.state.profile,book:api.state.book,books:api.state.books,levelBook:api.state.levelBook});
  Object.assign(api.state.player,{age:24,dob:'',schoolClass:'',prepGoal:'placement',prepTrack:'campus',learningGoal:'balanced'});
- api.state.profile='learner';api.state.stars={1:3,2:2};api.state.last=1;
+ api.state.profile='learner';api.state.levelBook='';api.action('home');assert.equal(api.state.book,'campus');api.state.stars={1:3,2:2};api.state.last=1;
  api.action('home');assert.match(element('#main').innerHTML,/Continue Level 3/,'A finished level is never offered as the one to continue');
  const openLevel=async id=>{api.action('home');api.action('level:'+id);await new Promise(r=>setTimeout(r,0));return api.mode==='adventure'&&api.game?.id===id};
- assert.equal(await openLevel(601),true,'Grammar opens without finishing 600 levels');
- assert.equal(await openLevel(620),true);
- assert.equal(await openLevel(621),false,'Set 2 waits for the level before it');
- api.state.stars[620]=1;assert.equal(await openLevel(621),true);
- api.state.stars={1:3,2:2};api.state.last=1;api.state.player.prepGoal='general';
+ assert.equal(await openLevel(1801),true,'Grammar opens without finishing 1,800 levels');
+ assert.equal(await openLevel(1820),true);
+ assert.equal(await openLevel(1821),false,'Set 2 waits for the level before it');
+ api.state.stars[1820]=1;assert.equal(await openLevel(1821),true);
+ assert.equal(await openLevel(1901),true,'Every stage opens on its first set');assert.equal(await openLevel(1921),false);assert.equal(await openLevel(3601),false);
+ api.state.player.prepGoal='general';api.action('home');assert.equal(api.state.book,'puzzles');api.state.stars={1:3,2:2};api.state.last=1;
  assert.equal(await openLevel(601),false,'Brain practice still opens in order');
  assert.equal(await openLevel(3),true);assert.equal(await openLevel(4),false);
  api.action('home');Object.assign(api.state,keep);

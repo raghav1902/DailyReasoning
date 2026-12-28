@@ -1,12 +1,13 @@
 import {learnerAge,learningPath} from './learning-paths.js';
+import {bookFor,bookSectionTitle,bookLesson,bookTopics,bookReference,bookQuestion,bookMakers,bookAxis} from './level-books.js';
 import {mechanics} from './engine.js';
-import {examSection,examSectionTitle,examReference,showsPaper} from './exam-plans.js';
+import {hasSeen,makeSet} from './question-supply.js';
 
 /**
  * Age-aware Worlds & Puzzle-Type Registry.
  * - Below 18 (kids / school learners): keeps all 84 game-type mechanics & campaign puzzles.
- * - Above 17 (placements / competitive prep): filters out kid-oriented puzzle types and
- *   shows the 1,200 exam questions planned for the learner's own track.
+ * - Above 17: filters out kid-oriented puzzle types.
+ * - Question levels (level-books.js) are made for the learner's own exam or class.
  */
 
 export const KID_ONLY_MECHANICS = {
@@ -52,32 +53,16 @@ export function mapMechanicForPlayer(world, mechanic, state) {
   return allowed[Math.abs(mechanic) % allowed.length];
 }
 
-const trackOf = state => state.player?.prepTrack || 'campus';
-// The subject lesson that matches a section, so a learner can practise it outside the levels.
-const BANK_SUBJECT = {vocab:'verbal', usage:'verbal', grammar:'verbal', series:'logic', coding:'logic', direction:'logic', blood:'logic', calendar:'logic', syllogism:'logic', inequality:'logic', ranking:'logic', ds:'logic'};
-function sectionLesson(section, track) {
-  const skill = section.skills[0];
-  if (['computing', 'accounts', 'geography'].includes(skill)) return 'prep-' + skill;
-  const sub = BANK_SUBJECT[skill] || 'quant';
-  if (track === 'ailet' && sub === 'quant') return 'prep-logic-ailet';
-  return 'prep-' + sub + '-' + track;
-}
-
+/* A section of the learner's question levels, or null while they are on the brain puzzles. */
 export function worldPrepSummary(world, state) {
-  if (!isAdultExamMode(state)) return null;
-  const path = learningPath(state.player);
-  const trackKey = state.player?.prepTrack || state.player?.prepGoal || 'general';
-  const section = examSection(trackOf(state), world), customSet = section?.questions || null;
-  const allowed = allowedMechanicsForWorld(world, state);
+  const book = bookFor(state);
+  if (book.type === 'puzzles' || !(world >= 0 && world < book.count)) return null;
   return {
-    subjectTitle: section ? examSectionTitle(trackOf(state), world) : null,
-    trackLabel: path?.label || (state.player?.prepGoal === 'competitive' ? 'Competitive prep' : 'Placement prep'),
-    trackKey,
-    hasRealData: Boolean(customSet?.length),
-    customSet,
-    bankId: section ? sectionLesson(section, trackOf(state)) : '',
-    allowedCount: allowed.length,
-    totalCount: (mechanics[world] || []).length
+    subjectTitle: bookSectionTitle(book, world),
+    trackLabel: learningPath(state.player)?.label || (state.player?.prepGoal === 'competitive' ? 'Competitive prep' : 'Placement prep'),
+    trackKey: book.key,
+    topics: bookTopics(book, world),
+    bankId: bookLesson(book, world)
   };
 }
 
@@ -109,18 +94,24 @@ export function formatOriginBadge(meta) {
   return `Ref: ${refs.join(', ')}`;
 }
 
-export function getAdultWorldLevelOverride(id, state) {
-  if (!isAdultExamMode(state)) return null;
-  const world = Math.floor((id - 1) / 100);
-  const local = (id - 1) % 100;
-  const track = trackOf(state), q = examSection(track, world)?.questions[local];
+/* The question behind a level, as a game entry. Null on the brain puzzles.
+   With `replay`, a question the learner has already answered makes way for a new one on the same skill. */
+export function questionLevel(id, state, {replay = false} = {}) {
+  const book = bookFor(state);
+  let q = bookQuestion(book, id);
   if (!q) return null;
+  const world = Math.floor((id - 1) / book.size);
+  if (replay && hasSeen(state, q)) {
+    const [made] = makeSet(bookMakers(book, id, q), 1, {level: Math.max(0, (q.difficulty || 2) - 1), skip: x => hasSeen(state, x)});
+    if (made) q = {...made, topic: q.topic, difficulty: q.difficulty};
+  }
   const choices = q.choices.map((_,i)=>String.fromCharCode(65+i));
   return {id,world,mechanic:0,difficulty:q.difficulty||1,puzzle:{
     kind:'fill',rule:'examQuestion',columns:1,tiles:[null],choices,answer:[choices[q.ans]],
     title:q.topic,objective:q.q,optionText:q.choices,clues:q.choices.map((option,i)=>choices[i]+'. '+option),
     clue:'Compare each option with the conditions in the question.',
-    explanation:q.explain, questionSource:q.source, sourceLabel:q.sourceLabel,
-    origin:showsPaper(q, track) ? resolveOriginMeta(q.sourceLabel) : resolveOriginMeta(null, [examReference(track)])
+    explanation:q.explain, questionSource:q.source, sourceLabel:q.sourceLabel, skillId:bookAxis(book,world),
+    ...(q.passage ? {passage:q.passage} : {}), ...(q.table ? {table:q.table} : {}),
+    origin:resolveOriginMeta(null, [bookReference(book)])
   }};
 }

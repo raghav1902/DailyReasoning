@@ -1,3 +1,4 @@
+import {evenOut} from './gen-tools.js';
 // DailyReasoning Original Verified Question Bank
 // Generated & independently verified via .scratch/pipeline/phase2_build.mjs
 // Zero copied wording, zero invented previous-year labels, balanced A/B/C/D keys.
@@ -1450,7 +1451,7 @@ export const originalQuestions = [
     "chapter": "algebra",
     "topic": "Arithmetic Progression Sum",
     "difficulty": 2,
-    "q": "What is the sum of the first 20 terms of the arithmetic progression 4, 7, 10, 13, …?",
+    "q": "Seats in a hall go up by 3 a row: 4, 7, 10, 13, … How many seats do the first 20 rows hold?",
     "choices": [
       "600",
       "620",
@@ -3936,7 +3937,7 @@ export const originalQuestions = [
     "chapter": "probability",
     "topic": "Two-Dice Tail Sum",
     "difficulty": 2,
-    "q": "Two standard six-sided dice are rolled simultaneously. What is the probability that the sum of the two numbers exceeds 9?",
+    "q": "Riya rolls two fair dice in a board game and needs a total above 9 to finish. What is the probability that this roll does it?",
     "choices": [
       "1/4",
       "1/6",
@@ -7874,7 +7875,7 @@ export const originalQuestions = [
     "chapter": "clocks-calendars",
     "topic": "Clock hand angle",
     "difficulty": 1,
-    "q": "What is the smaller angle between the hour hand and the minute hand of a clock at 4:20?",
+    "q": "A wall clock reads 4:20. How many degrees apart are its two hands, measured the shorter way round?",
     "choices": [
       "15°",
       "10°",
@@ -18506,7 +18507,7 @@ export const originalQuestions = [
     "chapter": "deduction",
     "topic": "Coded Inequalities",
     "difficulty": 1,
-    "q": "Code: A @ B means A > B; A # B means A ≥ B; A $ B means A = B; A % B means A ≤ B; A * B means A < B. Statement: M @ N # O $ P. Conclusions: (I) M @ P. (II) N # P.",
+    "q": "Read the signs this way: @ is >, # is ≥, $ is =, % is ≤ and * is <. Statement: M @ N # O $ P. Conclusions: (I) M @ P. (II) N # P.",
     "choices": [
       "Neither I nor II follows",
       "Both I and II follow",
@@ -18528,7 +18529,7 @@ export const originalQuestions = [
     "chapter": "deduction",
     "topic": "Coded Inequalities",
     "difficulty": 1,
-    "q": "Code: A @ B means A > B; A # B means A ≥ B; A $ B means A = B; A % B means A ≤ B; A * B means A < B. Statement: D % E * F # G. Conclusions: (I) D * F. (II) E # G.",
+    "q": "Read the signs this way: @ is >, # is ≥, $ is =, % is ≤ and * is <. Statement: D % E * F # G. Conclusions: (I) D * F. (II) E # G.",
     "choices": [
       "Neither I nor II follows",
       "Only I follows",
@@ -18550,7 +18551,7 @@ export const originalQuestions = [
     "chapter": "deduction",
     "topic": "Coded Inequalities",
     "difficulty": 1,
-    "q": "Code: A @ B means A > B; A # B means A ≥ B; A $ B means A = B; A % B means A ≤ B; A * B means A < B. Statement: X * Y $ Z % W @ V. Conclusions: (I) X @ V. (II) Y $ W.",
+    "q": "Read the signs this way: @ is >, # is ≥, $ is =, % is ≤ and * is <. Statement: X * Y $ Z % W @ V. Conclusions: (I) X @ V. (II) Y $ W.",
     "choices": [
       "Both I and II follow",
       "Only I follows",
@@ -19266,7 +19267,7 @@ export const originalQuestions = [
     "chapter": "coding-directions",
     "topic": "Blood Relations",
     "difficulty": 2,
-    "q": "Define the symbols: \"X § Y\" means X is the father of Y; \"X ◊ Y\" means X is the sister of Y; \"X ‡ Y\" means X is the husband of Y; \"X ¤ Y\" means X is the mother of Y. In the expression \"L § M ‡ N ¤ P ◊ Q\", how is L related to P?",
+    "q": "A family tree is written with four signs. § joins a father to a child, ¤ a mother to a child, ◊ a sister to a brother or sister, and ‡ a husband to a wife. The first person named holds the role. In the expression \"L § M ‡ N ¤ P ◊ Q\", how is L related to P?",
     "choices": [
       "Paternal grandfather",
       "Father-in-law",
@@ -19288,7 +19289,7 @@ export const originalQuestions = [
     "chapter": "coding-directions",
     "topic": "Blood Relations",
     "difficulty": 2,
-    "q": "Define: \"X △ Y\" means X is the brother of Y; \"X ○ Y\" means X is the mother of Y; \"X □ Y\" means X is the father of Y; \"X ☆ Y\" means X is the sister of Y. Which expression proves that P is the maternal grandfather of T?",
+    "q": "Four signs show family links, with the first person holding the role: △ brother, ○ mother, □ father and ☆ sister. Which expression proves that P is the maternal grandfather of T?",
     "choices": [
       "P △ R □ S ○ T",
       "P □ R △ S ○ T",
@@ -19398,7 +19399,7 @@ export const originalQuestions = [
     "chapter": "coding-directions",
     "topic": "Blood Relations",
     "difficulty": 3,
-    "q": "Using the code: \"X ✦ Y\" means X is the sister of Y; \"X ❖ Y\" means X is the brother of Y; \"X ✪ Y\" means X is the father of Y; \"X ✿ Y\" means X is the mother of Y. Which single symbol placed in the blank guarantees that P is the paternal aunt of S in \"P _ Q ❖ R ✪ S\"?",
+    "q": "Four signs show family links, with the first person holding the role: ✦ sister, ❖ brother, ✪ father and ✿ mother. Which single symbol placed in the blank guarantees that P is the paternal aunt of S in \"P _ Q ❖ R ✪ S\"?",
     "choices": [
       "✪",
       "❖",
@@ -20314,3 +20315,6 @@ export const originalQuestions = [
     "solverVerified": true
   }
 ];
+
+// Number answers fall anywhere by size, not only in the middle.
+originalQuestions.forEach(evenOut);

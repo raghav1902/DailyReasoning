@@ -24,6 +24,7 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 
 ## Core Highlights & Play Modes
 
+- **Question levels:** `3,600` for each exam or everyday track (12 sections of 300) and `1,600` for each class (8 sections of 200), with separate progress for each (`dist/level-books.js`).
 - **Adventure Campaign (`1,200` Levels / `3,600 ★`):** 12 themed worlds of 100 levels each, deterministically seeded and solver-verified (`dist/campaign.json`). Filter world levels by mechanic, star rating, or clean no-hint clears.
 - **Daily Brain Workout (Five-Minute Mind):** A crisp 3-stage daily routine (**Memory → Words → Logic**) designed for quick 5-minute sessions.
 - **Daily Puzzle & Calendar:** One seeded puzzle per date on a weekly plan (`dist/play-modes.js`): Cross Sums on Monday up to a 5×5 Skyline on Sunday. Past days can be played from the calendar; late solves fill it without counting for the daily streak.
@@ -32,7 +33,7 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 - **Appearance:** Classic Light, Midnight Dark, and Neon Arcade are available in Settings.
   - Preferences also support **Light**, **Dark**, and **System** (`prefers-color-scheme`) theme switching with native Android Status Bar sync (`@capacitor/status-bar`).
 - **Mobile-First Smooth Gameplay, Premium Typography & Rich Board Visuals:**
-  - Self-hosted **Outfit** (display), **Plus Jakarta Sans** (UI), and **Inter / Math Symbols** (`dist/fonts/`) `.woff2` fonts with proportional mobile heading spacing so puzzle titles stay crisp on every screen size.
+  - Self-hosted **Rethink Sans** (headings and text), **Plus Jakarta Sans** (symbols it lacks), and **Inter / Math Symbols** (`dist/fonts/`) `.woff2` fonts with proportional mobile heading spacing so puzzle titles stay crisp on every screen size.
   - Responsive single-canvas puzzle stage (`dist/guide.js` provides worked visual rules per mechanic) with docked bottom controls (`Check`, `Notes`, `Undo`, `Hint`, `Restart`) and side-by-side tray layout on wide screens (`>= 1000px`).
   - Built-in offline squared-paper **Rough Sheet** (`dist/rough-sheet.js`) using HTML5 Canvas and Pointer Events with pen, eraser, undo, and clear tools.
   - Zero-flicker incremental tile/SVG updates during drag and tap moves (no jarring board flashes or layout shakes).
@@ -70,7 +71,7 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 
 ## Aptitude Study Hub (25 Core Chapters / 75 Levels)
 
-Includes `25` core chapters (`75` levels / `225 ★`), alongside `127` total curriculum chapters (`92` school lessons with `1,380` practice questions, `15` study/exam tracks, and `1,603` distinct chapter questions across `1,372` prep and `231` track questions):
+Includes `25` core chapters (`75` levels / `225 ★`), alongside `127` total curriculum chapters (`92` school lessons with `1,380` practice questions, `15` study/exam tracks, a numbered bank of `5,760` generated questions and `870` hand-written ones):
 
 Implemented across `dist/aptitude.js`, `dist/aptitude-quant.js`, and `dist/aptitude-other.js` inside the **Learn** tab (`view === 'learn'`):
 
@@ -235,12 +236,14 @@ npm test
 The main checks, run one after another:
 1. `node validate.mjs` — Regenerates all 1,200 seeded puzzles, verifies solver solvability and uniqueness across 84 mechanics, and validates integrity against `dist/campaign.json`.
 2. `node validate-content.mjs` — Validates all 127 chapters, 92 school lessons, 15 study tracks, worked examples vs quiz uniqueness, formatting/encoding sanity, and all 1,200 adult exam world questions.
-3. `node learner-content-test.mjs` — Verifies the 13 exam tracks (`1,200` questions each) and 36 class lessons.
+3. `node learner-content-test.mjs` — Verifies the first 1,200 questions of the 13 exam tracks and 36 class lessons. `node level-books-test.mjs` then checks every question level: 3,600 for each of 15 tracks and 1,600 for each of 12 classes, and that stars are kept separately.
 4. `node controller-test.mjs` — Replays all 1,200 campaign solutions and tests UI controller state flows: Home, Worlds, Daily Challenge, Practice, Daily Workout, Aptitude Learn hub, Progress/Mind DNA, Multi-profile creation/switching/deletion, Legacy v1 backup migration, Settings persistence, Accessibility & Color Vision states, and Quiet Hours calculation.
-5. `node offline-test.mjs` — Verifies every file listed in `dist/sw.js` exists and caches cleanly for offline play (`62` precached entries including `./`).
+5. `node offline-test.mjs` — Verifies every file listed in `dist/sw.js` exists and caches cleanly for offline play (`71` precached entries including `./`).
 6. `node features-analytics-test.mjs` — Tests corrupt `localStorage` recovery, privacy-safe non-PII analytics sanitization & retention/funnel helpers, offline cross-tab merge, adaptive weak-topic drills, question bookmarks, mistake review queue, post-session diagnostic summaries, ad gating, and Settings diagnostics UI.
 7. `node widget-cloud-test.mjs` — Tests Android home screen widget data sync and Google Drive AppData backup rules (including 18+ gating and conflict handling).
 8. `node regression-test.mjs` — One check for each bug fixed so far: saved lesson levels, question passages and tables, tab merging, streak shields, share links, repeated revision questions, age editing, practice sets, the phone's Back button and browser history.
+
+9. `node question-supply-test.mjs` — Checks tens of thousands of generated questions, confirms answers with a second calculation where there is one, and proves no lesson or plan repeats a question.
 
 ### Browser End-to-End & Responsive Checks
 
@@ -252,7 +255,7 @@ node responsive-test.cjs
 node cross-browser-test.cjs
 ```
 
-`browser-test.mjs` exercises headless Chrome against `dist/` across desktop and mobile viewports (`320px`, `375px`, `650px`, `768px`, `1024px`, `1440px`), verifying onboarding setup, quick mode navigation, campaign gameplay, Settings hub & all subpages, notes/accessibility controls, zero console/page errors, and zero horizontal overflow (`scrollWidth <= clientWidth`).
+`browser-test.mjs` drives headless Chrome through setup, today's plan, practice sets, saving and resuming, Back and offline use. It then checks 12 pages for sideways scrolling, headings, button names, tap size, text size and contrast at `320px`, `375px`, `640×400` (200% zoom) and `1280px`, in light and dark.
 
 ### Regenerating the Campaign Dataset
 
@@ -291,7 +294,7 @@ DailyReasoning/
 │   ├── rough-sheet.js         # Offline squared-paper HTML5 Canvas scratchpad
 │   ├── privacy.html           # Detailed offline privacy, permissions & backup policy
 │   ├── manifest.webmanifest   # PWA metadata, theme color & app icons
-│   ├── sw.js                  # Service Worker offline precache (62 entries)
+│   ├── sw.js                  # Service Worker offline precache (71 entries)
 │   ├── style.css              # Responsive mobile-first styles, themes & accessibility CSS
 │   ├── app.js                 # Core router, state store, audio/haptics & game loop
 │   ├── analytics.js           # Privacy-safe local event buffer (zero PII) & funnel helpers
@@ -313,8 +316,12 @@ DailyReasoning/
 │   ├── word-bank.js           # Lexicon & verbal word banks
 │   ├── world-data.js          # Adult prep world overrides & mechanic mapping
 │   ├── prep-curriculum.js     # Exam prep world curriculum & question routing
-│   ├── prep-questions.js      # Exam prep question bank (1,372 questions)
-│   ├── track-questions.js     # Track-specific question bank (231 questions)
+│   ├── question-supply.js     # Remembers answered questions, builds sets that never repeat
+│   ├── practice-bank.js       # Numbered bank of 5,760 generated questions
+│   ├── more-generators.js     # Extra quant, logic and data question types
+│   ├── verbal-generators.js   # Verbal question types and reading passages
+│   ├── school-generators.js   # Question types for every Class 1–12 lesson
+│   ├── gen-tools.js           # Shared helpers for the generators
 │   ├── placement-packs.js     # Placement prep packs & mock gating
 │   ├── placement-questions.js # Curated company-tagged placement questions
 │   ├── store.js               # Exam Pack billing & store state helpers
@@ -334,7 +341,7 @@ DailyReasoning/
 │   ├── rules.js               # Move budgets, star grading & contextual Smart Hints
 │   ├── streak.js              # Daily play streak & streak shield calculation
 │   ├── campaign.json          # Pre-validated 1,200-level campaign dataset
-│   ├── fonts/                 # Self-hosted Outfit, Plus Jakarta Sans & math/symbol .woff2 fonts
+│   ├── fonts/                 # Self-hosted Rethink Sans, Plus Jakarta Sans & math/symbol .woff2 fonts
 │   └── art/                   # SVG hero & mode illustrations
 ├── android/                   # Capacitor Android project (Gradle, Manifest, widget & backup plugins)
 ├── docs/                      # Setup guides (earning-setup.md, google-backup-setup.md)

@@ -56,6 +56,13 @@ export const subpageTitles = {
   about: 'About'
 };
 
+/* A profile picture: the first letter of the name, or the drawing the learner picked. */
+export const avatarFace = (pl, cls = '') => {
+  const pick = pl?.avatar && pl.avatar !== 'stars' ? pl.avatar : '';
+  return '<span class="face face-' + (pick || 'letter') + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (pick ? icon(pick) : esc((pl?.name || 'P').trim().charAt(0).toUpperCase() || 'P')) + '</span>';
+};
+const avatarNames = { stars: 'First letter', castle: 'Castle', tree: 'Tree', crown: 'Crown', bulb: 'Bulb', shapes: 'Shapes' };
+
 function cloudSection({ link, busy, message }) {
   const saved = link?.savedAt ? 'Last saved ' + new Date(link.savedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not saved yet';
   const body = !link
@@ -71,7 +78,7 @@ function cloudSection({ link, busy, message }) {
   return '<section class="settingsGroup"><h2>Google backup</h2><div class="panel">' + body + '</div></section>';
 }
 
-export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, experiences, experienceOptions, categories = [], derivedAge = null, notifPlan = null, totalDone, starsTotal, runtimeInfo, storageBytes, storageOK = true, examPack = null,
+export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, experiences, experienceOptions, categories = [], derivedAge = null, notifPlan = null, totalDone, starsTotal, me = null, runtimeInfo, storageBytes, storageOK = true, examPack = null,
   isAndroid, widget = null, cloud = null, accountDemo = null }) {
   const s = state.settings, pl = state.player || {};
   const done = totalDone, rank = rankTitleFor(done);
@@ -101,31 +108,33 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
     ];
 
     const focusLbl = learningGoals.find(g => g.id === (pl.learningGoal || 'balanced'))?.label || 'Balanced';
-    const groups = [
-      ['account','award','Preview login, Google sign-in & subscription plans (Demo)'],
-      ['profile','users',(pl.name || 'Explorer') + ' · ' + (learningPath(pl)?.label || 'Choose a study plan') + ' · ' + (pl.dailyGoal || 3) + '/day · ' + focusLbl],
-      ['preferences','sliders',appLabel + ' · ' + (s.mute ? 'Muted' : s.effects ? 'Effects ' + s.effectsVolume + '%' : 'Effects off')],
-      ['gameplay','game',gpParts.join(' · ')],
-      ['notifications','bell',notifState],
-      ['accessibility','eye',accParts.join(' · ') || 'Text, motion and voice'],
-      ['backup','save','Keep a copy, move phones, delete a profile'],
-      ['privacy','shield','Saved progress and privacy policy'],
-      ['help','help','Guides and puzzle reports'],
-      ['about','info','Version, developer and privacy policy']
-    ];
+    const summaries = {
+      account: ['award', 'Preview login, Google sign-in & subscription plans (Demo)'],
+      profile: ['users', (pl.dailyGoal || 3) + ' a day · ' + focusLbl],
+      preferences: ['sliders', appLabel + ' · ' + (s.mute ? 'Muted' : s.effects ? 'Effects ' + s.effectsVolume + '%' : 'Effects off')],
+      gameplay: ['game', gpParts.join(' · ')],
+      notifications: ['bell', notifState],
+      accessibility: ['eye', accParts.join(' · ') || 'Text, motion and voice'],
+      backup: ['save', 'Keep a copy, move phones, delete a profile'],
+      privacy: ['shield', 'Saved progress and privacy policy'],
+      help: ['help', 'Guides and puzzle reports'],
+      about: ['info', 'Version, developer and privacy policy']
+    };
+    const row = key => '<button class="setRow set-' + key + '" data-act="setSub:' + key + '">' +
+      '<span class="setIco">' + icon(summaries[key][0]) + '</span>' +
+      '<span class="setBody"><strong>' + esc(subpageTitles[key]) + '</strong><small>' + esc(summaries[key][1]) + '</small></span>' +
+      '<span class="setChev">' + icon('right') + '</span></button>';
+    const group = (title, keys) => '<section class="setGroupBox"><h2>' + title + '</h2><div class="setCardList">' + keys.map(row).join('') + '</div></section>';
+    const fact = (value, label) => '<div><strong>' + value + '</strong><small>' + label + '</small></div>';
+    const card = '<section class="meCard" aria-label="Your profile"><div class="meTop">' + avatarFace(pl, 'big') + '<div class="meWho"><h2>' + esc(pl.name || 'Explorer') + '</h2><small>' + esc(learningPath(pl)?.label || 'Choose a study plan') + '</small></div>' + btn('setSub:profile', 'Edit', 'pen', 'secondary compactBtn') + '</div>' +
+      (me ? '<div class="meFacts">' + fact(me.streak, me.streak === 1 ? 'day streak' : 'days streak') + fact(me.stars.toLocaleString('en'), me.stars === 1 ? 'star' : 'stars') + fact(me.accuracy === null ? '–' : me.accuracy + '%', 'right') + '</div>' +
+        '<button class="meBadges" data-act="achievements"><span>' + (me.badges.length ? me.badges.map(b => '<i>' + icon(b[1]) + '</i>').join('') : '<i>' + icon('award') + '</i>') + '</span><strong>' + me.badgeCount + ' of ' + me.badgeTotal + ' badges</strong>' + icon('right') + '</button>' : '') + '</section>';
     return '<div class="settings settingsIndex">'  +
-      '<h1 class="pageTitle">Settings</h1>' +
-      '<section class="studyBanner"><div class="studyCopy"><strong>'+esc(learningPath(pl)?.label || 'My study plan')+'</strong><small>'+esc(pl.name || 'Learner')+'</small></div><button class="primary" data-act="learn">Continue learning</button></section>' +
+      '<h1 class="pageTitle">Profile and settings</h1>' + card +
       (examPack ? '<section class="packOffer"><span class="homeTileCopy"><strong>Exam Pack</strong><small>' + (examPack.owned ? 'Active on this phone. Every mock and ' + appConfig.examPackHints + ' hints a day.' : 'Every mock test and ' + appConfig.examPackHints + ' hints a day. Pay once.') + '</small></span>' + (examPack.owned ? '' : btn('buyPlacementPro', examPack.price, '', 'primary')) + '</section>' : '') +
-      '<div class="setCardList">' +
-      groups.map(([key, ic, summary]) =>
-        '<button class="setRow" data-act="setSub:' + key + '">' +
-          '<span class="setIco">' + icon(ic) + '</span>' +
-          '<span class="setBody"><strong>' + esc(subpageTitles[key]) + '</strong><small>' + esc(summary) + '</small></span>' +
-          '<span class="setChev">' + icon('right') + '</span>' +
-        '</button>'
-      ).join('') +
-      '</div><footer class="settingsFooter"><strong>' + esc(appConfig.appName) + '</strong><small>Version ' + esc(runtimeInfo.version) + ' · Made by ' + esc(appConfig.developerName) + '</small></footer></div>';
+      '<div class="setGroups">' + group('Learning', ['profile', 'gameplay', 'notifications']) + group('App', ['preferences', 'accessibility']) + group('Account and data', ['account', 'backup', 'privacy']) + group('More', ['help', 'about']) + '</div>' +
+      (me?.others || '') + btn('leaveProfileConfirm', 'Switch profile', 'users', 'secondary switchProfileBtn') +
+      '<footer class="settingsFooter"><strong>' + esc(appConfig.appName) + '</strong><small>Version ' + esc(runtimeInfo.version) + ' · Made by ' + esc(appConfig.developerName) + '</small></footer></div>';
   }
 
   if (sub === 'profile') {
@@ -140,16 +149,16 @@ export function renderSettingsView({ state, sub, profiles, ageGroups, avatars, e
 
     const examDay = new Date((pl.examDate || '') + 'T12:00:00Z');
     const examLabel = Number.isNaN(examDay.getTime()) ? '' : examDay.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-    const initial = esc((pl.name || 'P').trim().charAt(0).toUpperCase());
     const joinedOn = new Date((pl.joinedAt || '') + 'T12:00:00Z');
     const joined = Number.isNaN(joinedOn.getTime()) ? '' : ' · Joined ' + joinedOn.toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
     return '<div class="settings settingsPage">' +
       '<h1 class="pageTitle">Profile and study plan</h1>' +
       '<div class="setBannerCard">' +
-        '<div class="avatarBadge big initialBadge">' + initial + '</div>' +
+        avatarFace(pl, 'big') +
         '<div class="grow"><h2>' + esc(pl.name || 'Explorer') + '</h2>' +
-        '<small class="meta">' + esc(rank) + (derivedAge != null ? ' · Age ' + derivedAge : '') + ' · ' + done + ' / 1,200 levels' + joined + '</small></div>' +
+        '<small class="meta">' + esc(rank) + (derivedAge != null ? ' · Age ' + derivedAge : '') + ' · ' + done.toLocaleString('en') + (done === 1 ? ' level' : ' levels') + ' done' + joined + '</small></div>' +
       '</div>' +
+      '<section class="settingsGroup"><h2>Picture</h2><div class="facePick" role="group" aria-label="Profile picture">' + avatars.map(a => '<button data-act="avatar:' + a + '" aria-pressed="' + ((pl.avatar || 'stars') === a) + '" aria-label="' + avatarNames[a] + '"' + ((pl.avatar || 'stars') === a ? ' class="on"' : '') + '>' + avatarFace({ name: pl.name, avatar: a }) + '</button>').join('') + '</div></section>' +
       '<section class="settingsGroup"><h2>Study preferences</h2><div class="panel">' +
         nameBlock +
         learningFields(pl) +

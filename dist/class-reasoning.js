@@ -27,7 +27,7 @@ export const classReasoningLessons = [
         { q: 'Which item does NOT belong: Dog, Cat, Bus, Cow?', choices: ['Dog', 'Cat', 'Bus', 'Cow'], ans: 2, explain: 'Dog, Cat, and Cow are animals; Bus is a vehicle.' },
         { q: 'Continue the pattern: Star, Moon, Star, Moon, __.', choices: ['Sun', 'Star', 'Moon', 'Cloud'], ans: 1, explain: 'The repeating pair is Star, Moon, so Star comes next.' },
         { q: 'What comes next: 1, 3, 5, 7, __?', choices: ['8', '9', '10', '11'], ans: 1, explain: 'These are odd numbers increasing by +2 each time: 7 + 2 = 9.' },
-        { q: 'Which number is the odd one out: 2, 4, 7, 8?', choices: ['2', '4', '7', '8'], ans: 2, explain: '2, 4, and 8 are even numbers; 7 is the only odd number.' }
+        { q: 'Look at 2, 4, 7 and 8. Which of them is an odd number?', choices: ['2', '4', '7', '8'], ans: 2, explain: '2, 4, and 8 are even numbers; 7 is the only odd number.' }
       ],
       2: [
         { q: 'What comes next: 20, 18, 16, 14, __?', choices: ['13', '12', '10', '11'], ans: 1, explain: 'The pattern counts down by 2 each step: 14 − 2 = 12.' },
@@ -125,7 +125,7 @@ export const classReasoningLessons = [
         { q: 'Four books are stacked. Maths is above Science; English is below History; Science is above History. Which is on top?', choices: ['Maths', 'Science', 'History', 'English'], ans: 0, explain: 'Top to bottom order is Maths > Science > History > English, so Maths is on top.' }
       ],
       3: [
-        { q: 'A clock shows 3:00. What is the angle between the hour and minute hands?', choices: ['60°', '90°', '120°', '45°'], ans: 1, explain: 'Each hour mark is 30° apart; 3 hours × 30° = 90°.' },
+        { q: 'School ends at 3:00 sharp. What angle do the clock’s hands make then?', choices: ['60°', '90°', '120°', '45°'], ans: 1, explain: 'Each hour mark is 30° apart; 3 hours × 30° = 90°.' },
         { q: 'Find the next number: 1, 1, 2, 3, 5, 8, 13, __.', choices: ['18', '20', '21', '26'], ans: 2, explain: 'Each term equals the sum of the previous two (Fibonacci): 8 + 13 = 21.' },
         { q: 'In a code, +1 and −1 alternate: CAT → DZU (C+1, A−1, T+1). How is DOG coded?', choices: ['EPH', 'ENF', 'ENH', 'CPF'], ans: 2, explain: 'Apply +1, −1, +1: D+1=E, O−1=N, G+1=H → ENH.' },
         { q: 'A is B’s sister. C is B’s mother. D is C’s father. How is A related to D?', choices: ['Daughter', 'Granddaughter', 'Sister', 'Niece'], ans: 1, explain: 'D is C’s father and C is A’s mother, so A is D’s granddaughter.' },
@@ -194,13 +194,13 @@ export const classReasoningLessons = [
     ],
     examples: [
       { q: 'What is the opposite of "Empty"?', steps: ['"Empty" means nothing is inside.', 'The opposite—completely filled—is "Full".'], ans: 'Full' },
-      { q: 'Choose the word closest in meaning to "Quick":', steps: ['"Quick" describes moving or acting in very little time.', '"Fast" shares the same meaning.'], ans: 'Fast' },
+      { q: 'Which word means nearly the same as “quick”?', steps: ['"Quick" describes moving or acting in very little time.', '"Fast" shares the same meaning.'], ans: 'Fast' },
       { q: 'Complete the sentence: "Put on your coat because it is ___ outside."', steps: ['You wear a coat to stay warm.', '"Cold" fits the reason for wearing a coat.'], ans: 'Cold' }
     ],
     levels: {
       1: [
         { q: 'What is the opposite of "Tall"?', choices: ['Long', 'Short', 'Wide', 'High'], ans: 1, explain: 'Short is the direct opposite of Tall.' },
-        { q: 'Choose the word closest in meaning to "Glad":', choices: ['Angry', 'Happy', 'Tired', 'Quiet'], ans: 1, explain: 'Glad and Happy both mean feeling pleased.' },
+        { q: 'Which word could you use instead of “glad”?', choices: ['Angry', 'Happy', 'Tired', 'Quiet'], ans: 1, explain: 'Glad and Happy both mean feeling pleased.' },
         { q: 'Fill the blank: "The sun rises in the ___."', choices: ['Night', 'Morning', 'Winter', 'Box'], ans: 1, explain: 'The sun rises at the start of the day in the morning.' },
         { q: 'Which word is an animal?', choices: ['Table', 'Mango', 'Tiger', 'Cloud'], ans: 2, explain: 'Tiger is an animal; the others are furniture, fruit, and weather.' },
         { q: 'What is the opposite of "Open"?', choices: ['Near', 'Closed', 'Clean', 'Bright'], ans: 1, explain: 'Closed is the opposite of Open.' }
@@ -208,7 +208,7 @@ export const classReasoningLessons = [
       2: [
         { q: 'Bird is to Fly as Fish is to ___.', choices: ['Walk', 'Swim', 'Climb', 'Jump'], ans: 1, explain: 'Birds move through air by flying; fish move through water by swimming.' },
         { q: 'What is the opposite of "Polite"?', choices: ['Kind', 'Rude', 'Neat', 'Brave'], ans: 1, explain: 'Rude means impolite, the opposite of Polite.' },
-        { q: 'Choose the word closest in meaning to "Tiny":', choices: ['Huge', 'Small', 'Loud', 'Heavy'], ans: 1, explain: 'Tiny means very small.' },
+        { q: 'Which word could you use instead of “tiny”?', choices: ['Huge', 'Small', 'Loud', 'Heavy'], ans: 1, explain: 'Tiny means very small.' },
         { q: 'Fill the blank: "We use an umbrella when it ___."', choices: ['Rains', 'Sleeps', 'Reads', 'Sings'], ans: 0, explain: 'An umbrella keeps you dry when it rains.' },
         { q: 'What is the plural of "Child"?', choices: ['Childs', 'Children', 'Childes', 'Childrens'], ans: 1, explain: 'Child has the irregular plural Children.' }
       ],
@@ -216,7 +216,7 @@ export const classReasoningLessons = [
         { q: 'Doctor : Hospital :: Teacher : ___.', choices: ['Market', 'School', 'Station', 'Garden'], ans: 1, explain: 'A doctor works in a hospital; a teacher works in a school.' },
         { q: 'Choose the best word: "The tortoise moved slowly, ___ the hare ran fast."', choices: ['while', 'because', 'so', 'unless'], ans: 0, explain: '"While" shows contrast between the slow tortoise and fast hare.' },
         { q: 'What is the opposite of "Ancient"?', choices: ['Old', 'Modern', 'Broken', 'Quiet'], ans: 1, explain: 'Ancient means very old; Modern means new or present-day.' },
-        { q: 'Choose the word closest in meaning to "Brave":', choices: ['Scared', 'Courageous', 'Careless', 'Slow'], ans: 1, explain: 'Brave and Courageous both mean facing fear with strength.' },
+        { q: 'Which word could you use instead of “brave”?', choices: ['Scared', 'Courageous', 'Careless', 'Slow'], ans: 1, explain: 'Brave and Courageous both mean facing fear with strength.' },
         { q: 'Which sentence is written correctly?', choices: ['She have two pens.', 'She has two pens.', 'She having two pens.', 'She are two pens.'], ans: 1, explain: 'With singular subject "She", use the singular verb "has".' }
       ]
     }

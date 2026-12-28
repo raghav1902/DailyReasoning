@@ -4,8 +4,8 @@ import { quantChapters } from './dist/aptitude-quant.js';
 import { otherChapters } from './dist/aptitude-other.js';
 import { pathLessons } from './dist/path-lessons.js';
 import { prepChapters, trackPrepChapters, examWorldQuestion } from './dist/prep-curriculum.js';
-import { questions } from './dist/prep-questions.js';
-import { trackQuestions } from './dist/track-questions.js';
+import { fullBank } from './dist/practice-bank.js';
+import { askedKey } from './dist/question-supply.js';
 import { tracks, learningPath } from './dist/learning-paths.js';
 import { aptitudeChapters, buildLevelDrill } from './dist/aptitude.js';
 import { PLACEMENT_PACKS, buildPlacementDrill } from './dist/placement-packs.js';
@@ -16,7 +16,7 @@ import { OFFICIAL_PATTERNS, SUBJECT_MOCKS, CHAPTER_MOCK_LABELS } from './dist/mo
 import { examMocks, buildExamMock } from './dist/exam-mocks.js';
 import { planTracks, examPlan, skillOf } from './dist/exam-plans.js';
 import { mechanics } from './dist/engine.js';
-import { resolveOriginMeta, formatOriginBadge, getAdultWorldLevelOverride, worldPrepSummary } from './dist/world-data.js';
+import { resolveOriginMeta, formatOriginBadge, questionLevel, worldPrepSummary } from './dist/world-data.js';
 
 const allChapters = [...quantChapters, ...otherChapters, ...pathLessons, ...prepChapters];
 const chapterMap = new Map();
@@ -81,12 +81,12 @@ for (let grade = 1; grade <= 12; grade++) {
       assert(example.q && example.steps.length >= 2 && String(example.ans).trim(), 'Incomplete worked example '+id);
     }
     for (const tier of [1,2,3]) {
-      const pool = new Map(lesson.levels[tier].map(q => [q.q,q.choices[q.ans]]));
-      for (const attempt of [0,1]) {
-        const drill = buildLevelDrill(id,tier,attempt);
-        assert.equal(drill.length,5);
-        for (const q of drill) assert.equal(q.choices[q.ans],pool.get(q.q), 'Practice escaped lesson or changed answer for '+id);
-      }
+      // The first run is the written set, in order. A second run is new.
+      const first = buildLevelDrill(id,tier,0);
+      assert.deepEqual(first.map(q=>q.q), lesson.levels[tier].map(q=>q.q), 'First run of '+id+' changed');
+      const again = buildLevelDrill(id,tier,1,{asked:first.map(askedKey)});
+      assert.equal(again.length,5);
+      for (const q of again) { checkQuestion(q,id); assert(!first.some(f=>f.q===q.q), 'Second run repeats for '+id); }
     }
   }
 }
@@ -100,12 +100,12 @@ const checkBank = (name, arr) => {
     const q = arr[i];
     checkQuestion(q, `${name}[${i}]`);
     assert(q.group && q.topic && q.source, `Missing group/topic/source in ${name}[${i}]`);
-    assert(!seen.has(q.q), `Duplicate prompt in ${name}[${i}]: ${q.q}`);
-    seen.add(q.q);
+    assert(!seen.has(askedKey(q)), `Duplicate prompt in ${name}[${i}]: ${q.q}`);
+    seen.add(askedKey(q));
   }
 };
-checkBank('prep-questions', questions);
-checkBank('track-questions', trackQuestions);
+const bank = fullBank();
+checkBank('practice-bank', bank);
 
 const placementIds = new Set();
 const placementPrompts = new Set();
@@ -142,7 +142,7 @@ for (let w = 0; w < 12; w++) {
   }
 }
 
-const sampleAdultOverride = getAdultWorldLevelOverride(1, { profile: 'adult', player: { age: 24, prepGoal: 'placement', learningGoal: 'aptitude' } });
+const sampleAdultOverride = questionLevel(1, { profile: 'adult', player: { age: 24, prepGoal: 'placement', learningGoal: 'aptitude' } });
 assert(sampleAdultOverride?.puzzle?.origin?.sourceType, 'Missing origin metadata on adult world level override');
 const fallbackOrigin = resolveOriginMeta(null);
 assert.equal(fallbackOrigin.sourceType, 'reference');
@@ -214,7 +214,7 @@ const allAdultMocks = examMocks(sampleAdultPlayer);
 for (const m of [...allAdultMocks.official, ...allAdultMocks.original]) {
   const built = buildExamMock(m.id, sampleAdultPlayer);
   assert(built && built.questions.length === m.questionCount, `Mock ${m.id} built ${built?.questions?.length}/${m.questionCount}`);
-  assert.equal(new Set(built.questions.map(q => q.q)).size, built.questions.length, `Mock ${m.id} has duplicate questions`);
+  assert.equal(new Set(built.questions.map(askedKey)).size, built.questions.length, `Mock ${m.id} has duplicate questions`);
 }
 
 // Validate every original question appears in >= 1 examPlan, and every world bankId is a real chapter
@@ -243,9 +243,6 @@ for (const ch of [...aptitudeChapters, ...prepChapters]) {
 assert.equal(mappedBankOrigIds.size, originalQuestions.length, `Unmapped originalQuestions in chapter banks: ${originalQuestions.length - mappedBankOrigIds.size}`);
 
 // Guard against severe answer-key skew
-const trackDist = [0, 0, 0, 0];
-for (const q of trackQuestions) trackDist[q.ans]++;
-assert(Math.max(...trackDist) - Math.min(...trackDist) <= 10, `track-questions answer key skewed: ${JSON.stringify(trackDist)}`);
 const origDistSpread = Math.max(...origDist) - Math.min(...origDist);
 assert(origDistSpread <= 40, `original-bank answer key skewed: ${JSON.stringify(origDist)}`);
 assert.equal(Object.values(PLACEMENT_QUESTIONS).flat().length, placementIds.size, 'Placement question count mismatch');
@@ -259,8 +256,7 @@ console.log(JSON.stringify({
   schoolLessons: schoolIds.size,
   schoolPracticeQuestions: [...schoolIds].reduce((sum,id)=>sum+Object.values(chapterMap.get(id).levels).flat().length,0),
   tracks: tracks.length,
-  prepQuestions: questions.length,
-  trackQuestions: trackQuestions.length,
+  numberedBank: bank.length,
   originalQuestions: originalQuestions.length,
   originalMappedToPlans: mappedOrigIds.size,
   formulaSheets: FORMULA_SHEETS.length,

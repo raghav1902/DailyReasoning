@@ -18,9 +18,19 @@
 - Redesigned the Puzzles section into **Logic Lab** (`dist/app.js`, `dist/style.css`, `dist/world-data.js`, `validate-content.mjs`): renamed nav/hub/section titles to `Logic Lab` while preserving internal routes/IDs (`worlds`, `level:*`), replaced boxy hub/level tiles with airy surface tints, a compact section switcher, slim progress bar, horizontal `1–20`..`81–100` range strip (`mapPage`), and sleek level pills; redesigned the active puzzle view into a single-canvas flow with compact status pills (`triesPill`, `movesPill`, `comboPill`) and origin trust badges (`resolveOriginMeta` / `formatOriginBadge` for company+year vs `Ref: Placement patterns`).
 
 - Added a home screen widget (streak + question of the day: `StreakWidget.java`, `WidgetDays.java`, `HomeWidgetPlugin.java`, `dist/widget.js`) and optional Google backup to the learner's own Drive app folder (`CloudBackupPlugin.java`, `dist/cloud-backup.js`), hidden until `googleBackupOn` is `true` and offered only from age 18. Rules are covered by `widget-cloud-test.mjs`.
+- December 2026 redesign: soft page, white cards, and buttons that press down (`dist/look.css`); Home is a checklist for today, Lessons is a path of steps, Aptitude is a board of levels, and Profile and settings is one page. Topics have drawings (`dist/scenes.js`) and the font is Rethink Sans. This replaces the forest green look described below. Saved progress carries over.
+- December 2026 levels: each of the 13 exams and 2 everyday tracks has 3,600 question levels (12 sections of 300) and each class has 1,600 (8 sections of 200), next to the 1,200 brain puzzles. Stars are kept separately for each one (`dist/level-books.js`). Stars from before the change stay with the exam that was open.
+- December 2026 logic: difficulty follows each learner's recent answers per topic, missed questions return after 3, 10 and 30 days, topics have a strength score, and the right number no longer sits at the same size among the options.
 - Renamed "Log out" to "Switch profile", and moved the app, icons, splash images and store assets from teal to forest green, cream and terracotta. `--warm` marks streaks and rewards; right answers stay green.
 - Replaced the cream paper with a cool off-white (`#f3f7f5` page, `#e9f0ed` fills, `#d3ddd8` lines) in the app, icons, splash images and widget. Store assets still show the cream version.
-- Redesigned the puzzle screen, level guide and rules sheet. Boards size themselves to the free space (`.boardViewport.fitView` container units; `body.inGame` needs its definite height for this), grids and mazes are one ruled sheet, answers sit in a bottom tray, and screens 1000px and wider (or short landscape) put the tray beside the board. `dist/guide.js` holds one worked picture per puzzle type for "How to play" and "Rules"; add an entry there with any new mechanic.
+
+- Redesigned the puzzle screen, level guide and rules sheet. Boards size themselves to the free space (`.boardViewport.fitView` container units; `body.inGame` needs its definite height for this), grids and mazes are one ruled sheet, answers sit in a bottom tray, and screens 1000px and wider (or short landscape) put the tray beside the board. `dist/guide.js` holds one worked picture per puzzle type for "How to play" and "Rules"; add an entry there with any new mechanic.
+
+## Question supply and redesign (December 2026)
+- Questions are written for the app or made by its own generators. The two outside collections (`prep-questions.js`, `track-questions.js`) are out of `dist/` and kept in `.scratch/retired/`.
+- An answered question is remembered (`asked`, up to 6,000 per profile) and not asked again. Review and bookmarks are the only ways back.
+- Main tabs: Home, Lessons, Practice, Aptitude or Puzzles, Progress. Settings opens from the account button and the Home footer.
+- Home shows one plan for the day. Practice builds a set by subject, topic, length, difficulty and timer.
 
 ## Remaining / Pending Work
 - Google backup needs the owner's Google Cloud setup (`docs/google-backup-setup.md`), then a test on a real phone.

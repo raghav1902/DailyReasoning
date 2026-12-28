@@ -190,7 +190,8 @@ export function parseShareCode(code) {
  * that arrived through a link can be shared on. Empty when the puzzle cannot be rebuilt.
  */
 export function shareCode(g) {
-  if (!g) return '';
+  // A question level belongs to one exam or class, so its number means nothing to someone else.
+  if (!g || g.puzzle?.rule === 'examQuestion') return '';
   const mechanic = String(g.mechanic ?? ''), [type, n] = mechanic.split('-');
   const code = g.id ? 'lvl-' + g.id
     : mechanic === 'expert' ? 'exp-' + g.seed

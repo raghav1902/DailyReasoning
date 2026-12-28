@@ -71,7 +71,7 @@ export const quantChapters = [
         { q: 'A number divided by 56 leaves remainder 29. What remainder does it leave when divided by 8?', choices: ["5", "4", "7", "3"], ans: 0, explain: 'Since 56 is a multiple of 8, divide the remainder 29 directly by 8: 29 = 3×8 + 5.' }
       ],
       3: [
-        { q: 'What is the unit digit of 7²⁵ × 4¹⁷?', choices: ["8", "6", "4", "2"], ans: 0, explain: '7²⁵ ends in 7 (25 mod 4 = 1); 4^odd ends in 4. 7 × 4 = 28 → unit digit 8.' },
+        { q: '7²⁵ and 4¹⁷ are multiplied together. In which digit does the product end?', choices: ["8", "6", "4", "2"], ans: 0, explain: '7²⁵ ends in 7 (25 mod 4 = 1); 4^odd ends in 4. 7 × 4 = 28 → unit digit 8.' },
         { q: 'Find the remainder when 2³¹ is divided by 5.', choices: ["2", "3", "1", "4"], ans: 1, explain: '2¹=2, 2²=4≡−1 (mod 5). 2³¹ = (2²)¹⁵ × 2 ≡ (−1)¹⁵ × 2 = −2 ≡ 3 (mod 5).' },
         { q: 'How many trailing zeroes does 50! have?', choices: ["14", "11", "10", "12"], ans: 3, explain: 'Count factors of 5: floor(50/5) + floor(50/25) = 10 + 2 = 12.' },
         { q: 'How many positive factors does 72 have in total?', choices: ["10", "8", "16", "12"], ans: 3, explain: '72 = 2³ × 3². Total factors = (3 + 1)(2 + 1) = 4 × 3 = 12.' },
@@ -126,8 +126,8 @@ export const quantChapters = [
 ],
     levels: {
       1: [
-        { q: 'What is the LCM of 12, 18, and 24?', choices: ["72", "96", "48", "144"], ans: 0, explain: '72 is the smallest positive multiple common to 12, 18, and 24.' },
-        { q: 'What is the HCF of 36 and 84?', choices: ["18", "6", "12", "24"], ans: 2, explain: '36 = 12×3 and 84 = 12×7; 3 and 7 are coprime, so HCF = 12.' },
+        { q: 'Lamps flash every 12, 18 and 24 seconds. They flash together now. After how many seconds do they next flash together?', choices: ["72", "96", "48", "144"], ans: 0, explain: '72 is the smallest positive multiple common to 12, 18, and 24.' },
+        { q: 'Ribbons of 36 cm and 84 cm are cut into equal pieces with none wasted. What is the longest possible piece, in cm?', choices: ["18", "6", "12", "24"], ans: 2, explain: '36 = 12×3 and 84 = 12×7; 3 and 7 are coprime, so HCF = 12.' },
         { q: 'The HCF and LCM of two numbers are 8 and 96. If one number is 24, what is the other?', choices: ["36", "32", "48", "28"], ans: 1, explain: 'Since HCF × LCM = a × b, other number = (8 × 96) / 24 = 768 / 24 = 32.' },
         { q: 'Traffic lights blink every 10s, 15s, and 20s. If they blink together at 8:00:00, when next?', choices: ["8:01:30", "8:00:45", "8:02:00", "8:01:00"], ans: 3, explain: 'LCM(10, 15, 20) = 60 seconds = 1 minute → 8:01:00.' },
         { q: 'Longest measuring tape that measures 45 cm, 75 cm, and 105 cm exactly?', choices: ["15 cm", "30 cm", "5 cm", "25 cm"], ans: 0, explain: 'Greatest exact divisor is HCF(45, 75, 105) = HCF(3×15, 5×15, 7×15) = 15 cm.' }
@@ -135,7 +135,7 @@ export const quantChapters = [
       2: [
         { q: 'Find the least number greater than 20 which when divided by 12, 15, and 20 leaves remainder 4 in each case.', choices: ["124", "64", "60", "56"], ans: 1, explain: 'Least common multiple plus fixed remainder: LCM(12, 15, 20) + 4 = 60 + 4 = 64.' },
         { q: 'Find the HCF of 2/3, 4/9, and 8/15.', choices: ["2/15", "8/45", "4/45", "2/45"], ans: 3, explain: 'Fraction HCF = HCF(numerators) / LCM(denominators) = HCF(2, 4, 8) / LCM(3, 9, 15) = 2/45.' },
-        { q: 'Two numbers are in the ratio 3 : 4 and their HCF is 9. What is their LCM?', choices: ["144", "108", "72", "96"], ans: 1, explain: 'Numbers are 27 and 36. LCM = 9 × 3 × 4 = 108.' },
+        { q: 'The largest number dividing both x and y is 9, and x : y = 3 : 4. Find the least number that both x and y divide.', choices: ["144", "108", "72", "96"], ans: 1, explain: 'Numbers are 27 and 36. LCM = 9 × 3 × 4 = 108.' },
         { q: 'A rectangular floor is 18 m × 12 m. What is the minimum number of equal square tiles needed to pave it?', choices: ["6", "12", "8", "4"], ans: 0, explain: 'Tile side = HCF(18, 12) = 6 m. Tiles = (18/6) × (12/6) = 3 × 2 = 6.' },
         { q: 'Find the greatest number that divides 43 and 71 leaving remainders 3 and 7 respectively.', choices: ["12", "8", "20", "16"], ans: 1, explain: 'Subtract each remainder first, then take HCF: HCF(43 − 3, 71 − 7) = HCF(40, 64) = 8.' }
       ],
@@ -144,7 +144,7 @@ export const quantChapters = [
         { q: 'Three runners take 24s, 36s, and 40s to complete a circular lap. When do they all meet at the start again?', choices: ["8 min", "4 min", "6 min", "5 min"], ans: 2, explain: 'LCM(24, 36, 40) = 360 seconds = 6 minutes.' },
         { q: 'Sum of two numbers is 84 and their HCF is 12. How many such pairs exist?', choices: ["4", "2", "6", "3"], ans: 3, explain: '12(a + b) = 84 ⇒ a + b = 7 with coprime a, b: (1,6), (2,5), (3,4) → 3 pairs.' },
         { q: 'Find the least 4-digit number divisible by 12, 15, and 18.', choices: ["1,080", "1,020", "1,140", "1,200"], ans: 0, explain: 'LCM(12, 15, 18) = 180. Smallest 4-digit multiple of 180 is 180 × 6 = 1,080.' },
-        { q: 'Six bells toll together and then at intervals of 2, 4, 6, 8, 10, 12 seconds. In 30 minutes, how many times do they toll together (excluding t=0)?', choices: ["16", "14", "15", "30"], ans: 2, explain: 'LCM(2,4,6,8,10,12) = 120s = 2 min. In 30 min (excluding t=0): 30 / 2 = 15 times.' }
+        { q: 'Six sprinklers start at once and then spray every 2, 4, 6, 8, 10 and 12 seconds. Not counting the start, how many times do all six spray at the same moment in half an hour?', choices: ["16", "14", "15", "30"], ans: 2, explain: 'LCM(2,4,6,8,10,12) = 120s = 2 min. In 30 min (excluding t=0): 30 / 2 = 15 times.' }
       ]
     }
   },
@@ -216,7 +216,7 @@ export const quantChapters = [
         { q: 'If sugar price rises by 25%, by what % must consumption be cut to keep spend fixed?', choices: ["15%", "22.5%", "25%", "20%"], ans: 3, explain: 'Cut % = r / (100 + r) × 100 = (25 / 125) × 100 = 20%.' },
         { q: 'In a two-candidate election, the winner gets 58% of votes and wins by 640 votes. Total votes?', choices: ["4,800", "3,200", "4,000", "3,600"], ans: 2, explain: 'Margin = 58% − 42% = 16% = 640 → 100% = 4,000.' },
         { q: 'A town’s population is 10,000 and grows 10% per year. Population after 2 years?', choices: ["11,000", "12,000", "12,100", "12,200"], ans: 2, explain: 'Compound 10% twice: 10,000 × 1.1 × 1.1 = 10,000 × 1.21 = 12,100.' },
-        { q: 'If A’s salary is 25% more than B’s, by what % is B’s salary less than A’s?', choices: ["25%", "30%", "20%", "15%"], ans: 2, explain: 'Take B = 100 ⇒ A = 125. Less % relative to A = (25 / 125) × 100 = 20%.' }
+        { q: 'Isha earns 25% more than Rohan. By what percentage is Rohan’s pay lower than Isha’s?', choices: ["25%", "30%", "20%", "15%"], ans: 2, explain: 'Take B = 100 ⇒ A = 125. Less % relative to A = (25 / 125) × 100 = 20%.' }
       ],
       3: [
         { q: 'A student gets 32% and fails by 18 marks; another gets 45% and scores 21 above pass marks. Max marks?', choices: ["300", "350", "250", "400"], ans: 0, explain: '13% = 18 + 21 = 39 → 1% = 3 → 100% = 300.' },
@@ -353,9 +353,9 @@ export const quantChapters = [
       2: [
         { q: 'Difference between CI and SI on ₹5,000 at 10% p.a. for 2 years?', choices: ["₹25", "₹75", "₹50", "₹100"], ans: 2, explain: '2-year CI − SI difference = P × (r/100)² = 5,000 × (10/100)² = ₹50.' },
         { q: '₹1,000 at 20% p.a. compounded half-yearly for 1 year becomes?', choices: ['₹1,200', '₹1,210', '₹1,220', '₹1,240'], ans: 1, explain: '10% per half-year for 2 periods: 1,000 × 1.1² = ₹1,210.' },
-        { q: 'A sum at CI doubles in 5 years. In how many years will it become 8 times?', choices: ["12 years", "15 years", "10 years", "20 years"], ans: 1, explain: '8 = 2³, meaning 3 doubling cycles of 5 years each → 3 × 5 = 15 years.' },
+        { q: 'Compound interest turns ₹1 into ₹2 every 5 years. After how many years has it turned into ₹8?', choices: ["12 years", "15 years", "10 years", "20 years"], ans: 1, explain: '8 = 2³, meaning 3 doubling cycles of 5 years each → 3 × 5 = 15 years.' },
         { q: 'If CI − SI for 2 years at 5% p.a. is ₹15, find the principal.', choices: ["₹6,000", "₹4,000", "₹7,500", "₹5,000"], ans: 0, explain: 'P × (5/100)² = 15 ⇒ P / 400 = 15 ⇒ P = ₹6,000.' },
-        { q: 'A sum doubles in 6 years at simple interest. In how many years will it triple at the same rate?', choices: ["15 years", "9 years", "12 years", "18 years"], ans: 2, explain: 'Gain 100% takes 6 years; tripling needs 200% gain = 12 years.' }
+        { q: 'At simple interest a deposit is worth twice as much after 6 years. After how many years, from the start, is it worth three times as much?', choices: ["15 years", "9 years", "12 years", "18 years"], ans: 2, explain: 'Gain 100% takes 6 years; tripling needs 200% gain = 12 years.' }
       ],
       3: [
         { q: 'Difference between CI and SI on ₹10,000 at 10% p.a. for 3 years?', choices: ["₹320", "₹331", "₹300", "₹310"], ans: 3, explain: '3-year CI − SI = P(r/100)²(3 + r/100) = 10,000 × 0.01 × 3.1 = ₹310.' },
@@ -414,13 +414,13 @@ export const quantChapters = [
     levels: {
       1: [
         { q: 'Divide 420 in the ratio 3 : 4. Larger share?', choices: ["280", "180", "240", "210"], ans: 2, explain: 'Total parts = 3 + 4 = 7. Larger share (4 parts) = 420 × (4 / 7) = 240.' },
-        { q: 'If A : B = 3 : 4 and B : C = 2 : 5, what is A : C?', choices: ["3 : 10", "3 : 5", "2 : 5", "6 : 15"], ans: 0, explain: 'Scale B:C to 4:10 → A:B:C = 3:4:10 → A:C = 3 : 10.' },
+        { q: 'For every 3 red beads there are 4 blue, and for every 2 blue there are 5 green. What is red to green?', choices: ["3 : 10", "3 : 5", "2 : 5", "6 : 15"], ans: 0, explain: 'Scale B:C to 4:10 → A:B:C = 3:4:10 → A:C = 3 : 10.' },
         { q: 'Two numbers are in ratio 5 : 7 and differ by 18. Smaller number?', choices: ["35", "45", "63", "54"], ans: 1, explain: 'Difference is 7 − 5 = 2 parts = 18 ⇒ 1 part = 9. Smaller (5 parts) = 5 × 9 = 45.' },
         { q: 'If 6 : x :: 12 : 28, find x.', choices: ["18", "16", "12", "14"], ans: 3, explain: 'Product of means = product of extremes: 12x = 6 × 28 ⇒ x = 168 / 12 = 14.' },
         { q: 'A 30 L mix has milk and water in ratio 4 : 1. Litres of water?', choices: ["6 L", "8 L", "10 L", "5 L"], ans: 0, explain: 'Water is 1 out of 4 + 1 = 5 parts: 30 × (1 / 5) = 6 L.' }
       ],
       2: [
-        { q: 'Find the mean proportional between 9 and 25.', choices: ["12", "18", "17", "15"], ans: 3, explain: 'Mean proportional between a and b is √(ab) = √(9 × 25) = 3 × 5 = 15.' },
+        { q: 'x sits between 9 and 25 so that 9 : x = x : 25. What is the positive value of x?', choices: ["12", "18", "17", "15"], ans: 3, explain: 'Mean proportional between a and b is √(ab) = √(9 × 25) = 3 × 5 = 15.' },
         { q: 'A puts ₹5,000 for 6 months and B puts ₹3,000 for 10 months. Profit ratio?', choices: ["2 : 1", "3 : 5", "1 : 1", "5 : 3"], ans: 2, explain: '5,000×6 = 30,000; 3,000×10 = 30,000 → 1 : 1.' },
         { q: 'A bag has ₹1, ₹2, and ₹5 coins in ratio 4 : 3 : 2 totaling ₹100. How many ₹5 coins?', choices: ["8", "10", "12", "6"], ans: 1, explain: '4 + 6 + 10 = ₹20 per unit; 100/20 = 5 units → 2 × 5 = 10 coins.' },
         { q: 'Two numbers are in ratio 3 : 5. Adding 9 to both makes the ratio 12 : 17. Smaller number?', choices: ["18", "15", "21", "12"], ans: 1, explain: '(3x + 9)/(5x + 9) = 12/17 ⇒ 51x + 153 = 60x + 108 ⇒ 9x = 45 ⇒ x = 5 → Smaller = 3 × 5 = 15.' },
@@ -562,7 +562,7 @@ export const quantChapters = [
         { q: 'Walk to a shop at 4 km/h and return at 6 km/h. Average speed?', choices: ["4.8 km/h", "4.5 km/h", "5.2 km/h", "5.0 km/h"], ans: 0, explain: 'Equal distances use harmonic mean 2ab / (a + b) = (2 × 4 × 6) / (4 + 6) = 4.8 km/h.' },
         { q: 'A 150 m train runs at 54 km/h. Time to cross a 300 m platform?', choices: ["25 s", "20 s", "30 s", "35 s"], ans: 2, explain: 'Speed = 54 × 5/18 = 15 m/s; total distance = 150 + 300 = 450 m → 450 / 15 = 30 s.' },
         { q: 'Two cars 260 km apart drive toward each other at 60 km/h and 70 km/h. When do they meet?', choices: ["2 hours", "3 hours", "2.5 hours", "1.5 hours"], ans: 0, explain: 'Opposite directions add speeds: 60 + 70 = 130 km/h → Time = 260 / 130 = 2 hours.' },
-        { q: 'A boat goes 16 km/h downstream and 10 km/h upstream. Boat’s still-water speed?', choices: ["3 km/h", "14 km/h", "12 km/h", "13 km/h"], ans: 3, explain: 'Still-water speed = (Downstream + Upstream) / 2 = (16 + 10) / 2 = 13 km/h.' },
+        { q: 'With the current a boat covers 16 km each hour. Against it, 10 km each hour. How fast would it go on a lake?', choices: ["3 km/h", "14 km/h", "12 km/h", "13 km/h"], ans: 3, explain: 'Still-water speed = (Downstream + Upstream) / 2 = (16 + 10) / 2 = 13 km/h.' },
         { q: 'Walking at 3/4 of usual speed, a person is 20 minutes late. Usual time?', choices: ["45 min", "80 min", "60 min", "75 min"], ans: 2, explain: 'Time ratio 4:3, difference 1 part = 20 min → usual = 3×20 = 60 min.' }
       ],
       3: [
@@ -570,7 +570,7 @@ export const quantChapters = [
         { q: 'Excluding stoppages, a bus speed is 54 km/h; including stoppages, 45 km/h. How many minutes per hour does it stop?', choices: ["12 min", "9 min", "8 min", "10 min"], ans: 3, explain: '(54 − 45) / 54 × 60 = (9/54) × 60 = 10 minutes.' },
         { q: 'A thief is 200 m ahead of a policeman. Thief runs at 10 km/h and police at 12 km/h. Time to catch?', choices: ["5 min", "8 min", "6 min", "4 min"], ans: 2, explain: 'Relative speed = 2 km/h = 2000 m / 60 min = 100/3 m/min. Time = 200 / (100/3) = 6 min.' },
         { q: 'A boat takes 3 hours downstream and 5 hours upstream for the same 30 km trip. Stream speed?', choices: ["1.5 km/h", "3 km/h", "2.5 km/h", "2 km/h"], ans: 3, explain: 'D = 30/3 = 10, U = 30/5 = 6 → s = (10 − 6)/2 = 2 km/h.' },
-        { q: 'In a 100 m race, A beats B by 10 m and B beats C by 10 m. By how many metres does A beat C?', choices: ["20 m", "19 m", "18 m", "21 m"], ans: 1, explain: 'When A=100, B=90. B:C = 100:90 = 10:9, so when B=90, C=81. A beats C by 100 − 81 = 19 m.' }
+        { q: 'When Anya finishes 100 m, Bela has run 90 m. When Bela finishes 100 m, Chitra has run 90 m. How far behind is Chitra when Anya finishes 100 m?', choices: ["20 m", "19 m", "18 m", "21 m"], ans: 1, explain: 'When A=100, B=90. B:C = 100:90 = 10:9, so when B=90, C=81. A beats C by 100 − 81 = 19 m.' }
       ]
     }
   },
@@ -837,14 +837,14 @@ export const quantChapters = [
         { q: 'How many distinct arrangements can be made from the letters of "BOOK"?', choices: ['6', '12', '18', '24'], ans: 1, explain: '4 letters with two identical O’s: divide 4! by 2! = 24 / 2 = 12.' },
         { q: 'One card is drawn from a 52-card deck. Probability it is a King or a Heart?', choices: ["1/4", "17/52", "4/13", "19/52"], ans: 2, explain: '13 Hearts + 3 other Kings = 16 cards → 16/52 = 4/13.' },
         { q: 'In a room of 8 people, everyone shakes hands once with everyone else. Total handshakes?', choices: ['24', '28', '32', '56'], ans: 1, explain: 'Each pair of people shakes hands once: ⁸C₂ = (8 × 7) / 2 = 28.' },
-        { q: 'How many 3-digit numbers can be formed from 1, 2, 3, 4, 5 if digits can repeat?', choices: ["125", "100", "60", "120"], ans: 0, explain: 'Each of the 3 places has 5 choices: 5 × 5 × 5 = 125.' }
+        { q: 'A lock takes a 3-digit code. Each digit is from 1 to 5 and may be used again. How many codes are possible?', choices: ["125", "100", "60", "120"], ans: 0, explain: 'Each of the 3 places has 5 choices: 5 × 5 × 5 = 125.' }
       ],
       3: [
         { q: 'In how many ways can 5 boys and 3 girls sit in a row if all 3 girls stay together?', choices: ["4,320", "720", "1,440", "5,040"], ans: 0, explain: 'Treat the 3 girls as 1 block (6 items = 6! ways) × 3! arrangements inside = 720 × 6 = 4,320.' },
         { q: 'A committee of 3 is chosen from 4 men and 3 women. How many committees have at least 1 woman?', choices: ["25", "30", "34", "31"], ans: 3, explain: 'Subtract all-men teams from all combinations: ⁷C₃ − ⁴C₃ = 35 − 4 = 31.' },
         { q: 'Two dice are rolled. Probability that the product of faces is odd?', choices: ["1/4", "1/2", "1/3", "3/4"], ans: 0, explain: 'Both dice must be odd: (3/6) × (3/6) = 1/4.' },
         { q: 'A and B independently answer a yes/no question. A is correct 75% of the time and B 80%. What is the probability their answers differ?', choices: ["45%", "35%", "30%", "40%"], ans: 1, explain: '0.75×0.20 + 0.25×0.80 = 0.15 + 0.20 = 35%.' },
-        { q: 'How many 3-digit even numbers can be formed from digits 1, 2, 3, 4, 5 without repeating digits?', choices: ['12', '24', '36', '48'], ans: 1, explain: 'Units digit must be 2 or 4 (2 choices); remaining 2 digits = 4 × 3 = 12 → 24.' }
+        { q: 'Tiles numbered 1 to 5 are used to build 3-digit numbers, one tile per place. How many of those numbers are even?', choices: ['12', '24', '36', '48'], ans: 1, explain: 'Units digit must be 2 or 4 (2 choices); remaining 2 digits = 4 × 3 = 12 → 24.' }
       ]
     }
   },
@@ -913,17 +913,17 @@ export const quantChapters = [
       ],
       2: [
         { q: 'A rectangle has area 168 cm² and breadth 12 cm. Find its perimeter.', choices: ["52 cm", "60 cm", "48 cm", "56 cm"], ans: 0, explain: 'Length = 168/12 = 14 cm. Perimeter = 2(14 + 12) = 52 cm.' },
-        { q: 'Volume of a cylinder with radius 7 cm and height 10 cm (π = 22/7)?', choices: ['770 cm³', '1,100 cm³', '1,540 cm³', '2,200 cm³'], ans: 2, explain: 'Cylinder volume = πr²h = (22/7) × 7² × 10 = 154 × 10 = 1,540 cm³.' },
+        { q: 'A pipe-shaped candle is 10 cm tall with a radius of 7 cm. How much wax does it contain? (π = 22/7)', choices: ['770 cm³', '1,100 cm³', '1,540 cm³', '2,200 cm³'], ans: 2, explain: 'Cylinder volume = πr²h = (22/7) × 7² × 10 = 154 × 10 = 1,540 cm³.' },
         { q: 'Total surface area of a cube is 216 cm². What is its volume?', choices: ['125 cm³', '196 cm³', '216 cm³', '256 cm³'], ans: 2, explain: '6a² = 216 ⇒ a² = 36 ⇒ a = 6 → Volume = 6³ = 216 cm³.' },
         { q: 'Diagonal of a square is 10√2 cm. Find its area.', choices: ['50 cm²', '100 cm²', '141 cm²', '200 cm²'], ans: 1, explain: 'Area = d² / 2 = (10√2)² / 2 = 200 / 2 = 100 cm².' },
-        { q: 'Volume of a cone with radius 7 cm and height 12 cm (π = 22/7)?', choices: ["462 cm³", "308 cm³", "616 cm³", "1,848 cm³"], ans: 2, explain: 'Cone volume = (1/3)πr²h = (1/3) × (22/7) × 49 × 12 = 616 cm³.' }
+        { q: 'A paper cup is shaped like a cone, 12 cm deep with a 7 cm radius at the top. How much water fills it? (π = 22/7)', choices: ["462 cm³", "308 cm³", "616 cm³", "1,848 cm³"], ans: 2, explain: 'Cone volume = (1/3)πr²h = (1/3) × (22/7) × 49 × 12 = 616 cm³.' }
       ],
       3: [
         { q: 'If the radius of a circle doubles, by what percentage does its area increase?', choices: ["200%", "400%", "300%", "100%"], ans: 2, explain: 'Area becomes 2² = 4 times (400% of old), so the increase is 300%.' },
         { q: 'A metal sphere of radius 3 cm is melted into small spheres of radius 1 cm. How many small spheres?', choices: ["18", "9", "36", "27"], ans: 3, explain: 'Sphere volume scales with r³, so count = R³ / r³ = (3 / 1)³ = 27.' },
         { q: 'A 10 m × 8 m garden has a 2 m wide path all around outside it. Area of the path?', choices: ["88 m²", "96 m²", "80 m²", "72 m²"], ans: 0, explain: '(14 × 12) − (10 × 8) = 168 − 80 = 88 m².' },
         { q: 'Curved surface area of a cylinder is 440 cm² and height is 10 cm (π = 22/7). Radius?', choices: ["14 cm", "7 cm", "10.5 cm", "3.5 cm"], ans: 1, explain: 'Curved surface area = 2πrh: 2 × (22/7) × r × 10 = 440 ⇒ r = 7 cm.' },
-        { q: 'Find the area of an equilateral triangle of side 6 cm.', choices: ["12√3 cm²", "9√3 cm²", "18√3 cm²", "6√3 cm²"], ans: 1, explain: 'Equilateral area = (√3 / 4) × side² = (√3 / 4) × 36 = 9√3 cm².' }
+        { q: 'All three sides of a tile measure 6 cm. What area does the tile cover?', choices: ["12√3 cm²", "9√3 cm²", "18√3 cm²", "6√3 cm²"], ans: 1, explain: 'Equilateral area = (√3 / 4) × side² = (√3 / 4) × 36 = 9√3 cm².' }
       ]
     }
   },

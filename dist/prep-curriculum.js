@@ -1,29 +1,12 @@
-import {questions} from './prep-questions.js';
-import {trackQuestions} from './track-questions.js';
 import {originalQuestions} from './original-bank.js';
-import {examSection,planTracks,suitsTrack} from './exam-plans.js';
+import {bankFor,bankSize,SKILL_GROUP} from './practice-bank.js';
+import {makeSet,registerLesson} from './question-supply.js';
+import {hash} from './engine.js';
+import {examSection,planTracks,trackGroupSkills} from './exam-plans.js';
 
-let sourceLabelMap = null;
-function getSourceLabelMap() {
-  if (sourceLabelMap) return sourceLabelMap;
-  sourceLabelMap = new Map();
-  for (const item of questions) {
-    if (item.source && item.sourceLabel && !sourceLabelMap.has(item.source)) sourceLabelMap.set(item.source, item.sourceLabel);
-  }
-  for (const item of trackQuestions) {
-    if (item.source && item.sourceLabel && !sourceLabelMap.has(item.source)) sourceLabelMap.set(item.source, item.sourceLabel);
-  }
-  return sourceLabelMap;
-}
-
+/* Where a question came from, for the small label under it. Questions saved long ago can still name their old source. */
 export function questionSourceLabel(q) {
-  const publisher = typeof q.source === 'string' ? q.source.split(' · ')[0].trim() : '';
-  if (q.sourceLabel && q.sourceLabel !== 'Online Exam Questions') return q.sourceLabel;
-  // Older saved questions can still carry the publisher in place of the paper label.
-  if (publisher === 'Online Exam Questions') {
-    return getSourceLabelMap().get(q.source) || publisher;
-  }
-  return publisher || q.sourceLabel || '';
+  return q.sourceLabel || (typeof q.source === 'string' ? q.source.split(' · ')[0].trim() : '');
 }
 
 const lessons = [
@@ -39,8 +22,8 @@ const lessons = [
       {name:'Weighted mean',expr:'mean = Σ(value × count) / Σ(count)',note:'When groups have different sizes, use each group’s count as its weight.'},
       {name:'Share of a total',expr:'share (%) = 100 × part / total',note:'Use figures from the same period and in the same units. A chart labeled in thousands scales both numerator and denominator equally.'},
       {name:'Growth between periods',expr:'growth (%) = 100 × (new − old) / old',note:'Use the earlier period as the baseline. Percentage growth is undefined when the baseline is zero.'},
-      {name:'Mean of an arithmetic sequence',expr:'Mean = (first + last) / 2',note:'Use the first and last included terms. Source: Aptitude For Placements, Averages-1.'},
-      {name:'Factor pairs',expr:'a × b = N, so b = N / a',note:'Test positive divisors up to √N to enumerate each pair once. Source: Prepare General Aptitude, Numbers.'}
+      {name:'Mean of an arithmetic sequence',expr:'Mean = (first + last) / 2',note:'Use the first and last included terms.'},
+      {name:'Factor pairs',expr:'a × b = N, so b = N / a',note:'Test positive divisors up to √N to enumerate each pair once.'}
     ],
     examples:[
       {q:'Find the mean of the even integers strictly between 104 and 148.',steps:['"Strictly between" excludes 104 and 148, so the first included even integer is 106 and the last is 146.','In any evenly spaced list, symmetric pairs add to the same total, so the average equals the midpoint: (106 + 146) ÷ 2 = 126.'],ans:'126'},
@@ -56,7 +39,7 @@ const lessons = [
     trap:'Do not stop after matching two terms in a series or reverse the subject in a blood-relation question ("How is A related to B?" asks for A’s role, not B’s).',
     formulas:[
       {name:'Arithmetic progression',expr:'aₙ = a₁ + (n − 1)d',note:'Subtract each term from its successor to check for a constant difference.'},
-      {name:'Geometric progression',expr:'aₙ = a₁ × rⁿ⁻¹',note:'For nonzero terms, divide successive terms to check the ratio. Source: CSE Aptitude Test Practice Hub, Logical Reasoning.'}
+      {name:'Geometric progression',expr:'aₙ = a₁ × rⁿ⁻¹',note:'For nonzero terms, divide successive terms to check the ratio.'}
     ],
     examples:[
       {q:'Continue the progression 1, 3, 9, 27.',steps:['Check ratios between consecutive terms: 3 ÷ 1 = 3, 9 ÷ 3 = 3, and 27 ÷ 9 = 3.','Each term triples the previous one, so multiply 27 by 3 to get 81.'],ans:'81'},
@@ -129,26 +112,33 @@ const lessons = [
   }
 ];
 
+const skillsIn = group => Object.keys(SKILL_GROUP).filter(s => ({di: 'quant', spatial: 'logic'})[s] === group || SKILL_GROUP[s] === group);
+/* Banks and levels are made the first time a lesson is opened, so starting the app stays quick. */
+function subjectLesson(lesson, id, skills, note) {
+  const originals = lesson.group ? originalQuestions.filter(q => q.chapter === 'prep-' + lesson.group)
+    .sort((a, b) => (a.difficulty || 1) - (b.difficulty || 1) || String(a.id).localeCompare(String(b.id))) : [];
+  const total = originals.length + skills.reduce((n, s) => n + bankSize(s), 0);
+  let bank = null, levels = null;
+  registerLesson(id, skills);
+  return {...lesson, id, skills, originals, questionTotal: total, readTime: '3 min', subtitle: note(total), noteTitle: 'Practice method',
+    keyIdea: lesson.concept[0].split('. ')[0].replace(/\.$/, '') + '.',
+    // Skills take turns, so any five questions in a row mix topics and get harder further on.
+    get bank() {
+      if (!bank) { const lists = skills.map(bankFor), most = Math.max(...lists.map(l => l.length)); bank = [...originals]; for (let i = 0; i < most; i++) for (const l of lists) if (l[i]) bank.push(l[i]); }
+      return bank;
+    },
+    get levels() { return levels ??= Object.fromEntries([1, 2, 3].map(t => [t, makeSet(skills, 5, {level: t - 1, seed: hash(id + ':' + t)})])); },
+    get drills() { return this.levels[1]; }};
+}
 export const prepChapters = lessons.map(lesson => {
   const group = lesson.group || lesson.pillar;
-  const base = (lesson.group ? trackQuestions : questions).filter(q => q.group === group);
-  const extra = lesson.group
-    ? originalQuestions
-        .filter(q => q.chapter === 'prep-' + group)
-        .sort((a, b) => (a.difficulty || 1) - (b.difficulty || 1) || String(a.id).localeCompare(String(b.id)))
-    : [];
-  const bank = [...base, ...extra];
-  const levels = Object.fromEntries([1,2,3].map(t => [t,base.slice((t-1)*5,t*5)]));
-  return {...lesson,id:'prep-'+group,bank,levels,drills:levels[1],readTime:'3 min',
-    subtitle:(lesson.summary?lesson.summary+' · ':'')+bank.length+' questions',noteTitle:'Practice method',
-    keyIdea:lesson.concept[0].split('. ')[0].replace(/\.$/,'')+'.'};
+  return subjectLesson(lesson, 'prep-' + group, skillsIn(group), n => (lesson.summary ? lesson.summary + ' · ' : '') + n.toLocaleString('en-IN') + ' questions');
 });
 
-// The same three subject lessons, each with only the questions that suit one track.
-export const trackPrepChapters = planTracks.flatMap(track => prepChapters.slice(0,3).map(ch => {
-  const bank = ch.bank.filter(q => suitsTrack(q,track));
-  const levels = Object.fromEntries([1,2,3].map(t => [t,bank.slice((t-1)*5,t*5)]));
-  return {...ch,id:ch.id+'-'+track,bank,levels,drills:levels[1],subtitle:bank.length+' questions chosen for your exam'};
+// The same three subject lessons, each with only the skills that one track tests.
+export const trackPrepChapters = planTracks.flatMap(track => lessons.slice(0, 3).map(lesson => {
+  const skills = trackGroupSkills(track, lesson.pillar);
+  return subjectLesson(lesson, 'prep-' + lesson.pillar + '-' + track, skills.length ? skills : skillsIn(lesson.pillar), n => n.toLocaleString('en-IN') + ' questions chosen for your exam');
 }));
 
 export const examWorldQuestion = (world,local,track='campus') => examSection(track,world)?.questions[local];

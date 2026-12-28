@@ -106,7 +106,7 @@ assert.equal(badMigrated.schemaVersion, 2);
 const outOfRange = migrateState({ stars: { 1: 99, 9999: 3, bad: 2 }, coins: -50, last: 9999, playedDays: 'bad' }, '2026-12-13');
 assert.deepEqual(outOfRange.stars, {});
 assert.equal(outOfRange.coins, undefined);
-assert.equal(outOfRange.last, 1200);
+assert.equal(outOfRange.last, 3600);
 assert.deepEqual(outOfRange.playedDays, {});
 
 const localSnap = migrateState({

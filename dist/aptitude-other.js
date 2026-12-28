@@ -147,7 +147,7 @@ export const otherChapters = [
         { q: 'Smaller angle between clock hands at 3:00?', choices: ["90°", "75°", "120°", "60°"], ans: 0, explain: 'Using |30H − 5.5M| at 3:00 (H = 3, M = 0): |30 × 3 − 0| = 90°.' },
         { q: 'Smaller angle between clock hands at 2:20?', choices: ["40°", "60°", "50°", "55°"], ans: 2, explain: 'Angle formula |30H − 5.5M| at 2:20 gives |30×2 − 5.5×20| = |60 − 110| = 50°.' },
         { q: 'Which of these is a leap year?', choices: ["2000", "2100", "1900", "2023"], ans: 0, explain: '2000 divides by 400; 1900 and 2100 do not.' },
-        { q: 'Today is Wednesday. What day will it be after 61 days?', choices: ["Tuesday", "Monday", "Saturday", "Sunday"], ans: 1, explain: '61 mod 7 = 5 days after Wednesday → Monday.' },
+        { q: 'A parcel posted on Wednesday arrives 61 days later. On which day does it arrive?', choices: ["Tuesday", "Monday", "Saturday", "Sunday"], ans: 1, explain: '61 mod 7 = 5 days after Wednesday → Monday.' },
         { q: 'A train departs at 11:45 AM and arrives at 2:10 PM. Journey duration?', choices: ['2h 15m', '2h 25m', '2h 35m', '3h 25m'], ans: 1, explain: 'Split at noon: 15 min (11:45 → 12:00) + 2h 10m (12:00 → 2:10) = 2h 25m.' }
       ],
       2: [
@@ -234,7 +234,7 @@ export const otherChapters = [
       ],
       3: [
         { q: 'In a code, TIGER is written as QDFHS (reverse then −1 each). How is FISH written?', choices: ["GREH", "GHRF", "GRHE", "ERHG"], ans: 2, explain: 'Reverse FISH → HSIF. Subtract 1 from each: H→G, S→R, I→H, F→E → GRHE.' },
-        { q: 'A + B means A is B’s mother; A − B means A is B’s brother; A × B means A is B’s father. In P × Q + R − S, how is P related to R?', choices: ["Brother", "Uncle", "Father", "Maternal Grandfather"], ans: 3, explain: 'P is father of Q, and Q is mother of R ⇒ P is R’s maternal grandfather.' },
+        { q: 'In a family code, + reads “is the mother of”, − reads “is the brother of” and × reads “is the father of”. In P × Q + R − S, who is P to R?', choices: ["Brother", "Uncle", "Father", "Maternal Grandfather"], ans: 3, explain: 'P is father of Q, and Q is mother of R ⇒ P is R’s maternal grandfather.' },
         { q: 'A clock is placed so that at 12 noon its minute hand points North-East. Where does the hour hand point at 1:30 PM?', choices: ["East", "North", "South-East", "South"], ans: 0, explain: 'Dial is rotated +45° CW (12 = NE). At 1:30, hour hand is normally 45° CW from 12 (NE) + 45° = East!' },
         { q: 'A code doubles the sum of the letter positions (A = 1 through Z = 26). BAD is 14. What is CAT?', choices: ["24", "48", "52", "42"], ans: 1, explain: 'Sum of positions × 2: (3 + 1 + 20) × 2 = 24 × 2 = 48.' },
         { q: 'P walks 8 m South, turns left walks 15 m, turns left walks 8 m. How far and in which direction is P from start?', choices: ["15 m East", "23 m East", "17 m North-East", "15 m West"], ans: 0, explain: 'South 8 and North 8 cancel; left from South faces East → 15 m East.' }
@@ -437,7 +437,7 @@ export const otherChapters = [
         { q: 'Closest in meaning to "Concise"?', choices: ["Brief", "Long", "Loud", "Careless"], ans: 0, explain: '"Concise" means expressing much in few words — brief and clear.' },
         { q: 'Opposite of "Transparent"?', choices: ["Bright", "Opaque", "Fragile", "Clear"], ans: 1, explain: '"Transparent" lets light pass clearly; "Opaque" blocks light completely.' },
         { q: 'Doctor : Hospital :: Teacher : ?', choices: ["Book", "Library", "Desk", "School"], ans: 3, explain: 'Profession-to-workplace analogy: a Doctor works in a Hospital, just as a Teacher works in a School.' },
-        { q: 'Odd one out: Apple, Mango, Carrot, Banana.', choices: ["Carrot", "Banana", "Mango", "Apple"], ans: 0, explain: 'Classify by category first: Apple, Mango, and Banana are fruits, while Carrot is a root vegetable.' },
+        { q: 'Which of these is not a fruit: Apple, Mango, Carrot or Banana?', choices: ["Carrot", "Banana", "Mango", "Apple"], ans: 0, explain: 'Classify by category first: Apple, Mango, and Banana are fruits, while Carrot is a root vegetable.' },
         { q: 'Closest in meaning to "Reluctant"?', choices: ["Eager", "Rapid", "Unwilling", "Certain"], ans: 2, explain: '"Reluctant" describes doing something with hesitation—so "unwilling" fits, while "eager" is its opposite.' }
       ],
       2: [
