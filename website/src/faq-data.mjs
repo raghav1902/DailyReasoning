@@ -1,0 +1,50 @@
+// 40 direct, plain-English FAQ items grouped across 4 categories for /faq/ and FAQPage JSON-LD.
+export const MASTER_FAQS = [
+  // Exam Rules
+  { cat: 'Exam Rules', q: 'Does SSC CGL Tier 1 have sectional timing?', a: 'Yes. Each of the four sections (Reasoning, GA, Quant, English) runs on an individual 15-minute timer for 25 questions, totaling 60 minutes.' },
+  { cat: 'Exam Rules', q: 'What is the negative marking in SSC CGL Tier 1 and Tier 2?', a: 'Tier 1 awards +2 for correct and −0.50 for wrong answers. Tier 2 Paper I deducts −1 mark per wrong answer in Sections I, II, and III.' },
+  { cat: 'Exam Rules', q: 'How did SSC update its normalization formula?', a: 'SSC replaced its older Mean and Standard Deviation formula with the Equipercentile Method, ranking candidates by shift percentile (m/N) to 8 decimal places and mapping equivalent scores via linear interpolation.' },
+  { cat: 'Exam Rules', q: 'What is the difference between IBPS PO and SBI PO Prelims?', a: 'IBPS PO Prelims asks English 30 Q (30 M), Quant 35 Q (30 M), and Reasoning 35 Q (40 M) with sectional cutoffs. SBI PO Prelims asks English 40 Q, Quant 30 Q, and Reasoning 30 Q with NO sectional cutoffs.' },
+  { cat: 'Exam Rules', q: 'Do IBPS Clerk and SBI Clerk conduct interviews?', a: 'No. Both pick candidates on Mains exam merit alone (SBI Clerk also requires passing a Local Language Proficiency Test if applicable).' },
+  { cat: 'Exam Rules', q: 'Is there negative marking on CAT TITA questions?', a: 'No. TITA (Type In The Answer) non-MCQ questions in CAT carry zero penalty; MCQs deduct −1 for wrong answers (+3 correct).' },
+  { cat: 'Exam Rules', q: 'Can you change section order during CAT or NMAT?', a: 'In CAT, section order is fixed (VARC → DILR → QA, 40 min each). In NMAT, you choose your preferred section order before starting.' },
+  { cat: 'Exam Rules', q: 'Which GATE question types have zero negative marking?', a: 'MSQ (Multiple Select) and NAT (Numerical Answer Type) questions carry zero negative marking. Only MCQs lose −⅓ (1M) or −⅔ (2M).' },
+  { cat: 'Exam Rules', q: 'How many marks are required to pass UPSC CSAT?', a: '33% of 200 marks, which equals 66 marks. CSAT is qualifying; its score is not added to Mains merit.' },
+  { cat: 'Exam Rules', q: 'Does XAT penalize unattempted questions?', a: 'Yes. Beyond 8 unattempted Part 1 questions, XAT deducts 0.10 marks for each additional skipped question.' },
+  { cat: 'Exam Rules', q: 'Which SSC MTS session decides final merit?', a: 'Session II (General Awareness and English, −1 negative marking). Session I (Math and Reasoning) is qualifying with zero negative marking.' },
+  { cat: 'Exam Rules', q: 'Does RRB Group D include an English section?', a: 'No. It tests Reasoning (30 Q), Math (25 Q), Class 10 General Science (25 Q), and General Awareness (20 Q) across 90 minutes with −⅓ penalty.' },
+
+  // Preparation Strategy
+  { cat: 'Preparation', q: 'How many hours a day should I study for competitive exams?', a: 'Full-time aspirants get strong results from 6 to 8 clean, phone-free deep hours. Students and working professionals do well on 3 to 4 weekday hours plus 10–12 weekend hours.' },
+  { cat: 'Preparation', q: 'What is the minimum accuracy needed in aptitude exams?', a: 'Aim for 85%–92% in Quant and Reasoning and 75%–85% in Verbal Ability. If accuracy falls below 75% under negative marking, slow down and skip shaky topics.' },
+  { cat: 'Preparation', q: 'When should you guess on an MCQ with negative marking?', a: 'Blind 1-in-4 guessing breaks even or loses on −⅓ papers. Once you honestly eliminate two wrong options (50/50 odds), guessing averages strongly positive on −¼, −⅓, and +3/−1 tests.' },
+  { cat: 'Preparation', q: 'Is self-study enough without offline coaching?', a: 'Yes. Many selections come from pure self-study (₹4.5k–₹9k/year) or an 80/20 hybrid model (₹10k–₹35k/year combining self-study with one good test series and targeted playlists).' },
+  { cat: 'Preparation', q: 'How many full-length mocks should I take before exam day?', a: 'Twelve to twenty well-analyzed mocks across the final 2–3 months beat forty rushed mocks you never review.' },
+  { cat: 'Preparation', q: 'Should I take a full mock every day in the final month?', a: 'No. Daily full mocks leave no time to repair weak chapters. Take 2–3 mocks per week with equal time spent logging mistakes and re-solving missed items.' },
+  { cat: 'Preparation', q: 'How do I stop forgetting formulas a week after learning them?', a: 'Use blank-page active recall plus a 1-3-7-14 day spaced review schedule. Every missed formula stays in your daily Box 1 stack until recall becomes instant.' },
+  { cat: 'Preparation', q: 'What should I study in the final 48 hours before an exam?', a: 'Revise printed formula sheets, anchor tables (fractions, squares, EJOTY), and your personal top-3 silly mistake triggers. Skip brand-new heavy chapters and prioritize sleep.' },
+  { cat: 'Preparation', q: 'Is 7–8 hours of sleep really better than late-night cramming?', a: 'Yes. Sleep locks practiced patterns into long-term memory and cuts careless reading and sign errors on the next day’s mock test.' },
+  { cat: 'Preparation', q: 'How do I use ChatGPT or Gemini properly for exam prep?', a: 'Tell the AI never to reveal the answer first and to quiz you one question at a time. Use it for Feynman gap checks and mock debriefs, then verify facts and calculations independently.' },
+
+  // Campus Placements
+  { cat: 'Placements', q: 'Does TCS NQT have negative marking?', a: 'No. TCS NQT carries zero negative marking on MCQs, so never leave any question blank.' },
+  { cat: 'Placements', q: 'How do TCS Ninja, Digital, and Prime differ?', a: 'All three come from one NQT test. Strong Foundation scores target Ninja (~₹3.36–3.6 LPA); adding solid Advanced Aptitude and partial coding aims for Digital (~₹7–7.3 LPA); solving both coding problems well targets Prime (~₹9–11.5+ LPA).' },
+  { cat: 'Placements', q: 'How does Infosys SP/PP differ from System Engineer (SE)?', a: 'SE tests aptitude, reasoning, verbal, pseudocode, and puzzles. SP/PP uses a 3-hour pure DSA coding assessment (1 Easy, 1 Medium, 1 Hard DP/Graphs question).' },
+  { cat: 'Placements', q: 'Which free websites cover campus placement prep completely?', a: 'IndiaBIX or DailyReasoning (offline) for aptitude, GeeksforGeeks for Core CS (OS, DBMS, CN, OOPs), takeUforward (Striver A2Z) and LeetCode for DSA, and Unstop/Internshala for off-campus drives.' },
+  { cat: 'Placements', q: 'Should freshers use two-column Canva resumes?', a: 'No. Multi-column layouts, tables, skill bars, and image-exported PDFs frequently scramble inside ATS parsers. Use a clean single-column, text-selectable PDF.' },
+  { cat: 'Placements', q: 'Should freshers put a photo on Indian IT resumes?', a: 'Usually no unless a specific company explicitly asks for one. Keep the header clean text: name, phone, email, LinkedIn, and GitHub.' },
+  { cat: 'Placements', q: 'What is the STAR method for HR interviews?', a: 'Situation (context), Task (your responsibility), Action (about 50% explaining what you personally did), and Result (concrete outcome or lesson).' },
+  { cat: 'Placements', q: 'Does a single gap year after Class 12 hurt campus placements?', a: 'Rarely. Most IT, finance, and consulting recruiters weigh your degree CGPA, projects, internships, and aptitude far more heavily than one gap year.' },
+  { cat: 'Placements', q: 'What is the #1 elimination round in Capgemini Exceller?', a: 'Pseudocode output tracing combined with basic Data Structures MCQs, followed by game-based cognitive modules measuring memory and spatial speed.' },
+  { cat: 'Placements', q: 'How do I prepare for Wipro Essay Writing?', a: 'Practice typing a clean 220–260 word 4-paragraph essay in 18 minutes (stance → reason + example → counterpoint → crisp wrap) and leave 2 minutes to proofread typos.' },
+
+  // DailyReasoning App
+  { cat: 'DailyReasoning App', q: 'Does DailyReasoning work completely offline?', a: 'Not every feature, so we want to be upfront: core learning—all 1,200 campaign puzzles, 127 study chapters, practice sets, formula sheets, rough sheet scratchpad, and local progress—works offline. Optional features like Google Play purchases/restore, rewarded ads, app updates, and optional 18+ Google Drive backup (when enabled) require internet.' },
+  { cat: 'DailyReasoning App', q: 'Do I need to create an account to use DailyReasoning?', a: 'No. Progress saves locally on your device with multi-profile support and JSON export. Google Drive backup is strictly optional for learners aged 18+.' },
+  { cat: 'DailyReasoning App', q: 'How many puzzles and questions are inside DailyReasoning?', a: '1,200 solver-verified puzzles across 12 worlds and 84 mechanics, 127 total chapters (92 school lessons + 25 core aptitude chapters), 5,760+ generated questions, and 870 hand-written ones.' },
+  { cat: 'DailyReasoning App', q: 'Is Mind DNA a medical or IQ test?', a: 'No. Mind DNA is a personal 6-axis learning radar built strictly from your in-game accuracy, hints, difficulty, and pacing to guide what to practice next.' },
+  { cat: 'DailyReasoning App', q: 'Does DailyReasoning support seniors and accessibility needs?', a: 'Yes. Settings include font scaling (up to 1.3×), high contrast, larger touch targets (≥50 px), deuteranopia/tritanopia color-vision modes, symbol coding, and optional read-aloud.' },
+  { cat: 'DailyReasoning App', q: 'Which exam patterns are modeled inside DailyReasoning mocks?', a: 'Aptitude-core timed mocks for TCS NQT, SSC CGL Tier 1, IBPS PO Prelims, CAT, RRB Group D, and GATE GA—plus subject mocks and mixed 100-question tests.' },
+  { cat: 'DailyReasoning App', q: 'How does the built-in Rough Sheet work?', a: 'Open it straight inside a question to draw calculations on a squared-paper canvas with pen, eraser, undo, and clear controls—offline.' },
+  { cat: 'DailyReasoning App', q: 'Are all tools, formula sheets, and guides on this website free?', a: 'Yes. Every calculator, glossary entry, worked MCQ pack, exam guide, formula sheet, and blog article on this site is free with no login required.' }
+];

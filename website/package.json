@@ -1,0 +1,11 @@
+{
+  "name": "dailyreasoning-website",
+  "version": "1.0.0",
+  "description": "Official marketing, blog, exam guides, and formula sheets website for DailyReasoning by MRAPPS",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "start": "node serve.mjs"
+  }
+}

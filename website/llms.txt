@@ -1,0 +1,46 @@
+# DailyReasoning by MRAPPS
+
+> Brain training, logic puzzle, and aptitude exam prep app by MRAPPS. Core practice (1,200 solver-verified puzzles, 127 study chapters, formula sheets, rough sheet) works offline; optional Play purchases, rewarded ads, updates, and optional 18+ Google Drive backup (when enabled) use internet.
+
+## Start Here
+- [Home](https://dailyreasoning.app/): App overview, screenshots, 12 puzzle worlds & FAQs.
+- [Why DailyReasoning](https://dailyreasoning.app/why-dailyreasoning.html): Honest comparison & caveats.
+- [About](https://dailyreasoning.app/about.html) · [Editorial Policy](https://dailyreasoning.app/editorial-policy.html) · [Methodology](https://dailyreasoning.app/methodology.html) · [Privacy](https://dailyreasoning.app/privacy.html)
+
+## Free Tools, Calculators & Printables
+- [Tools Hub](https://dailyreasoning.app/tools/): 4 interactive exam calculators & planners.
+- [Negative Marking Calculator](https://dailyreasoning.app/tools/negative-marking-calculator.html): 14 Indian exam presets & guessing EV.
+- [Exam Time Budget Calculator](https://dailyreasoning.app/tools/exam-time-budget-calculator.html): Sec/Q, bailout trigger & 3-pass split.
+- [Percentage ↔ Fraction Converter](https://dailyreasoning.app/tools/percentage-fraction-converter.html): Live speed drill & pie angles.
+- [Study Plan Generator](https://dailyreasoning.app/tools/study-plan-generator.html): Printable phased roadmap.
+- [4-Min Timed Mini-Quiz](https://dailyreasoning.app/quiz/): Quant, Logic, Verbal & Mixed quiz.
+- [Printable Trackers](https://dailyreasoning.app/downloads/): Error Log, 30-Day Grid & Exam Checklist.
+
+## Knowledge Hubs & Formula Sheets
+- [Formula Sheets Hub](https://dailyreasoning.app/formulas/): 28 printable aptitude & reasoning sheets.
+- [Exams Hub](https://dailyreasoning.app/exams/): Patterns & negative marking for 29 Indian exams.
+- [Aptitude Glossary](https://dailyreasoning.app/glossary/): 58 defined math, logic & exam terms.
+- [Master FAQ Hub](https://dailyreasoning.app/faq/): 40 direct answers with FAQPage schema.
+- [Solved MCQ Packs](https://dailyreasoning.app/questions/): 15 packs (158 solved MCQs).
+- [Comparisons Hub](https://dailyreasoning.app/compare/): 5 head-to-head exam & placement guides.
+- [Exam Benchmarks](https://dailyreasoning.app/benchmarks/): Structured sec/Q & break-even table (Dataset).
+- [Cheat Sheets](https://dailyreasoning.app/cheat-sheets/squares-cubes-tables.html): Squares/cubes/tables + [EJOTY](https://dailyreasoning.app/cheat-sheets/coding-decoding-ejoty.html).
+
+## Rankings (NIRF Baselines & Guides)
+- [IITs Ranking](https://dailyreasoning.app/rankings/iits-ranking.html) · [NITs](https://dailyreasoning.app/rankings/nits-ranking.html) · [IIMs](https://dailyreasoning.app/rankings/iims-ranking.html) · [IIITs vs BITS](https://dailyreasoning.app/rankings/iiits-and-bits-comparison.html) · [Non-IIT Engg](https://dailyreasoning.app/rankings/top-non-iit-engineering-colleges.html) · [CUET Universities](https://dailyreasoning.app/rankings/top-central-universities-cuet.html) · [Coaching Guide](https://dailyreasoning.app/rankings/coaching-institutes-ranking.html)
+
+## Study & App Blog (30 Long-Form Guides, 1,500+ Words Each)
+- [Blog Hub](https://dailyreasoning.app/blog/): Searchable index of all 30 guides.
+- [Why DailyReasoning Is Better](https://dailyreasoning.app/blog/why-dailyreasoning-is-better-than-other-aptitude-apps.html)
+- [Free vs Exam Pack (₹99 One-Time)](https://dailyreasoning.app/blog/dailyreasoning-free-vs-exam-pack-worth-it.html)
+- [Inside DailyReasoning Tour](https://dailyreasoning.app/blog/inside-dailyreasoning-complete-app-tour.html)
+- [One-Time Offline App vs Subscriptions](https://dailyreasoning.app/blog/why-choose-one-time-payment-offline-exam-app.html)
+- [How to Focus on Exams](https://dailyreasoning.app/blog/how-to-focus-more-on-exams.html)
+- [How to Save Time in Exams](https://dailyreasoning.app/blog/how-to-save-time-in-competitive-exams.html)
+- [Best Websites for Campus Placements](https://dailyreasoning.app/blog/best-websites-for-campus-placements.html)
+- [Best Topics to Cover Before Exams](https://dailyreasoning.app/blog/best-topics-to-cover-before-exams.html)
+
+## Full Indexes
+- [Full Reference Digest](https://dailyreasoning.app/llms-full.txt): Complete exam summaries, formula tables & all 30 blog quick answers.
+- [Sitemap XML](https://dailyreasoning.app/sitemap.xml): All 124 indexable URLs.
+- [RSS Feed](https://dailyreasoning.app/rss.xml): All 30 blog posts.
