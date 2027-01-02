@@ -1,6 +1,49 @@
 # DailyReasoning by MRAPPS
 
-**DailyReasoning** (by **MRAPPS**, package `com.mrapps.mindfinity`) is an offline-first, all-ages brain training, puzzle, and aptitude study app featuring a **1,200-level campaign** across **12 worlds**, **84 puzzle mechanics**, an age- and goal-personalized **Lessons & Aptitude Study Hub** (`127` chapters across `92` school lessons, `15` study/exam tracks, and placement prep), an offline **Rough Sheet** scratchpad, an Android **Home Screen Streak Widget**, optional **Google Drive AppData Backup**, a personalized 6-axis **Mind DNA** skill profile, **Adaptive Weak-Topic Drills**, **Question Bookmarks & Mistake Review Queue**, **Post-Session Diagnostic Summaries**, an **8-section Android Settings** hub, and a Capacitor Android wrapper.
+## Run the App
+
+You need **Node.js 20 or newer**. There is nothing to build or install for the browser version. Open a terminal in the project folder (the one with `serve.mjs`) and use one of these:
+
+### 1. Localhost run (this computer only)
+
+```sh
+npm start
+```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173).
+
+### 2. Network run (phone, tablet or another computer on the same Wi-Fi)
+
+```sh
+node serve.mjs 0.0.0.0 4173
+```
+
+The terminal prints both addresses. Open the **Network URL** on the other device:
+
+```text
+DailyReasoning at http://127.0.0.1:4173
+Network URL: http://<your-lan-ip>:4173
+```
+
+The network run also works on this computer at `http://127.0.0.1:4173`, so you only need one of the two. Press `Ctrl + C` in the terminal to stop the app.
+
+### If it does not open
+
+- **`EADDRINUSE` error:** the app is already running in another terminal. Use that one, or pick another port: `node serve.mjs 0.0.0.0 4180`.
+- **The phone cannot open the Network URL:** check that both devices are on the same Wi-Fi, and that the address is the one printed now. It can change when the computer reconnects.
+- **It still times out on Windows:** allow Node.js through Windows Defender Firewall, or open the port from PowerShell run as administrator:
+  ```powershell
+  New-NetFirewallRule -DisplayName "DailyReasoning LAN Dev" -Direction Inbound -Protocol TCP -LocalPort 4173 -Action Allow -Profile Private
+  ```
+  This rule covers Wi-Fi that Windows has marked as a **Private** network.
+- **Android emulator:** open `http://10.0.2.2:4173` in the emulator's browser.
+- **Offline use:** browsers keep the app for offline use only on `127.0.0.1` or HTTPS. On the Network URL, the computer must stay on and the app must keep running.
+
+---
+
+## About
+
+**DailyReasoning** (by **MRAPPS**, package `com.mrapps.mindfinity`) is an offline-first, all-ages brain training, puzzle, and aptitude study app featuring **6,000 brain puzzle levels** across **12 worlds**, **84 puzzle mechanics**, an age- and goal-personalized **Lessons & Aptitude Study Hub** (`127` chapters across `92` school lessons, `15` study/exam tracks, and placement prep), an offline **Rough Sheet** scratchpad, an Android **Home Screen Streak Widget**, optional **Google Drive AppData Backup**, a personalized 6-axis **Mind DNA** skill profile, **Adaptive Weak-Topic Drills**, **Question Bookmarks & Mistake Review Queue**, **Post-Session Diagnostic Summaries**, an **8-section Android Settings** hub, and a Capacitor Android wrapper.
 
 Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Seniors (50+)**, DailyReasoning runs **100% offline** with **zero remote analytics/tracking SDKs**, **zero required accounts**, and **zero required backend dependencies** (optional AdMob IDs, Exam Pack sales, and Google backup flags in `dist/config.js` remain off out of the box so local and pre-launch builds run ad-free).
 
@@ -15,17 +58,16 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 5. [Android Settings Architecture (8 Sections)](#android-settings-architecture-8-sections)
 6. [Data Storage, Multi-Profile Schema & Safe Migration](#data-storage-multi-profile-schema--safe-migration)
 7. [Permissions, Privacy & Release Config Audit](#permissions-privacy--release-config-audit)
-8. [Playing Locally & Running on Network (LAN)](#playing-locally--running-on-network-lan)
-9. [Automated Verification & Test Suite](#automated-verification--test-suite)
-10. [Android & Google Play Build Guide](#android--google-play-build-guide)
-11. [Project Structure](#project-structure)
+8. [Automated Verification & Test Suite](#automated-verification--test-suite)
+9. [Android & Google Play Build Guide](#android--google-play-build-guide)
+10. [Project Structure](#project-structure)
 
 ---
 
 ## Core Highlights & Play Modes
 
 - **Question levels:** `3,600` for each exam or everyday track (12 sections of 300) and `1,600` for each class (8 sections of 200), with separate progress for each (`dist/level-books.js`).
-- **Adventure Campaign (`1,200` Levels / `3,600 ★`):** 12 themed worlds of 100 levels each, deterministically seeded and solver-verified (`dist/campaign.json`). Filter world levels by mechanic, star rating, or clean no-hint clears.
+- **Brain puzzles (`6,000` levels):** 12 sections of 500 in five stages, deterministically seeded and solver-verified. The first stage is stored in `dist/campaign.json`; `dist/puzzle-levels.js` builds the rest on the phone. Filter world levels by mechanic, star rating, or clean no-hint clears.
 - **Daily Brain Workout (Five-Minute Mind):** A crisp 3-stage daily routine (**Memory → Words → Logic**) designed for quick 5-minute sessions.
 - **Daily Puzzle & Calendar:** One seeded puzzle per date on a weekly plan (`dist/play-modes.js`): Cross Sums on Monday up to a 5×5 Skyline on Sunday. Past days can be played from the calendar; late solves fill it without counting for the daily streak.
 - **Practice Mode:** Pick any world category and specific mechanic in **Guided** mode (rule explanations + smart hints) or **Independent** mode. Includes **Learn From Mistakes**, an automated review queue built from mechanics where the player needed extra moves, mistakes, or hints.
@@ -33,7 +75,7 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 - **Appearance:** Classic Light, Midnight Dark, and Neon Arcade are available in Settings.
   - Preferences also support **Light**, **Dark**, and **System** (`prefers-color-scheme`) theme switching with native Android Status Bar sync (`@capacitor/status-bar`).
 - **Mobile-First Smooth Gameplay, Premium Typography & Rich Board Visuals:**
-  - Self-hosted **Rethink Sans** (headings and text), **Plus Jakarta Sans** (symbols it lacks), and **Inter / Math Symbols** (`dist/fonts/`) `.woff2` fonts with proportional mobile heading spacing so puzzle titles stay crisp on every screen size.
+  - Self-hosted **Geist** (headings and text), **Plus Jakarta Sans** (symbols it lacks), and **Inter / Math Symbols** (`dist/fonts/`) `.woff2` fonts with proportional mobile heading spacing so puzzle titles stay crisp on every screen size.
   - Responsive single-canvas puzzle stage (`dist/guide.js` provides worked visual rules per mechanic) with docked bottom controls (`Check`, `Notes`, `Undo`, `Hint`, `Restart`) and side-by-side tray layout on wide screens (`>= 1000px`).
   - Built-in offline squared-paper **Rough Sheet** (`dist/rough-sheet.js`) using HTML5 Canvas and Pointer Events with pen, eraser, undo, and clear tools.
   - Zero-flicker incremental tile/SVG updates during drag and tap moves (no jarring board flashes or layout shakes).
@@ -41,6 +83,8 @@ Designed for **Kids (<13)**, **Teens (13–17)**, **Adults (18–49)**, and **Se
 - **Home Screen Widget & Optional Google Drive Backup:**
   - **Android Home Screen Streak Widget** (`StreakWidget.java`, `WidgetDays.java`, `HomeWidgetPlugin.java`, `dist/widget.js`) showing your current streak and daily prompt.
   - **Optional Google Drive AppData Backup** (`CloudBackupPlugin.java`, `dist/cloud-backup.js`) — saves progress to the user's hidden Drive app folder with zero developer server; hidden until `googleBackupOn: true` and offered only for ages 18+. See [docs/google-backup-setup.md](./docs/google-backup-setup.md).
+- **Current affairs (`dist/current-affairs.js`, `dist/news/`):** the news of each month in English and Hindi, each item with its date and source, and a quiz. Only learners whose exam asks it see it. It is part of the app, so it works offline, and a new month comes with an update.
+- **Study tools:** speed maths with 60-second rounds, word cards with spaced repeats, the same quiz for a friend by message, mock history with negative marking and slow questions, the reasons behind wrong answers, notes and reports on any question, lessons and questions read aloud, and a weekly report for parents that fits WhatsApp. Everything stays on the phone.
 - **Streak Shield, Streak Recovery & Shareable Result Cards (`dist/streak.js`, `dist/app.js`):**
   - **Streak Shield (saved shields):** Seven days played in one streak earn a shield (three at most). Shields automatically protect missed gap days when enough are held, without wasting them on unrecoverable gaps.
   - **1-Day Streak Recovery:** Watch a short rewarded ad on Home to recover a streak broken by a single missed day.
@@ -172,59 +216,6 @@ DailyReasoning's manifest (`android/app/src/main/AndroidManifest.xml`), Capacito
 
 ---
 
-## Playing Locally & Running on Network (LAN)
-
-Requires **Node.js 20+**. Zero external npm build step is needed for the web bundle (`dist/` serves native ES modules directly with `Cache-Control: no-store`).
-
-### 1. Local Desktop Browser (`127.0.0.1:4173`)
-
-```sh
-cd mindfinity
-npm start
-```
-
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173).
-
-### 2. Run on Local Network / Wi-Fi (LAN)
-
-Bind `serve.mjs` to `0.0.0.0` so phones, tablets, or other computers on the same Wi-Fi network can open the app directly:
-
-```sh
-cd mindfinity
-node serve.mjs 0.0.0.0 4173
-```
-
-Or using environment variables:
-
-```powershell
-# Windows PowerShell
-$env:HOST = "0.0.0.0"; $env:PORT = "4173"; node serve.mjs
-```
-
-```sh
-# macOS / Linux / Git Bash
-HOST=0.0.0.0 PORT=4173 node serve.mjs
-```
-
-When started with `0.0.0.0`, `serve.mjs` inspects your active IPv4 network adapters and prints both URLs:
-
-```text
-DailyReasoning at http://127.0.0.1:4173
-Network URL: http://<your-lan-ip>:4173
-```
-
-#### Connecting from Another Device
-1. Ensure your computer and phone/tablet are on the **same Wi-Fi network**.
-2. Open the printed `http://<your-lan-ip>:4173` URL in Chrome, Safari, or Edge on your other device.
-3. **Android Emulator:** Use `http://10.0.2.2:4173` inside the emulator's browser to reach the host machine.
-4. **Windows Firewall Note:** If the LAN URL times out from your phone, allow Node.js on **Private networks** in Windows Defender Firewall, or open inbound TCP port `4173`:
-   ```powershell
-   New-NetFirewallRule -DisplayName "DailyReasoning LAN Dev" -Direction Inbound -Protocol TCP -LocalPort 4173 -Action Allow -Profile Private
-   ```
-5. **PWA & Service Worker Note:** Browsers treat `127.0.0.1` / `localhost` as a secure context for full Service Worker offline caching; over plain HTTP LAN IPs (`http://192.168.x.x:4173`), all gameplay, sounds, themes, and `localStorage` profiles still work identically without HTTPS.
-
----
-
 ## Automated Verification & Test Suite
 
 Run the core test suite from `mindfinity/`:
@@ -234,7 +225,7 @@ npm test
 ```
 
 The main checks, run one after another:
-1. `node validate.mjs` — Regenerates all 1,200 seeded puzzles, verifies solver solvability and uniqueness across 84 mechanics, and validates integrity against `dist/campaign.json`.
+1. `node validate.mjs` — Regenerates all 6,000 seeded puzzles, verifies solver solvability and uniqueness across 84 mechanics, and validates integrity against `dist/campaign.json`.
 2. `node validate-content.mjs` — Validates all 127 chapters, 92 school lessons, 15 study tracks, worked examples vs quiz uniqueness, formatting/encoding sanity, and all 1,200 adult exam world questions.
 3. `node learner-content-test.mjs` — Verifies the first 1,200 questions of the 13 exam tracks and 36 class lessons. `node level-books-test.mjs` then checks every question level: 3,600 for each of 15 tracks and 1,600 for each of 12 classes, and that stars are kept separately.
 4. `node controller-test.mjs` — Replays all 1,200 campaign solutions and tests UI controller state flows: Home, Worlds, Daily Challenge, Practice, Daily Workout, Aptitude Learn hub, Progress/Mind DNA, Multi-profile creation/switching/deletion, Legacy v1 backup migration, Settings persistence, Accessibility & Color Vision states, and Quiet Hours calculation.
@@ -324,8 +315,9 @@ DailyReasoning/
 │   ├── gen-tools.js           # Shared helpers for the generators
 │   ├── placement-packs.js     # Placement prep packs & mock gating
 │   ├── placement-questions.js # Curated company-tagged placement questions
-│   ├── store.js               # Exam Pack billing & store state helpers
-│   ├── ads.js                 # Optional AdMob / store hook adapter (dormant when IDs blank)
+│   ├── plan.js                # Free and Pro: daily numbers, free days, monthly questions, what Google Play confirmed
+│   ├── store.js               # Exam Pack and mock access
+│   ├── ads.js                 # Google Play billing bridge, and AdMob (dormant when IDs blank)
 │   ├── notifications.js       # Local daily/streak reminder scheduling & quiet-hours shift
 │   ├── widget.js              # Android home screen streak widget sync
 │   ├── cloud-backup.js        # Optional Google Drive AppData backup client (18+)
@@ -340,8 +332,8 @@ DailyReasoning/
 │   ├── expert.js              # Expert Cross Sums & Constraint Lineup generators
 │   ├── rules.js               # Move budgets, star grading & contextual Smart Hints
 │   ├── streak.js              # Daily play streak & streak shield calculation
-│   ├── campaign.json          # Pre-validated 1,200-level campaign dataset
-│   ├── fonts/                 # Self-hosted Rethink Sans, Plus Jakarta Sans & math/symbol .woff2 fonts
+│   ├── campaign.json          # The first 100 levels of each puzzle section
+│   ├── fonts/                 # Self-hosted Geist, Plus Jakarta Sans & math/symbol .woff2 fonts
 │   └── art/                   # SVG hero & mode illustrations
 ├── android/                   # Capacitor Android project (Gradle, Manifest, widget & backup plugins)
 ├── docs/                      # Setup guides (earning-setup.md, google-backup-setup.md)
@@ -350,7 +342,7 @@ DailyReasoning/
 ├── AGENTS.md                  # Repo engineering & UI design conventions
 ├── DEVELOPMENT.md             # Developer architecture & workflow notes
 ├── serve.mjs                  # Zero-dependency local & LAN HTTP static server
-├── validate.mjs               # 1,200-level campaign generator & solver validator
+├── validate.mjs               # Puzzle level generator & solver validator
 ├── validate-content.mjs       # Chapter, track, and question-bank content validator
 ├── learner-content-test.mjs   # Exam track & class lesson validation suite
 ├── release-check.mjs          # Package identity, manifest, build & store-asset readiness audit

@@ -32,7 +32,7 @@ The last one is easy to miss. Without it, sign-in works on your phone and fails 
 
 1. In `dist/config.js`, set `googleBackupOn: true`.
 2. Run `npm install`, then `npx cap sync android`, and build in Android Studio.
-3. On a phone with Google Play, use a profile aged 18 or over and open **Settings > Backup and profiles > Continue with Google**.
+3. On a phone with Google Play, use a profile aged 18 or over and open **Settings > Backup and reset > Continue with Google**.
 4. Finish a level, tap **Save now**, reinstall the app, sign in again and choose **Use the Google backup**.
 
 If the app says "Google backup is not ready in this version of the app", the package name or SHA-1 in step 3 does not match the build on the phone.

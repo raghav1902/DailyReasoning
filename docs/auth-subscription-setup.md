@@ -22,6 +22,13 @@ The backend server (`server/index.mjs`) uses only built-in Node.js modules (`htt
    node server/auth-test.mjs
    ```
 
+### When it runs for real
+- Set `NODE_ENV=production`. The server then refuses to start without `SESSION_SECRET`.
+- Behind a proxy or a host such as Render or Railway, set `TRUST_PROXY=1`. Without it every learner seems to come from one address and they share one limit. Without a proxy, leave it out.
+- Run **one** copy of the server. The accounts are in memory and in one file (`DATA_FILE`), and two copies would overwrite each other. Move to a database such as Postgres before you need a second copy. It was tested with 20,000 accounts and 200 requests at once.
+- `DATA_FILE` must be on a disk that survives a new deploy. Copy it somewhere else every day. The server keeps `store.json.bak` beside it, at most an hour old while accounts are changing. If `store.json` is damaged it uses that copy, and with no copy it stops rather than start empty.
+- Limits for 15 minutes: 10 wrong passwords for an email from one address, 5 password resets for an email, 600 tries from one address.
+
 ## 2. Add Google Login Keys (Last Step)
 1. Open [console.cloud.google.com](https://console.cloud.google.com) → **APIs & Services → Credentials**.
 2. Create an **OAuth 2.0 Client ID (Web application)**.
@@ -44,6 +51,10 @@ The backend server (`server/index.mjs`) uses only built-in Node.js modules (`htt
 
 ## 5. Wire Frontend URL
 Set `window.DAILY_REASONING_API_URL = 'https://api.yourdomain.com'` in your deployed `index.html` (or build config). Leave empty for offline-only builds.
+
+The page's security policy blocks both steps until you change it in `dist/index.html`: put the line in a small file of its own (`script-src 'self'` refuses code inside the page), and add the address of the server to `connect-src`.
+
+Google Play asks every app with accounts for a way to delete the account, inside the app and on a web page. The server has no such request yet. Add it before sign-in opens.
 
 ## 6. Password Reset Email (SMTP)
 Connect `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` to your mail provider (Resend, Brevo, SES, Postmark) and invoke your mailer in the `onPasswordResetToken` hook in `server/index.mjs`. Reset tokens are hashed with SHA-256 at rest, single-use, expire in 30 minutes, and are **never** returned in HTTP responses.

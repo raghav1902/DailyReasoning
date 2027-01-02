@@ -14,6 +14,8 @@ Open only the mapped files for the content area you are editing (search inside l
 - **School learning paths & lessons:** `dist/learning-paths.js`, `dist/path-lessons.js`, `dist/extra-lessons.js`, `dist/school-lessons.js`, `dist/class-reasoning.js`, `dist/prep-curriculum.js`.
 - **Placement packs & company mocks:** `dist/placement-packs.js`, `dist/placement-questions.js`, `dist/exam-mocks.js`, `dist/mock-patterns.js`.
 - **Formulas & word lists:** `dist/formula-sheets.js`, `dist/word-bank.js`.
+- **Word cards:** `dist/word-deck.js` (`SCHOOL`, `EXAM`; each word needs its meaning, Hindi and an example).
+- **Current affairs:** `dist/news/<year-month>.js`. The steps are in the top comment of `dist/news.js`. Look every item up on an official page first, and check that older items are still true.
 
 ## Quality & schema rules
 

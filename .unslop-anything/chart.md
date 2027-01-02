@@ -5,7 +5,7 @@ Platforms: Android, web
 Visits: on
 
 ## Top tasks
-1. Play daily workout, adventure levels (1,200 levels across 12 worlds), or endless/practice puzzles from the Play hub.
+1. Play daily workout, brain puzzles (6,000 levels in 12 sections), or endless/practice puzzles from the Play hub.
 2. Track progress, streaks, and cognitive DNA stats.
 3. Configure profiles, themes, notifications, and accessibility settings.
 
@@ -13,9 +13,8 @@ Visits: on
 Puzzle arcade players on Android phones/tablets and web browsers, playing one-handed or desktop sessions offline or online.
 
 ## Brand
-- Color: soft page #f4f6fb with white cards and blue #2b3bff buttons that have a thick lower edge and press down. One colour per subject for its icon, progress and lesson card (quant #2b3bff, logic #ff8a3d, verbal #ff9cc4, visual #45cdb8, class subjects #6cc0fb, puzzles #c3e639, practice #ffd24a). Green is right, red is wrong. Tokens in `dist/look.css`.
-- Type: Rethink Sans throughout, heavy headings; Plus Jakarta Sans fills in missing symbols.
-- Art: flat scenes on a ground line, one per topic (`dist/scenes.js`); puzzle tiles on the board.
+- Look: written at the top of `dist/look.css` (five rules, colours, type sizes). Green is right, red is wrong.
+- Art: fine line diagrams, one per topic (`dist/scenes.js`); puzzle tiles on the board.
 
 ## Accepted
 - `status-dot` (`style.css`, `.tourDots i`): Multi-step tour pagination dots paired with text step counter in `.tourCoach small`, 2026-12-05.

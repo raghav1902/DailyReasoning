@@ -1,31 +1,46 @@
 ---
 name: ui-live-verify
-description: Apply or verify DailyReasoning UI, CSS, color tokens, dark mode, responsive board layout, accessibility, zoom, and headless Chrome live DOM checks on Windows.
+description: See and check DailyReasoning screens as they are now, with live pictures and checks for contrast, tap size, zoom, dark mode and sideways scroll in headless Chrome. Use it after every change to HTML or CSS, and whenever you need to know what a screen looks like.
 ---
 
-# UI, Theme & Live Verification
+# Live verification of screens
 
-## Target files
+Judge a screen from the running app. Pictures in `store-assets/screenshots/` and old reports show earlier designs.
 
-- `dist/style.css` (`:root` tokens, `.primary`, `theme-midnight`, `.boardViewport.fitView`, responsive breakpoints)
-- `dist/ui.js` (`worlds`, `tints`, `worldIcons`, `icon()`)
-- `dist/app.js` (search the specific view function instead of reading the whole file)
-- `dist/settings-ui.js` (appearance & settings UI)
-- `.unslop-anything/chart.md` (brand palette reference)
+## Look
 
-## Design & layout invariants
+```
+node .agents/skills/ui-live-verify/scripts/look.mjs --open openAccountMenu,setSub:notifications --looks phone,dark,desktop
+```
 
-- **Palette & themes:** Soft page, white cards, blue buttons with a lower edge, one colour per subject for its icon, progress and lesson card (full list in `AGENTS.md`). Look for leftovers of earlier looks (whole-page colour, black pills, forest green, cream), and check light, dark and mock-test (`paperMode`) screens.
-- **Puzzle board sizing:** `.boardViewport.fitView` uses container units and depends on `body.inGame` having a definite height. Keep grids/mazes as one ruled sheet, answers in a bottom tray on compact screens, and side-by-side tray at `1000px+` or short landscape.
-- **Accessibility & sizing:** One `<h1>` per view/subpage; explicit `aria-label` on every `iconBtn`; item-specific labels on repeated row actions (bookmarks, theme purchases); `title` on truncated `.topTitle`. Keep all text (including disabled chips, `.homeNext p`/`.muted` inside dark forest hero cards, and `theme-midnight` pills/metadata) at `>= 12px` and `>= 4.5:1` contrast. Clamp container-unit board digits/clues (e.g. `.skyline .g-cell>b`, `.skyline .g-clue>b`) with `clamp(12px, ...)` so text stays `>= 12px` even at `200%` zoom (`640×400`). Avoid horizontal overflow scrollers on `375px` cards, and keep interactive `.tile` targets `>= 24×24px` at `200%` zoom (`640×400`).
-- **Dark mode probe gotcha:** In `dist/style.css`, `body.theme-classic` is declared after `body.theme-midnight`. When testing dark mode in headless Chrome probes, switch themes via `localStorage` (`theme: 'midnight'`) + reload instead of only calling `classList.add('theme-midnight')`.
-- **Skyline `::before` tower contrast note:** `.skyline .g-cell:is(.given,.done)` paints its dark tower behind `<b>` using `::before`, so automated DOM contrast probes checking only `backgroundColor` falsely report `1.00:1`; verify `--tower` color directly in `dist/style.css`.
-- **Multi-persona verification:** Test both a school learner (age 10, Class 5), an adult competitive/placement learner (age 23, `government` / `campus` with gated mock Q1–Q2 free + Q3 lock), Account/Plans preview tabs, and Daily Puzzle Rules + Hint flows.
+It starts its own server on a free port, goes to the screen, saves a picture of the whole page for each look, and prints what the checks found. `--open` takes the `data-act` values to tap, in order: add `--acts` to list those on a screen, or look for the screen in `PAGES` in `browser-test.mjs`, where an entry may need the taps of the entries before it. `--help` lists the rest: a child (`--child`), a first visit (`--new`), settings (`--set`), Hindi (`--lang hi`), movement, speed and reminders.
 
-## Live verification (Windows)
+**Open every picture it names.** The checks find small text and low contrast. They do not see that a screen is ugly, empty or confusing.
 
-- Never rely on committed `store-assets/screenshots/` to judge current UI state.
-- Serve live `dist/` (via `node serve.mjs` / `npm start`) and inspect in headless Chrome (`BypassSandbox: true` for Chrome CDP on Windows) with `dom-probe.js` at `375px` mobile and `1280px` desktop widths.
-- When changing puzzle boards or interactive tiles, also check `640×400` (`200%` zoom) and confirm zero horizontal page overflow and clipped controls.
-- For absolute Windows ESM imports in probe/test scripts, use `file:///` URLs.
-- Bump `CACHE` in `dist/sw.js` if cached `style.css` / `app.js` / `ui.js` assets changed and you are shipping a build.
+In a sandbox that blocks Chrome's debugging port (Antigravity on Windows), run the command with `BypassSandbox: true`.
+
+## What to look at
+
+| You changed | Looks |
+| --- | --- |
+| Words or one element | `phone,small,dark` |
+| A screen | `all`, which has iPads too: `ipad` (upright), `ipad-wide` (sideways), `ipad-mini`, `ipad-dark` |
+| A board or tiles to tap | `all`, and open `zoom` (640 x 400 is 200% zoom) with care: nothing cut off, nothing scrolls sideways |
+| Colours or a shared class | `all`, on Home, a lesson (`learn,chapter:percentages`), a question (`startMixedQuiz`), the mocks (`practiceHub,placementHub`) and a puzzle (`daily`) |
+
+Check with both people: the adult (without an option) and `--child`. They get different screens, not only different words.
+
+## Done when
+
+- No `PROBLEM` and no `SCRIPT ERROR` in any look that you needed, or each one was there before and you said so.
+- The rules on headings, labels and titles in `AGENTS.md` hold.
+- `node browser-test.mjs "reads well"` passes, when a shared class changed.
+
+## Traps
+
+- **Dark mode** is the setting `appearance: 'dark'`, applied when the app opens. Adding the class `theme-midnight` by hand gives a mix that no learner sees.
+- **Boards** (`.boardViewport.fitView`) size themselves to the space they get, and need `body.inGame` to have a definite height. A board that vanishes has lost that height.
+- **Towers** in the Skyline puzzle are painted with `::before`, so a contrast check on them reports 1.00. Judge those from the picture.
+- **Glass and gradients**: a check cannot work out the colour behind text on a gradient, so it skips it. Look at that text yourself, in light and dark.
+
+What the look should be is in `ui-design`. What to run besides this is in `app-testing`.
