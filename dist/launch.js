@@ -60,8 +60,8 @@ export function playLaunch(splash, { reduced = false } = {}) {
 
   if (reduced) { leave(); return; }
   splash.addEventListener('click', leave, { once: true });
-  // Wait for the real animations, not a guess, so slow phones never cut the tagline off.
+  // The page is ready by now, so nothing is waited for but the drawing itself, and then just long enough to read the line.
   const running = splash.getAnimations?.({ subtree: true }) || [];
-  Promise.race([Promise.allSettled(running.map(a => a.finished)), wait(2600)])
-    .then(() => wait(quick ? 120 : 550)).then(leave);
+  Promise.race([Promise.allSettled(running.map(a => a.finished)), wait(2000)])
+    .then(() => wait(quick ? 60 : 420)).then(leave);
 }

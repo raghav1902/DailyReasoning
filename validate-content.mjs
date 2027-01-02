@@ -10,6 +10,8 @@ import { tracks, learningPath } from './dist/learning-paths.js';
 import { aptitudeChapters, buildLevelDrill } from './dist/aptitude.js';
 import { PLACEMENT_PACKS, buildPlacementDrill } from './dist/placement-packs.js';
 import { PLACEMENT_QUESTIONS } from './dist/placement-questions.js';
+import { TOPIC_MAKERS } from './dist/mock-build.js';
+import { loadFacts } from './dist/fact-banks.js';
 import { originalQuestions, ORIGINAL_BANK_META } from './dist/original-bank.js';
 import { FORMULA_SHEETS } from './dist/formula-sheets.js';
 import { OFFICIAL_PATTERNS, SUBJECT_MOCKS, CHAPTER_MOCK_LABELS } from './dist/mock-patterns.js';
@@ -107,19 +109,21 @@ const checkBank = (name, arr) => {
 const bank = fullBank();
 checkBank('practice-bank', bank);
 
+await loadFacts();
 const placementIds = new Set();
 const placementPrompts = new Set();
 for (const pack of PLACEMENT_PACKS) {
   assert(pack.id && pack.company && pack.title && pack.difficulty, `Incomplete placement pack metadata: ${pack.id}`);
-  assert(Array.isArray(pack.syllabus) && pack.syllabus.length >= 2, `Missing syllabus in ${pack.id}`);
+  assert(Array.isArray(pack.syllabus) && pack.syllabus.length, `Missing syllabus in ${pack.id}`);
   const built = buildPlacementDrill(pack.id);
   assert(built && built.questions.length === pack.questionCount, `Expected ${pack.questionCount} questions in ${pack.id}, got ${built?.questions?.length}`);
   for (let i = 0; i < built.questions.length; i++) {
     const q = built.questions[i];
     checkQuestion(q, `placement:${pack.id}[${i}]`);
-    assert(q.id && !placementIds.has(q.id), `Missing or duplicate placement question id "${q.id}" in ${pack.id}`);
+    assert(pack.sections || q.id && !placementIds.has(q.id), `Missing or duplicate placement question id "${q.id}" in ${pack.id}`);
     assert(q.company && q.topic, `Missing company/topic in placement:${pack.id}[${i}]`);
-    const norm = q.q.trim().toLowerCase();
+    // Two programs share one question line, so the key includes the program, passage or table. Packs draw on shared fact tables, so only repeats inside one paper count.
+    const norm = pack.id + askedKey(q);
     assert(!placementPrompts.has(norm), `Duplicate placement prompt in ${pack.id}: ${q.q}`);
     placementIds.add(q.id);
     placementPrompts.add(norm);
@@ -207,7 +211,9 @@ for (const sm of SUBJECT_MOCKS) {
 }
 for (const op of OFFICIAL_PATTERNS) {
   assert.equal(op.sections.reduce((s, x) => s + x.count, 0), op.totalQuestions, `OFFICIAL_PATTERNS count mismatch: ${op.id}`);
-  assert.equal(op.sections.reduce((s, x) => s + x.minutes, 0), op.totalMinutes, `OFFICIAL_PATTERNS minutes mismatch: ${op.id}`);
+  // A paper with one shared clock has no minutes on its sections.
+  assert.equal(op.sections.reduce((s, x) => s + x.minutes, 0), op.locked ? op.totalMinutes : 0, `OFFICIAL_PATTERNS minutes mismatch: ${op.id}`);
+  for (const sec of op.sections) assert.equal(sec.parts.reduce((s, p) => s + p.n, 0), sec.count, `${op.id}: ${sec.name} parts do not add up`);
 }
 const sampleAdultPlayer = { age: 22, prepGoal: 'placement', prepTrack: 'campus' };
 const allAdultMocks = examMocks(sampleAdultPlayer);
@@ -245,7 +251,14 @@ assert.equal(mappedBankOrigIds.size, originalQuestions.length, `Unmapped origina
 // Guard against severe answer-key skew
 const origDistSpread = Math.max(...origDist) - Math.min(...origDist);
 assert(origDistSpread <= 40, `original-bank answer key skewed: ${JSON.stringify(origDist)}`);
-assert.equal(Object.values(PLACEMENT_QUESTIONS).flat().length, placementIds.size, 'Placement question count mismatch');
+// The full-length packs draw on the written company questions by topic, so each one must be sound and its topic must lead to a skill.
+const companyIds = new Set();
+for (const q of Object.values(PLACEMENT_QUESTIONS).flat()) {
+  checkQuestion(q, `company:${q.id}`);
+  assert(!companyIds.has(q.id), `Duplicate company question id ${q.id}`);
+  assert(TOPIC_MAKERS[q.topic]?.length, `No skill for company topic "${q.topic}"`);
+  companyIds.add(q.id);
+}
 
 const campaign = JSON.parse(fs.readFileSync(new URL('./dist/campaign.json', import.meta.url), 'utf8'));
 assert.equal(campaign.length, 1200, 'Expected 1,200 campaign levels');

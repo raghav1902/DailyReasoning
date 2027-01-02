@@ -5,7 +5,7 @@ export const quantChapters = [
     id: 'number-system',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Number System & Divisibility',
+    title: 'Number system and divisibility',
     subtitle: "Find the last digit of big powers in seconds",
     readTime: '3 min',
     concept: [
@@ -83,7 +83,7 @@ export const quantChapters = [
     id: 'hcf-lcm',
     pillar: 'quant',
     skillId: 'math',
-    title: 'HCF & LCM',
+    title: 'HCF and LCM',
     subtitle: "Biggest equal cut vs. next meeting time",
     readTime: '2 min',
     concept: [
@@ -231,7 +231,7 @@ export const quantChapters = [
     id: 'profit-loss',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Profit, Loss & Discount',
+    title: 'Profit, loss and discount',
     subtitle: "Cost Price, Selling Price & Marked Price",
     readTime: '3 min',
     concept: [
@@ -301,7 +301,7 @@ export const quantChapters = [
     id: 'interest',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Simple & Compound Interest',
+    title: 'Simple and compound interest',
     subtitle: "Flat yearly growth vs. interest on interest",
     readTime: '3 min',
     concept: [
@@ -370,7 +370,7 @@ export const quantChapters = [
     id: 'ratios',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Ratio, Proportion & Partnership',
+    title: 'Ratio, proportion and partnership',
     subtitle: "Turn ratios into equal-sized parts",
     readTime: '2 min',
     concept: [
@@ -439,7 +439,7 @@ export const quantChapters = [
     id: 'averages',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Averages & Age Problems',
+    title: 'Averages and age problems',
     subtitle: "Multiply average by count to get the sum",
     readTime: '2 min',
     concept: [
@@ -508,7 +508,7 @@ export const quantChapters = [
     id: 'tsd',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Time, Speed, Trains & Boats',
+    title: 'Time, speed, trains and boats',
     subtitle: "Distance = Speed × Time",
     readTime: '3 min',
     concept: [
@@ -578,7 +578,7 @@ export const quantChapters = [
     id: 'time-work',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Time, Work & Pipes',
+    title: 'Time, work and pipes',
     subtitle: "Skip fractions using the LCM unit trick",
     readTime: '2 min',
     concept: [
@@ -647,7 +647,7 @@ export const quantChapters = [
     id: 'mixtures',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Mixtures & Alligation',
+    title: 'Mixtures and alligation',
     subtitle: "Follow the pure ingredient, not just total litres",
     readTime: '3 min',
     concept: [
@@ -715,7 +715,7 @@ export const quantChapters = [
     id: 'algebra',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Algebra, Equations & Indices',
+    title: 'Algebra, equations and indices',
     subtitle: "Turn word sentences into simple x equations",
     readTime: '3 min',
     concept: [
@@ -784,7 +784,7 @@ export const quantChapters = [
     id: 'probability',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Probability & Permutations',
+    title: 'Probability and permutations',
     subtitle: "Probability = Favourable ÷ Total outcomes",
     readTime: '3 min',
     concept: [
@@ -852,7 +852,7 @@ export const quantChapters = [
     id: 'mensuration',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Mensuration (2D & 3D)',
+    title: 'Mensuration (2D and 3D)',
     subtitle: "Perimeter (edge), Area (surface), Volume (space)",
     readTime: '3 min',
     concept: [
@@ -931,7 +931,7 @@ export const quantChapters = [
     id: 'geometry',
     pillar: 'quant',
     skillId: 'math',
-    title: 'Geometry Basics',
+    title: 'Geometry basics',
     subtitle: "Angles on lines, triangles, and circles",
     readTime: '3 min',
     concept: [

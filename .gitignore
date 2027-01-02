@@ -8,3 +8,6 @@ server/data/
 .DS_Store
 Thumbs.db
 *.log
+# Upload keys: lost for good if they become public
+*.jks
+*.keystore

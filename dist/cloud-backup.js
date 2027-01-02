@@ -32,8 +32,9 @@ export const linkFor = state => {
   return link && link.profileId === state?.profiles?.activeId ? link : null;
 };
 
-/* Everything finished so far. Only ever grows, so a smaller number means progress was reset. */
-export const progressSize = profile => Object.keys(profile?.stars || {}).length + Object.keys(profile?.aptitude?.topicLevels || {}).length
+/* Everything finished so far, in every level book. Only ever grows, so a smaller number means progress was reset. */
+const levelsDone = profile => [profile?.stars, ...Object.values(profile?.books || {}).map(book => book?.stars)].reduce((n, stars) => n + Object.keys(stars || {}).length, 0);
+export const progressSize = profile => levelsDone(profile) + Object.keys(profile?.aptitude?.topicLevels || {}).length
   + Object.keys(profile?.aptitude?.quizBest || {}).length + Object.keys(profile?.playedDays || {}).length;
 
 /* The backup text carries the time it was made, which must not count as a change. */

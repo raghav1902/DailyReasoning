@@ -7,10 +7,11 @@ import {SCHOOL} from './school-generators.js';
 import {askedKey, makeQuestion} from './question-supply.js';
 import {SKILL_GROUP} from './practice-bank.js';
 import {hash} from './engine.js';
+import {PUZZLE_SECTION, PUZZLE_STAGES, growPuzzles, moveId, moveIds} from './puzzle-levels.js';
 
 export const PUZZLES = 'puzzles';
-export const SECTION_SIZE = {exam: 300, school: 200, puzzles: 100};
-const STAGES = {exam: ['Core', 'Exam level', 'Challenge'], school: ['Learn', 'Challenge'], puzzles: ['']};
+export const SECTION_SIZE = {exam: 300, school: 200, puzzles: PUZZLE_SECTION};
+const STAGES = {exam: ['Core', 'Exam level', 'Challenge'], school: ['Learn', 'Challenge'], puzzles: PUZZLE_STAGES};
 const isGrade = key => /^class-\d+$/.test(key);
 const typeOf = key => key === PUZZLES ? 'puzzles' : isGrade(key) ? 'school' : 'exam';
 export const sectionSize = key => SECTION_SIZE[typeOf(key || PUZZLES)];
@@ -101,8 +102,6 @@ const AXIS = {quant: 'math', logic: 'logic', verbal: 'words', visual: 'visual', 
 export const bookAxis = (book, section) => AXIS[chapterById(bookLesson(book, section))?.pillar] || 'math';
 
 /* ---------- Saved stars ---------- */
-const moveIds = (map, from, to) => Object.fromEntries(Object.entries(map || {}).map(([id, v]) => [Math.floor((id - 1) / from) * to + (id - 1) % from + 1, v]));
-const moveId = (id, from, to) => Math.floor((id - 1) / from) * to + (id - 1) % from + 1;
 /* Puts the stars of the chosen book in state.stars and keeps the others in state.books. Safe to call at any time. */
 export function syncBook(state) {
   state.books ??= {};
@@ -114,6 +113,7 @@ export function syncBook(state) {
       state.stars = moveIds(state.stars, 100, SECTION_SIZE.exam); state.clean = moveIds(state.clean, 100, SECTION_SIZE.exam); state.last = moveId(state.last || 1, 100, SECTION_SIZE.exam);
     } else { state.book = PUZZLES; if (!startsWithPuzzles(state)) state.levelBook = PUZZLES; }
   }
+  growPuzzles(state);
   const {key} = bookFor(state);
   if (state.book === key) return false;
   if (state.book) state.books[state.book] = {stars: state.stars || {}, clean: state.clean || {}, last: state.last || 1};
@@ -125,4 +125,6 @@ export function syncBook(state) {
 }
 /* Every star of every book: rank, badges and the profile count them all. */
 export const allStars = state => [state.stars || {}, ...Object.values(state.books || {}).map(b => b.stars || {})].flatMap(m => Object.values(m));
-export const puzzleStars = state => (!state.book || state.book === PUZZLES ? state.stars : state.books?.[PUZZLES]?.stars) || {};
+const puzzleBook = state => !state.book || state.book === PUZZLES ? state : state.books?.[PUZZLES];
+export const puzzleStars = state => puzzleBook(state)?.stars || {};
+export const puzzleClean = state => puzzleBook(state)?.clean || {};

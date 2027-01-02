@@ -25,8 +25,9 @@ assert.match(gradle, new RegExp(`versionName\\s+"${appConfig.fallbackVersion.rep
 assert.match(gradle, /minifyEnabled\s+true/, 'build.gradle release minifyEnabled must be true');
 assert.match(gradle, /shrinkResources\s+true/, 'build.gradle release shrinkResources must be true');
 
-assert.match(strings, new RegExp(`<string name="app_name">${appConfig.appName}</string>`), 'strings.xml app_name mismatch');
-assert.match(strings, new RegExp(`<string name="package_name">${appConfig.packageId}</string>`), 'strings.xml package_name mismatch');
+assert.match(strings, new RegExp(`<string name="app_name"[^>]*>${appConfig.appName}</string>`), 'strings.xml app_name mismatch');
+assert.match(strings, new RegExp(`<string name="package_name"[^>]*>${appConfig.packageId}</string>`), 'strings.xml package_name mismatch');
+assert.match(read('./android/app/build.gradle'), /language\s*\{\s*enableSplit = false/, 'The Hindi widget needs every language in the bundle');
 
 assert.match(manifest, /android:allowBackup="false"/, 'AndroidManifest allowBackup must be false');
 assert.match(manifest, /android:usesCleartextTraffic="false"/, 'AndroidManifest usesCleartextTraffic must be false');
@@ -73,12 +74,24 @@ for (const rel of distFiles) {
 }
 
 // Native code behind the widget and Google backup
-for (const file of ['StreakWidget', 'WidgetDays', 'HomeWidgetPlugin', 'CloudBackupPlugin']) {
+for (const file of ['StreakWidget', 'WidgetDays', 'HomeWidgetPlugin', 'CloudBackupPlugin', 'SpeechPlugin']) {
   assert.ok(exists(`./android/app/src/main/java/${pkgPath}/${file}.java`), `${file}.java missing`);
 }
-assert.match(read(`./android/app/src/main/java/${pkgPath}/MainActivity.java`), /registerPlugin\(HomeWidgetPlugin\.class\)[\s\S]*registerPlugin\(CloudBackupPlugin\.class\)[\s\S]*super\.onCreate/, 'Native plugins must be registered before super.onCreate');
+assert.match(read(`./android/app/src/main/java/${pkgPath}/MainActivity.java`), /registerPlugin\(HomeWidgetPlugin\.class\)[\s\S]*registerPlugin\(CloudBackupPlugin\.class\)[\s\S]*registerPlugin\(AutoPayPlugin\.class\)[\s\S]*registerPlugin\(SpeechPlugin\.class\)[\s\S]*super\.onCreate/, 'Native plugins must be registered before super.onCreate');
 assert.match(manifest, /android:name="\.StreakWidget"/, 'StreakWidget receiver missing from AndroidManifest');
+assert.match(manifest, /android\.intent\.action\.TTS_SERVICE/, 'Reading aloud needs the TTS_SERVICE query in AndroidManifest');
 assert.match(gradle, /play-services-auth/, 'play-services-auth is needed for Google backup');
+
+// Children use this app. Google's Families policy counts an ad library that is only switched off, so it must not be in the build at all.
+const adsOn = ['admobRewardedHintId', 'admobRewardedStreakId', 'admobRewardedPlacementId', 'admobInterstitialId'].some(k => appConfig[k]) || appConfig.useTestAds;
+const plugins = cap.android?.includePlugins || [];
+assert.ok(plugins.length, 'capacitor.config.json must list android.includePlugins, or every installed plugin goes into the build');
+if (!adsOn) {
+  assert.ok(!plugins.some(p => /admob/i.test(p)), 'AdMob must stay out of android.includePlugins while ads are off');
+  for (const file of ['./android/app/capacitor.build.gradle', './android/capacitor.settings.gradle']) assert.ok(!/admob/i.test(read(file)), `${file} still builds AdMob (run npm run cap:sync)`);
+  assert.doesNotMatch(manifest, /gms\.ads\.APPLICATION_ID/, 'The AdMob app ID must not be in the manifest while ads are off');
+  assert.match(manifest, /gms\.permission\.AD_ID"[^>]*tools:node="remove"/, 'The advertising ID permission must be removed');
+}
 
 const requiredAssets = [
   './dist/index.html',
@@ -101,8 +114,7 @@ for (const asset of requiredAssets) {
 }
 
 const missing = missingReleaseFields();
-const adsOn = ['admobRewardedHintId', 'admobRewardedStreakId', 'admobRewardedPlacementId', 'admobInterstitialId'].some(k => appConfig[k]);
-if (adsOn && strings.includes('ca-app-pub-3940256099942544')) missing.push('Your own admob_app_id in strings.xml (the sample ID is still there)');
+if (adsOn && !/ca-app-pub-(?!3940256099942544)\d+~\d+/.test(strings)) missing.push('Your own admob_app_id in strings.xml (docs/earning-setup.md)');
 console.log(JSON.stringify({
   status: missing.length === 0 ? 'ready_for_store' : 'pending_owner_metadata',
   appName: appConfig.appName,

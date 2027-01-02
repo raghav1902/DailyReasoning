@@ -4,12 +4,24 @@
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {
-    "backgroundColor": "#f4f6fb",
+    "includePlugins": [
+      "@capacitor/app",
+      "@capacitor/haptics",
+      "@capacitor/local-notifications",
+      "@capacitor/status-bar",
+      "@capgo/native-purchases"
+    ],
+    "backgroundColor": "#eceff5",
     "allowMixedContent": false
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#f4f6fb"
+    "backgroundColor": "#eceff5"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_note"
+    }
   },
   "server": {
     "androidScheme": "https"

@@ -50,7 +50,7 @@ function compass(r,d,cipher=false){
  const w=3+d,h=2+d,start=r(4),step=1+r(3),rise=1+r(3);
  const grid=indices(w*h).map(i=>rotateSymbols[(start+(i%w)*step+Math.floor(i/w)*rise)%4]);
  const dirs=n=>['zero','one','two','three'][n];
- const obj='Across each row, turn '+dirs(step)+' quarter-turn'+(step===1?'':'s')+' clockwise per tile. '+(cipher?'Each row also starts '+dirs(rise)+' quarter-turns after the previous row.':'Fill each missing arrow.');
+ const obj='Across each row, turn '+dirs(step)+' quarter-turn'+(step===1?'':'s')+' clockwise per tile. '+(cipher?'Each row also starts '+dirs(rise)+' quarter-turn'+(rise===1?'':'s')+' after the previous row.':'Fill each missing arrow.');
  return fill(grid,w,shuffled(indices(grid.length).filter(i=>i%w>0),r).slice(0,1+2*d),rotateSymbols,obj,'A quarter-turn moves clockwise through ↑ → ↓ ←.','Count forward around a compass from the first arrow in the row.',{type:'compass',step,rise,start});
 }
 function silhouette(r,d){
@@ -782,7 +782,7 @@ function wordMissing(r,d){
  const needed=holes.map(i=>word[i]);
  const distract=shuffled([...alphabet].filter(c=>!needed.includes(c)),r).slice(0,Math.max(3,5-needed.length));
  const choices=shuffled([...new Set([...needed,...distract])],r);
- return fill([...word],word.length,holes,choices,'Fill the missing letter'+(holes.length>1?'s':'')+' to complete the word. Clue: '+clue+'.','Use the meaning clue and letter positions to spell '+word+'.','Sound out the word and use the clue: '+clue+'.','wordFill');
+ return fill([...word],word.length,holes,choices,'Fill the missing letter'+(holes.length>1?'s':'')+' to complete the word. Clue: “'+clue+'”.','Use the meaning clue and letter positions to spell '+word+'.','Sound out the word and use the clue: “'+clue+'”.','wordFill');
 }
 function wordScramble(r,d){
  const distinctList=wordBank[d].filter(([w])=>new Set(w).size===w.length);

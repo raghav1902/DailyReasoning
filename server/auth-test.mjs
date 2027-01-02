@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createAuthServer } from './index.mjs';
+import { createStore } from './store.mjs';
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-auth-test-'));
 const dataFile = path.join(tmpDir, 'store.json');
@@ -124,3 +125,90 @@ try {
   server.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
+
+/* What keeps the server up and the accounts safe when many people use it at once. Each block starts its own server on its own file. */
+async function withServer(overrides, run) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-auth-test-')), file = path.join(dir, 'store.json');
+  const made = createAuthServer({ silent: true, SESSION_SECRET: 'test_session_secret_value_abc_xyz', DATA_FILE: file, ...overrides });
+  await new Promise(resolve => made.server.listen(0, '127.0.0.1', resolve));
+  const url = `http://127.0.0.1:${made.server.address().port}`;
+  const call = async (method, at, body, headers = {}) => {
+    const res = await fetch(url + at, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  };
+  try { await run({ call, file, url, store: made.store }); } finally {
+    made.server.closeAllConnections();
+    await new Promise(resolve => made.server.close(resolve));
+    await made.store.flush?.();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+const person = n => ({ name: 'U' + n, email: `u${n}@example.com`, password: 'password123' });
+
+// 11. A request that makes no sense gets an answer, and the server stays up.
+await withServer({}, async ({ call }) => {
+  assert.equal((await call('GET', '//')).status, 400);
+  for (const body of ['{broken', 'null', '[]', '"text"', '5']) assert.equal((await call('POST', '/api/auth/login', body)).status, 400, 'body ' + body);
+  assert.equal((await call('POST', '/api/auth/login', JSON.stringify({ email: 'a@b.co', password: 'x'.repeat(1_100_000) }))).status, 413);
+  assert.equal((await call('GET', '/api/health')).status, 200);
+});
+
+// 12. Many people at once: nobody is lost, and a quick request does not wait for everyone's password.
+await withServer({}, async ({ call, file }) => {
+  const started = performance.now();
+  const joining = Promise.all(Array.from({ length: 60 }, (_, n) => call('POST', '/api/auth/signup', person(n))));
+  await new Promise(r => setTimeout(r, 30));
+  const asked = performance.now();
+  assert.equal((await call('GET', '/api/health')).status, 200);
+  const waited = performance.now() - asked, joined = await joining, all = performance.now() - started;
+  assert.ok(joined.every(r => r.status === 201), 'every sign-up is answered');
+  assert.ok(waited < all / 3, `health waited ${Math.round(waited)} of ${Math.round(all)} ms`);
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).users.length, 60, 'every answered sign-up is on the disk');
+  const twins = await Promise.all(Array.from({ length: 8 }, () => call('POST', '/api/auth/signup', { ...person('same'), email: 'same@example.com' })));
+  assert.deepEqual(twins.map(r => r.status).sort(), [201, 409, 409, 409, 409, 409, 409, 409], 'one email, one account');
+});
+
+// 13. A damaged data file never turns into an empty one.
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-auth-test-')), file = path.join(dir, 'store.json');
+  const good = JSON.stringify({ users: [{ id: '1', email: 'kept@example.com', name: 'K' }] });
+  fs.writeFileSync(file, good.slice(0, 40));
+  assert.throws(() => createStore(file), /store\.json/, 'without a copy it must stop, not start empty');
+  assert.equal(fs.readFileSync(file, 'utf8'), good.slice(0, 40), 'the damaged file is left for repair');
+  fs.writeFileSync(file + '.bak', good);
+  const store = createStore(file);
+  assert.equal(store.read().users[0].email, 'kept@example.com', 'the last good copy is used');
+  assert.ok(fs.readdirSync(dir).some(f => f.includes('.damaged-')), 'the damaged file is kept too');
+  await store.update(data => { data.users.push({ id: '2', email: 'new@example.com', name: 'N' }); });
+  assert.equal(createStore(file).read().users.length, 2);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// 14. Guessing a password stops after ten tries, for that email from that address only.
+await withServer({}, async ({ call }) => {
+  await call('POST', '/api/auth/signup', person(1)); await call('POST', '/api/auth/signup', person(2));
+  const wrong = () => call('POST', '/api/auth/login', { ...person(1), password: 'wrongpassword' });
+  for (let i = 0; i < 10; i++) assert.equal((await wrong()).status, 401);
+  assert.equal((await wrong()).status, 429);
+  assert.equal((await call('POST', '/api/auth/login', person(2))).status, 200, 'other people can still log in');
+});
+
+// 15. Google sign-in with an email somebody else signed up with first: the owner of the email gets in, the other one is out.
+await withServer({
+  GOOGLE_CLIENT_ID: 'client-1',
+  fetch: async () => new Response(JSON.stringify({ aud: 'client-1', email: 'u1@example.com', email_verified: 'true', sub: 'g-1', name: 'Real owner' }))
+}, async ({ call }) => {
+  const stranger = await call('POST', '/api/auth/signup', person(1));
+  const owner = await call('POST', '/api/auth/google', { idToken: 'token' });
+  assert.equal(owner.status, 200);
+  assert.equal((await call('GET', '/api/auth/me', undefined, { Authorization: `Bearer ${owner.data.token}` })).status, 200);
+  assert.equal((await call('GET', '/api/auth/me', undefined, { Authorization: `Bearer ${stranger.data.token}` })).status, 401);
+  assert.equal((await call('POST', '/api/auth/login', person(1))).status, 401);
+});
+
+// 16. Google not answering is an error for that learner, not a request that hangs.
+await withServer({ GOOGLE_CLIENT_ID: 'client-1', fetch: async () => { throw new Error('no route'); } }, async ({ call }) => {
+  assert.equal((await call('POST', '/api/auth/google', { idToken: 'token' })).status, 502);
+});
+
+console.log('Server under load, bad requests and a damaged data file passed (6/6).');

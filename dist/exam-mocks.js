@@ -7,9 +7,11 @@ import { hash } from './engine.js';
 import { curriculum, aptitudePillars, chapterById } from './aptitude.js';
 import { learningPath } from './learning-paths.js';
 import { originalQuestions } from './original-bank.js';
-import { OFFICIAL_PATTERNS, SUBJECT_MOCKS, CHAPTER_MOCK_LABELS } from './mock-patterns.js';
+import { OFFICIAL_PATTERNS, SUBJECT_MOCKS, GA_TESTS, CHAPTER_MOCK_LABELS } from './mock-patterns.js';
+import { newsAsked } from './learning-paths.js';
+import { fillSections } from './mock-build.js';
 import { skillOf, SKILL_NAMES } from './exam-plans.js';
-import { askedKey, hasSeen, makeSet, freshLessonSet, freshMix } from './question-supply.js';
+import { askedKey, hasSeen, inLanguage, makeSet, freshLessonSet, freshMix } from './question-supply.js';
 import { seededRandom } from './gen-tools.js';
 
 const planKey = player => player.prepTrack && !player.schoolClass ? player.prepTrack : 'class-' + player.schoolClass;
@@ -30,12 +32,18 @@ function officialMocks(player) {
     id: 'official-' + p.id, kind: 'official', patternId: p.id, company: p.company, title: p.title,
     questionCount: p.totalQuestions, parSec: p.totalMinutes * 60, timed: true,
     positiveMarks: p.positiveMarks, negativeMarks: p.negativeMarks, markingLabel: p.markingLabel,
-    difficulty: p.markingLabel, officialNote: p.officialNote, sections: p.sections,
-    mine: p.category === track || p.category === goal
-  }));
+    difficulty: p.sections.length + ' sections', officialNote: p.officialNote, sections: p.sections, locked: p.locked, english: p.english,
+    category: p.category, mine: p.category === track || p.category === goal
+  })).sort((a, b) => b.mine - a.mine);
 }
 
 const originalMocksList = () => SUBJECT_MOCKS.map(m => ({ ...m, kind: 'original', difficulty: m.markingLabel }));
+// Exams that have a general awareness section. The test on current affairs is for every exam that asks them.
+const GA_TRACKS = ['government', 'railways', 'defence', 'bank'];
+const awarenessList = player => {
+  const facts = GA_TRACKS.includes(player?.prepTrack) || player?.prepGoal === 'general';
+  return GA_TESTS.filter(m => m.news ? newsAsked(player) : facts).map(m => ({ ...m, kind: 'awareness', difficulty: '' }));
+};
 // A chapter test is short enough to finish in one sitting.
 const CHAPTER_TEST = 20;
 const chapterMocksList = () => Object.keys(CHAPTER_MOCK_LABELS).map(ch => ({
@@ -43,15 +51,15 @@ const chapterMocksList = () => Object.keys(CHAPTER_MOCK_LABELS).map(ch => ({
   questionCount: CHAPTER_TEST, parSec: CHAPTER_TEST * 60, timed: true, positiveMarks: 1, negativeMarks: 0, markingLabel: 'No negative marking', difficulty: 'No negative marking'
 }));
 
-/* Mocks for one learner: their own plan first, then exam patterns, subject tests and chapter tests. */
+/* Mocks for one learner: their own plan first, then exam patterns, general awareness, subject tests and chapter tests. */
 export function examMocks(player) {
   const adult = !player?.schoolClass;
-  return { plan: planMocks(player || {}), official: adult ? officialMocks(player) : [], original: adult ? [...originalMocksList(), ...chapterMocksList()] : [] };
+  return { plan: planMocks(player || {}), official: adult ? officialMocks(player) : [], awareness: adult ? awarenessList(player) : [], original: adult ? [...originalMocksList(), ...chapterMocksList()] : [] };
 }
 
 export function examMockById(id, player) {
-  const { plan, official, original } = examMocks(player);
-  return [...plan, ...official, ...original].find(m => m.id === id) || null;
+  const { plan, official, awareness, original } = examMocks(player);
+  return [...plan, ...official, ...awareness, ...original].find(m => m.id === id) || null;
 }
 
 const SUBJECT_SKILLS = {
@@ -62,7 +70,7 @@ const SUBJECT_SKILLS = {
 /* `count` unseen questions from some subjects: up to half hand-written, the rest newly made, easiest first. */
 function subjectSet(subjects, count, state, rand, used) {
   const free = q => !hasSeen(state, q) && !used.has(askedKey(q)), seed = () => Math.floor(rand() * 0xFFFFFFFF);
-  const written = originalQuestions.filter(q => subjects.includes(q.subject) && free(q)).map(q => [rand(), q]).sort((a, b) => a[0] - b[0]).slice(0, Math.floor(count / 2)).map(x => x[1]);
+  const written = originalQuestions.filter(q => subjects.includes(q.subject) && inLanguage(q) && free(q)).map(q => [rand(), q]).sort((a, b) => a[0] - b[0]).slice(0, Math.floor(count / 2)).map(x => x[1]);
   written.forEach(q => used.add(askedKey(q)));
   const makers = subjects.flatMap(s => SUBJECT_SKILLS[s]), made = makeSet(makers, count - written.length, { level: [0, 1, 1, 2], seed: seed(), skip: q => !free(q) });
   made.forEach(q => used.add(askedKey(q)));
@@ -85,7 +93,9 @@ export function buildExamMock(id, player, { state = {}, seed = hash(id) } = {}) 
     const share = i => Math.floor(mock.questionCount / subjects.length) + (i < mock.questionCount % subjects.length ? 1 : 0);
     questions = subjects.flatMap((s, i) => subjectSet([s], share(i), state, rand, used));
   } else if (mock.kind === 'official') {
-    questions = mock.sections.flatMap(sec => subjectSet(sec.pillars || [sec.pillar], sec.count, state, rand, used).map(q => ({ ...q, sectionName: sec.name })));
+    questions = fillSections(mock.sections, { state, seed, english: mock.english });
+  } else if (mock.kind === 'awareness') {
+    questions = fillSections([{ name: mock.title, parts: [{ n: mock.questionCount, facts: 'ga', topics: mock.topics }] }], { state, seed });
   } else {
     // Keep each subject together, the way real papers are set.
     const rank = q => aptitudePillars.findIndex(p => p.id === q.pillar);

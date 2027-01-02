@@ -26,9 +26,9 @@ export const tracks = [
 ];
 
 export const goalMeta = {
-  placement: { label: 'Placement preparation', desc: 'TCS, Infosys, Wipro, AMCAT and campus tests' },
-  competitive: { label: 'Competitive exams', desc: 'SSC, railways, bank, CAT, CLAT, GATE and more' },
-  general: { label: 'Daily brain practice', desc: 'Everyday logic, maths and puzzles' }
+  placement: { label: 'Placement preparation', short: 'Placements', note: 'Campus hiring', desc: 'TCS, Infosys, Wipro, AMCAT and campus tests' },
+  competitive: { label: 'Competitive exams', short: 'Exams', note: 'SSC to CAT', desc: 'SSC, railways, bank, CAT, CLAT, GATE and more' },
+  general: { label: 'Daily brain practice', short: 'Puzzles', note: 'No exam', desc: 'Everyday logic, maths and puzzles' }
 };
 
 export function learnerAge(player = {}) {
@@ -140,11 +140,35 @@ export function learningFields(player) {
   return ageField + '<div id="studyChoices">' + studyChoices(player) + '</div>';
 }
 
+/* Exam names as learners say them, with the field they belong to. Names not listed here are used as they are. */
+const TRACK_NAMES = {
+  campus: ['TCS NQT', 'With Cognizant and Capgemini'], wipro: ['Wipro, Infosys, Accenture', 'Company online tests'], shared: ['AMCAT', 'One test for many companies'],
+  government: ['SSC CGL, CHSL', 'Government'], railways: ['RRB', 'Railways'], bank: ['IBPS, SBI, RBI', 'Banking'], csat: ['UPSC CSAT', 'Civil services'],
+  management: ['CAT, XAT', 'Management'], law: ['CLAT', 'Law'], ailet: ['AILET', 'Law, NLU Delhi'], engineering: ['GATE', 'General aptitude'], bitsat: ['BITSAT', 'Engineering'],
+  defence: ['AFCAT, CDS', 'Defence'], 'daily-logic': ['Logic and patterns', 'Numbers, codes, shapes'], 'everyday-verbal': ['Everyday maths', 'Data and words']
+};
+export const trackName = id => TRACK_NAMES[id]?.[0] || tracks.find(t => t[1] === id)?.[2] || '';
+
+/* Exams that ask current affairs, and where in the exam. Checked in January 2027. An exam that is not here does not ask them, so its learners do not see that part of the app. */
+const NEWS_ASKED = {
+  government: 'SSC papers have a few questions on current affairs in general awareness.',
+  railways: 'In RRB NTPC about 7 to 11 questions are current affairs. In recent Group D papers it was most of general awareness.',
+  bank: 'Bank exams ask current affairs in the Mains, not in the Prelims.',
+  defence: 'AFCAT asks current affairs in general awareness.',
+  law: 'CLAT has a section on current affairs and general knowledge.',
+  ailet: 'AILET has a section on current affairs and general knowledge.',
+  csat: 'UPSC asks current affairs in General Studies Paper 1, not in CSAT.',
+  management: 'XAT asks general knowledge with current affairs. CAT does not.'
+};
+export const newsAsked = player => player && !player.schoolClass && player.prepGoal === 'competitive' ? NEWS_ASKED[player.prepTrack] || '' : '';
+
+/* The study questions, as real radio buttons so the keyboard and screen readers work. kind sets how they are drawn:
+   goals (three across), exams (one list, a row each) or classes (numbers in a row). */
 export function studyChoices(player) {
   const age = learnerAge(player);
   if (!age) return '';
-  const cards = (id, label, value, items, hint = '') =>
-    '<fieldset class="pathChoices" id="' + id + '" tabindex="-1"><legend>' + label + '</legend>' +
+  const cards = (id, kind, label, value, items, hint = '') =>
+    '<fieldset class="pathChoices ' + kind + '" id="' + id + '" tabindex="-1"><legend>' + label + '</legend>' +
     items.map(([key, text, sub]) =>
       '<label><input type="radio" required name="' + id + '" value="' + key + '" ' + (String(value) === String(key) ? 'checked' : '') + '><span><strong>' + text + '</strong>' + (sub ? '<small class="choiceSub">' + sub + '</small>' : '') + '</span></label>'
     ).join('') +
@@ -155,18 +179,18 @@ export function studyChoices(player) {
     const range = allowedClassRange(age);
     const opts = Array.from({ length: range.max - range.min + 1 }, (_, i) => {
       const g = range.min + i;
-      return [g, 'Class ' + g, g === range.recommended ? 'Usual for age ' + age : ''];
+      return [g, '<span class="srOnly">Class </span>' + g];
     });
-    return cards('schoolClass', 'Which class are you in?', player.schoolClass, opts, 'Not your class? Check the age you entered.');
+    return cards('schoolClass', 'classes', 'Class', player.schoolClass, opts, 'Most learners aged ' + age + ' are in Class ' + range.recommended + '. Not listed? Check the age you entered.');
   }
 
   const allowedGoals = allowedGoalsForAge(age);
   const activeGoal = isValidGoalForAge(age, player.prepGoal) ? player.prepGoal : '';
-  const options = tracks.filter(t => t[0] === activeGoal).map(t => [t[1], t[2]]);
-  const goalItems = allowedGoals.map(g => [g, goalMeta[g].label, goalMeta[g].desc]);
+  const options = tracks.filter(t => t[0] === activeGoal).map(t => [t[1], ...(TRACK_NAMES[t[1]] || [t[2]])]);
+  const goalItems = allowedGoals.map(g => [g, goalMeta[g].short, goalMeta[g].note]);
   const goalHint = age > PLACEMENT_MAX_AGE ? 'Placement practice is for ages 18–' + PLACEMENT_MAX_AGE + '.' : '';
-  const goal = cards('prepGoal', 'What are you preparing for?', activeGoal, goalItems, goalHint);
+  const goal = cards('prepGoal', 'goals', 'Goal', activeGoal, goalItems, goalHint);
   if (!options.length) return goal;
-  const label = {placement: 'Which tests?', competitive: 'Which exam?', general: 'What do you like most?'}[activeGoal];
-  return goal + cards('prepTrack', label, player.prepTrack, options);
+  const label = {placement: 'Company or test', competitive: 'Exam', general: 'What to practise'}[activeGoal];
+  return goal + cards('prepTrack', 'exams', label, player.prepTrack, options);
 }

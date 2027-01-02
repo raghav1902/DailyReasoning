@@ -20,22 +20,28 @@ assert.match(element('#main').innerHTML,/class="wizardBrand"><img src="\.\/icon\
 assert.match(element('#main').innerHTML,/by MRAPPS/);
 assert.doesNotMatch(element('#main').innerHTML,/avatarRow/);
 // Empty name must block advancing from Step 1
-api.action('onbNext');assert.match(element('#main').innerHTML,/Step 1 of 3/);
+api.action('onbNext');assert.match(element('#main').innerHTML,/Step 1 of 4/);
 api.state.player.name='Raghav';
-api.action('onbNext');assert.match(element('#main').innerHTML,/Step 1 of 3/);
+api.action('onbNext');assert.match(element('#main').innerHTML,/Step 1 of 4/);
 api.state.player.age=18;
-api.action('onbNext');assert.match(element('#main').innerHTML,/Step 2 of 3/);
+api.action('onbNext');assert.match(element('#main').innerHTML,/Step 2 of 4/);
 assert.match(element('#main').innerHTML,/What are you preparing for/);
 assert.doesNotMatch(element('#main').innerHTML,/schoolClass|firstTopic|learningGoal/);
 // A goal must be chosen before the plan
-api.action('onbNext');assert.match(element('#main').innerHTML,/Step 2 of 3/);
+api.action('onbNext');assert.match(element('#main').innerHTML,/Step 2 of 4/);
 Object.assign(api.state.player,{prepGoal:'placement',prepTrack:'campus'});
-api.action('onbNext');assert.match(element('#main').innerHTML,/Step 3 of 3/);
+api.action('onbNext');assert.match(element('#main').innerHTML,/Step 3 of 4/);
+// The pace step has every answer that changes the plan, and says what they come to
+for(const act of ['startLevel:2','goal:5','planExam:90','planFirst:logic'])assert.match(element('#main').innerHTML,new RegExp('data-act="'+act+'"'));
+assert.match(element('#main').innerHTML,/class="paceNote" role="status">.*lessons, done by/);assert.doesNotMatch(element('#main').innerHTML,/planList|onbFinish/);
+api.action('onbNext');assert.match(element('#main').innerHTML,/Step 4 of 4/);
+// What the plan says is in the app is counted from the app: a book of 12 x 300, and the mocks of these companies only
+assert.match(element('#main').innerHTML,/<small>3,600<\/small><span><strong>Question levels/);assert.match(element('#main').innerHTML,/<small>6<\/small><span><strong>Company mocks/);
 assert.match(element('#main').innerHTML,/class="planList"/);
 assert.match(element('#main').innerHTML,/Company mocks/);
-api.action('onbFinish');assert.equal(api.game.id,1);assert.match(element('#main').innerHTML,/examOptions/);
-// Leaving the very first question lands on Home, not on the list of sections
-api.action('back');assert.match(element('#main').innerHTML,/class="homePage"/);
+// The plan starts with a lesson, so its button opens that lesson
+assert.match(element('#main').innerHTML,/data-act="onbFinish"/);
+api.action('onbFinish');assert.match(element('#main').innerHTML,/lessonScreen/);assert.match(element('#main').innerHTML,/Step 1 of \d/);
 api.action('home');assert.match(element('#main').innerHTML,/id="tourInvite"/);api.action('startTour');assert.match(element('#main').innerHTML,/id="appTour"/);
 api.action('tourFinish');
 api.state.settings.tutorial=false;
@@ -53,25 +59,29 @@ async function solve(){const g=api.game,p=g.puzzle;await settle();
  // Exam questions show the result and method on the page; puzzles use the win dialog.
  if(p.rule==='examQuestion')assert.match(element('#main').innerHTML,/qResult ok/);else assert(api.dialog.open);
 }
-// The map opens on the next campaign level across page and world boundaries (for under-18 game worlds, and filters kid-only mechanics for 18+ prep).
+// The list of sections leads to the next level, and its section opens on the right set of 20 (under-18 game worlds; 18+ prep leaves out kid-only mechanics).
 const savedPlayer=structuredClone(api.state.player);
 api.state.player={...savedPlayer,age:14,schoolClass:'8',prepGoal:'',prepTrack:''};
 api.state.levelBook='puzzles';api.action('worlds');
 const initialStars=api.state.stars;
-for(const [completed,range,next] of [[0,'1–20',1],[20,'21–40',21],[46,'41–60',47],[99,'81–100',100],[100,'101–120',101],[1199,'1181–1200',1200],[1200,'1181–1200',1200]]){
+const {puzzleLevelFor}=await import('./dist/world-data.js');
+for(const [completed,range,next] of [[0,'1–20',1],[20,'21–40',21],[46,'41–60',47],[99,'81–100',100],[100,'101–120',101],[500,'1–20',501],[5999,'481–500',6000],[6000,'481–500',6000]]){
  api.state.stars=Object.fromEntries(Array.from({length:completed},(_,i)=>[i+1,2]));
  api.action('worlds');
- const html=element('#main').innerHTML;
- assert(html.includes('Levels '+range));
- assert(html.includes((completed===1200?'Replay':'Play')+' Level '+next+' · '+campaign[next-1].puzzle.title));
- assert.equal((html.match(/class="lvlNum"/g)||[]).length,20);
+ const list=element('#main').innerHTML,play=new RegExp((completed===6000?'Replay':'Play')+' Level '+((next-1)%500+1)+'(?!\\d)'),topic=puzzleLevelFor(next,api.state,campaign).puzzle.title;
+ assert.match(list,play);assert(list.includes(topic));assert.equal((list.match(/class="sectionRow/g)||[]).length,12);
+ api.action('world:'+Math.floor((next-1)/500));
+ const section=element('#main').innerHTML;
+ assert(section.includes('Levels '+range));assert.match(section,play);assert(section.includes(topic));
+ assert.equal((section.match(/class="stopDot"/g)||[]).length,20);
 }
 api.state.player={...savedPlayer,age:20,prepGoal:'placement',prepTrack:'campus'};api.state.levelBook='';
 api.action('world:10');
 const adultLexiconHtml=element('#main').innerHTML;
 assert.doesNotMatch(adultLexiconHtml,/Opposite Match|Alphabet Order|Missing Letter/);
-assert.match(adultLexiconHtml,/300 questions/);assert.match(adultLexiconHtml,/0 \/ 3,600 levels/);
-assert.match(adultLexiconHtml,/Exam questions/);assert.match(adultLexiconHtml,/Brain puzzles/);
+assert.match(adultLexiconHtml,/0 of 300 questions/);
+api.action('worlds');const adultList=element('#main').innerHTML;
+assert.match(adultList,/0 \/ 3,600 levels/);assert.match(adultList,/Exam questions/);assert.match(adultList,/Brain puzzles/);
 api.action('world:11');
 assert.doesNotMatch(element('#main').innerHTML,/Odd One Out|Change Maker/);
 api.action('level:1');
@@ -80,13 +90,13 @@ await Promise.resolve();
 assert.equal(api.game.puzzle.rule,'examQuestion');
 await solve();
 api.state.levelBook='puzzles';api.action('worlds'); // The campaign below is the puzzle book.
-assert.match(element('#main').innerHTML,/1,200 levels/);
+assert.match(element('#main').innerHTML,/6,000 levels/);
 api.state.player=savedPlayer;
 api.state.stars=initialStars;
 const visited=new Set();
 for(const item of campaign){const key=item.world+'/'+item.mechanic;visited.add(key);api.startGame('adventure',item);await solve();assert(api.state.stars[item.id]>0)}
 const before=Object.keys(api.state.stars).length;
-api.configure('practice',0,0);assert.match(element('#main').innerHTML,/Guided practice/);api.setup.guided=false;api.begin();await solve();assert.equal(api.state.practice,1);assert.equal(Object.keys(api.state.stars).length,before);
+api.configure('practice',0,0);assert.match(element('#main').innerHTML,/Puzzle practice/);assert.match(element('#main').innerHTML,/With help/);api.setup.guided=false;api.begin();await solve();assert.equal(api.state.practice,1);assert.equal(Object.keys(api.state.stars).length,before);
 api.configure('endless',-1);assert.match(element('#main').innerHTML,/Relaxed/);api.begin();await solve();
 api.configure('daily');api.begin();const first=api.game.puzzle;await solve();const firstRecord=structuredClone(api.state.days);
 api.configure('daily');api.begin();assert.deepEqual(api.game.puzzle,first);await solve();assert.deepEqual(api.state.days,firstRecord);assert.equal(Object.keys(api.state.days).length,1);
@@ -132,7 +142,7 @@ const pairs=campaign.find(entry=>entry.puzzle.kind==='pairs');
 api.startGame('adventure',pairs);await click('tile',0);await click('tile',pairs.puzzle.tiles.findIndex(v=>v!==pairs.puzzle.tiles[0]));
 assert.equal(api.game.errors,0);
 assert.equal(starsFor(api.game),3);
-api.startGame('adventure',campaign[0]);await solve();assert.equal(api.state.last,1200);
+api.startGame('adventure',campaign[0]);await solve();assert.equal(api.state.last,1201);
 api.startGame('practice',sample);await solve();assert(!api.dialog.innerHTML.includes('winStars'));
 console.log('Rules, per-step hints, exploration scoring, replay progression and grid validation passed.');
 
@@ -294,7 +304,7 @@ assert.equal(ageFromDob('2026-01-01',new Date('2026-12-05')),null);
 api.state.experience='Beginner';
 api.state.player.name='Raghav';api.state.player.nameLocked=true;api.state.player.ageGroup='adult';api.state.player.ageGroupChanged=false;api.state.player.tourDone=false;
 api.home();assert.match(element('#main').innerHTML,/id="tourInvite"/);api.action('startTour');assert.match(element('#main').innerHTML,/id="appTour"/);
-api.action('tourNext');assert.match(element('#main').innerHTML,/2\/4/);
+api.action('tourNext');assert.match(element('#main').innerHTML,/2 of 4/);
 api.action('tourFinish');assert.equal(api.state.player.tourDone,true);
 api.action('replayTour');assert.equal(api.state.player.tourDone,false);
 api.action('setSub:profile');
@@ -306,26 +316,30 @@ assert.equal(api.state.player.ageGroup,'senior');
 api.action('age:kids');
 assert.equal(api.state.player.ageGroup,'kids');
 
-const planPending=buildNotificationPlan({
+// The words change from day to day, so the last message names the puzzle that beat them on some days, not on all.
+const pendingOn=day=>buildNotificationPlan({
  state:{player:{name:'Raghav'},settings:{notifDaily:true,notifStreakSaver:true,notifTime:'23:10',quietEnabled:true,quietStart:'22:00',quietEnd:'07:00'}},
- todaySolved:false,streakCount:5,focusName:'Number logic',hardestMech:'Arrow Alley',rank:'Puzzle Explorer',now:new Date('2026-12-05T10:00:00')
-});
+ todaySolved:false,streakCount:5,focusName:'Number logic',hardestMech:'Arrow Alley',rank:'Puzzle Explorer',now:new Date('2026-12-'+day+'T10:00:00')
+}),planPending=pendingOn('05');
 assert.equal(planPending.effectiveTime,'07:00');
-assert(planPending.notifications.some(n=>n.id===103 && /5-day streak/.test(n.title)));
-assert(planPending.notifications.some(n=>n.id===104 && /Arrow Alley/.test(n.body)));
+assert(planPending.notifications.some(n=>n.id===103 && /\b[56]\b/.test(n.title)));
+assert(['05','06','07'].some(day=>pendingOn(day).notifications.some(n=>n.id===104 && /Arrow Alley/.test(n.body))));
+// One message a day at most, and nothing after the last one on day 8.
+{const daily=planPending.notifications.filter(n=>n.id!==103).map(n=>n.schedule.at.toDateString());assert.equal(new Set(daily).size,daily.length)}
+assert(Math.max(...planPending.notifications.map(n=>+n.schedule.at))<=+new Date('2026-12-12T23:59:00'));
 const planSolved=buildNotificationPlan({
- state:{player:{name:'Raghav'},settings:{notifDaily:true,notifStreakSaver:true,notifTime:'09:00',quietEnabled:false}},
+ state:{player:{name:'Raghav'},settings:{notifStreakSaver:true,notifTime:'09:00',quietEnabled:false}},
  todaySolved:true,streakCount:6,focusName:'Number logic',now:new Date('2026-12-05T10:00:00')
 });
 // Played today: the streak alert moves to tomorrow evening instead of disappearing.
 assert.equal(+planSolved.notifications.find(n=>n.id===103).schedule.at,+new Date('2026-12-06T20:00:00'));
-assert.equal(+planSolved.notifications.find(n=>n.id===104).schedule.at,+new Date('2026-12-07T08:00:00'));
-// The comeback alert keeps out of Quiet Hours too (36h from 14:00 would be 02:00).
+assert.equal(+planSolved.notifications.find(n=>n.id===104).schedule.at,+new Date('2026-12-07T09:00:00'));
+// The comeback alert waits for the learner's own time of day (36h from 14:00 would be 02:00).
 const planQuiet=buildNotificationPlan({
  state:{player:{name:'Raghav'},settings:{notifStreakSaver:true,quietEnabled:true,quietStart:'22:00',quietEnd:'07:00'}},
  todaySolved:false,streakCount:0,now:new Date('2026-12-05T14:00:00')
 });
-assert.equal(+planQuiet.notifications.find(n=>n.id===104).schedule.at,+new Date('2026-12-07T07:00:00'));
+assert.equal(+planQuiet.notifications.find(n=>n.id===104).schedule.at,+new Date('2026-12-07T09:00:00'));
 
 // Security & economy loophole regressions
 api.state.settings.tutorial=false;
@@ -491,7 +505,7 @@ api.action('replayOnboardingDo');
 api.state.player.nameLocked=false;
 api.state.player.name='!!';
 api.action('onbNext');
-assert.match(element('#main').innerHTML,/Step 1 of 3/);
+assert.match(element('#main').innerHTML,/Step 1 of 4/);
 assert.match(element('#main').innerHTML,/class="fieldError"/);
 api.state.player.name='Asha';
 api.state.player.age=14;
@@ -499,16 +513,19 @@ api.action('onbNext');
 assert.match(element('#main').innerHTML,/Which class are you in/);
 api.state.player.schoolClass='';
 api.action('onbNext');
-assert.match(element('#main').innerHTML,/Step 2 of 3/);
+assert.match(element('#main').innerHTML,/Step 2 of 4/);
 assert.match(element('#main').innerHTML,/class="fieldError" role="alert">Choose your class/);
 api.state.player.schoolClass='9';
 api.action('onbNext');
-assert.match(element('#main').innerHTML,/Step 3 of 3/);
+assert.match(element('#main').innerHTML,/Step 3 of 4/);
+api.action('onbNext');
+assert.match(element('#main').innerHTML,/Step 4 of 4/);
+assert.match(element('#main').innerHTML,/<small>1,600<\/small>/);
 assert.match(element('#main').innerHTML,/Class 9/);
 assert.doesNotMatch(element('#main').innerHTML,/Company mocks|exam-style/);
 api.action('onbGoHome');
 {const h=element('#main').innerHTML;assert(h.includes('homeFocusSection')&&h.indexOf('homeFocusSection')<h.indexOf('class="playDuo"'),'A school learner sees the class lesson first')}
-assert.match(element('#main').innerHTML,/data-act="startMixedQuiz"/);api.action('practiceHub');assert.match(element('#main').innerHTML,/More for your class/);api.action('home');
+assert.match(element('#main').innerHTML,/data-act="startMixedQuiz"/);api.action('practiceHub');assert.match(element('#main').innerHTML,/Angles of a triangle/,'practice offers the topics of this class');api.action('home');
 Object.assign(api.state.player,{age:19,schoolClass:'',prepGoal:'placement',prepTrack:'campus',firstTopic:'throughput',learningGoal:'aptitude'});
 api.action('chapter:throughput');
 assert.match(element('#main').innerHTML,/Worked examples/);
@@ -526,17 +543,16 @@ assert.match(element('#main').innerHTML,/Percentages/);
 api.action('chapter:percentages');
 assert.match(element('#main').innerHTML,/lessonSvg/);
 assert.match(element('#main').innerHTML,/Changing the base/);
-assert.match(element('#main').innerHTML,/Formulas &amp; shortcuts/);
+assert.match(element('#main').innerHTML,/Formulas and notes/);
 assert.match(element('#main').innerHTML,/Worked examples/);
-assert.match(element('#main').innerHTML,/levelTierGrid/);
+assert.match(element('#main').innerHTML,/Start lesson/);assert.match(element('#main').innerHTML,/0 of 5 steps done/);
 assert.match(element('#main').innerHTML,/Level 1/);
 assert.match(element('#main').innerHTML,/Level 2/);
 assert.match(element('#main').innerHTML,/Level 3/);
-assert.match(element('#main').innerHTML,/Practice this topic/);
-// Legacy opens and simple visits must never complete a chapter.
+assert.match(element('#main').innerHTML,/More practice/);
+// Opening and reading a lesson never completes it. Passing its quiz does, with 6 of 10.
 api.state.aptitude.read.percentages=true;
 api.action('chapter:percentages');
-api.action('completeChapter:percentages');
 assert.equal(aptitudeSummary(api.state).readCount,0);
 for(const score of [5,6]){
  api.action('chapterTest:percentages');
@@ -548,22 +564,25 @@ for(const score of [5,6]){
   api.action('drillNext');
  });
  assert.equal(api.state.aptitude.quizBest.percentages,score);
- assert.equal(aptitudeSummary(api.state).readCount,0);
- api.action('completeChapter:percentages');
  assert.equal(aptitudeSummary(api.state).readCount,score===6?1:0);
 }
 api.action('chapter:percentages');
 assert.equal(aptitudeSummary(api.state).totalLevels,42);
 assert.equal(aptitudeSummary(api.state).maxStars,126);
 
+// Someone who passed the quiz first still goes from Level 1 to Level 2, not to another lesson
+{const kept=structuredClone(api.state.aptitude);
+ api.action('startTopicLevel:percentages:1');
+ while(!api.drillSession.finished){api.action('drillAns:'+api.drillSession.questions[api.drillSession.index].ans);api.action('drillNext')}
+ assert.match(element('#main').innerHTML,/data-act="startTopicLevel:percentages:2"/);
+ api.state.aptitude=kept;}
 // Pass Level 1 (3 stars) -> unlocks Level 2
 api.action('startDrill:percentages:1');
 for(const q of api.drillSession.questions){
  api.action('drillAns:'+q.ans);
  api.action('drillNext');
 }
-assert.match(element('#main').innerHTML,/5 \/ 5 <small>correct/);
-assert.match(element('#main').innerHTML,/drillStatsRow/);
+assert.match(element('#main').innerHTML,/All 5 right/);assert.match(element('#main').innerHTML,/class="resFacts"/);
 assert.equal(Object.hasOwn(api.state,'coins'),false);
 assert.equal(aptitudeSummary(api.state).levelsCleared,1);
 assert.equal(aptitudeSummary(api.state).starsEarned,3);
@@ -704,12 +723,12 @@ for(let id=1;id<=1200;id++){
 assert.equal(worldPrompts.size,1200);
 console.log(bank.length+' distinct chapter questions and all 1200 adult World answer keys passed.');
 
-// Level opening: exam learners can start any section; everyone else goes in order.
+// Level opening: any section and any stage can be started; inside a stage the sets open one after another.
 {
  const keep=structuredClone({player:api.state.player,stars:api.state.stars,last:api.state.last,profile:api.state.profile,book:api.state.book,books:api.state.books,levelBook:api.state.levelBook});
  Object.assign(api.state.player,{age:24,dob:'',schoolClass:'',prepGoal:'placement',prepTrack:'campus',learningGoal:'balanced'});
  api.state.profile='learner';api.state.levelBook='';api.action('home');assert.equal(api.state.book,'campus');api.state.stars={1:3,2:2};api.state.last=1;
- api.action('home');assert.match(element('#main').innerHTML,/Continue Level 3/,'A finished level is never offered as the one to continue');
+ api.action('home');assert.match(element('#main').innerHTML,/data-act="continue"[^]*?class="playPill">Level 3</,'A finished level is never offered as the one to continue');
  const openLevel=async id=>{api.action('home');api.action('level:'+id);await new Promise(r=>setTimeout(r,0));return api.mode==='adventure'&&api.game?.id===id};
  assert.equal(await openLevel(1801),true,'Grammar opens without finishing 1,800 levels');
  assert.equal(await openLevel(1820),true);
@@ -717,8 +736,8 @@ console.log(bank.length+' distinct chapter questions and all 1200 adult World an
  api.state.stars[1820]=1;assert.equal(await openLevel(1821),true);
  assert.equal(await openLevel(1901),true,'Every stage opens on its first set');assert.equal(await openLevel(1921),false);assert.equal(await openLevel(3601),false);
  api.state.player.prepGoal='general';api.action('home');assert.equal(api.state.book,'puzzles');api.state.stars={1:3,2:2};api.state.last=1;
- assert.equal(await openLevel(601),false,'Brain practice still opens in order');
- assert.equal(await openLevel(3),true);assert.equal(await openLevel(4),false);
+ assert.equal(await openLevel(501),true,'Brain puzzles open section by section too');assert.equal(await openLevel(601),true);assert.equal(await openLevel(621),false);assert.equal(await openLevel(6001),false);
+ assert.equal(await openLevel(20),true,'The 20 levels of a set are open together');assert.equal(await openLevel(21),false);
  api.action('home');Object.assign(api.state,keep);
 }
 // Mocks: all open until the Exam Pack is on sale, then locked, then open again for buyers, and locked after a refund.

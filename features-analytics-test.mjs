@@ -39,7 +39,7 @@ globalThis.fetch = async () => ({ ok: true, json: async () => campaign });
 // 1. Verify corrupt localStorage recovery + analytics boot events
 const source = fs.readFileSync(new URL('./dist/app.js', import.meta.url), 'utf8')
   .replace(/from '(\.\/[^']+)'/g, (_, p) => "from '" + new URL('./dist/' + p, import.meta.url).href + "'");
-const api = await import('data:text/javascript;base64,' + Buffer.from(source + '\nexport {state,action,drillSession,game,startGame,home,learnHub};').toString('base64'));
+const api = await import('data:text/javascript;base64,' + Buffer.from(source + '\nexport {state,action,drillSession,game,startGame,home,learnHub,syncNotifications,openFromReminder,buildAppNotifPlan};').toString('base64'));
 
 assert.equal(saved.get('mindfinity.v1.corrupt_backup'), '{CORRUPT_JSON_PAYLOAD', 'Corrupt localStorage must be backed up before reset');
 assert.equal(api.state.schemaVersion, 2);
@@ -106,7 +106,7 @@ assert.equal(badMigrated.schemaVersion, 2);
 const outOfRange = migrateState({ stars: { 1: 99, 9999: 3, bad: 2 }, coins: -50, last: 9999, playedDays: 'bad' }, '2026-12-13');
 assert.deepEqual(outOfRange.stars, {});
 assert.equal(outOfRange.coins, undefined);
-assert.equal(outOfRange.last, 3600);
+assert.equal(outOfRange.last, 6000);
 assert.deepEqual(outOfRange.playedDays, {});
 
 const localSnap = migrateState({
@@ -152,7 +152,7 @@ for (let i = 1; i < api.drillSession.questions.length; i++) {
   api.action('drillNext');
 }
 assert.equal(listReviewQueue(api.state).length, 1, 'Missed question must auto-queue for review');
-assert(element('#main').innerHTML.includes('diagStreakPill'), 'Diagnostic summary must render streak & goal status');
+assert.match(element('#main').innerHTML, /class="resNotes"[^]*?saved in Review/, 'The result says what it changed: the missed question is in Review');
 
 // Start Review Queue drill and solve it cleanly -> clears queue
 api.action('startReviewDrill');
@@ -186,12 +186,14 @@ assert.equal(shouldTriggerInterstitial({ mode: 'adventure', id: 10 }, { adsRemov
 assert.equal(shouldTriggerInterstitial({ mode: 'adventure', id: 10 }, { adsRemoved: false, adCounter: 2 }, { celebrating: true }), false);
 
 // 7. Verify Settings Notification & Diagnostics UI
+api.state.settings.notifDaily = true;
 api.action('setSub:notifications');
 assert(element('#main').innerHTML.includes('notifWorkout'), 'Notifications settings must include Brain Workout toggle');
 assert(element('#main').innerHTML.includes('notifTest'), 'Notifications settings must include Send test reminder action');
 
 api.action('setSub:privacy');
-assert(element('#main').innerHTML.includes('toggleAnalyticsDebug'), 'Privacy settings must include developer diagnostics toggle');
+assert.doesNotMatch(element('#main').innerHTML, /diagnostic|telemetry|Local save size|data-act-toggle/i, 'Privacy shows learners nothing made for developers');
+assert(element('#main').innerHTML.includes('setSub:backup'), 'Privacy leads to backup and delete');
 assert.doesNotMatch(element('#main').innerHTML, /resetConfirm|deleteAllConfirm|clearCacheConfirm|Restore backup/);
 
 console.log('All Phase 1-4 feature, hardening, offline-merge, ad-gating & analytics tests passed!');
@@ -209,4 +211,24 @@ for(const [outcome,expected] of [
   const result=await showRewardedAd({adUnitId:'test-unit',placement:outcome});
   assert.equal(result.rewarded,outcome==='reward');
   assert.deepEqual(analytics.getEvents().filter(e=>e.props.placement===outcome).map(e=>e.event),expected);
+}
+
+// Reminders on a phone: the words that were sent are kept, the ones that were taken back are not, and a tapped fact opens its lesson.
+{
+  const sent=[],was=window.Capacitor,settings={...api.state.settings},words=()=>JSON.parse(saved.get('mindfinity.reminders'));
+  window.Capacitor={Plugins:{LocalNotifications:{cancel:async()=>{},checkPermissions:async()=>({display:'granted'}),createChannel:async()=>{},schedule:async({notifications})=>{sent.push(notifications)}}}};
+  Object.assign(api.state.settings,{notifDaily:true,notifStreakSaver:true,notifTime:'09:00'});
+  await api.syncNotifications();await api.syncNotifications();
+  assert.equal(sent.length,2);assert.deepEqual(sent[1].map(n=>n.title+n.body),sent[0].map(n=>n.title+n.body),'Planning again must not change the words');
+  assert(sent[0].every(n=>n.largeBody&&n.isExactNotification===false&&n.iconColor));
+  assert.deepEqual(words().used,{});assert.equal(words().ahead.length,sent[0].length);
+  // Two days later two of them have arrived, and their words stand at the back of the queue
+  const first=words().ahead.slice(0,2),later=new Date(first[1].at+1),plan=api.buildAppNotifPlan(later);
+  assert.deepEqual(Object.keys(plan.words.used).sort(),[...new Set(first.flatMap(x=>x.keys))].sort());
+  const titles=plan.previews.map(x=>x.title);assert(!titles.includes(sent[0][0].title)&&!titles.includes(sent[0][1].title));
+  Object.assign(api.state.settings,{notifDaily:false,notifStreakSaver:false,notifExam:false});await api.syncNotifications();
+  assert.equal(sent.length,2);assert.deepEqual(words().ahead,[]);
+  api.openFromReminder('chapter:percentages');assert.match(element('#main').innerHTML,/<h1[^>]*>[^<]*Percentages/);
+  api.openFromReminder('chapter:gone');api.openFromReminder('nothing');
+  Object.assign(api.state.settings,settings);window.Capacitor=was;
 }

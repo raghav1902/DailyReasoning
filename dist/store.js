@@ -1,7 +1,7 @@
-/* What is free, what is paid, and how often ads may show.
- * Lessons, levels and quizzes are always free and never need a connection. */
+/* Mocks, hints and ads: what is free and what is paid. The daily limits of the Free plan are in plan.js. */
 import { appConfig } from './config.js';
 import { isBillingAvailable } from './ads.js';
+import { hasPlan, limitsOn } from './plan.js';
 import { placementPackById, hasPackAccess } from './placement-packs.js';
 import { learnerAge } from './learning-paths.js';
 
@@ -25,10 +25,17 @@ export function isMinor(state) {
   return age === null || age < 18 || Boolean(state?.player?.schoolClass) || state?.profile === 'kids';
 }
 
+/* Children under 13, and anyone whose age is not known, are never shown an ad and no ad code runs for them. */
+export function noAdsFor(state) {
+  const age = learnerAge(state?.player || {});
+  return age === null || age < 13 || state?.profile === 'kids';
+}
+
 /* Until the pack is on sale every mock is open, so nobody meets a lock with no way past it.
  * After that, the TCS sample, Mock 1 of every exam and all class tests stay free. */
 export function mockIsOpen(state, id) {
-  if (!packOnSale()) return true;
+  if (!packOnSale() && !limitsOn()) return true;
+  if (hasPlan(state)) return true;
   if (placementPackById(id)) return hasPackAccess(state, id);
   if (/-1$/.test(id) || id.startsWith('plan-class-')) return true;
   return state.placementPro === true || Boolean(state.placementAdUnlocks?.[id]);
@@ -40,7 +47,7 @@ export function openMockWithAd(state, id) {
 
 /* An ad opens a mock for one full attempt. */
 export function useUpAdUnlock(state, mockId) {
-  if (state.placementPro || !state.placementAdUnlocks?.[mockId]) return;
+  if (state.placementPro || hasPlan(state) || !state.placementAdUnlocks?.[mockId]) return;
   state.placementAdUnlocks = { ...state.placementAdUnlocks };
   delete state.placementAdUnlocks[mockId];
 }
@@ -54,4 +61,4 @@ export function countRewardAd(state, today) {
   state.adDay = { day: today, count: (state.adDay?.day === today ? state.adDay.count : 0) + 1 };
 }
 
-export const dailyHintsFor = state => state?.placementPro ? appConfig.examPackHints : appConfig.freeHints;
+export const dailyHintsFor = state => state?.placementPro || (state && hasPlan(state)) ? appConfig.examPackHints : appConfig.freeHints;

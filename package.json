@@ -9,9 +9,10 @@
         "generate": "node validate.mjs --write",
         "validate:content": "node validate-content.mjs",
         "release:check": "node release-check.mjs",
-        "test": "node validate.mjs && node validate-content.mjs && node learner-content-test.mjs && node controller-test.mjs && node offline-test.mjs && node features-analytics-test.mjs && node widget-cloud-test.mjs && node regression-test.mjs && node question-supply-test.mjs && node level-books-test.mjs && node server/auth-test.mjs",
+        "test": "node validate.mjs && node validate-content.mjs && node learner-content-test.mjs && node controller-test.mjs && node notifications-test.mjs && node offline-test.mjs && node features-analytics-test.mjs && node widget-cloud-test.mjs && node regression-test.mjs && node question-supply-test.mjs && node level-books-test.mjs && node plan-test.mjs && node purchase-test.mjs && node ui-parts-test.mjs && node study-plan-test.mjs && node pseudo-test.mjs && node mock-test.mjs && node study-tools-test.mjs && node hindi-test.mjs && node launch-guards-test.mjs && node server/auth-test.mjs",
         "test:auth": "node server/auth-test.mjs",
         "start": "node serve.mjs",
+        "skills:sync": "node .agents/sync-claude-skills.mjs",
         "cap:sync": "npx cap sync android",
         "cap:open": "npx cap open android"
     },

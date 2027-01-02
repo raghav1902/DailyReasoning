@@ -25,6 +25,11 @@ export const aptitudePillars = [
   { id: 'subjects', name: 'Subject Knowledge', short: 'Subjects', skillId: 'logic', color: '#141a68', desc: 'Computer basics, accounting and geography for exams that test them.' }
 ];
 
+/* What a class calls its subjects. Learners with an exam see the names that exam papers use. */
+const SCHOOL_NAMES = { quant: ['Maths', 'Maths'], logic: ['Logic', 'Logic'], verbal: ['English', 'English'], visual: ['Shapes and data', 'Shapes'] };
+const schoolPillars = aptitudePillars.map(p => SCHOOL_NAMES[p.id] ? { ...p, name: SCHOOL_NAMES[p.id][0], short: SCHOOL_NAMES[p.id][1] } : p);
+export const pillarsFor = player => player?.schoolClass ? schoolPillars : aptitudePillars;
+
 export const levelTiers = [
   { tier: 1, name: 'Foundation',     short: 'L1 · Basics',  desc: 'Untimed · Core rules & direct questions',     timed: false, parSec: 0 },
   { tier: 2, name: 'Exam Standard',  short: 'L2 · Exam',    desc: 'Untimed · Apply the method to exam-style problems',      timed: false, parSec: 0 },
@@ -45,259 +50,144 @@ export function curriculum(player) {
   return (learningPath(player)?.ids || []).map(id=>allById.get(id)).filter(Boolean);
 }
 
-const svgWrap = (inner, label) =>
-  '<svg class="lessonSvg" viewBox="0 0 320 112" role="img" aria-label="' + label + '">' + inner + '</svg>';
+/* Lesson drawings. The drawing is 320 units wide and about 270px wide on the smallest phone, so words in it are at least 14.5 units (12px).
+ * A sentence does not go in the drawing but in `top` or `notes`, where it can wrap and grows with the text size of the learner. */
+const GOOD = 'var(--goodSoft)', GOOD_INK = 'var(--goodInk)', WARM = 'var(--warmSoft)', WARM_INK = 'var(--warm)', TINT = 'var(--tintSoft)', TINT_INK = 'var(--accentInk)', LINE = 'var(--accent)', INK = 'var(--ink)', MUTED = 'var(--muted)';
+const word = (x, y, text, fill = INK, at = 'middle', size = 14.5) => '<text x="' + x + '" y="' + y + '" text-anchor="' + at + '" font-size="' + size + '" font-weight="600" fill="' + fill + '">' + text + '</text>';
+const box = (x, y, w, h, fill, stroke, rx = 7) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4"/>';
+const ring = (x, y, r, fill, stroke) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.8"/>';
+const stroke = (d, colour = LINE, width = 1.8, extra = '') => '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="' + width + '" stroke-linecap="round"' + extra + '/>';
+const figure = (height, label, inner, { top = '', notes = [] } = {}) =>
+  (top ? '<p class="figTop">' + top + '</p>' : '') +
+  '<svg class="lessonSvg" viewBox="0 0 320 ' + height + '" role="img" aria-label="' + label + '">' + inner + '</svg>' +
+  (notes.length ? '<div class="figNotes">' + notes.map(n => Array.isArray(n) ? '<p class="' + n[1] + '">' + n[0] + '</p>' : '<p>' + n + '</p>').join('') + '</div>' : '');
+
+/* A 3×3×3 cube seen from a corner. A small cube with three painted faces is strong, with two warm, with one plain. */
+function paintedCube() {
+  const right = [20, 10], left = [-20, 10], down = [0, 21], start = [160, 5];
+  const at = (o, a, i, b, j) => [o[0] + a[0] * i + b[0] * j, o[1] + a[1] * i + b[1] * j];
+  const side = (o, a, b) => Array.from({ length: 9 }, (_, n) => {
+    const i = n % 3, j = Math.floor(n / 3), ends = (i !== 1) + (j !== 1);
+    return '<polygon points="' + [at(o, a, i, b, j), at(o, a, i + 1, b, j), at(o, a, i + 1, b, j + 1), at(o, a, i, b, j + 1)].map(p => p.join(',')).join(' ') + '" fill="' + [TINT, WARM, LINE][ends] + '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round"/>';
+  }).join('');
+  return side(start, right, left) + side(at(start, left, 3, right, 0), right, down) + side(at(start, right, 3, left, 3), [20, -10], down);
+}
 
 export function chapterDiagram(id) {
   switch (id) {
     case 'number-system':
-      return svgWrap(
-        '<rect x="14" y="14" width="292" height="84" rx="8" fill="var(--surfaceAlt)" stroke="var(--line)"/>' +
-        '<text x="28" y="36" font-size="11" font-weight="700" fill="var(--muted)">UNIT DIGIT CYCLE (Base 7)</text>' +
-        ['7¹=7', '7²=49', '7³=343', '7⁴=2401'].map((t, i) =>
-          '<rect x="' + (28 + i * 68) + '" y="46" width="58" height="36" rx="6" fill="var(--surface)" stroke="var(--accentBorder)"/>' +
-          '<text x="' + (57 + i * 68) + '" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">' + t + '</text>'
-        ).join('') +
-        '<path d="M262 86 C262 96 56 96 56 86" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 3"/>',
-        'Power cycle of 7 repeats every 4 steps: 7, 9, 3, 1'
-      );
+      return figure(74, 'Power cycle of 7 repeats every 4 steps: 7, 9, 3, 1',
+        ['7¹=7', '7²=49', '7³=343', '7⁴=2401'].map((t, i) => box(3 + i * 80, 4, 74, 38, TINT, 'var(--accentBorder)') + word(40 + i * 80, 28, t)).join('') +
+        stroke('M280 48 C280 70 40 70 40 48', LINE, 1.6, ' stroke-dasharray="3 4"'),
+        { top: 'UNIT DIGIT CYCLE (Base 7)' });
     case 'hcf-lcm':
-      return svgWrap(
-        '<circle cx="122" cy="56" r="40" fill="var(--tintSoft)" stroke="var(--accent)" stroke-width="1.8" opacity=".8"/>' +
-        '<circle cx="172" cy="56" r="40" fill="#dcf3e4" stroke="#1d663c" stroke-width="1.8" opacity=".75"/>' +
-        '<text x="98" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">24</text><text x="98" y="66" text-anchor="middle" font-size="10" fill="var(--muted)">2³×3</text>' +
-        '<text x="147" y="48" text-anchor="middle" font-size="10" font-weight="800" fill="var(--accent)">HCF</text><text x="147" y="68" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)">12</text>' +
-        '<text x="196" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">36</text><text x="196" y="66" text-anchor="middle" font-size="10" fill="var(--muted)">2²×3²</text>' +
-        '<text x="266" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">LCM</text><text x="266" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">72</text>',
-        'Venn overlap showing HCF 12 and LCM 72 of 24 and 36'
-      );
+      return figure(120, 'Venn overlap showing HCF 12 and LCM 72 of 24 and 36',
+        ring(66, 60, 55, TINT, LINE) + ring(132, 60, 55, WARM, WARM_INK) +
+        word(43, 56, '24', INK, 'middle', 17) + word(43, 78, '2³×3', MUTED) + word(99, 54, 'HCF', TINT_INK) + word(99, 76, '12', TINT_INK, 'middle', 17) +
+        word(155, 56, '36', INK, 'middle', 17) + word(155, 78, '2²×3²', MUTED) + word(262, 52, 'LCM', MUTED) + word(262, 80, '72', INK, 'middle', 24));
     case 'percentages':
-      return svgWrap(
-        '<text x="20" y="25" font-size="11" font-weight="700" fill="var(--muted)">100% BAR BENCHMARKS</text>' +
-        '<rect x="20" y="34" width="280" height="26" rx="5" fill="var(--surfaceAlt)" stroke="var(--line)"/>' +
-        '<rect x="20" y="34" width="140" height="26" rx="5" fill="var(--tintSoft)" stroke="var(--accent)"/>' +
-        '<rect x="160" y="34" width="70" height="26" fill="#dcf3e4" stroke="#1d663c"/>' +
-        '<rect x="230" y="34" width="35" height="26" fill="#fff0db" stroke="#b45309"/>' +
-        '<text x="90" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accentInk)">50% (1/2)</text>' +
-        '<text x="195" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1d663c">25% (1/4)</text>' +
-        '<text x="247" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#9a4606">12.5%</text>' +
-        '<text x="20" y="84" font-size="11" fill="var(--muted)">10%: move the decimal one place left</text>' +
-        '<text x="20" y="101" font-size="11" fill="var(--muted)">5%: half of 10% · x% of y = y% of x</text>',
-        'Percentage bar split into 50%, 25%, and 12.5% benchmarks'
-      );
+      return figure(62, 'Percentage bar split into 50%, 25%, and 12.5% benchmarks',
+        box(4, 3, 312, 32, 'var(--surfaceAlt)', 'var(--line)') + box(4, 3, 156, 32, TINT, LINE) + box(160, 3, 78, 32, GOOD, GOOD_INK, 0) + box(238, 3, 39, 32, WARM, WARM_INK, 0) +
+        [[82, '1/2', '50%', TINT_INK], [199, '1/4', '25%', GOOD_INK], [257.5, '1/8', '12.5%', WARM_INK]].map(([x, part, pct, c]) => word(x, 24, part, c) + word(x, 55, pct, c)).join(''),
+        { top: '100% BAR BENCHMARKS', notes: ['10%: move the decimal one place left', '5%: half of 10% · x% of y = y% of x'] });
     case 'profit-loss':
-      return svgWrap(
-        '<line x1="26" y1="62" x2="294" y2="62" stroke="var(--line)" stroke-width="2"/>' +
-        '<circle cx="70" cy="62" r="7" fill="var(--accent)"/><text x="70" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">CP ₹100</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="var(--muted)">Cost Base</text>' +
-        '<circle cx="176" cy="62" r="7" fill="#1d663c"/><text x="176" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#1d663c">SP ₹120</text><text x="176" y="86" text-anchor="middle" font-size="10" fill="#1d663c">+20% Profit</text>' +
-        '<circle cx="258" cy="62" r="7" fill="#b45309"/><text x="258" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">MP ₹150</text><text x="258" y="86" text-anchor="middle" font-size="10" fill="#b45309">20% Off → SP</text>',
-        'Cost Price ₹100, Selling Price ₹120, Marked Price ₹150 scale'
-      );
+      return figure(74, 'Cost Price ₹100, Selling Price ₹120, Marked Price ₹150 scale',
+        stroke('M10 38 H310', 'var(--line)', 2) +
+        [[48, 'CP ₹100', 'Cost Base', TINT_INK], [156, 'SP ₹120', '+20% Profit', GOOD_INK], [266, 'MP ₹150', '20% Off → SP', WARM_INK]].map(([x, a, b, c]) => '<circle cx="' + x + '" cy="38" r="7" fill="' + c + '"/>' + word(x, 20, a, c) + word(x, 66, b, c)).join(''));
     case 'interest':
-      return svgWrap(
-        '<text x="20" y="22" font-size="11" font-weight="700" fill="var(--muted)">SI vs CI ON ₹1,000 AT 10%</text>' +
-        '<rect x="20" y="34" width="120" height="22" rx="4" fill="var(--surfaceAlt)" stroke="var(--line)"/><rect x="20" y="34" width="60" height="22" rx="4" fill="var(--tintSoft)"/><text x="150" y="49" font-size="11" fill="var(--ink)">Yr 1: SI ₹100 = CI ₹100</text>' +
-        '<rect x="20" y="66" width="132" height="22" rx="4" fill="var(--surfaceAlt)" stroke="var(--line)"/><rect x="20" y="66" width="120" height="22" rx="4" fill="var(--tintSoft)"/><rect x="140" y="66" width="12" height="22" fill="#dcf3e4" stroke="#1d663c"/><text x="160" y="81" font-size="11" fill="var(--ink)">Yr 2: SI ₹100 · CI ₹110</text>',
-        'Simple vs Compound Interest comparison over 2 years'
-      );
+      return figure(96, 'Simple vs Compound Interest comparison over 2 years',
+        word(4, 15, 'Yr 1: SI ₹100 = CI ₹100', INK, 'start') + box(4, 22, 200, 18, TINT, LINE, 4) +
+        word(4, 67, 'Yr 2: SI ₹100 · CI ₹110', INK, 'start') + box(4, 74, 200, 18, TINT, LINE, 4) + box(204, 74, 20, 18, WARM, WARM_INK, 2),
+        { top: 'SI vs CI ON ₹1,000 AT 10%' });
     case 'ratios':
-      return svgWrap(
-        '<text x="24" y="28" font-size="11" font-weight="700" fill="var(--muted)">MERGING A:B = 2:3 AND B:C = 4:5</text>' +
-        '<rect x="24" y="40" width="70" height="24" rx="5" fill="var(--tintSoft)" stroke="var(--accent)"/><text x="59" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accentInk)">A = 8</text>' +
-        '<rect x="104" y="40" width="104" height="24" rx="5" fill="#dcf3e4" stroke="#1d663c"/><text x="156" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#1d663c">B = 12 (3×4)</text>' +
-        '<rect x="218" y="40" width="80" height="24" rx="5" fill="#fff0db" stroke="#b45309"/><text x="258" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#9a4606">C = 15</text>' +
-        '<text x="24" y="86" font-size="11" fill="var(--muted)">Scale both ratios so the common letter B matches at 12.</text>',
-        'Ratio scaling diagram merging A:B and B:C into 8:12:15'
-      );
+      return figure(40, 'Ratio scaling diagram merging A:B and B:C into 8:12:15',
+        box(2, 3, 68, 34, TINT, LINE) + word(36, 25, 'A = 8', TINT_INK) + box(77, 3, 106, 34, GOOD, GOOD_INK) + word(130, 25, 'B = 12 (3×4)', GOOD_INK) + box(190, 3, 128, 34, WARM, WARM_INK) + word(254, 25, 'C = 15', WARM_INK),
+        { top: 'MERGING A:B = 2:3 AND B:C = 4:5', notes: ['Scale both ratios so the common letter B matches at 12.'] });
     case 'averages':
-      return svgWrap(
-        '<line x1="24" y1="54" x2="296" y2="54" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
-        '<text x="296" y="46" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent)">AVG = 22</text>' +
-        [14, 18, 22, 26, 30].map((v, i) => {
-          const h = v * 1.8;
-          return '<rect x="' + (36 + i * 50) + '" y="' + (94 - h) + '" width="30" height="' + h + '" rx="4" fill="' + (v === 22 ? 'var(--accent)' : 'var(--tintSoft)') + '" stroke="var(--accentBorder)"/>' +
-            '<text x="' + (51 + i * 50) + '" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">' + v + '</text>';
-        }).join(''),
-        'Evenly spaced numbers 14 to 30 balancing at midpoint 22'
-      );
+      return figure(112, 'Evenly spaced numbers 14 to 30 balancing at midpoint 22',
+        [14, 18, 22, 26, 30].map((v, i) => box(16 + i * 63, 88 - v * 2.4, 36, v * 2.4, v === 22 ? LINE : TINT, 'var(--accentBorder)', 4) + word(34 + i * 63, 107, v)).join('') +
+        stroke('M4 35.2 H316', LINE, 1.6, ' stroke-dasharray="4 4"') + word(4, 26, 'AVG = 22', TINT_INK, 'start'));
     case 'tsd':
-      return svgWrap(
-        '<polygon points="72,18 22,94 122,94" fill="var(--tintSoft)" stroke="var(--accent)" stroke-width="2"/>' +
-        '<line x1="47" y1="56" x2="97" y2="56" stroke="var(--accent)" stroke-width="1.4"/><line x1="72" y1="56" x2="72" y2="94" stroke="var(--accent)" stroke-width="1.4"/>' +
-        '<text x="72" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accentInk)">D</text><text x="51" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accentInk)">S</text><text x="93" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accentInk)">T</text>' +
-        '<rect x="148" y="30" width="90" height="20" rx="4" fill="var(--accent)"/><text x="193" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Train (L₁)</text>' +
-        '<rect x="238" y="48" width="66" height="16" rx="3" fill="var(--surfaceAlt)" stroke="var(--line)"/><text x="271" y="60" text-anchor="middle" font-size="9" font-weight="700" fill="var(--muted)">Platform (L₂)</text>' +
-        '<text x="226" y="86" text-anchor="middle" font-size="10.5" fill="var(--muted)">Cross distance = L₁ + L₂</text>',
-        'Distance-Speed-Time triangle and train crossing platform distance'
-      );
+      return figure(112, 'Distance-Speed-Time triangle and train crossing platform distance',
+        '<polygon points="66,4 6,106 126,106" fill="' + TINT + '" stroke="' + LINE + '" stroke-width="2" stroke-linejoin="round"/>' + stroke('M36 56 H96 M66 56 V106') +
+        word(66, 46, 'D', TINT_INK, 'middle', 18) + word(44, 90, 'S', TINT_INK, 'middle', 18) + word(88, 90, 'T', TINT_INK, 'middle', 18) +
+        box(142, 24, 84, 30, 'var(--btn)', 'var(--btn)') + word(184, 44, 'Train (L₁)', 'var(--btnInk)') + box(204, 62, 112, 28, 'var(--surfaceAlt)', 'var(--line)') + word(260, 81, 'Platform (L₂)', MUTED),
+        { notes: ['Cross distance = L₁ + L₂'] });
     case 'time-work':
-      return svgWrap(
-        '<text x="24" y="24" font-size="11" font-weight="700" fill="var(--muted)">LCM UNIT METHOD (A=12d, B=18d → Total = 36 units)</text>' +
-        '<rect x="24" y="36" width="272" height="20" rx="5" fill="var(--surfaceAlt)" stroke="var(--line)"/>' +
-        '<rect x="24" y="36" width="163" height="20" rx="5" fill="var(--tintSoft)" stroke="var(--accent)"/><rect x="187" y="36" width="109" height="20" rx="5" fill="#dcf3e4" stroke="#1d663c"/>' +
-        '<text x="105" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accentInk)">A: 3 units/day</text><text x="241" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d663c">B: 2 units/day</text>' +
-        '<text x="24" y="82" font-size="11.5" font-weight="700" fill="var(--ink)">Together: 5 units/day → 36 ÷ 5 = 7.2 days</text>',
-        'LCM unit bar showing A doing 3 units/day and B doing 2 units/day'
-      );
+      return figure(38, 'LCM unit bar showing A doing 3 units/day and B doing 2 units/day',
+        box(3, 3, 188, 32, TINT, LINE) + word(97, 24, 'A: 3 units/day', TINT_INK) + box(191, 3, 126, 32, WARM, WARM_INK) + word(254, 24, 'B: 2 units/day', WARM_INK),
+        { top: 'LCM UNIT METHOD (A=12d, B=18d → Total = 36 units)', notes: [['Together: 5 units/day → 36 ÷ 5 = 7.2 days', 'key']] });
     case 'mixtures':
-      return svgWrap(
-        '<text x="58" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Cheap (c=30)</text>' +
-        '<text x="262" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Dear (d=50)</text>' +
-        '<circle cx="160" cy="56" r="18" fill="var(--tintSoft)" stroke="var(--accent)" stroke-width="1.8"/>' +
-        '<text x="160" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accentInk)">m=38</text>' +
-        '<line x1="76" y1="34" x2="144" y2="50" stroke="var(--muted)" stroke-width="1.5"/><line x1="176" y1="62" x2="244" y2="80" stroke="var(--accent)" stroke-width="1.6"/>' +
-        '<line x1="244" y1="34" x2="176" y2="50" stroke="var(--muted)" stroke-width="1.5"/><line x1="144" y1="62" x2="76" y2="80" stroke="#1d663c" stroke-width="1.6"/>' +
-        '<text x="58" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#1d663c">d − m = 12</text>' +
-        '<text x="262" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)">m − c = 8</text>',
-        'Alligation cross showing ratio (50-38):(38-30) = 12:8 = 3:2'
-      );
+      return figure(122, 'Alligation cross showing ratio (50-38):(38-30) = 12:8 = 3:2',
+        stroke('M72 24 L136 52 M248 24 L184 52', MUTED, 1.5) + stroke('M184 72 L248 100', LINE, 1.6) + stroke('M136 72 L72 100', WARM_INK, 1.6) + ring(160, 62, 29, TINT, LINE) + word(160, 67, 'm=38', TINT_INK) +
+        word(4, 16, 'Cheap (c=30)', INK, 'start') + word(316, 16, 'Dear (d=50)', INK, 'end') + word(4, 117, 'd − m = 12', WARM_INK, 'start') + word(316, 117, 'm − c = 8', TINT_INK, 'end'));
     case 'algebra':
-      return svgWrap(
-        '<rect x="18" y="16" width="284" height="80" rx="8" fill="var(--surfaceAlt)" stroke="var(--line)"/>' +
-        '<text x="32" y="40" font-size="11.5" font-weight="700" fill="var(--accent)">IF x + 1/x = k</text>' +
-        '<text x="32" y="62" font-size="12" font-weight="700" fill="var(--ink)">x² + 1/x² = k² − 2</text>' +
-        '<text x="32" y="82" font-size="12" font-weight="700" fill="var(--ink)">x³ + 1/x³ = k³ − 3k</text>' +
-        '<line x1="172" y1="24" x2="172" y2="88" stroke="var(--line)"/>' +
-        '<text x="186" y="40" font-size="11" font-weight="700" fill="#1d663c">ax² + bx + c = 0</text>' +
-        '<text x="186" y="62" font-size="11.5" fill="var(--ink)">α + β = −b / a</text>' +
-        '<text x="186" y="82" font-size="11.5" fill="var(--ink)">α × β = c / a</text>',
-        'Key algebra reciprocal identities and quadratic root sum/product'
-      );
+      return figure(80, 'Key algebra reciprocal identities and quadratic root sum/product',
+        word(2, 18, 'IF x + 1/x = k', TINT_INK, 'start') + word(2, 46, 'x² + 1/x² = k² − 2', INK, 'start') + word(2, 72, 'x³ + 1/x³ = k³ − 3k', INK, 'start') + stroke('M172 4 V76', 'var(--line)', 1.4) +
+        word(190, 18, 'ax² + bx + c = 0', WARM_INK, 'start') + word(190, 46, 'α + β = −b / a', INK, 'start') + word(190, 72, 'α × β = c / a', INK, 'start'));
     case 'probability':
-      return svgWrap(
-        '<text x="24" y="24" font-size="11" font-weight="700" fill="var(--muted)">2-COIN SAMPLE SPACE (4 EQUAL OUTCOMES)</text>' +
-        ['HH', 'HT', 'TH', 'TT'].map((s, i) =>
-          '<rect x="' + (24 + i * 70) + '" y="36" width="58" height="38" rx="7" fill="' + (s === 'TT' ? 'var(--surfaceAlt)' : 'var(--tintSoft)') + '" stroke="' + (s === 'TT' ? 'var(--line)' : 'var(--accent)') + '"/>' +
-          '<text x="' + (53 + i * 70) + '" y="59" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">' + s + '</text>'
-        ).join('') +
-        '<text x="24" y="96" font-size="11" fill="var(--muted)">P(at least 1 Head) = 1 − P(TT) = 3/4</text>',
-        'Two-coin sample space HH, HT, TH, TT'
-      );
+      return figure(46, 'Two-coin sample space HH, HT, TH, TT',
+        ['HH', 'HT', 'TH', 'TT'].map((s, i) => box(3 + i * 80, 3, 74, 40, s === 'TT' ? 'var(--surfaceAlt)' : TINT, s === 'TT' ? 'var(--line)' : LINE) + word(40 + i * 80, 29, s, INK, 'middle', 17)).join(''),
+        { top: '2-COIN SAMPLE SPACE (4 EQUAL OUTCOMES)', notes: ['P(at least 1 Head) = 1 − P(TT) = 3/4'] });
     case 'mensuration':
-      return svgWrap(
-        '<rect x="24" y="26" width="60" height="54" rx="4" fill="var(--tintSoft)" stroke="var(--accent)" stroke-width="1.8"/>' +
-        '<circle cx="136" cy="53" r="27" fill="#dcf3e4" stroke="#1d663c" stroke-width="1.8"/>' +
-        '<line x1="136" y1="53" x2="163" y2="53" stroke="#1d663c" stroke-width="1.6"/>' +
-        '<text x="54" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">L × B</text>' +
-        '<text x="136" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#1d663c">πr²</text>' +
-        '<ellipse cx="238" cy="30" rx="28" ry="8" fill="var(--tintSoft)" stroke="var(--accent)" stroke-width="1.6"/>' +
-        '<line x1="210" y1="30" x2="210" y2="76" stroke="var(--accent)" stroke-width="1.6"/><line x1="266" y1="30" x2="266" y2="76" stroke="var(--accent)" stroke-width="1.6"/>' +
-        '<path d="M210 76 A28 8 0 0 0 266 76" fill="none" stroke="var(--accent)" stroke-width="1.6"/>' +
-        '<text x="238" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accentInk)">πr²h (Cyl)</text>',
-        '2D rectangle, circle, and 3D cylinder mensuration shapes'
-      );
+      return figure(98, '2D rectangle, circle, and 3D cylinder mensuration shapes',
+        box(12, 10, 76, 56, TINT, LINE, 4) + ring(152, 38, 31, WARM, WARM_INK) + stroke('M152 38 H183', WARM_INK, 1.6) +
+        '<path d="M224 16 V60 A36 9 0 0 0 296 60 V16" fill="' + TINT + '" stroke="' + LINE + '" stroke-width="1.8"/><ellipse cx="260" cy="16" rx="36" ry="9" fill="' + TINT + '" stroke="' + LINE + '" stroke-width="1.8"/>' +
+        word(50, 91, 'L × B', TINT_INK) + word(152, 91, 'πr²', WARM_INK) + word(260, 91, 'πr²h (Cyl)', TINT_INK));
     case 'geometry':
-      return svgWrap(
-        '<circle cx="72" cy="56" r="36" fill="var(--surfaceAlt)" stroke="var(--accent)" stroke-width="1.8"/>' +
-        '<line x1="72" y1="56" x2="108" y2="56" stroke="var(--accent)" stroke-width="1.8"/>' +
-        '<line x1="108" y1="16" x2="108" y2="96" stroke="#1d663c" stroke-width="2"/>' +
-        '<rect x="98" y="46" width="10" height="10" fill="none" stroke="#1d663c" stroke-width="1.4"/>' +
-        '<circle cx="72" cy="56" r="3" fill="var(--accent)"/>' +
-        '<text x="128" y="44" font-size="11" font-weight="700" fill="var(--ink)">Radius ⊥ Tangent = 90°</text>' +
-        '<text x="128" y="64" font-size="10.5" fill="var(--muted)">Same arc: central = 2 × inscribed</text>' +
-        '<text x="128" y="82" font-size="10.5" fill="var(--muted)">Similar triangles: A₁/A₂ = (s₁/s₂)²</text>',
-        'Circle tangent perpendicular to radius at 90 degrees'
-      );
+      return figure(104, 'Circle tangent perpendicular to radius at 90 degrees',
+        ring(138, 52, 44, TINT, LINE) + stroke('M138 52 H182') + stroke('M182 4 V100', WARM_INK, 2) + stroke('M171 52 V41 H182', WARM_INK, 1.4) + '<circle cx="138" cy="52" r="3.5" fill="' + LINE + '"/>' + word(192, 57, '90°', WARM_INK, 'start'),
+        { top: 'Radius ⊥ Tangent = 90°', notes: ['Same arc: central = 2 × inscribed', 'Similar triangles: A₁/A₂ = (s₁/s₂)²'] });
     case 'number-series':
-      return svgWrap(
-        [2, 5, 10, 17, 26, '?'].map((n, i) =>
-          '<rect x="' + (16 + i * 49) + '" y="22" width="38" height="32" rx="6" fill="' + (n === '?' ? 'var(--accent)' : 'var(--surfaceAlt)') + '" stroke="var(--line)"/>' +
-          '<text x="' + (35 + i * 49) + '" y="43" text-anchor="middle" font-size="13" font-weight="800" fill="' + (n === '?' ? '#fff' : 'var(--ink)') + '">' + n + '</text>'
-        ).join('') +
-        ['+3', '+5', '+7', '+9', '+11'].map((d, i) =>
-          '<text x="' + (59 + i * 49) + '" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">' + d + '</text>'
-        ).join('') +
-        '<text x="160" y="98" text-anchor="middle" font-size="10.5" fill="var(--muted)">Second difference is +2 each step → 26 + 11 = 37</text>',
-        'Second-order difference sequence 2, 5, 10, 17, 26, 37'
-      );
+      return figure(66, 'Second-order difference sequence 2, 5, 10, 17, 26, 37',
+        [2, 5, 10, 17, 26, '?'].map((n, i) => box(2 + i * 54.4, 3, 44, 36, n === '?' ? 'var(--btn)' : TINT, n === '?' ? 'var(--btn)' : 'var(--accentBorder)') + word(24 + i * 54.4, 27, n, n === '?' ? 'var(--btnInk)' : INK, 'middle', 17)).join('') +
+        ['+3', '+5', '+7', '+9', '+11'].map((d, i) => word(51 + i * 54.4, 60, d, TINT_INK)).join(''),
+        { notes: ['Second difference is +2 each step → 26 + 11 = 37'] });
     case 'clocks-calendars':
-      return svgWrap(
-        '<circle cx="64" cy="56" r="38" fill="var(--surfaceAlt)" stroke="var(--accent)" stroke-width="2"/>' +
-        '<line x1="64" y1="56" x2="90" y2="41" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/><line x1="64" y1="56" x2="92" y2="72" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>' +
-        '<circle cx="64" cy="56" r="3" fill="var(--accent)"/>' +
-        '<text x="122" y="38" font-size="11.5" font-weight="700" fill="var(--ink)">1 hour sector = 30°</text>' +
-        '<text x="122" y="56" font-size="11" fill="var(--muted)">θ = |30H − 5.5M|</text>' +
-        '<text x="122" y="76" font-size="11" fill="var(--muted)">Normal yr = 1 odd day · Leap = 2</text>',
-        'Analog clock angle diagram and calendar odd-day rules'
-      );
+      // One o'clock, so the coloured part is one hour: 30°.
+      return figure(112, 'Analog clock angle diagram and calendar odd-day rules',
+        ring(60, 56, 50, 'var(--surfaceAlt)', LINE) + '<path d="M60 56 V10 A46 46 0 0 1 83 16.2 Z" fill="' + WARM + '"/>' +
+        stroke(Array.from({ length: 12 }, (_, h) => { const a = h * Math.PI / 6, p = r => (60 + r * Math.sin(a)).toFixed(1) + ' ' + (56 - r * Math.cos(a)).toFixed(1); return 'M' + p(44) + ' L' + p(49); }).join(' '), MUTED, 1.6) +
+        stroke('M60 56 V18', LINE, 2.2) + stroke('M60 56 L74 31.8', INK, 3) + '<circle cx="60" cy="56" r="3.5" fill="' + LINE + '"/>' +
+        word(130, 50, '1 hour sector = 30°', INK, 'start') + word(130, 76, 'θ = |30H − 5.5M|', TINT_INK, 'start'),
+        { notes: ['Normal yr = 1 odd day · Leap = 2'] });
     case 'coding-directions':
-      return svgWrap(
-        '<line x1="68" y1="18" x2="68" y2="94" stroke="var(--line)" stroke-width="1.6"/><line x1="30" y1="56" x2="106" y2="56" stroke="var(--line)" stroke-width="1.6"/>' +
-        '<text x="68" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent)">N</text><text x="68" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="var(--muted)">S</text>' +
-        '<text x="115" y="60" font-size="11" font-weight="800" fill="var(--muted)">E</text><text x="18" y="60" font-size="11" font-weight="800" fill="var(--muted)">W</text>' +
-        '<path d="M162 84 L162 34 L228 34 Z" fill="var(--tintSoft)" stroke="var(--accent)" stroke-width="1.8"/>' +
-        '<text x="150" y="62" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--ink)">3</text><text x="195" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">4</text>' +
-        '<text x="206" y="70" font-size="11" font-weight="800" fill="var(--accent)">5</text><text x="244" y="60" font-size="10.5" fill="var(--muted)">3-4-5 right</text><text x="244" y="74" font-size="10.5" fill="var(--muted)">triangle</text>',
-        'Compass directions and 3-4-5 Pythagoras shortest distance'
-      );
+      return figure(122, 'Compass directions and 3-4-5 Pythagoras shortest distance',
+        stroke('M68 26 V98 M32 62 H104', 'var(--line)', 1.8) + word(68, 17, 'N', TINT_INK) + word(68, 116, 'S', MUTED) + word(112, 67, 'E', MUTED, 'start') + word(24, 67, 'W', MUTED, 'end') +
+        '<path d="M190 100 V34 H278 Z" fill="' + TINT + '" stroke="' + LINE + '" stroke-width="1.8" stroke-linejoin="round"/>' + word(180, 72, '3', INK, 'end', 16) + word(234, 25, '4', INK, 'middle', 16) + word(246, 86, '5', TINT_INK, 'start', 16),
+        { notes: ['3-4-5 right triangle'] });
     case 'deduction':
-      return svgWrap(
-        '<circle cx="106" cy="56" r="40" fill="var(--tintSoft)" stroke="var(--accent)" stroke-width="1.8"/><circle cx="94" cy="60" r="21" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>' +
-        '<circle cx="152" cy="56" r="34" fill="#dcf3e4" stroke="#1d663c" stroke-width="1.8" opacity=".65"/>' +
-        '<text x="94" y="63" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">Pens</text><text x="110" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accentInk)">Blue</text><text x="164" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#1d663c">Plastic</text>' +
-        '<text x="206" y="48" font-size="10.5" font-weight="700" fill="var(--ink)">All Pens are Blue.</text><text x="206" y="64" font-size="10.5" fill="var(--muted)">Some Blue are Plastic.</text><text x="206" y="80" font-size="10.5" fill="#b91c1c">≠ All Pens are Plastic</text>',
-        'Venn diagram showing All A are B and Some B are C'
-      );
+      return figure(118, 'Venn diagram showing All A are B and Some B are C',
+        ring(128, 59, 55, TINT, LINE) + ring(214, 59, 50, WARM, WARM_INK) + ring(108, 70, 31, 'var(--surfaceAlt)', LINE) + word(128, 27, 'Blue', TINT_INK) + word(108, 75, 'Pens') + word(222, 64, 'Plastic', WARM_INK),
+        { notes: [['All Pens are Blue.', 'key'], 'Some Blue are Plastic.', ['≠ All Pens are Plastic', 'bad']] });
     case 'data-sufficiency':
-      return svgWrap(
-        '<rect x="18" y="18" width="90" height="32" rx="6" fill="var(--tintSoft)" stroke="var(--accent)"/><text x="63" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accentInk)">Test I Alone</text>' +
-        '<rect x="118" y="18" width="90" height="32" rx="6" fill="#dcf3e4" stroke="#1d663c"/><text x="163" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d663c">Test II Alone</text>' +
-        '<rect x="218" y="18" width="84" height="32" rx="6" fill="#fff0db" stroke="#b45309"/><text x="260" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9a4606">Combine I+II</text>' +
-        '<text x="160" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1 unique answer = Sufficient</text>' +
-        '<text x="160" y="92" text-anchor="middle" font-size="10.5" fill="var(--muted)">Multiple answers (like ±5) = NOT Sufficient</text>',
-        'Data Sufficiency 3-step decision flow: I alone, II alone, Combine'
-      );
+      return figure(106, 'Data Sufficiency 3-step decision flow: I alone, II alone, Combine',
+        [['Test I Alone', TINT, LINE, TINT_INK], ['Test II Alone', GOOD, GOOD_INK, GOOD_INK], ['Combine I+II', WARM, WARM_INK, WARM_INK]].map(([t, fill, edge, ink], i) => box(60, 3 + i * 36, 200, 28, fill, edge) + word(160, 22 + i * 36, t, ink)).join('') + stroke('M160 31 V39 M160 67 V75', MUTED, 1.6),
+        { notes: [['1 unique answer = Sufficient', 'key'], 'Multiple answers (like ±5) = NOT Sufficient'] });
     case 'word-relations':
-      return svgWrap(
-        '<rect x="20" y="24" width="124" height="30" rx="6" fill="var(--tintSoft)" stroke="var(--accent)"/><text x="82" y="43" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">Painter : Brush</text>' +
-        '<text x="160" y="43" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">::</text>' +
-        '<rect x="176" y="24" width="124" height="30" rx="6" fill="#dcf3e4" stroke="#1d663c"/><text x="238" y="43" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d663c">Carpenter : Hammer</text>' +
-        '<text x="160" y="82" text-anchor="middle" font-size="11" fill="var(--muted)">Keep relation order and part of speech identical.</text>',
-        'Word analogy bridge Painter:Brush :: Carpenter:Hammer'
-      );
+      return figure(42, 'Word analogy bridge Painter:Brush :: Carpenter:Hammer',
+        box(2, 4, 122, 34, TINT, LINE) + word(63, 26, 'Painter : Brush', TINT_INK) + word(139, 26, '::', INK, 'middle', 17) + box(154, 4, 164, 34, WARM, WARM_INK) + word(236, 26, 'Carpenter : Hammer', WARM_INK),
+        { notes: ['Keep relation order and part of speech identical.'] });
     case 'grammar-spot':
-      return svgWrap(
-        '<rect x="20" y="20" width="280" height="72" rx="8" fill="var(--surfaceAlt)" stroke="var(--line)"/>' +
-        '<text x="34" y="44" font-size="12" font-weight="700" fill="var(--ink)">Each of the players  [ has / <tspan fill="#b91c1c" text-decoration="line-through">have</tspan> ]  a jersey.</text>' +
-        '<text x="34" y="68" font-size="10.5" fill="var(--muted)">The subject is "Each", so use "has".</text>',
-        'Subject-verb agreement example highlighting singular subject Each'
-      );
+      return figure(60, 'Subject-verb agreement example highlighting singular subject Each',
+        '<g translate="no">' + word(160, 20, '<tspan fill="' + TINT_INK + '">Each</tspan> of the players', INK, 'middle', 17) + word(160, 48, '[ <tspan fill="' + GOOD_INK + '">has</tspan> / <tspan fill="' + 'var(--badInk)' + '" text-decoration="line-through">have</tspan> ] a jersey.', INK, 'middle', 17) + '</g>',
+        { notes: ['The subject is "Each", so use "has".'] });
     case 'para-jumbles':
-      return svgWrap(
-        ['1. Opener', '2. Noun → Pronoun', '3. Pivot', '4. Result'].map((t, i) =>
-          '<rect x="' + (14 + i * 75) + '" y="26" width="68" height="36" rx="6" fill="' + (i === 0 ? 'var(--tintSoft)' : 'var(--surfaceAlt)') + '" stroke="' + (i === 0 ? 'var(--accent)' : 'var(--line)') + '"/>' +
-          '<text x="' + (48 + i * 75) + '" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">' + t + '</text>'
-        ).join('') +
-        '<text x="160" y="86" text-anchor="middle" font-size="10.5" fill="var(--muted)">Full Name → Acronym · Cause → "Therefore / Thus" → Effect</text>',
-        'Four-step paragraph sequence: Opener, Noun-Pronoun link, Pivot, Result'
-      );
+      return figure(80, 'Four-step paragraph sequence: Opener, Noun-Pronoun link, Pivot, Result',
+        ['1. Opener', '2. Noun → Pronoun', '3. Pivot', '4. Result'].map((t, i) => box(2 + (i % 2) * 161, 3 + (i >> 1) * 41, 155, 33, i ? 'var(--surfaceAlt)' : TINT, i ? 'var(--line)' : LINE) + word(79.5 + (i % 2) * 161, 25 + (i >> 1) * 41, t, i ? INK : TINT_INK)).join(''),
+        { notes: ['Full Name → Acronym · Cause → "Therefore / Thus" → Effect'] });
     case 'reading-comp':
-      return svgWrap(
-        '<rect x="18" y="18" width="284" height="76" rx="8" fill="var(--surfaceAlt)" stroke="var(--line)"/>' +
-        '<text x="32" y="40" font-size="11" font-weight="700" fill="var(--accent)">MAIN IDEA = Whole Passage Theme</text>' +
-        '<text x="32" y="60" font-size="11" font-weight="700" fill="#1d663c">INFERENCE = 100% Text-Supported</text>' +
-        '<text x="32" y="80" font-size="10.5" fill="#b91c1c">TRAP: Extreme words ("always / never / proves")</text>',
-        'Reading comprehension strategy: Main Idea, Valid Inference, Avoid Extremes'
-      );
+      // A passage: the bracket holds all of it, one line supports the answer, one word goes too far.
+      return figure(84, 'Reading comprehension strategy: Main Idea, Valid Inference, Avoid Extremes',
+        stroke('M54 6 H46 V78 H54', LINE, 2.4) + [196, 212, 188, 206, 150].map((w, i) => '<rect x="64" y="' + (7 + i * 15) + '" width="' + w + '" height="8" rx="4" fill="' + (i === 2 ? GOOD_INK : 'var(--line)') + '"/>').join('') + '<rect x="176" y="52" width="46" height="8" rx="4" fill="var(--bad)"/>',
+        { notes: [['MAIN IDEA = Whole Passage Theme', 'main'], ['INFERENCE = 100% Text-Supported', 'good'], ['TRAP: Extreme words ("always / never / proves")', 'bad']] });
     case 'spatial-mirror':
-      return svgWrap(
-        '<rect x="28" y="22" width="60" height="60" rx="4" fill="var(--tintSoft)" stroke="var(--accent)" stroke-width="1.8"/>' +
-        '<line x1="48" y1="22" x2="48" y2="82" stroke="var(--accent)" stroke-dasharray="3 2"/><line x1="68" y1="22" x2="68" y2="82" stroke="var(--accent)" stroke-dasharray="3 2"/>' +
-        '<line x1="28" y1="42" x2="88" y2="42" stroke="var(--accent)" stroke-dasharray="3 2"/><line x1="28" y1="62" x2="88" y2="62" stroke="var(--accent)" stroke-dasharray="3 2"/>' +
-        '<text x="116" y="38" font-size="11" font-weight="700" fill="var(--ink)">3×3×3 Painted Cube (27)</text>' +
-        '<text x="116" y="56" font-size="10.5" fill="var(--muted)">3 faces (corners): 8 · 2 faces (edges): 12</text>' +
-        '<text x="116" y="74" font-size="10.5" fill="var(--muted)">1 face (centers): 6 · 0 faces (core): 1</text>',
-        '3x3x3 painted cube breakdown: 8 corners, 12 edges, 6 centers, 1 hidden core'
-      );
+      return figure(132, '3x3x3 painted cube breakdown: 8 corners, 12 edges, 6 centers, 1 hidden core', paintedCube(),
+        { top: '3×3×3 Painted Cube (27)', notes: ['3 faces (corners): 8 · 2 faces (edges): 12', '1 face (centers): 6 · 0 faces (core): 1'] });
     case 'data-interpretation':
-      return svgWrap(
-        '<rect x="24" y="16" width="272" height="80" rx="6" fill="var(--surfaceAlt)" stroke="var(--line)"/>' +
-        '<line x1="24" y1="42" x2="296" y2="42" stroke="var(--line)"/><line x1="114" y1="16" x2="114" y2="96" stroke="var(--line)"/><line x1="205" y1="16" x2="205" y2="96" stroke="var(--line)"/>' +
-        '<text x="69" y="33" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted)">Quarter</text><text x="159" y="33" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted)">Example sales</text><text x="250" y="33" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted)">Share of total</text>' +
-        '<text x="69" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Q1</text><text x="159" y="62" text-anchor="middle" font-size="11" fill="var(--ink)">₹40k</text><text x="250" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">40%</text>' +
-        '<text x="69" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Q2</text><text x="159" y="84" text-anchor="middle" font-size="11" fill="var(--ink)">₹60k</text><text x="250" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#1d663c">60%</text>',
-        'Example table showing share of total sales across two quarters'
-      );
+      return figure(100, 'Example table showing share of total sales across two quarters',
+        box(2, 2, 316, 96, 'var(--surfaceAlt)', 'var(--line)') + stroke('M2 34 H318 M2 66 H318 M76 2 V98 M198 2 V98', 'var(--line)', 1.2) +
+        [['Quarter', 'Example sales', 'Share of total'], ['Q1', '₹40k', '40%'], ['Q2', '₹60k', '60%']].map((row, r) => row.map((t, c) => word([39, 137, 258][c], 23 + r * 32, t, r ? (c === 2 ? TINT_INK : INK) : MUTED)).join('')).join(''));
     default:
       return '';
   }
@@ -345,6 +235,7 @@ export function ensureAptitudeState(state) {
   state.aptitude.notes ??= {};
   state.aptitude.quizBest ??= {};
   state.aptitude.read ??= {};
+  state.aptitude.at ??= {};
   state.aptitude.bookmarks ??= {};
   state.aptitude.drills ??= {};
   state.aptitude.levels ??= {};

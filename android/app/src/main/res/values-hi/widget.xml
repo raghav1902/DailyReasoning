@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">स्ट्रीक और आज का प्रश्न</string>
+    <string name="widget_about">आपकी स्ट्रीक और आपकी अध्ययन योजना से हर दिन एक प्रश्न।</string>
+    <string name="widget_done">आज पूरा हुआ</string>
+    <string name="widget_keep">इसे बचाने के लिए आज खेलें</string>
+    <string name="widget_start">आज स्ट्रीक शुरू करें</string>
+    <string name="widget_answer">उत्तर दें</string>
+    <string name="widget_see_answer">उत्तर देखें</string>
+    <string name="widget_open">खोलें</string>
+    <string name="widget_daily_title">आज की पहेली</string>
+    <string name="widget_daily_body">आज की नई पहेली तैयार है।</string>
+    <string name="widget_first_open">आज का प्रश्न पाने के लिए ऐप एक बार खोलें।</string>
+    <string name="widget_sample_topic">प्रतिशत</string>
+    <string name="widget_sample_question">किसी वस्तु का मूल्य 25% बढ़ता है। पुराने मूल्य पर लौटने के लिए वह कितने प्रतिशत घटना चाहिए?</string>
+    <plurals name="widget_streak_days">
+        <item quantity="one">%d दिन की स्ट्रीक</item>
+        <item quantity="other">%d दिन की स्ट्रीक</item>
+    </plurals>
+</resources>

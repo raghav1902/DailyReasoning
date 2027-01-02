@@ -185,50 +185,158 @@ export async function showInterstitialAd({ placement = 'campaign_next' } = {}) {
   }
 }
 
+/* ---------- Google Play ----------
+   Written against the source of @capgo/native-purchases 9. Three things there are easy to get wrong:
+   - It holds one connection. A second call closes the first one's, whose answer then never comes, so calls wait their turn here.
+   - For a subscription, a product's `identifier` is the base plan ("yearly") and `planIdentifier` is the product.
+   - getPurchases fails when Google Play cannot be asked. So an empty list really means that nothing is paid for. */
 const billing = () => {
   const plugins = typeof window !== 'undefined' ? window.Capacitor?.Plugins : null;
   return plugins?.NativePurchases || plugins?.Billing || plugins?.PlayBilling || null;
 };
+const offline = () => globalThis.navigator?.onLine === false;
+const canBuy = () => typeof billing()?.purchaseProduct === 'function';
 const isPaid = p => ['1', 'PURCHASED'].includes(String(p?.purchaseState ?? '1').toUpperCase());
+const isPending = p => ['2', 'PENDING'].includes(String(p?.purchaseState ?? '').toUpperCase());
+const codeOf = (err, otherwise) => String(err?.code || err?.message || otherwise).slice(0, 48);
 
+const ANSWER_MS = 20000;
+let turn = Promise.resolve();
+function inTime(call, limit) {
+  let timer;
+  return Promise.race([call, new Promise((_, fail) => { timer = setTimeout(() => fail(Object.assign(new Error('no_answer'), { code: 'NO_ANSWER' })), limit); })]).finally(() => clearTimeout(timer));
+}
+/* One call at a time. Only the payment itself may take as long as the buyer needs. */
+function ask(name, args, limit = ANSWER_MS) {
+  const answer = turn.then(() => {
+    const call = Promise.resolve(billing()[name](args));
+    return limit ? inTime(call, limit) : call;
+  });
+  turn = answer.catch(() => {});
+  return answer;
+}
+
+/* Google gives the money back when a purchase is not acknowledged within three days. If this fails it is tried again at the next look. */
+async function acknowledge(p) {
+  if (!p?.purchaseToken || String(p.isAcknowledged) !== 'false' || typeof billing()?.acknowledgePurchase !== 'function') return;
+  try { await ask('acknowledgePurchase', { purchaseToken: p.purchaseToken }); } catch { /* Tried again at the next look. */ }
+}
+/* Is this product paid for on this Google account right now? */
+async function findPurchase(productId, productType) {
+  if (typeof billing()?.getPurchases !== 'function') return { unavailable: true };
+  if (offline()) return { offline: true };
+  try {
+    const list = ((await ask('getPurchases', { productType }))?.purchases || []).filter(p => (p.productIdentifier || p.productId) === productId);
+    const paid = list.find(isPaid);
+    await acknowledge(paid);
+    return { paid, pending: !paid && list.some(isPending) };
+  } catch (err) {
+    return { error: true, code: codeOf(err, 'restore_failed') };
+  }
+}
+/* Opens Google Play's payment sheet. Nothing is given until Google Play has confirmed the payment. */
+async function buy(args) {
+  try {
+    const result = await ask('purchaseProduct', { quantity: 1, ...args }, 0);
+    if (isPending(result)) return { purchased: false, pending: true };
+    const purchased = isPaid(result) && Boolean(result?.transactionId || result?.purchaseToken);
+    if (purchased) await acknowledge(result);
+    return { purchased };
+  } catch (err) {
+    const code = codeOf(err, 'purchase_failed');
+    if (code === 'PURCHASE_PENDING') return { purchased: false, pending: true, code };
+    if (code === 'USER_CANCELED') return { purchased: false, cancelled: true, code };
+    // The connection can break after the money was taken, and some buyers already own it. Look before saying that it failed.
+    const own = args.oldPurchaseToken ? {} : await findPurchase(args.productIdentifier, args.productType);
+    if (own.paid) return { purchased: true, already: true, code };
+    return own.pending ? { purchased: false, pending: true, code } : { purchased: false, error: true, code };
+  }
+}
+
+/* Calls back when a payment finishes outside the payment sheet, for example a UPI request that was approved later. */
+let watching = false;
+export function watchPurchases(onChange) {
+  if (watching || typeof billing()?.addListener !== 'function') return;
+  watching = true;
+  Promise.resolve(billing().addListener('transactionUpdated', onChange)).catch(() => { watching = false; });
+}
+
+/* ---------- Exam Pack, paid once ---------- */
 /** The price Google Play will really charge, in the buyer's currency. Empty when it cannot be read. */
 export async function readPackPrice({ productId = 'placement_pack_pro' } = {}) {
+  if (typeof billing()?.getProduct !== 'function') return '';
   try {
-    const r = await billing()?.getProduct?.({ productIdentifier: productId, productType: 'inapp' });
-    return String(r?.product?.priceString || '').slice(0, 24);
+    return String((await ask('getProduct', { productIdentifier: productId, productType: 'inapp' }))?.product?.priceString || '').slice(0, 24);
   } catch {
     return '';
   }
 }
-
-/** Buys the Exam Pack. Access is given only when Google Play confirms the payment. */
+/** Buys the Exam Pack. */
 export async function purchasePlacementPro({ productId = 'placement_pack_pro' } = {}) {
-  const Billing = billing();
-  if (globalThis.navigator?.onLine === false) return { purchased: false, offline: true, unavailable: false };
-  if (!Billing || !productId || typeof Billing.purchaseProduct !== 'function') return { purchased: false, unavailable: true };
-  try {
-    const result = await Billing.purchaseProduct({ productIdentifier: productId, productType: 'inapp', quantity: 1 });
-    const ok = isPaid(result) && Boolean(result?.transactionId || result?.purchaseToken);
-    return { purchased: ok, unavailable: false };
-  } catch (err) {
-    const code = String(err?.code || err?.message || 'purchase_failed').slice(0, 48);
-    if (code === 'ITEM_ALREADY_OWNED') return { purchased: (await restorePlacementPro({ productId })).restored === true, unavailable: false, code };
-    return { purchased: false, unavailable: false, code, pending: code === 'PURCHASE_PENDING', cancelled: code === 'USER_CANCELED', error: true };
-  }
+  if (offline()) return { purchased: false, offline: true };
+  if (!canBuy() || !productId) return { purchased: false, unavailable: true };
+  return buy({ productIdentifier: productId, productType: 'inapp' });
 }
-
 /** Finds an earlier purchase on this Google account: new phone, reinstall, or a UPI payment that finished later. */
 export async function restorePlacementPro({ productId = 'placement_pack_pro' } = {}) {
-  const Billing = billing();
-  if (!Billing || typeof Billing.getPurchases !== 'function') return { restored: false, unavailable: true };
-  if (globalThis.navigator?.onLine === false) return { restored: false, offline: true };
+  const { paid, ...rest } = await findPurchase(productId, 'inapp');
+  return { restored: Boolean(paid), ...rest };
+}
+
+/* ---------- Pro, a subscription with a monthly and a yearly base plan ---------- */
+/** What each plan really costs: the text to show, and the number behind it. A plan that cannot be read is left out. */
+export async function readProPrices({ productId = '', plans = {} } = {}) {
+  const out = {};
+  if (typeof billing()?.getProducts !== 'function') return out;
   try {
-    const list = (await Billing.getPurchases({ productType: 'inapp' }))?.purchases || [];
-    const found = list.find(p => (p.productIdentifier || p.productId) === productId && isPaid(p));
-    // Google refunds a purchase that is not acknowledged within three days.
-    if (found?.purchaseToken && String(found.isAcknowledged) === 'false') await Billing.acknowledgePurchase?.({ purchaseToken: found.purchaseToken });
-    return { restored: Boolean(found) };
-  } catch (err) {
-    return { restored: false, error: true, code: String(err?.code || err?.message || 'restore_failed').slice(0, 48) };
+    const products = (await ask('getProducts', { productIdentifiers: [productId], productType: 'subs' }))?.products || [];
+    for (const [key, plan] of Object.entries(plans)) {
+      // A plan is bought through its first offer, so the price is read from the first one too.
+      const found = products.find(p => p.identifier === plan.id);
+      if (found?.priceString) out[key] = { text: String(found.priceString).slice(0, 24), amount: Number(found.price) || 0, currency: String(found.currencyCode || '').slice(0, 3) };
+    }
+  } catch { /* The prices from config.js are shown instead. */ }
+  return out;
+}
+/** Starts a subscription. With `change`, the plan that is running is replaced and never paid twice. */
+export async function purchasePro({ productId = '', planId = '', change = false } = {}) {
+  if (offline()) return { purchased: false, offline: true };
+  if (!canBuy() || !productId || !planId) return { purchased: false, unavailable: true };
+  const args = { productIdentifier: productId, planIdentifier: planId, productType: 'subs' };
+  if (!change) return buy(args);
+  const { paid } = await findPurchase(productId, 'subs');
+  if (!paid?.purchaseToken) return { purchased: false, error: true, code: 'NO_PLAN_TO_CHANGE' };
+  // The full price is charged now, and the days left of the old plan are added to the new one.
+  return buy({ ...args, oldPurchaseToken: paid.purchaseToken, oldProductIdentifier: productId, replacementMode: 'CHARGE_FULL_PRICE' });
+}
+/* Auto pay. A plan with a self-renewing base plan is paid again by Google Play, by UPI AutoPay, card or balance, until the
+   buyer stops it there. The purchase plugin never says on Android whether that is still on, or that a payment failed.
+   AutoPayPlugin.java asks Google Play for it. Without an answer nothing is claimed. */
+const autoPay = () => (typeof window !== 'undefined' ? window.Capacitor?.Plugins?.AutoPay : null) || null;
+async function readAutoPay(productId) {
+  if (typeof autoPay()?.status !== 'function') return {};
+  try {
+    const r = await inTime(Promise.resolve(autoPay().status({ productId })), ANSWER_MS);
+    return r?.found === true ? { renews: r.renews === true ? 'on' : 'off', onHold: r.onHold === true } : {};
+  } catch {
+    return {};
   }
+}
+/** Google's own message about a payment that failed, with a button that fixes it. Google shows it once a day at most. True when it was fixed. */
+export async function showPaymentMessage() {
+  if (typeof autoPay()?.remind !== 'function' || offline()) return false;
+  try { return (await autoPay().remind())?.updated === true; } catch { return false; }
+}
+/** Is the subscription paid for? Google Play keeps listing a stopped plan until its last paid day. `onHold`: a payment failed, and Pro waits until it is fixed. */
+export async function findPro({ productId = '' } = {}) {
+  const { paid, ...rest } = await findPurchase(productId, 'subs');
+  const answered = !rest.unavailable && !rest.offline && !rest.error, pay = answered && !rest.pending ? await readAutoPay(productId) : {};
+  return { active: Boolean(paid), since: Date.parse(paid?.purchaseDate || '') || 0, ...rest, ...(paid ? { autoPay: pay.renews || '' } : answered ? { onHold: pay.onHold === true } : {}) };
+}
+/** Google Play's page for this subscription, where it can be changed or stopped. */
+export async function manageSubscription({ productId = '', packageId = '' } = {}) {
+  try {
+    if (typeof billing()?.manageSubscriptions === 'function') { await billing().manageSubscriptions(); return; }
+  } catch { /* The same page opens in the browser instead. */ }
+  window.open?.('https://play.google.com/store/account/subscriptions?' + new URLSearchParams({ sku: productId, package: packageId }), '_blank', 'noopener,noreferrer');
 }

@@ -1,7 +1,8 @@
 import {learnerAge,learningPath} from './learning-paths.js';
 import {bookFor,bookSectionTitle,bookLesson,bookTopics,bookReference,bookQuestion,bookMakers,bookAxis} from './level-books.js';
 import {mechanics} from './engine.js';
-import {hasSeen,makeSet} from './question-supply.js';
+import {PUZZLE_SECTION, puzzleLevel, puzzlePlan} from './puzzle-levels.js';
+import {hasSeen,inLanguage,isEnglish,makeSet} from './question-supply.js';
 
 /**
  * Age-aware Worlds & Puzzle-Type Registry.
@@ -40,6 +41,10 @@ export function allowedMechanicIndices(world, state) {
   const filtered = all.filter(i => !blocked.has(i));
   return filtered.length ? filtered : all;
 }
+
+/** One brain puzzle level, built for this learner. */
+export const puzzleLevelFor = (id, state, stored, retry = 0) => puzzleLevel(id, allowedMechanicIndices(Math.floor((id - 1) / PUZZLE_SECTION), state), stored, retry);
+export const puzzlePlanFor = (id, state) => puzzlePlan(id, allowedMechanicIndices(Math.floor((id - 1) / PUZZLE_SECTION), state));
 
 export function allowedMechanicsForWorld(world, state) {
   const list = mechanics[world] || [];
@@ -101,6 +106,11 @@ export function questionLevel(id, state, {replay = false} = {}) {
   let q = bookQuestion(book, id);
   if (!q) return null;
   const world = Math.floor((id - 1) / book.size);
+  // In Hindi, a question that was written only in English gives way to a made one on the same skill: the same one every time.
+  if (!inLanguage(q)) {
+    const [made] = makeSet(bookMakers(book, id, q), 1, {level: Math.max(0, (q.difficulty || 2) - 1), seed: id * 7919});
+    if (made) q = {...made, topic: q.topic, difficulty: q.difficulty};
+  }
   if (replay && hasSeen(state, q)) {
     const [made] = makeSet(bookMakers(book, id, q), 1, {level: Math.max(0, (q.difficulty || 2) - 1), skip: x => hasSeen(state, x)});
     if (made) q = {...made, topic: q.topic, difficulty: q.difficulty};
@@ -111,7 +121,8 @@ export function questionLevel(id, state, {replay = false} = {}) {
     title:q.topic,objective:q.q,optionText:q.choices,clues:q.choices.map((option,i)=>choices[i]+'. '+option),
     clue:'Compare each option with the conditions in the question.',
     explanation:q.explain, questionSource:q.source, sourceLabel:q.sourceLabel, skillId:bookAxis(book,world),
-    ...(q.passage ? {passage:q.passage} : {}), ...(q.table ? {table:q.table} : {}),
+    // A language world is about English words, also when its questions are made on the spot.
+    ...(isEnglish(q) || bookAxis(book,world) === 'words' ? {english:true} : {}), ...(q.passage ? {passage:q.passage} : {}), ...(q.table ? {table:q.table} : {}),
     origin:resolveOriginMeta(null, [bookReference(book)])
   }};
 }

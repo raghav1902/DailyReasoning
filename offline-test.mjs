@@ -3,16 +3,16 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const root=new URL('./dist/',import.meta.url);
 const handlers={}, files=new Map(), removed=[];
-let network=true;
-const cache={async addAll(paths){for(const url of paths){const key=new URL(url,'https://puzzle.test/').pathname;const body=fs.readFileSync(new URL(url==='./'?'index.html':url,root));files.set(key,body)}},async match(req){return files.get(new URL(typeof req==='string'?req:req.url,'https://puzzle.test/').pathname)}};
-const context={URL,caches:{open:async()=>cache,keys:async()=>['mindfinity-older','unrelated'],delete:async key=>removed.push(key)},location:{origin:'https://puzzle.test'},fetch:async()=>{if(!network)throw Error('Offline')},self:{addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}}};
+let network=true,lost='';
+const cache={async addAll(list){const paths=list.map(x=>{assert.equal(x.cache,'no-cache','every file is checked with the site, so that two versions are never mixed: '+(x.url||x));return x.url});/* The browser refuses the whole list if one file is in it twice. */assert.equal(paths.filter((p,i)=>paths.indexOf(p)!==i).join(),'');for(const url of paths){const key=new URL(url,'https://puzzle.test/').pathname;const body=fs.readFileSync(new URL(url==='./'?'index.html':url,root));files.set(key,body)}},async add(x){if(x.url===lost)throw Error('dropped');return cache.addAll([x])},async match(req){return files.get(new URL(typeof req==='string'?req:req.url,'https://puzzle.test/').pathname)}};
+const context={URL,Promise,Request:class{constructor(url,options){this.url=url;this.cache=options?.cache}},caches:{open:async()=>cache,keys:async()=>['mindfinity-older','unrelated'],delete:async key=>removed.push(key)},location:{origin:'https://puzzle.test'},fetch:async()=>{if(!network)throw Error('Offline')},self:{addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}}};
 vm.runInNewContext(fs.readFileSync(new URL('sw.js',root),'utf8'),context);
 let work;const lifecycle={waitUntil:p=>work=p};
 handlers.install(lifecycle);await work;handlers.activate(lifecycle);await work;
 assert.deepEqual(removed,['mindfinity-older']);network=false;
 for(const key of files.keys()){handlers.fetch({request:{method:'GET',url:'https://puzzle.test'+key},respondWith:p=>work=p});assert((await work).length>0)}
 handlers.fetch({request:{method:'GET',mode:'navigate',url:'https://puzzle.test/offline'},respondWith:p=>work=p});assert.match((await work).toString(),/DailyReasoning/);
-for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.js')&&f!=='sw.js'))assert(files.has('/'+file));
+for(const file of [...fs.readdirSync(root).filter(f=>/\.(js|css)$/.test(f)&&f!=='sw.js'),...fs.readdirSync(new URL('fonts/',root)).filter(f=>f.endsWith('.woff2')).map(f=>'fonts/'+f)])assert(files.has('/'+file),file+' is not in the offline list of sw.js');
 assert.equal(JSON.parse(files.get('/campaign.json')).length,1200);
 console.log('Offline install and activation handlers passed. All '+files.size+' cached resources and navigation fallback served with network disabled.');
 // A local refresh should see edits and cache the newest successful response.

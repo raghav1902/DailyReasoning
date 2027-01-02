@@ -1,52 +1,76 @@
-/* The drawings. Each subject owns a colour (look.css, .s-*), and each topic picks a scene that sits on that colour.
-   Everything is plain SVG in the palette, so it works offline and follows the subject's --subDeep shade. */
-const INK = '#14121f', SUN = '#ffd84a', ORANGE = '#ff7a2f', LIME = '#d2f04f', PINK = '#ffb3d1', TEAL = '#5fd6c4', BLUE = '#2b3bff';
-const rect = (x, y, w, h, fill, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
-const circle = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-const path = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
-const line = (d, stroke, w = 4) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const word = (x, y, text, fill, size = 24) => `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-weight="800" text-anchor="middle">${text}</text>`;
-const hill = (x, w, h) => `<path d="M${x - w} 138a${w} ${h} 0 0 1 ${w * 2} 0z" fill="var(--subDeep)"/>`;
-const hills = hill(60, 230, 36) + hill(350, 190, 52) + hill(-420, 300, 44) + hill(800, 300, 40);
-const ground = (c = '#fff') => `<path d="M-900 138H1300" stroke="${c}" stroke-width="4"/>`;
-const wheels = xs => xs.map(x => circle(x, 128, 9, INK)).join('');
-const windows = (xs, y, fill) => xs.map(x => rect(x, y, 20, 16, fill, 3)).join('');
-const coin = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="28" ry="9" fill="#e0a800"/><ellipse cx="${x}" cy="${y - 5}" rx="28" ry="9" fill="${SUN}"/>`;
-const coins = (x, n) => Array.from({ length: n }, (_, i) => coin(x, 130 - i * 13)).join('');
-const chair = (x, y, fill) => rect(x, y, 34, 34, fill, 9);
+/* The figures: one fine line drawing per topic, each a real diagram of what the topic teaches.
+   They are drawn in currentColor at low strength, with one part in --glow, so they sit quietly behind the words
+   on the main card and follow light mode, dark mode and the subject. Plain SVG, so they work offline. */
+const r1 = n => Math.round(n * 10) / 10;
+const range = n => Array.from({ length: n }, (_, i) => i);
+const line = (d, o = .5, w = 1.5) => `<path d="${d}" opacity="${o}" stroke-width="${w}"/>`;
+const glow = (d, w = 2.5) => `<path d="${d}" stroke="var(--glow)" stroke-width="${w}"/>`;
+const ring = (x, y, r, o = .5) => `<circle cx="${x}" cy="${y}" r="${r}" opacity="${o}"/>`;
+const dot = (x, y, r = 3, o = .7) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" opacity="${o}" fill="currentColor" stroke="none"/>`;
+const lit = (x, y, r = 4.5) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="var(--glow)" stroke="none"/>`;
+const at = (cx, cy, r, deg) => [r1(cx + r * Math.cos(deg * Math.PI / 180)), r1(cy + r * Math.sin(deg * Math.PI / 180))];
+const plot = (f, from, to, step = 6) => range(Math.floor((to - from) / step) + 1).map(i => (i ? 'L' : 'M') + r1(from + i * step) + ' ' + r1(f(from + i * step))).join('');
+const axes = line('M30 20V176H220', .6) + line(range(6).map(i => `M${60 + i * 30} 176v5M25 ${26 + i * 28}h5`).join(''), .4);
+const text = (x, y, t, size, o = .8) => `<text x="${x}" y="${y}" font-size="${size}" opacity="${o}" fill="currentColor" stroke="none" text-anchor="middle" font-weight="500">${t}</text>`;
+/* The corner of a cube drawn with even angles: x and y along the floor, z up. */
+const iso = (x, y, z) => r1(120 + (x - y) * 30) + ' ' + r1(118 + (x + y) * 17 - z * 34);
+const face = (...pts) => 'M' + pts.map(p => iso(...p)).join('L') + 'Z';
 
 const SCENES = {
-  train: hills + circle(318, 52, 30, SUN) + ground() + rect(34, 78, 96, 46, '#fff', 8) + rect(138, 78, 96, 46, '#fff', 8) + path('M242 78h52c28 0 44 24 48 46H242z', ORANGE) + windows([44, 72, 100, 148, 176, 204], 88, BLUE) + path('M288 88h12c12 0 20 8 24 16h-36z', INK) + wheels([56, 108, 160, 212, 264, 318]),
-  pie: hills + ground() + circle(130, 82, 52, '#fff') + path('M130 82V30a52 52 0 0 1 52 52z', SUN) + path('M144 70V18a52 52 0 0 1 52 52z', ORANGE) + rect(232, 100, 116, 34, '#fff', 10) + rect(238, 106, 66, 22, LIME, 6) + word(290, 82, '%', '#fff', 44),
-  scales: hills + ground() + rect(190, 40, 10, 94, INK) + rect(160, 128, 70, 10, INK, 4) + line('M96 50L294 34', INK, 8) + circle(195, 40, 11, SUN) + line('M96 50l-26 48M96 50l26 48M294 34l-26 48M294 34l26 48', '#fff', 3) + path('M62 98h68a34 24 0 0 1-68 0z', '#fff') + path('M260 82h68a34 24 0 0 1-68 0z', '#fff') + rect(76, 72, 18, 26, ORANGE, 4) + rect(98, 72, 18, 26, ORANGE, 4) + rect(284, 60, 20, 22, LIME, 4),
-  coins: hills + ground() + coins(80, 2) + coins(150, 4) + coins(220, 6) + path('M268 44l34-22h46a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8h-46z', '#fff') + circle(296, 52, 6, 'var(--sub)') + word(328, 62, '₹', INK, 30),
-  clock: hills + ground() + rect(150, 120, 14, 18, INK, 3) + rect(226, 120, 14, 18, INK, 3) + circle(195, 76, 54, INK) + circle(195, 76, 44, '#fff') + line('M195 46v30l20 14', ORANGE, 7) + circle(195, 76, 6, INK) + circle(150, 30, 15, SUN) + circle(240, 30, 15, SUN) + rect(290, 84, 62, 54, '#fff', 8) + rect(290, 84, 62, 16, ORANGE, 6) + word(321, 128, '28', INK, 24),
-  shapes: hills + ground() + path('M40 138L118 30l78 108z', '#fff') + path('M118 138V66l52 72z', 'var(--sub)') + circle(238, 102, 36, SUN) + rect(288, 66, 72, 72, ORANGE, 6) + line('M288 66l72 72', INK, 4),
-  blocks: hills + ground() + rect(42, 80, 58, 58, '#fff', 10) + rect(106, 80, 58, 58, ORANGE, 10) + rect(74, 18, 58, 58, SUN, 10) + rect(208, 80, 58, 58, LIME, 10) + rect(272, 80, 58, 58, PINK, 10) + word(71, 120, '1', INK, 34) + word(135, 120, '2', INK, 34) + word(103, 58, '3', INK, 34) + word(237, 121, '+', INK, 40) + word(301, 120, '5', INK, 34),
-  bars: hills + ground() + rect(52, 88, 38, 50, '#fff', 6) + rect(100, 48, 38, 90, SUN, 6) + rect(148, 70, 38, 68, '#fff', 6) + rect(196, 30, 38, 108, ORANGE, 6) + line('M30 70h226', INK, 4) + circle(316, 90, 38, '#fff') + path('M316 90V52a38 38 0 0 1 33 57z', INK),
-  algebra: hills + ground() + rect(40, 66, 72, 72, '#fff', 14) + word(76, 116, 'x', INK, 48) + word(142, 116, '+', '#fff', 44) + rect(170, 66, 72, 72, SUN, 14) + word(206, 116, '3', INK, 44) + word(272, 116, '=', '#fff', 44) + rect(300, 66, 72, 72, ORANGE, 14) + word(336, 116, '7', INK, 44),
-  table: hills + ground(INK) + rect(108, 48, 174, 48, '#fff', 24) + chair(128, 8, INK) + chair(178, 8, SUN) + chair(228, 8, INK) + chair(128, 104, SUN) + chair(178, 104, INK) + chair(228, 104, '#fff') + chair(66, 55, '#fff') + chair(290, 55, SUN) + word(245, 130, '?', INK, 26),
-  steps: hills + ground(INK) + rect(40, 110, 62, 28, '#fff', 6) + rect(106, 86, 62, 52, SUN, 6) + rect(172, 62, 62, 76, '#fff', 6) + rect(238, 38, 62, 100, INK, 6) + word(71, 132, '2', INK, 22) + word(137, 120, '4', INK, 26) + word(203, 108, '8', INK, 28) + word(269, 100, '?', LIME, 36),
-  signpost: hills + ground(INK) + rect(188, 20, 12, 118, INK, 4) + path('M200 30h96l20 18-20 18h-96z', '#fff') + path('M188 74H96L76 92l20 18h92z', SUN) + word(250, 57, 'N', INK, 24) + word(138, 101, 'W', INK, 24) + circle(330, 112, 26, INK) + path('M330 92l8 20-8 20-8-20z', '#fff'),
-  book: hills + ground('#8f1147') + path('M195 58c-30-18-68-20-110-14v84c42-6 80-4 110 10z', '#fff') + path('M195 58c30-18 68-20 110-14v84c-42-6-80-4-110 10z', '#ffe8f1') + line('M104 66c26-2 48 0 70 8M104 86c26-2 48 0 70 8M216 74c22-8 44-10 70-8M216 94c22-8 44-10 70-8', '#8f1147', 4) + path('M286 8h60a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10h-32l-14 12V50h-14a10 10 0 0 1-10-10V18a10 10 0 0 1 10-10z', '#8f1147') + circle(302, 29, 4, '#fff') + circle(316, 29, 4, '#fff') + circle(330, 29, 4, '#fff'),
-  letters: hills + ground('#8f1147') + path('M44 26h118a14 14 0 0 1 14 14v48a14 14 0 0 1-14 14H94l-26 22v-22H44a14 14 0 0 1-14-14V40a14 14 0 0 1 14-14z', '#8f1147') + word(103, 78, 'Aa', '#fff', 42) + path('M226 44h112a14 14 0 0 1 14 14v38a14 14 0 0 1-14 14h-10v22l-24-22h-78a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z', '#fff') + line('M236 68h92M236 86h60', '#8f1147', 5),
-  cube: hills + ground() + path('M130 26l58 30v62l-58 22-58-22V56z', INK) + path('M130 26l58 30-58 26-58-26z', '#fff') + path('M130 82l58-26v62l-58 22z', SUN) + path('M130 82L72 56v62l58 22z', ORANGE) + rect(232, 90, 30, 48, '#fff', 5) + rect(270, 58, 30, 80, INK, 5) + rect(308, 74, 30, 64, SUN, 5),
-  computer: hills + ground('#0b3a5b') + rect(70, 26, 150, 92, INK, 12) + rect(80, 36, 130, 72, '#fff', 5) + rect(128, 118, 34, 14, INK) + rect(104, 130, 82, 8, INK, 4) + line('M94 56h44M94 72h70M94 88h30', BLUE, 6) + circle(288, 82, 44, BLUE) + path('M262 58c16-12 30-6 28 8s-16 10-18 22-18-2-20-12 2-12 10-18zM300 84c14-8 26 0 24 14s-20 20-28 12-8-20 4-26z', LIME) + rect(276, 126, 24, 12, INK, 3),
-  mountain: hill(60, 230, 18) + ground(INK) + path('M60 138L160 34l100 104z', INK) + path('M160 34l24 26-14 10-10-10-12 12-14-10z', '#fff') + path('M200 138l74-76 80 76z', '#4d6b00') + line('M160 34V4', INK, 5) + path('M162 4h42l-12 11 12 11h-42z', ORANGE) + circle(320, 34, 20, SUN),
-  cards: hills + ground(INK) + '<g transform="rotate(-10 110 90)">' + rect(62, 30, 84, 100, PINK, 14) + '</g><g transform="rotate(4 180 90)">' + rect(132, 26, 84, 106, ORANGE, 14) + '</g><g transform="rotate(12 250 90)">' + rect(206, 22, 84, 104, LIME, 14) + '</g>' + rect(164, 40, 88, 96, '#fff', 14) + word(208, 106, '?', INK, 56) + '<g transform="rotate(38 330 84)">' + rect(322, 28, 18, 84, BLUE) + path('M322 112h18l-9 20z', '#ffe9c7') + path('M328 126h6l-3 7z', INK) + rect(322, 20, 18, 12, PINK, 4) + '</g>',
-  tiles: hills + ground(INK) + rect(116, 12, 158, 126, INK, 14) + [0, 1, 2].map(r => [0, 1, 2, 3].map(c => rect(126 + c * 35, 22 + r * 37, 31, 31, [['#fff', SUN, '#fff', ORANGE], [LIME, '#fff', '#fff', '#fff'], ['#fff', '#fff', PINK, '#fff']][r][c], 6)).join('')).join('') + word(141, 46, '4', INK, 22) + word(212, 82, '9', INK, 22) + circle(330, 104, 34, '#fff') + circle(330, 104, 22, ORANGE) + circle(330, 104, 9, '#fff'),
-  again: hills + ground(INK) + rect(70, 40, 92, 98, '#fff', 14) + line('M96 72l40 40M136 72l-40 40', ORANGE, 9) + rect(228, 40, 92, 98, LIME, 14) + line('M252 92l16 16 30-36', INK, 9) + line('M178 88h34m-12-13l13 13-13 13', INK, 6),
-  trophy: hills + ground(INK) + path('M148 20h94v40a47 47 0 0 1-94 0z', ORANGE) + line('M148 32h-24c0 28 12 38 30 40M242 32h24c0 28-12 38-30 40', ORANGE, 9) + rect(186, 104, 18, 18, '#d95a12') + path('M195 34l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z', '#fff') + rect(162, 120, 66, 18, INK, 5) + rect(58, 40, 12, 20, BLUE, 3) + rect(92, 86, 18, 12, PINK, 3) + circle(66, 104, 7, '#fff') + rect(312, 34, 18, 12, BLUE, 3) + rect(286, 90, 12, 20, INK, 3) + circle(336, 82, 7, '#fff')
+  // Two trains on a distance-time graph: they meet where the lines cross.
+  train: axes + line('M30 176L210 40', .6) + line('M30 52L210 160', .6) + line('M129 176V101H30', .35) + lit(129, 101.3, 6),
+  // A share of the whole, with the ring marked in tenths.
+  pie: ring(120, 100, 74, .35) + ring(120, 100, 46, .35) + line(range(20).map(i => `M${at(120, 100, 80, i * 18)}L${at(120, 100, i % 2 ? 84 : 89, i * 18)}`).join(''), .45) + `<path d="M${at(120, 100, 60, -90)}A60 60 0 0 1 ${at(120, 100, 60, 36)}" stroke="var(--glow)" stroke-width="22" stroke-linecap="butt" opacity=".9"/>`,
+  // A balance: a longer arm carries a smaller weight.
+  scales: line('M120 176V74M92 176h56', .6) + line('M34 92L214 54', .7) + ring(120, 74, 6, .7) + line('M34 92l-18 44h36zM214 54l-14 34h28z', .45) + line('M10 136h48M194 88h40', .6) + lit(34, 124, 7) + lit(214, 79, 4.5),
+  // Compound growth against simple growth.
+  coins: axes + line(range(6).map(i => `M${48 + i * 30} 176V${r1(150 - 9 * 1.62 ** i)}`).join(''), .3, 9) + line('M30 150L216 92', .4) + glow(plot(x => 150 - 9 * 1.62 ** ((x - 48) / 30), 42, 204)) + lit(204, 43.6),
+  // A dial, with the angle between the hands.
+  clock: ring(120, 100, 80, .5) + line(range(60).map(i => `M${at(120, 100, 74, i * 6)}L${at(120, 100, i % 5 ? 71 : 64, i * 6)}`).join(''), .45) + line(`M120 100L${at(120, 100, 40, -150)}`, .9, 3) + line(`M120 100L${at(120, 100, 60, -30)}`, .9, 2) + glow(`M${at(120, 100, 26, -150)}A26 26 0 0 1 ${at(120, 100, 26, -30)}`) + dot(120, 100, 4, 1),
+  // A triangle in a circle, with its right angle.
+  shapes: ring(120, 100, 78, .4) + line('M42 100H198', .5) + line('M42 100L159 32.500L198 100', .8) + glow('M150.5 37.500l5 8.700l8.6-5') + line('M159 32.500V100', .35) + dot(120, 100) + lit(159, 32.5) + dot(42, 100, 3.5, .9) + dot(198, 100, 3.5, .9),
+  // Triangular numbers: each row adds the next whole number.
+  blocks: range(8).map(row => range(row + 1).map(i => (row === 7 ? lit : dot)(120 + (i - row / 2) * 23, 22 + row * 21, row === 7 ? 4.5 : 3.5, .35 + row * .05)).join('')).join('') + line('M28 190H212', .3),
+  // Columns with their average.
+  bars: axes + line([88, 52, 112, 70, 128, 96].map((h, i) => `M${50 + i * 30} 175V${176 - h}`).join(''), .35, 12) + glow('M30 85H216') + lit(216, 85),
+  // A parabola and its roots.
+  algebra: line('M20 128H220M120 14V188', .5) + line(range(9).map(i => `M${40 + i * 20} 125v6`).join(''), .4) + glow(plot(x => 168 - .0174 * (x - 120) ** 2, 30, 210)) + lit(72, 128) + lit(168, 128),
+  // Seats round a table, each joined to the ones it may sit beside.
+  table: ring(120, 100, 44, .4) + line(range(8).map(i => range(8).filter(j => j > i && (j - i) % 3 === 0).map(j => `M${at(120, 100, 76, i * 45)}L${at(120, 100, 76, j * 45)}`).join('')).join(''), .28) + range(8).map(i => (i === 6 ? lit : dot)(...at(120, 100, 76, i * 45), i === 6 ? 9 : 7, .75)).join(''),
+  // A growing series: each ring is the last one times the same number.
+  steps: range(6).map(i => ring(r1(30 + 7 * 1.62 ** i), 176 - r1(7 * 1.62 ** i), r1(7 * 1.62 ** i), r1(.3 + i * .07))).join('') + line('M24 176H220', .5) + range(6).map(i => (i === 5 ? lit : dot)(30 + 7 * 1.62 ** i, 176, i === 5 ? 5 : 3, .8)).join(''),
+  // A route and the straight line home.
+  signpost: line(range(7).map(i => `M${30 + i * 30} 20V180M30 ${20 + i * 26.6}H210`).join(''), .16) + line('M60 153V46.600H150V100H180', .8, 2) + `<path d="M180 100L60 153" stroke="var(--glow)" stroke-width="2.5" stroke-dasharray="2 8"/>` + dot(60, 153, 5, 1) + lit(180, 100, 6),
+  // A passage with the line that holds the answer.
+  book: line('M52 28H206M34 50H206M34 72H178M34 116H206M34 138H196M34 160H120', .38, 4) + glow('M34 94H164', 5) + line('M22 86V102', .9, 2),
+  // A letter on its guide lines.
+  letters: line('M16 46H224M16 92H224M16 150H224', .3) + line('M16 178H224', .18) + `<text x="112" y="150" font-size="146" font-weight="500" text-anchor="middle" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".75">Aa</text>` + lit(224, 92) + lit(224, 150),
+  // A stack of cubes seen from above.
+  cube: line(face([0, 0, 0], [2, 0, 0], [2, 2, 0], [0, 2, 0]) + face([0, 2, 2], [2, 2, 2], [2, 2, 0], [0, 2, 0]) + face([2, 0, 2], [2, 2, 2], [2, 2, 0], [2, 0, 0]) + face([0, 0, 2], [2, 0, 2], [2, 2, 2], [0, 2, 2]), .6) + line('M' + iso(1, 2, 0) + 'L' + iso(1, 2, 2) + 'L' + iso(1, 0, 2) + 'M' + iso(0, 2, 1) + 'L' + iso(2, 2, 1) + 'L' + iso(2, 0, 1) + 'M' + iso(2, 1, 0) + 'L' + iso(2, 1, 2) + 'L' + iso(0, 1, 2), .35) + `<path d="${face([1, 1, 2], [2, 1, 2], [2, 2, 2], [1, 2, 2])}" fill="var(--glow)" stroke="none" opacity=".85"/>`,
+  // A search tree and the path taken through it.
+  computer: line('M120 28L60 78M120 28L180 78M60 78L30 130M60 78L90 130M180 78L150 130M180 78L210 130M90 130L72 176M90 130L108 176M150 130L132 176M150 130L168 176', .42) + glow('M120 28L180 78L150 130L168 176') + [[60, 78], [30, 130], [90, 130], [210, 130], [72, 176], [108, 176], [132, 176]].map(p => dot(...p, 5, .8)).join('') + [[120, 28], [180, 78], [150, 130], [168, 176]].map(p => lit(...p, 5.5)).join(''),
+  // Contours of a hill, and the way up.
+  mountain: range(6).map(i => { const k = 1 - i * .165; return line(`M${r1(128 - 104 * k)} ${r1(104 + 8 * k)}C${r1(128 - 100 * k)} ${r1(104 - 62 * k)} ${r1(128 - 34 * k)} ${r1(104 - 88 * k)} ${r1(128 + 22 * k)} ${r1(104 - 78 * k)}S${r1(128 + 106 * k)} ${r1(104 - 20 * k)} ${r1(128 + 98 * k)} ${r1(104 + 30 * k)}S${r1(128 + 10 * k)} ${r1(104 + 92 * k)} ${r1(128 - 44 * k)} ${r1(104 + 80 * k)}S${r1(128 - 106 * k)} ${r1(104 + 56 * k)} ${r1(128 - 104 * k)} ${r1(104 + 8 * k)}Z`, r1(.25 + i * .09)); }).join('') + `<path d="M34 176C70 150 58 124 92 124S118 108 130 101" stroke="var(--glow)" stroke-width="2.5" stroke-dasharray="2 8"/>` + lit(130, 101, 6),
+  // Several subjects, one place where they meet.
+  cards: ring(92, 82, 58, .5) + ring(148, 82, 58, .5) + ring(120, 128, 58, .5) + `<path d="M120 31.200A58 58 0 0 1 148.3 77.200A58 58 0 0 1 176.6 121A58 58 0 0 1 120 133.200A58 58 0 0 1 63.4 121A58 58 0 0 1 91.7 77.200A58 58 0 0 1 120 31.200Z" fill="currentColor" stroke="none" opacity=".05"/>` + `<path d="M120 133.200A58 58 0 0 1 91.4 77.500A58 58 0 0 1 148.6 77.500A58 58 0 0 1 120 133.200Z" fill="var(--glow)" stroke="none" opacity=".9"/>`,
+  // A grid part filled, with the next cell to solve.
+  tiles: line(range(10).map(i => `M${39 + i * 18} 19V181M39 ${19 + i * 18}H201`).join(''), .2, 1) + line('M39 19H201V181H39ZM93 19V181M147 19V181M39 73H201M39 127H201', .6) + [[0, 1, 5], [1, 4, 9], [2, 7, 3], [3, 2, 8], [4, 0, 2], [5, 6, 7], [6, 3, 1], [7, 8, 6], [8, 5, 4]].map(([r, c, n]) => text(48 + c * 18, 32.5 + r * 18, n, 12, .7)).join('') + `<rect x="111" y="91" width="18" height="18" fill="var(--glow)" stroke="none"/>`,
+  // Back round the loop, and out higher than before.
+  again: line(range(4).map(i => { const r = 20 + i * 18; return `M${120 - r} 100A${r} ${r} 0 0 1 ${120 + r} 100A${r + 9} ${r + 9} 0 0 1 ${120 - r - 18} 100`; }).join(''), .45) + glow('M30 100A90 90 0 0 1 120 10') + lit(120, 10, 6) + dot(100, 100, 4, .9),
+  // Every ring closed.
+  trophy: range(5).map(i => ring(120, 100, 22 + i * 15, r1(.55 - i * .08))).join('') + line(range(36).map(i => `M${at(120, 100, 88, i * 10)}L${at(120, 100, 93, i * 10)}`).join(''), .4) + glow('M104 101l11 11l22-24', 4)
 };
+
+/* Small subject signs in the same line, for lists. They take the colour of the text round them. */
 const MARKS = {
-  quant: rect(0, 22, 14, 20, '#fff', 3) + rect(19, 10, 14, 32, SUN, 3) + rect(38, 0, 14, 42, ORANGE, 3),
-  logic: rect(0, 22, 20, 20, '#1c1208') + circle(31, 11, 11, '#fff3e6') + path('M34 42l10-18 10 18z', '#1c1208'),
-  verbal: path('M4 4h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H18l-9 9v-9H4a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z', '#8f1147') + path('M30 18h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4v6l-7-6H30a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z', '#fff'),
-  visual: path('M27 0l22 11v20L27 42 5 31V11z', '#06302b') + path('M27 0l22 11-22 11L5 11z', '#fff') + path('M27 22l22-11v20L27 42z', SUN),
-  subjects: circle(27, 19, 19, BLUE) + path('M16 9c7-5 13-2 12 4s-8 5-9 10-8-1-9-6 2-5 6-8zM32 20c6-3 11 0 10 6s-9 9-12 5-3-8 2-11z', LIME) + rect(18, 38, 18, 4, '#06283d', 2),
-  puzzles: rect(0, 0, 19, 19, '#1a2600', 4) + rect(22, 0, 19, 19, '#fff', 4) + rect(0, 22, 19, 19, '#fff', 4) + rect(22, 22, 19, 19, '#1a2600', 4)
+  quant: '<path d="M4 20V4M4 20H20M7 16c5 0 7-3 8.5-10.5"/><circle cx="16" cy="5" r="1.6" fill="currentColor" stroke="none"/>',
+  logic: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.5 6.400l7 1.200M6.6 8.500l1.8 7.100M16.2 9.900l-5.5 6.2"/>',
+  verbal: '<path d="M3 18L8.5 5L14 18M5 13.500h7"/><circle cx="18" cy="14.8" r="3.2"/><path d="M21.2 11.500V18"/>',
+  visual: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500l8-4.500M12 12v9"/>',
+  subjects: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9s.8-6 3.8-9z"/>',
+  puzzles: '<path d="M4 4h16v16H4zM4 9.330h16M4 14.670h16M9.33 4v16M14.67 4v16"/><path d="M9.33 9.330h5.340v5.340H9.330z" fill="currentColor" stroke="none"/>'
 };
-/* First match wins. The text is the lesson's id and title, so school lessons find a scene from what they teach. */
+/* First match wins. The text is the lesson's id and title, so school lessons find a figure from what they teach. */
 const TOPICS = [
   [/percent/, 'pie'], [/tsd|speed|distance|train/, 'train'], [/ratio|mixture|proportion|weight/, 'scales'], [/profit|interest|money|price|discount|accounts/, 'coins'],
   [/clock|calendar|\btime\b|time-|throughput|rates/, 'clock'], [/fraction|parts of a whole|decimal/, 'pie'], [/average|weighted|centre|statistic|data-interp|probab|complement/, 'bars'],
@@ -56,6 +80,6 @@ const TOPICS = [
 const DEFAULTS = { quant: 'blocks', logic: 'table', verbal: 'letters', visual: 'cube', subjects: 'computer', practice: 'cards', levels: 'mountain', daily: 'tiles', review: 'again', done: 'trophy' };
 
 export const sceneFor = (subject, topic = '') => (topic && TOPICS.find(([re]) => re.test(topic.toLowerCase()))?.[1]) || DEFAULTS[subject] || 'cards';
-export const scene = name => `<svg class="scene" viewBox="0 0 390 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SCENES[name] || SCENES.cards}</svg>`;
-export const mark = id => `<svg class="subMark" viewBox="0 0 54 42" aria-hidden="true">${MARKS[id] || MARKS.puzzles}</svg>`;
+export const scene = name => `<svg class="scene" viewBox="0 0 240 200" preserveAspectRatio="xMaxYMid meet" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SCENES[name] || SCENES.cards}</svg>`;
+export const mark = id => `<svg class="subMark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MARKS[id] || MARKS.puzzles}</svg>`;
 export const sceneNames = Object.keys(SCENES);

@@ -1,7 +1,7 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { createStore } from './store.mjs';
 
 export const SUBSCRIPTION_PLANS = [
@@ -38,13 +38,15 @@ export const SUBSCRIPTION_PLANS = [
 const PREMIUM_FEATURES = new Set(['all_mocks', 'company_mocks', 'full_solutions', 'extra_hints', 'advanced_analytics']);
 const FREE_PACK_IDS = new Set(['tcs-nqt-sample']);
 
-function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return { salt, hash: derived };
+// Hashing a password is slow on purpose. Done in the background, so the other learners do not wait for it.
+const scrypt = promisify(crypto.scrypt);
+async function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const derived = await scrypt(password, salt, 64);
+  return { salt, hash: derived.toString('hex') };
 }
 
-function verifyPassword(password, salt, expectedHash) {
-  const derived = crypto.scryptSync(password, salt, 64);
+async function verifyPassword(password, salt, expectedHash) {
+  const derived = await scrypt(password, salt, 64);
   const expected = Buffer.from(expectedHash, 'hex');
   return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
 }
@@ -82,22 +84,47 @@ function safeEqualHex(a, b) {
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
 }
 
+/* A mistake in the request, answered with its own status. Anything else that is thrown is our fault, and a 500. */
+class RequestError extends Error {
+  constructor(status, error, message) { super(error); this.status = status; this.body = { error, ...(message ? { message } : {}) }; }
+}
+
 function readRawBody(req, maxBytes = 1_000_000) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
     req.on('data', chunk => {
       total += chunk.length;
-      if (total > maxBytes) {
-        reject(new Error('payload_too_large'));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
+      // The rest is read and dropped, so that the answer can still be sent.
+      if (total > maxBytes) { chunks.length = 0; reject(new RequestError(413, 'payload_too_large')); } else chunks.push(chunk);
+      if (total > maxBytes * 10) req.destroy();
     });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
+}
+
+async function readJson(req) {
+  const raw = await readRawBody(req);
+  let body;
+  try { body = JSON.parse(raw || '{}'); } catch { throw new RequestError(400, 'bad_json'); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new RequestError(400, 'bad_json');
+  return body;
+}
+
+/* Counts tries for each key and says when there were too many. In memory: a restart forgives everyone. */
+export function createLimiter(windowMs) {
+  const tries = new Map();
+  const live = key => { const t = tries.get(key); return t && t.until > Date.now() ? t : null; };
+  return {
+    full: (key, max) => (live(key)?.count || 0) >= max,
+    add(key) {
+      if (tries.size > 50_000) for (const [k, t] of tries) if (t.until <= Date.now()) tries.delete(k);
+      const t = live(key);
+      if (t) t.count++; else tries.set(key, { count: 1, until: Date.now() + windowMs });
+    },
+    clear: key => tries.delete(key)
+  };
 }
 
 function isValidEmail(email) {
@@ -141,6 +168,20 @@ export function createAuthServer(configOverrides = {}) {
   const sessionTtlMs = 7 * 24 * 60 * 60 * 1000;
   const resetTtlMs = 30 * 60 * 1000;
 
+  const ask = configOverrides.fetch || fetch;
+  const outside = (url, options = {}) => ask(url, { ...options, signal: AbortSignal.timeout(8000) })
+    .catch(() => { throw new RequestError(502, 'provider_unreachable', 'This is not answering now. Try again in a minute.'); });
+
+  // Many phones in India share one address, so the limit for an address is wide and the one for an email is narrow.
+  const limiter = createLimiter(15 * 60 * 1000), MAX_WRONG = 10, MAX_WRONG_ANYWHERE = 100, MAX_FROM_ADDRESS = 600, MAX_RESETS = 5;
+  const addressOf = req => (env.TRUST_PROXY === '1' && String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '';
+  const tooMany = () => new RequestError(429, 'too_many_tries', 'Too many tries. Wait 15 minutes, then try again.');
+  function countAddress(req) {
+    const key = 'from:' + addressOf(req);
+    if (limiter.full(key, MAX_FROM_ADDRESS)) throw tooMany();
+    limiter.add(key);
+  }
+
   const providers = {
     googleConfigured: Boolean(env.GOOGLE_CLIENT_ID),
     razorpayConfigured: Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),
@@ -151,6 +192,7 @@ export function createAuthServer(configOverrides = {}) {
   };
 
   function send(res, status, data) {
+    if (res.headersSent || res.destroyed) return;
     res.writeHead(status, {
       'Content-Type': 'application/json; charset=utf-8',
       'Access-Control-Allow-Origin': origin,
@@ -175,7 +217,7 @@ export function createAuthServer(configOverrides = {}) {
       send(res, 401, { error: 'token_revoked', message: 'Session has been logged out.' });
       return null;
     }
-    const user = data.users.find(u => u.id === payload.sub);
+    const user = store.userById(payload.sub);
     if (!user) {
       send(res, 401, { error: 'user_not_found', message: 'Account not found.' });
       return null;
@@ -224,10 +266,12 @@ export function createAuthServer(configOverrides = {}) {
 
   const server = http.createServer(async (req, res) => {
     if (req.method === 'OPTIONS') return send(res, 204, {});
-    const url = new URL(req.url || '/', 'http://localhost');
-    const route = url.pathname;
-
     try {
+      // A bad address throws, and outside this block that ended the whole server.
+      let url;
+      try { url = new URL(req.url || '/', 'http://localhost'); } catch { throw new RequestError(400, 'bad_url'); }
+      const route = url.pathname;
+
       if (req.method === 'GET' && route === '/api/health') {
         return send(res, 200, { status: 'ok', providers });
       }
@@ -237,16 +281,17 @@ export function createAuthServer(configOverrides = {}) {
       }
 
       if (req.method === 'POST' && route === '/api/auth/signup') {
-        const body = JSON.parse(await readRawBody(req) || '{}');
+        const body = await readJson(req);
         const email = String(body.email || '').trim().toLowerCase();
         const password = String(body.password || '');
         const name = String(body.name || '').trim().slice(0, 48) || email.split('@')[0];
         if (!isValidEmail(email)) return send(res, 400, { error: 'invalid_email', message: 'Enter a valid email address.' });
         if (password.length < 8) return send(res, 400, { error: 'weak_password', message: 'Password must be at least 8 characters.' });
+        countAddress(req);
 
-        const { salt, hash } = hashPassword(password);
-        const created = store.update(data => {
-          if (data.users.some(u => u.email === email)) return null;
+        const { salt, hash } = await hashPassword(password);
+        const created = await store.update(data => {
+          if (store.userByEmail(email)) return null;
           const user = { id: crypto.randomUUID(), email, name, passwordHash: hash, salt, provider: 'password', createdAt: new Date().toISOString() };
           data.users.push(user);
           return user;
@@ -257,12 +302,19 @@ export function createAuthServer(configOverrides = {}) {
       }
 
       if (req.method === 'POST' && route === '/api/auth/login') {
-        const body = JSON.parse(await readRawBody(req) || '{}');
+        const body = await readJson(req);
         const email = String(body.email || '').trim().toLowerCase();
         const password = String(body.password || '');
-        const data = store.read();
-        const user = data.users.find(u => u.email === email && u.passwordHash && u.salt);
-        if (!user || !verifyPassword(password, user.salt, user.passwordHash)) {
+        const here = 'login:' + email + '|' + addressOf(req), anywhere = 'login:' + email;
+        if (limiter.full(here, MAX_WRONG) || limiter.full(anywhere, MAX_WRONG_ANYWHERE)) throw tooMany();
+        countAddress(req);
+        const data = store.read(), found = store.userByEmail(email), user = found?.passwordHash && found.salt ? found : null;
+        // Counted before the slow check, so many guesses sent at once are counted too.
+        limiter.add(here); limiter.add(anywhere);
+        // An unknown email takes as long as a wrong password, so the time does not tell which emails have an account.
+        const right = await verifyPassword(password, user?.salt || 'no-account', user?.passwordHash || '00'.repeat(64));
+        if (user && right) { limiter.clear(here); limiter.clear(anywhere); }
+        if (!user || !right) {
           return send(res, 401, { error: 'invalid_credentials', message: 'Incorrect email or password.' });
         }
         const session = issueSession(user);
@@ -272,7 +324,7 @@ export function createAuthServer(configOverrides = {}) {
       if (req.method === 'POST' && route === '/api/auth/logout') {
         const auth = requireAuth(req, res);
         if (!auth) return;
-        store.update(data => {
+        await store.update(data => {
           data.revokedJtis.push({ jti: auth.payload.jti, exp: auth.payload.exp });
         });
         return send(res, 200, { ok: true });
@@ -285,14 +337,16 @@ export function createAuthServer(configOverrides = {}) {
       }
 
       if (req.method === 'POST' && route === '/api/auth/password-reset/request') {
-        const body = JSON.parse(await readRawBody(req) || '{}');
+        const body = await readJson(req);
         const email = String(body.email || '').trim().toLowerCase();
         if (!isValidEmail(email)) return send(res, 400, { error: 'invalid_email' });
+        if (limiter.full('reset:' + email, MAX_RESETS)) throw tooMany();
+        limiter.add('reset:' + email); countAddress(req);
         const rawToken = crypto.randomBytes(24).toString('hex');
         const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
         let matched = false;
-        store.update(data => {
-          const user = data.users.find(u => u.email === email);
+        await store.update(data => {
+          const user = store.userByEmail(email);
           if (!user) return;
           matched = true;
           data.resetTokens.push({ userId: user.id, tokenHash, expiresAt: Date.now() + resetTtlMs, used: false });
@@ -309,16 +363,17 @@ export function createAuthServer(configOverrides = {}) {
       }
 
       if (req.method === 'POST' && route === '/api/auth/password-reset/confirm') {
-        const body = JSON.parse(await readRawBody(req) || '{}');
+        const body = await readJson(req);
         const rawToken = String(body.token || '');
         const newPassword = String(body.newPassword || '');
         if (newPassword.length < 8) return send(res, 400, { error: 'weak_password', message: 'Password must be at least 8 characters.' });
+        countAddress(req);
         const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-        const { salt, hash } = hashPassword(newPassword);
-        const updated = store.update(data => {
+        const { salt, hash } = await hashPassword(newPassword);
+        const updated = await store.update(data => {
           const rec = data.resetTokens.find(t => !t.used && t.expiresAt > Date.now() && safeEqualHex(t.tokenHash, tokenHash));
           if (!rec) return false;
-          const user = data.users.find(u => u.id === rec.userId);
+          const user = store.userById(rec.userId);
           if (!user) return false;
           rec.used = true;
           user.passwordHash = hash;
@@ -335,23 +390,26 @@ export function createAuthServer(configOverrides = {}) {
         if (!providers.googleConfigured) {
           return send(res, 503, { error: 'google_not_configured', message: 'Google login is not configured yet. Add GOOGLE_CLIENT_ID to .env.' });
         }
-        const body = JSON.parse(await readRawBody(req) || '{}');
+        const body = await readJson(req);
         const idToken = String(body.idToken || '');
         if (!idToken) return send(res, 400, { error: 'missing_id_token' });
-        const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+        countAddress(req);
+        const verifyRes = await outside(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
         if (!verifyRes.ok) return send(res, 401, { error: 'invalid_google_token' });
         const info = await verifyRes.json();
         if (info.aud !== env.GOOGLE_CLIENT_ID || String(info.email_verified) !== 'true') {
           return send(res, 401, { error: 'google_token_mismatch' });
         }
         const email = String(info.email).toLowerCase();
-        const user = store.update(data => {
-          let existing = data.users.find(u => u.email === email || u.googleSub === info.sub);
+        const user = await store.update(data => {
+          let existing = store.userByEmail(email) || data.users.find(u => u.googleSub === info.sub);
           if (!existing) {
             existing = { id: crypto.randomUUID(), email, name: info.name || email.split('@')[0], provider: 'google', googleSub: info.sub, createdAt: new Date().toISOString() };
             data.users.push(existing);
           } else if (!existing.googleSub) {
             existing.googleSub = info.sub;
+            // Nobody proved that this email was theirs when they chose the password. Google has now, so the password and its sessions end here.
+            if (existing.passwordHash) { delete existing.passwordHash; delete existing.salt; existing.provider = 'google'; existing.passwordChangedAt = Date.now(); }
           }
           return existing;
         });
@@ -362,7 +420,7 @@ export function createAuthServer(configOverrides = {}) {
       if (req.method === 'POST' && route === '/api/subscription/checkout') {
         const auth = requireAuth(req, res);
         if (!auth) return;
-        const body = JSON.parse(await readRawBody(req) || '{}');
+        const body = await readJson(req);
         const plan = SUBSCRIPTION_PLANS.find(p => p.id === body.planId && p.priceInr > 0);
         if (!plan) return send(res, 400, { error: 'invalid_plan' });
 
@@ -376,7 +434,7 @@ export function createAuthServer(configOverrides = {}) {
         // Real provider checkout order creation goes here once keys are configured
         if (providers.razorpayConfigured) {
           const authHeader = 'Basic ' + Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_KEY_SECRET}`).toString('base64');
-          const orderRes = await fetch('https://api.razorpay.com/v1/orders', {
+          const orderRes = await outside('https://api.razorpay.com/v1/orders', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: authHeader },
             body: JSON.stringify({
@@ -403,12 +461,13 @@ export function createAuthServer(configOverrides = {}) {
         if (!safeEqualHex(signature, expected)) {
           return send(res, 401, { error: 'invalid_webhook_signature' });
         }
-        const evt = JSON.parse(raw);
+        let evt;
+        try { evt = JSON.parse(raw); } catch { throw new RequestError(400, 'bad_json'); }
         if (evt.event === 'payment.captured' || evt.event === 'order.paid') {
           const entity = evt.payload?.payment?.entity || evt.payload?.order?.entity || {};
           const notes = entity.notes || {};
           if (notes.userId && notes.planId) {
-            activateSubscription(notes.userId, notes.planId, 'razorpay', entity.order_id, entity.id, evt.event + ':' + entity.id);
+            await activateSubscription(notes.userId, notes.planId, 'razorpay', entity.order_id, entity.id, evt.event + ':' + entity.id);
           }
         }
         return send(res, 200, { ok: true });
@@ -424,11 +483,12 @@ export function createAuthServer(configOverrides = {}) {
         if (!parts.t || !parts.v1) return send(res, 401, { error: 'invalid_webhook_signature' });
         const expected = crypto.createHmac('sha256', env.STRIPE_WEBHOOK_SECRET).update(`${parts.t}.${raw}`).digest('hex');
         if (!safeEqualHex(parts.v1, expected)) return send(res, 401, { error: 'invalid_webhook_signature' });
-        const evt = JSON.parse(raw);
+        let evt;
+        try { evt = JSON.parse(raw); } catch { throw new RequestError(400, 'bad_json'); }
         if (evt.type === 'checkout.session.completed') {
           const session = evt.data?.object || {};
           if (session.metadata?.userId && session.metadata?.planId && session.payment_status === 'paid') {
-            activateSubscription(session.metadata.userId, session.metadata.planId, 'stripe', session.id, session.payment_intent, evt.id);
+            await activateSubscription(session.metadata.userId, session.metadata.planId, 'stripe', session.id, session.payment_intent, evt.id);
           }
         }
         return send(res, 200, { ok: true });
@@ -459,18 +519,30 @@ export function createAuthServer(configOverrides = {}) {
 
       return send(res, 404, { error: 'not_found' });
     } catch (err) {
+      if (err instanceof RequestError) return send(res, err.status, err.body);
+      if (req.destroyed && !req.complete) return; // They hung up.
       console.error('[auth-server]', err);
       return send(res, 500, { error: 'internal_error' });
     }
   });
+  server.requestTimeout = 30_000; // A phone that stops sending does not hold its place for five minutes.
 
   return { server, store };
 }
 
 // Run directly: node server/index.mjs
 if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('server\\index.mjs') || process.argv[1]?.endsWith('server/index.mjs')) {
+  if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+    console.error('[auth-server] SESSION_SECRET is not set. Without it every restart logs everybody out. Set it in .env.');
+    process.exit(1);
+  }
   const port = Number(process.env.PORT || 8787);
-  const { server } = createAuthServer();
+  const { server, store } = createAuthServer();
+  // A new version or a restart lets the requests that are running finish, and saves.
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => {
+    server.close(() => store.flush().finally(() => process.exit(0)));
+    setTimeout(() => process.exit(0), 10_000).unref();
+  });
   server.listen(port, () => {
     console.log(`DailyReasoning auth/subscription server listening on http://localhost:${port}`);
   });

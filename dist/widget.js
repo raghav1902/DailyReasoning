@@ -2,6 +2,7 @@
  * The widget itself is native (StreakWidget.java); on the web nothing here runs. */
 import { hash } from './engine.js';
 import { dayNumber, streakInfo } from './streak.js';
+import { language, tr } from './i18n.js';
 
 const DAYS_AHEAD = 14;
 const MAX_TEXT = 130;
@@ -30,13 +31,14 @@ export function widgetData(state, pool, today) {
   const active = key => Boolean(state.playedDays?.[key] || state.shieldedDays?.[key]);
   const list = pool.filter(item => fitsWidget(item.q));
   return {
+    lang: language(),
     streak: info.current,
     lastDay: info.today ? today : info.current && active(dayLabel(t - 1)) ? dayLabel(t - 1) : '',
     shields: Math.max(0, Math.floor(Number(state.streakShields) || 0)),
     answeredDay: state.dailyQuestion?.day || '',
     questions: Array.from({ length: DAYS_AHEAD }, (_, i) => dayLabel(t + i)).flatMap(day => {
       const pick = dailyQuestion(list, day);
-      return pick ? [{ day, topic: pick.ch.title, text: pick.q.q }] : [];
+      return pick ? [{ day, topic: tr(pick.ch.title), text: pick.q.english ? pick.q.q : tr(pick.q.q) }] : [];
     })
   };
 }

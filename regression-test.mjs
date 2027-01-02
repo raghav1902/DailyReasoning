@@ -87,9 +87,9 @@ const campaign=JSON.parse(fs.readFileSync(new URL('./dist/campaign.json',import.
   assert.deepEqual(fresh(c.world,c.mechanic,c.difficulty,c.seed,campaign,{allowExpert:true}),sent,'same puzzle for '+[world,mechanic,difficulty]);
   checked++;
  }
- for(const [g,code] of [[{id:42,world:0,mechanic:3,seed:1},'lvl-42'],[{mechanic:'expert',seed:9},'exp-9'],[{mechanic:'daily-0',seed:5},'daily-0-5'],[{mechanic:'endless-7',seed:5},'endless-8-5'],[{mechanic:'workout-2',difficulty:3,seed:4294967295},'workout-2-3-4294967295']])
+ for(const [g,code] of [[{id:42,world:0,mechanic:3,seed:1},'level-42-3-0'],[{mechanic:'expert',seed:9},'exp-9'],[{mechanic:'daily-0',seed:5},'daily-0-5'],[{mechanic:'endless-7',seed:5},'endless-8-5'],[{mechanic:'workout-2',difficulty:3,seed:4294967295},'workout-2-3-4294967295']])
   assert.equal(shareCode(g),code);
- for(const bad of ['','lvl-0','lvl-1201','lvl-1-2','daily-7-1','endless-0-1','endless-9-1','workout-3-1-1','workout-0-4-1','12-0-1-1','0-0-0-1','0-0-1-4294967296','0-0-1','a-b-c-d','undefined-0-1-2'])assert.equal(parseShareCode(bad),null,bad);
+ for(const bad of ['','lvl-0','lvl-1201','lvl-1-2','level-1','level-0-1-0','level-6001-1-0','level-1-1','daily-7-1','endless-0-1','endless-9-1','workout-3-1-1','workout-0-4-1','12-0-1-1','0-0-0-1','0-0-1-4294967296','0-0-1','a-b-c-d','undefined-0-1-2'])assert.equal(parseShareCode(bad),null,bad);
  assert.equal(shareCode({world:0,mechanic:undefined,difficulty:1,seed:1}),'');
  console.log(checked+' puzzle types reopen as the same puzzle.');
 }
@@ -142,11 +142,12 @@ const closeDialog=()=>{if(api.dialog.open)api.dialog.close()};
  assert.ok(!Object.keys(api.state.topicStats).some(k=>k.startsWith('mech:')));
 }
 {
- // Home names the level button by what it does.
- api.action('home');shows(/Continue Level 2/);
+ // Home shows the level that comes next.
+ const pill=n=>new RegExp('data-act="continue"[^]*?class="playPill">Level '+n+'<');
+ api.action('home');shows(pill(2));
  const stars=api.state.stars;
- api.state.stars={};api.state.last=1;api.action('home');shows(/Start Level 1/);
- api.state.stars=Object.fromEntries(Array.from({length:3600},(_,i)=>[i+1,3]));api.action('home');shows(/Replay Level \d+/);
+ api.state.stars={};api.state.last=1;api.action('home');shows(pill(1));
+ api.state.stars=Object.fromEntries(Array.from({length:3600},(_,i)=>[i+1,3]));api.action('home');shows(pill('\\d+'));api.action('worlds');shows(/Replay Level \d+/);
  api.state.stars=stars;
  // The tour always has its targets, whatever Home was set to show.
  api.state.homeView='placement';api.action('replayTour');
@@ -195,6 +196,7 @@ const closeDialog=()=>{if(api.dialog.open)api.dialog.close()};
  // The phone's Back button on a message away from a puzzle only closes the message.
  api.startGame('practice',{world:0,mechanic:0,difficulty:1,seed:7,puzzle:fresh(0,0,1,7,campaign)});
  api.game.finished=true;
+ element('#momentBox').close(); // A badge won above is on the screen; Back closes that first.
  api.action('achievements');api.action('backupRestore');assert.ok(api.dialog.open);
  backButton();assert.ok(!api.dialog.open);assert.equal(api.page,'achievements');
  api.action('backupRestore');fire('#dialog cancel');assert.ok(!api.dialog.open);assert.equal(api.page,'achievements');

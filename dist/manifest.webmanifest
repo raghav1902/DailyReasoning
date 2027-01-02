@@ -1,12 +1,12 @@
 {
   "name": "DailyReasoning · Aptitude & Brain Training",
   "short_name": "DailyReasoning",
-  "description": "Reason better, every day. Offline aptitude chapters, formulas, quick drills & 1,200 brain puzzles.",
+  "description": "Reason better, every day. Aptitude lessons, formulas, exam questions and 6,000 brain puzzles, offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6fb",
-  "theme_color": "#2b3bff",
+  "background_color": "#eceff5",
+  "theme_color": "#eceff5",
   "icons": [
     {
       "src": "./icon-192.png",

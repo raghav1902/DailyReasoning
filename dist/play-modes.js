@@ -1,4 +1,5 @@
 import {hash} from './engine.js';
+import {PUZZLE_SECTION, PUZZLE_TOTAL, STORED_STAGE, moveId} from './puzzle-levels.js';
 
 /* ---------- Daily: 366-day rotating schedule with weekday difficulty rhythm ---------- */
 
@@ -125,9 +126,11 @@ function buildDailyYear() {
   const specials = DAILY_POOL.filter(x => x.dailyKind != null);
   const regular = DAILY_POOL.filter(x => x.dailyKind == null);
   const worldCount = new Map(), itemCount = new Map(), lastUsed = new Map();
-  const keyOf = it => it.dailyKind != null ? 'd' + it.dailyKind : 'w' + it.world + '-' + it.mechanic;
+  const keys = new Map(DAILY_POOL.map(it => [it, it.dailyKind != null ? 'd' + it.dailyKind : 'w' + it.world + '-' + it.mechanic]));
+  const keyOf = it => keys.get(it);
+  // Runs on every start of the app, so it looks for the best one in a single pass and does not sort all of them for each day.
   const pickBest = (candidates, prevWorld, dayIdx) => {
-    const ordered = candidates.slice().sort((a, b) => {
+    const order = (a, b) => {
       const ka = keyOf(a), kb = keyOf(b);
       const ca = itemCount.get(ka) || 0, cb = itemCount.get(kb) || 0;
       if (ca !== cb) return ca - cb;
@@ -137,8 +140,10 @@ function buildDailyYear() {
       const wa = worldCount.get(a.world) || 0, wb = worldCount.get(b.world) || 0;
       if (wa !== wb) return wa - wb;
       return hash('daily-yr/' + dayIdx + '/' + ka) - hash('daily-yr/' + dayIdx + '/' + kb);
-    });
-    return ordered.find(x => x.world !== prevWorld) || ordered[0];
+    };
+    const first = list => list.reduce((best, x) => order(x, best) < 0 ? x : best);
+    const elsewhere = candidates.filter(x => x.world !== prevWorld);
+    return first(elsewhere.length ? elsewhere : candidates);
   };
   const schedule = [];
   let prevWorld = -1;
@@ -175,7 +180,9 @@ export function parseShareCode(code) {
   const parts = String(code ?? '').split('-'), seed = whole(parts.at(-1), 0, 4294967295);
   if (seed === null) return null;
   const at = (i, min, max) => whole(parts[i] ?? '', min, max);
-  if (parts[0] === 'lvl') return parts.length === 2 && at(1, 1, 1200) !== null ? { kind: 'level', id: seed } : null;
+  if (parts[0] === 'level') return parts.length === 4 && at(1, 1, PUZZLE_TOTAL) !== null && at(2, 0, 9) !== null && at(3, 0, 1e6) !== null ? { kind: 'level', id: at(1, 1, PUZZLE_TOTAL), mechanic: at(2, 0, 9), retry: seed } : null;
+  // Codes from before the sections grew to 500 levels.
+  if (parts[0] === 'lvl') return parts.length === 2 && at(1, 1, 12 * STORED_STAGE) !== null ? { kind: 'level', id: moveId(seed, STORED_STAGE, PUZZLE_SECTION) } : null;
   if (parts[0] === 'exp') return parts.length === 2 ? { kind: 'expert', seed } : null;
   if (parts[0] === 'daily') return parts.length === 3 && at(1, 0, 6) !== null ? { kind: 'daily', type: at(1, 0, 6), seed } : null;
   if (parts[0] === 'endless') return parts.length === 3 && at(1, 1, 8) !== null ? { kind: 'endless', type: at(1, 1, 8), seed } : null;
@@ -193,7 +200,7 @@ export function shareCode(g) {
   // A question level belongs to one exam or class, so its number means nothing to someone else.
   if (!g || g.puzzle?.rule === 'examQuestion') return '';
   const mechanic = String(g.mechanic ?? ''), [type, n] = mechanic.split('-');
-  const code = g.id ? 'lvl-' + g.id
+  const code = g.id ? 'level-' + g.id + '-' + g.mechanic + '-' + (g.retry || 0)
     : mechanic === 'expert' ? 'exp-' + g.seed
     : type === 'daily' ? 'daily-' + n + '-' + g.seed
     : type === 'workout' ? 'workout-' + n + '-' + (g.difficulty || 2) + '-' + g.seed

@@ -1,28 +1,55 @@
 {
-  "generated": 1200,
-  "validated": 1200,
+  "total": 6000,
+  "perSection": 500,
+  "stored": 1200,
   "duplicates": 0,
   "unsolvable": 0,
-  "invalidSolutions": 0,
-  "difficulty": {
-    "1": 303,
-    "2": 456,
-    "3": 441
-  },
-  "categories": {
-    "Numbers": 100,
-    "Patterns": 100,
-    "Grids": 100,
-    "Deduction": 100,
-    "Recall": 100,
-    "Geometry": 100,
-    "Circuits": 100,
-    "Labyrinths": 100,
-    "Sequences": 100,
-    "Mastermind": 100,
-    "Lexicon": 100,
-    "Focus": 100
-  },
-  "structuralFamilies": 595,
-  "mechanics": 84
+  "audiences": {
+    "everyone": {
+      "levels": 6000,
+      "types": 84,
+      "difficulty": {
+        "1": 303,
+        "2": 1776,
+        "3": 3921
+      },
+      "categories": {
+        "Numbers": 500,
+        "Patterns": 500,
+        "Grids": 500,
+        "Deduction": 500,
+        "Recall": 500,
+        "Geometry": 500,
+        "Circuits": 500,
+        "Labyrinths": 500,
+        "Sequences": 500,
+        "Mastermind": 500,
+        "Lexicon": 500,
+        "Focus": 500
+      }
+    },
+    "adults": {
+      "levels": 6000,
+      "types": 65,
+      "difficulty": {
+        "1": 303,
+        "2": 1776,
+        "3": 3921
+      },
+      "categories": {
+        "Numbers": 500,
+        "Patterns": 500,
+        "Grids": 500,
+        "Deduction": 500,
+        "Recall": 500,
+        "Geometry": 500,
+        "Circuits": 500,
+        "Labyrinths": 500,
+        "Sequences": 500,
+        "Mastermind": 500,
+        "Lexicon": 500,
+        "Focus": 500
+      }
+    }
+  }
 }

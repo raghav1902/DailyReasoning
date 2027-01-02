@@ -73,12 +73,14 @@ export function computeHint(game,state,free=false){
  const stage=free?(p.title==='Missing Numbers'?1:3):Math.min(3,(game.hintStage||0)+1);
  const index=stage>1||p.kind==='fill'||!state.settings.smartHints?nextIndex(game):undefined;
  const valid=Number.isInteger(index)&&index>=0;
+ // The last hint for this position is already on screen, so showing it again is free.
+ const repeat=!free&&p.rule!=='examQuestion'&&game.hintStage>=(state.settings.smartHints?3:1);
  if(stage>1&&!valid){
   game.mark=-1;
   game.hint='Try Undo or Restart to return to a position with a suggested step.';
   return {valid:false,changedState:false};
  }
- if(!free){
+ if(!free&&!repeat){
   const avail=state.hintBalance==null?appConfig.freeHints:Math.max(0,Math.floor(Number(state.hintBalance)||0));
   if(avail<=0)return {valid:false,needAd:true,changedState:false};
   state.hintBalance=avail-1;
@@ -94,7 +96,7 @@ export function computeHint(game,state,free=false){
   game.mark=stage>1?index:-1;
   game.hint=stepHintText(p,b,index,stage);
  }
- return {valid:true,changedState:!free};
+ return {valid:true,changedState:!free&&!repeat};
 }
 
 function recordHistory(game){

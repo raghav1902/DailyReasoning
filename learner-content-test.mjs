@@ -11,6 +11,9 @@ import {placementPacksFor, PLACEMENT_PACKS, buildPlacementDrill} from './dist/pl
 import {originalQuestions} from './dist/original-bank.js';
 import {fullBank} from './dist/practice-bank.js';
 import {askedKey, markAsked, hasSeen} from './dist/question-supply.js';
+import {loadFacts} from './dist/fact-banks.js';
+
+await loadFacts(); // The awareness sections of the exam papers.
 
 const examTracks = tracks.filter(t => t[0] !== 'general').map(t => t[1]);
 assert.deepEqual([...planTracks].sort(), [...examTracks].sort(), 'every placement and exam track needs a question plan');

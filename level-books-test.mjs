@@ -81,7 +81,14 @@ assert(questionLevel(1600, {player: pupil(5)}) && !questionLevel(1601, {player: 
   syncBook(old); assert.equal(old.book, 'bank'); assert.deepEqual(old.stars, {1: 3, 100: 2, 301: 1, 3400: 3}); assert.deepEqual(old.clean, {301: true}); assert.equal(old.last, 302);
   const plan = examPlan('bank'); assert.equal(bookQuestion(bookOf('bank'), 301).q, plan[1].questions[0].q); assert.equal(bookQuestion(bookOf('bank'), 3400).q, plan[11].questions[99].q);
   const kid = {player: pupil(6), stars: {1: 3, 250: 2}, clean: {}, last: 251}; syncBook(kid);
-  assert.equal(kid.book, PUZZLES); assert.deepEqual(kid.stars, {1: 3, 250: 2}); assert.equal(kid.last, 251);
-  kid.levelBook = 'questions'; syncBook(kid); assert.equal(kid.book, 'class-6'); assert.deepEqual(puzzleStars(kid), {1: 3, 250: 2});
+  // Puzzle sections grew from 100 to 500: level 50 of the third section is still level 50 of the third section.
+  assert.equal(kid.book, PUZZLES); assert.deepEqual(kid.stars, {1: 3, 1050: 2}); assert.equal(kid.last, 1051); syncBook(kid); assert.deepEqual(kid.stars, {1: 3, 1050: 2});
+  kid.levelBook = 'questions'; syncBook(kid); assert.equal(kid.book, 'class-6'); assert.deepEqual(puzzleStars(kid), {1: 3, 1050: 2});
+  // A save whose puzzles were not open, a backup, and a merge with a tab that still runs the old version.
+  const shelved = {player: adult('placement', 'campus'), book: 'campus', stars: {7: 3}, clean: {}, last: 8, books: {puzzles: {stars: {101: 1, 1200: 3}, clean: {101: true}, last: 102}}};
+  const moved = migrateState(structuredClone(shelved), '2026-12-28'); syncBook(moved);
+  assert.deepEqual(puzzleStars(moved), {501: 1, 5600: 3}); assert.deepEqual(moved.books.puzzles.clean, {501: true}); assert.equal(moved.books.puzzles.last, 502); assert.deepEqual(moved.stars, {7: 3});
+  const again = migrateState(JSON.parse(JSON.stringify(moved)), '2026-12-28'); syncBook(again); assert.deepEqual(puzzleStars(again), {501: 1, 5600: 3});
+  assert.deepEqual(mergeProfileStates(moved, structuredClone(shelved)).books.puzzles.stars, {501: 1, 5600: 3}); assert.deepEqual(mergeProfileStates(structuredClone(shelved), moved).books.puzzles.stars, {501: 1, 5600: 3});
 }
 console.log(total.toLocaleString('en') + ' question levels in ' + keys.length + ' exams and classes passed: none repeats inside its exam or class, and stars are kept for each one.');

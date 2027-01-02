@@ -1,7 +1,7 @@
 /* Adaptive Weak-Topic Practice, Question Bookmarks, Mistake Review Queue & Diagnostic Summary */
 import { hash } from './engine.js';
 import { track } from './analytics.js';
-import { freshMix, levelOf } from './question-supply.js';
+import { freshMix, levelOf, startTier } from './question-supply.js';
 
 const MAX_BOOKMARKS = 200;
 const MAX_REVIEW_QUEUE = 200;
@@ -14,7 +14,7 @@ export function questionKey(q, prefix = 'q') {
 }
 
 /* A question about a passage or a table is only complete with it. */
-const contextOf = q => ({ ...(q?.passage ? { passage: q.passage } : {}), ...(q?.table ? { table: structuredClone(q.table) } : {}) });
+const contextOf = q => ({ ...(q?.passage ? { passage: q.passage } : {}), ...(q?.table ? { table: structuredClone(q.table) } : {}), ...(q?.english ? { english: true } : {}) });
 
 /**
  * Saved and missed questions stored before the passage and table were kept get them back.
@@ -65,7 +65,7 @@ export function recordTopicAttempt(state, { topicKey, label, category = 'aptitud
   const clampedMs = Math.max(0, Math.min(600000, Math.round(Number(timeSpentMs) || 0)));
   // The level moves up after three right in a row at that level or above, and down after two wrong at or below it.
   const at = Math.max(1, Math.min(3, Number(tier) || 1));
-  let level = levelOf(prev), run = Number(prev.run) || 0;
+  let level = prev.attempts ? levelOf(prev) : startTier(state), run = Number(prev.run) || 0;
   if (isCorrect && at >= level) { run = Math.max(0, run) + 1; if (run >= 3) { level = Math.min(3, level + 1); run = 0; } }
   else if (!isCorrect && at <= level) { run = Math.min(0, run) - 1; if (run <= -2) { level = Math.max(1, level - 1); run = 0; } }
   state.topicStats[topicKey] = {
@@ -81,7 +81,8 @@ export function recordTopicAttempt(state, { topicKey, label, category = 'aptitud
   const d = new Date(now), day = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   state.dayStats ??= {};
   const today = state.dayStats[day] || { total: 0, right: 0 };
-  state.dayStats[day] = { total: today.total + 1, right: today.right + (isCorrect ? 1 : 0) };
+  // `sec` is the time spent on questions that day, for the weekly report.
+  state.dayStats[day] = { total: today.total + 1, right: today.right + (isCorrect ? 1 : 0), sec: (today.sec || 0) + Math.round(clampedMs / 1000) };
   const keys = Object.keys(state.topicStats);
   if (keys.length > MAX_TOPIC_STATS) {
     keys.sort((a, b) => (state.topicStats[a].lastAt || 0) - (state.topicStats[b].lastAt || 0));
@@ -141,12 +142,30 @@ export function isQuestionBookmarked(state, q) {
   return Boolean(state?.questionBookmarks?.[key]);
 }
 
+/* Remembers what the learner took off a list, so a second open tab cannot bring it back when the two copies merge. */
+function noteRemoval(state, list, key, now) {
+  state.removedItems = { ...state.removedItems, [list + ':' + key]: now };
+}
+/* Removes a question from Review, and remembers that, so a merge with another copy does not bring it back. */
+export function removeReview(state, key, now = Date.now()) {
+  if (!state?.reviewQueue?.[key]) return;
+  delete state.reviewQueue[key];
+  noteRemoval(state, 'review', key, now);
+}
+
+/* The same for a saved question. */
+export function removeBookmark(state, key, now = Date.now()) {
+  if (!state?.questionBookmarks?.[key]) return;
+  delete state.questionBookmarks[key];
+  noteRemoval(state, 'saved', key, now);
+}
+
 export function toggleQuestionBookmark(state, q, meta = {}, now = Date.now()) {
   if (!state || !validateRuntimeQuestion(q, meta.chapterId || 'bookmark')) return { bookmarked: false, key: '' };
   state.questionBookmarks ??= {};
   const key = savedKey(state.questionBookmarks, q);
   if (state.questionBookmarks[key]) {
-    delete state.questionBookmarks[key];
+    removeBookmark(state, key, now);
     return { bookmarked: false, key };
   }
   state.questionBookmarks[key] = {
@@ -225,7 +244,7 @@ export function resolveReviewedQuestion(state, keyOrQuestion, isCorrect, now = D
   let learned = false;
   if (item && isCorrect) {
     const step = Number(item.step) || 0;
-    if (step >= REVIEW_GAPS.length) { delete state.reviewQueue[key]; learned = true; }
+    if (step >= REVIEW_GAPS.length) { removeReview(state, key, now); learned = true; }
     // A few hours early still counts, so a morning learner is not told to wait until the afternoon.
     else Object.assign(item, { step: step + 1, due: now + REVIEW_GAPS[step] * DAY - DAY / 4 });
   } else if (item) Object.assign(item, { missedCount: Math.min(20, (item.missedCount || 1) + 1), lastMissedAt: now, step: 0, due: now });

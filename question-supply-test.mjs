@@ -14,7 +14,8 @@ import {originalQuestions} from './dist/original-bank.js';
 const BAD = /\bundefined\b|\bNaN\b|\[object|Infinity|\$\{|\s{2,}|\.\.(?!\.)|…\.|\?\?/;
 const problems = [];
 const check = (q, where) => {
-  const shown = [q.q, ...q.choices, q.explain, ...(q.passage ? [q.passage] : [])].map(String), bad = (why) => problems.push(`${where}: ${why}: ${q.q.slice(0, 160)} | ${q.choices.join(' / ')} | ${q.explain}`);
+  // A shown program is indented on purpose.
+  const shown = [q.q, ...q.choices, q.explain, ...(q.passage && !q.passage.startsWith('CODE\n') ? [q.passage] : [])].map(String), bad = (why) => problems.push(`${where}: ${why}: ${q.q.slice(0, 160)} | ${q.choices.join(' / ')} | ${q.explain}`);
   if (q.choices.length !== 4 || new Set(q.choices.map(c => String(c).trim().toLowerCase())).size !== 4) bad('options are not four different ones');
   if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) bad('no answer');
   if (shown.some(x => BAD.test(x.replace(/\n\n/g, ' ')) || !x.trim())) bad('broken text');
@@ -24,7 +25,8 @@ const check = (q, where) => {
 // 1. Every question type, many seeds: well formed, and the second calculation agrees where there is one.
 let made = 0, verified = 0;
 for (const [skill, list] of Object.entries(GENERATORS)) {
-  assert(SKILL_GROUP[skill], skill + ' has no group');
+  // Programs are asked only in the company mocks (pseudo-test.mjs runs each one), so they are not in the numbered bank.
+  assert(SKILL_GROUP[skill] || skill === 'pseudo', skill + ' has no group');
   const topics = new Set();
   for (let i = 0; i < list.length * 150; i++) {
     const q = generateQuestion(skill, i * 2654435761 % 4294967296, i % 11 / 10, true, {check: true});
@@ -121,7 +123,7 @@ for (const [name, list] of [['numbered bank', bank], ['lesson levels', allChapte
 // 9. A solution is shown step by step, and a step never ends in the middle of a sum.
 {
   const src = fs.readFileSync(new URL('./dist/app.js', import.meta.url), 'utf8').replace(/\r/g, '');
-  const render = new Function('const esc = String;\n' + src.slice(src.indexOf('function splitBalancedSentences'), src.indexOf('function showWinModal')) + '\nreturn renderMethod')();
+  const render = new Function('const esc = String, tr = String;\n' + src.slice(src.indexOf('function splitBalancedSentences'), src.indexOf('function showWinModal')) + '\nreturn renderMethod')();
   const texts = new Set([...bank, ...originalQuestions, ...allChapters().flatMap(c => Object.values(c.levels).flat())].map(q => q.explain).filter(Boolean));
   const cut = [...texts].filter(t => { const parts = render(t).split(/<\/li>|<br>/).map(x => x.replace(/<[^>]+>/g, '').trim()).filter(Boolean); return parts.some((x, i) => i < parts.length - 1 && /[=+−×÷–(,-]$/.test(x)); });
   assert(texts.size > 3000, 'only ' + texts.size + ' solutions read'); assert.deepEqual(cut.slice(0, 5), []);

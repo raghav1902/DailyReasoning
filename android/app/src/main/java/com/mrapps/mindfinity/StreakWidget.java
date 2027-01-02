@@ -8,11 +8,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -60,12 +62,13 @@ public class StreakWidget extends AppWidgetProvider {
     private static RemoteViews build(Context context, LocalDate today) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_streak);
         JSONObject data = read(context);
+        Context words = inAppLanguage(context, data.optString("lang", "en"));
         String lastDay = data.optString("lastDay", "");
         int streak = WidgetDays.streakOn(today, lastDay, data.optInt("streak"), data.optInt("shields"));
         boolean playedToday = WidgetDays.playedOn(today, lastDay);
 
-        String streakText = context.getResources().getQuantityString(R.plurals.widget_streak_days, streak, streak);
-        String status = context.getString(playedToday ? R.string.widget_done : streak > 0 ? R.string.widget_keep : R.string.widget_start);
+        String streakText = words.getResources().getQuantityString(R.plurals.widget_streak_days, streak, streak);
+        String status = words.getString(playedToday ? R.string.widget_done : streak > 0 ? R.string.widget_keep : R.string.widget_start);
         views.setTextViewText(R.id.widget_streak, streakText);
         views.setTextViewText(R.id.widget_status, status);
         views.setTextColor(R.id.widget_status, context.getColor(playedToday ? R.color.widget_accent : R.color.widget_warm));
@@ -79,12 +82,12 @@ public class StreakWidget extends AppWidgetProvider {
         if (question != null) {
             title = question.optString("topic", "");
             body = question.optString("text", "");
-            action = context.getString(answered ? R.string.widget_see_answer : R.string.widget_answer);
+            action = words.getString(answered ? R.string.widget_see_answer : R.string.widget_answer);
             link = "question";
         } else {
-            title = context.getString(R.string.widget_daily_title);
-            body = context.getString(data.length() == 0 ? R.string.widget_first_open : R.string.widget_daily_body);
-            action = context.getString(R.string.widget_open);
+            title = words.getString(R.string.widget_daily_title);
+            body = words.getString(data.length() == 0 ? R.string.widget_first_open : R.string.widget_daily_body);
+            action = words.getString(R.string.widget_open);
             link = "home";
         }
         views.setTextViewText(R.id.widget_topic, title);
@@ -95,6 +98,13 @@ public class StreakWidget extends AppWidgetProvider {
 
         views.setOnClickPendingIntent(R.id.widget_root, openApp(context, link));
         return views;
+    }
+
+    /** The widget speaks the language chosen in the app, which can differ from the phone's. */
+    private static Context inAppLanguage(Context context, String language) {
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.setLocale(Locale.forLanguageTag("hi".equals(language) ? "hi" : "en"));
+        return context.createConfigurationContext(config);
     }
 
     private static JSONObject read(Context context) {

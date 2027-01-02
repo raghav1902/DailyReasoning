@@ -5,12 +5,12 @@ export function roughSheetHtml(ctx) {
   const erase = Boolean(ctx.roughEraser);
   return '<section class="roughSheetWrap" aria-label="Rough calculation sheet">' +
     '<div class="roughToolbar"><span class="roughTitle">Rough Sheet</span>' +
+    '<button class="subtle compactBtn" data-act="toggleRoughSheet" aria-label="Close rough sheet">Done</button>' +
     '<div class="row roughTools">' +
     '<button class="placementFilterChip' + (!erase ? ' on' : '') + '" data-act="roughTool:pen" aria-pressed="' + (!erase ? 'true' : 'false') + '">Pen</button>' +
     '<button class="placementFilterChip' + (erase ? ' on' : '') + '" data-act="roughTool:erase" aria-pressed="' + (erase ? 'true' : 'false') + '">Eraser</button>' +
     '<button class="subtle compactBtn" data-act="roughUndo">Undo</button>' +
     '<button class="subtle compactBtn" data-act="roughClear">Clear</button>' +
-    '<button class="subtle compactBtn" data-act="toggleRoughSheet" aria-label="Close rough sheet">Done</button>' +
     '</div></div>' +
     '<canvas class="roughCanvas" aria-label="Rough calculation drawing area"></canvas></section>';
 }

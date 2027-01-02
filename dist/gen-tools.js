@@ -16,15 +16,24 @@ export const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'
 export const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); };
 export const lcm = (a, b) => a * b / gcd(a, b);
 export const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
-export const fmt = n => typeof n === 'number' ? (n < 0 ? '−' : '') + Math.abs(round(n)).toLocaleString('en-IN') : String(n);
+/* toLocaleString() makes a new formatter on every call, which froze a cheap phone while the question banks loaded. One is kept for each style. */
+const styles = new Map();
+const indian = (n, least = 0, most = 3) => {
+  const key = least * 32 + most;
+  if (!styles.has(key)) styles.set(key, new Intl.NumberFormat('en-IN', {minimumFractionDigits: least, maximumFractionDigits: most}));
+  return styles.get(key).format(n);
+};
+export const fmt = n => typeof n === 'number' ? (n < 0 ? '−' : '') + indian(Math.abs(round(n))) : String(n);
 // Money shows two decimals or none: ₹1,947.50, never ₹1,947.5.
-export const rs = n => '₹' + (typeof n === 'number' && !Number.isInteger(round(n)) ? (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : fmt(n));
+export const rs = n => '₹' + (typeof n === 'number' && !Number.isInteger(round(n)) ? (n < 0 ? '−' : '') + indian(Math.abs(n), 2, 2) : fmt(n));
 export const frac = (a, b) => { const g = gcd(a, b) || 1; return b / g === 1 ? String(a / g) : a / g + '/' + b / g; };
 export const mixed = (a, b) => { const whole = Math.floor(a / b), rest = a % b; return rest ? (whole ? whole + ' ' : '') + frac(rest, b) : String(whole); };
 export const sup = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
 export const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th','st','nd','rd'][n % 10] || 'th');
 export const An = n => /^(8|11|18)(\d{3})*$|^8\d$/.test(String(n)) ? 'An' : 'A';
 export const cap = s => s[0].toUpperCase() + s.slice(1);
+/* '1x' is written x, and one day is not '1 days'. */
+const neat = s => typeof s !== 'string' ? s : s.replace(/(?<![\d.,/])1([xyn])(?![a-z\d])/g, '$1').replace(/(?<![\d.,/])1 (day|hour|minute|second|week|month|year|mark|book|student|question)s\b/g, '1 $1');
 
 // d runs from 0 (start of a section) to 1 (end), so later levels use larger or less friendly numbers.
 export function tools(rand, d) {
@@ -47,6 +56,12 @@ export function num(t, value, mistakes = [], show = fmt) {
   return {a, w: out};
 }
 export const pct = n => fmt(n) + '%';
+
+/* A made question as the learner reads it. */
+export function finish(q, keepOptions = false) {
+  if (!keepOptions) evenOut(q);
+  return Object.assign(q, {q: neat(q.q), choices: q.choices.map(neat), explain: neat(q.explain)});
+}
 
 /* When every option is a number, the right one should be the smallest, second, third or largest equally often.
  * Otherwise “pick a middle number” scores well without any working. Wrong options that come from real mistakes are kept
@@ -77,7 +92,7 @@ export function evenOut(q) {
     const below = (first + i) % 4;
     if (low.length < below || high.length < 3 - below) continue;
     const next = [...low.slice(0, below), ...high.slice(0, 3 - below)], write = v => {
-      const n = Math.abs(v), t = commas ? n.toLocaleString('en-IN', {minimumFractionDigits: money && !Number.isInteger(n) ? Math.min(2, places) : 0, maximumFractionDigits: places}) : String(n);
+      const n = Math.abs(v), t = commas ? indian(n, money && !Number.isInteger(n) ? Math.min(2, places) : 0, places) : String(n);
       return parts[0][1] + (v < 0 ? '−' : '') + t + parts[0][4];
     };
     // Keep the order the options came in: each slot takes the next wrong value, starting from a slot the question decides.

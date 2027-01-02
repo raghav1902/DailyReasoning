@@ -1,5 +1,5 @@
-import {isAdultPrepLearner} from './world-data.js';
-import {puzzleStars} from './level-books.js';
+import {puzzleStars,puzzleClean} from './level-books.js';
+import {puzzlePlan, PUZZLE_TOTAL} from './puzzle-levels.js';
 
 /* Mind DNA: six-dimensional gameplay skill profile (non-clinical learning mirror). */
 
@@ -12,16 +12,8 @@ export const dnaSkills = [
   { id: 'memory', name: 'Memory & Strategy',   short: 'Memory', worlds: [4, 6, 7, 8, 9], icon: 'tree',   color: '#16a34a' }
 ];
 
-// Adult exam worlds (18+) map each 100-question subject set to its matching skill axis.
-const adultWorldSkills = ['math', 'logic', 'math', 'math', 'words', 'math', 'math', 'visual', 'math', 'math', 'words', 'words'];
-
-export const skillForWorld = (world, state = null) => {
-  if (isAdultPrepLearner(state)) {
-    const sid = adultWorldSkills[world] || 'math';
-    return dnaSkills.find(s => s.id === sid) || dnaSkills[0];
-  }
-  return dnaSkills.find(s => s.worlds.includes(world)) || dnaSkills[0];
-};
+/** The skill a puzzle world trains. Exam questions carry their own skillId, so this is the same at every age. */
+export const skillForWorld = world => dnaSkills.find(s => s.worlds.includes(world)) || dnaSkills[0];
 
 const emptyStat = () => ({ solved: 0, clean: 0, zeroErr: 0, stars: 0, starN: 0, diffSum: 0, fast: 0, score: 0, lastDay: '' });
 
@@ -35,16 +27,17 @@ export function ensureDna(state) {
 
 /** Backfill a baseline Mind DNA estimate from legacy campaign stars or aptitude progress if telemetry is empty. */
 function seedFromCampaign(state, skill, chapters = []) {
+  const cleanPuzzles = puzzleClean(state);
   let solved = 0, stars = 0, clean = 0, diffSum = 0;
   for (const [idStr, st] of Object.entries(puzzleStars(state))) {
     const id = Number(idStr);
-    const w = Math.floor((id - 1) / 100);
-    if (skillForWorld(w, state).id !== skill.id) continue;
+    if (!(id >= 1 && id <= PUZZLE_TOTAL)) continue; // One wrong number in a save must not close the whole Progress page.
+    const {world: w, difficulty} = puzzlePlan(id, [0]);
+    if (skillForWorld(w).id !== skill.id) continue;
     solved++;
     stars += st;
-    if (state.clean?.[idStr]) clean++;
-    const local = (id - 1) % 100;
-    diffSum += Math.min(3, 1 + Math.floor((local + Math.min(w, 6) * 3) / 38));
+    if (cleanPuzzles[idStr]) clean++;
+    diffSum += difficulty;
   }
   const aptLevels = state.aptitude?.levels || {};
   const aptDrills = state.aptitude?.drills || {};
@@ -95,7 +88,7 @@ function updateDnaTrends(state, dna, date) {
 
 export function recordDnaSolve(state, { world, skillId = '', difficulty = 1, mode = 'adventure', stars = 3, hints = 0, errors = 0, sec = 30, profile = 'learner', date = '' }) {
   const dna = ensureDna(state);
-  const skill = dnaSkills.find(s => s.id === skillId) || skillForWorld(world, state);
+  const skill = dnaSkills.find(s => s.id === skillId) || skillForWorld(world);
   let bucket = dna.skills[skill.id];
   if (bucket.solved === 0 && Object.keys(state.stars || {}).length > 0) {
     const seeded = seedFromCampaign(state, skill);

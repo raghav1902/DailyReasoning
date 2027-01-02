@@ -152,7 +152,8 @@ export function boardClue(puzzle, board, index) {
     const cells = puzzle.tiles.map(v => v === null ? board.filled[hole++] : v);
     const used = new Set(cells.filter((v,i) => {
       const y = Math.floor(i/w), x = i%w;
-      return v != null && (y === row || x === col || (boxRows && boxCols &&
+      // A square that is already filled does not rule out its own number.
+      return v != null && i !== index && (y === row || x === col || (boxRows && boxCols &&
         Math.floor(y/boxRows) === Math.floor(row/boxRows) && Math.floor(x/boxCols) === Math.floor(col/boxCols)));
     }));
     const digits = Array.from({length:size}, (_,i) => String(i+1)).filter(v=>!used.has(v));

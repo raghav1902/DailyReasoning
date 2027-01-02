@@ -28,6 +28,15 @@ export const appConfig = {
   useTestAds: false,
   rewardAdsPerDay: 3,
   freeHints: 1,
+  // Free and Pro (dist/plan.js). Turn on only after the subscription below is Active in Play Console.
+  // Until then nobody has a daily limit, except on localhost, where the limits can be tried.
+  proOnSale: false,
+  proProductId: 'dailyreasoning_pro',
+  // The base plan ids of that subscription, and the prices shown until Google Play sends the real ones.
+  proPlans: { monthly: { id: 'monthly', price: 99 }, yearly: { id: 'yearly', price: 599 } },
+  proTrialDays: 3,
+  freeLevelsPerDay: 6,
+  freeQuestionsPerDay: 30,
   examPackHints: 5,
   // Turn on only after docs/google-backup-setup.md is done. Until then nobody sees "Continue with Google".
   googleBackupOn: false,
@@ -37,7 +46,7 @@ export const appConfig = {
       version: '1.0.0 (Build 1)',
       date: '2026-12-05',
       notes: [
-        '1,200 offline puzzles across 12 worlds and 84 mechanics',
+        '6,000 offline puzzles across 12 worlds and 84 mechanics',
         'Adaptive weak-topic drills, question bookmarks, and mistake review queue',
         'Skill breakdown, post-session diagnostics, and local reminders'
       ]
@@ -48,10 +57,10 @@ export const appConfig = {
     ['Can I stop a quiz or mock and finish it later?', 'Yes. Your answers are saved as you go. Home and the Mock tests page show where to carry on.'],
     ['How do Lessons and Quizzes work?', 'Open Lessons to study concise concept notes, formulas, worked examples, 5-question drills, and 10-question chapter quizzes offline.'],
     ['What does Skill Breakdown measure?', 'It summarizes your accuracy, hint independence, difficulty, and pace across six reasoning areas for personal reference.'],
-    ['Where is my progress saved?', 'On this device. To keep a copy or move to a new phone, use Settings, then Backup and profiles.']
+    ['Where is my progress saved?', 'On this device. To keep a copy or move to a new phone, use Settings, then Backup and reset.']
   ],
   permissionsAudit: [
-    { name: 'INTERNET', status: 'Declared by Capacitor WebView container', note: 'Required by Android WebView container metadata; Lessons, levels and quizzes work without a connection. It is used only for ads and Google Play purchases when those are switched on.' },
+    { name: 'INTERNET', status: 'Declared by Capacitor WebView container', note: 'Required by Android WebView container metadata; Lessons, levels and quizzes work without a connection. It is used only for Google Play purchases and Google backup when those are switched on.' },
     { name: 'VIBRATE', status: 'Optional UX', note: 'Powers tactile haptic feedback on moves and wins when enabled in Preferences.' },
     { name: 'POST_NOTIFICATIONS', status: 'Optional (Android 13+ runtime prompt)', note: 'Requested only if you enable Daily puzzle or Daily Workout reminders in Reminders.' },
     { name: 'RECEIVE_BOOT_COMPLETED & WAKE_LOCK', status: 'Local Notification plugin', note: 'Restores scheduled local reminders across device reboots without exact-alarm privileges (SCHEDULE_EXACT_ALARM removed).' }
@@ -63,11 +72,10 @@ export const appConfig = {
     { name: '@capacitor/haptics', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
     { name: '@capacitor/status-bar', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
     { name: '@capacitor/local-notifications', version: '9.x', license: 'MIT', author: 'Ionic / Drifty Co.' },
-    { name: 'Rethink Sans', version: '1.001', license: 'OFL-1.1', author: 'The Rethink Sans Project Authors' },
+    { name: 'Geist', version: '1.800', license: 'OFL-1.1', author: 'The Geist Project Authors' },
     { name: 'Plus Jakarta Sans', version: '2.071', license: 'OFL-1.1', author: 'The Plus Jakarta Sans Project Authors' },
     { name: 'Inter (math symbols)', version: '4.001', license: 'OFL-1.1', author: 'The Inter Project Authors' },
     { name: 'Noto Sans Math (symbols)', version: 'subset', license: 'OFL-1.1', author: 'The Noto Project Authors' },
-    { name: '@capacitor-community/admob', version: '9.x', license: 'MIT', author: 'Capacitor Community' },
     { name: '@capgo/native-purchases', version: '9.x', license: 'MPL-2.0', author: 'Capgo' }
   ]
 };
