@@ -1,375 +1,672 @@
-# DailyReasoning by MRAPPS — Full Reference Digest
+# DailyReasoning: long version
 
-Last updated: 2026-12-28
-Developer: MRAPPS
-Play Store: https://play.google.com/store/apps/details?id=com.mrapps.mindfinity
-Website: https://dailyreasoning.app
+Updated 2027-01-02. The app runs in a browser at https://dailyreasoning.app/app/. It is not on Google Play yet.
 
-## App Facts
-- 1,200 solver-verified puzzles across 12 worlds and 84 mechanics
-- 127 total study chapters (92 school lessons + 25 core aptitude chapters)
-- 5,760+ generated questions and 870 hand-written questions
-- Core puzzles, lessons, quizzes, and built-in squared-paper Rough Sheet work offline with zero required login (optional ads, Play purchases/restore, and 18+ Google Drive backup when enabled use internet)
-- Mind DNA 6-axis personal learning radar (Math, Words, Focus, Visual, Logic, Memory) — not a clinical diagnosis or IQ test
+- 127 lessons: 25 on aptitude, 92 for Classes 1 to 12, and short sets for exam preparation.
+- 3,600 questions for each of 13 exam tracks. 22 full mock papers with the sections, time and marks of the exam.
+- 1,216 general awareness questions on facts that do not change with the news. There is no current affairs section, because the app works offline.
+- 6,000 puzzles of 84 types, 28 formula sheets, and a daily puzzle.
+- In Hindi and English. English-language questions and company papers stay in English.
+- No account. Works offline after the first visit. Progress stays on the device. This release has no advertising SDK and shows no ads.
 
-## Exam Patterns Summary
-### SSC CGL (Staff Selection Commission — Combined Graduate Level)
-- Duration: 60 min (Tier 1) · 15 min/section
-- Questions/Marks: 100 Q / 200 M (Tier 1)
-- Negative Marking: +2 / −0.50 (Tier 1) · −1 (Tier 2 Sec I/II/III)
-- Official Portal: https://ssc.gov.in
-- Quick Summary: SSC CGL Tier 1 is a qualifying 60-minute Computer-Based Test with 100 MCQs for 200 marks across 4 sections (25 Q each, 15 minutes per section): Reasoning, General Awareness, Quantitative Aptitude, and English. Marking is +2 for correct and −0.50 for wrong answers. Tier 2 determines final merit and adds Computer Knowledge & Data Entry.
+## Exam patterns
+### SSC CGL (Staff Selection Commission: Combined Graduate Level Examination)
+SSC CGL Tier 1 has 100 questions for 200 marks in 60 minutes: reasoning, general awareness, quantitative aptitude and English, 25 questions each. Since 2026 each part has its own 15-minute clock. A right answer gives 2 marks and a wrong one costs 0.50. Tier 1 is a screening test, and Tier 2 decides the merit list.
+- Time: 60 min in Tier 1, 15 min a section
+- Questions and marks: 100 questions, 200 marks (Tier 1)
+- Wrong answer: +2, −0.50 (Tier 1). −1 (Tier 2 Paper I)
+- Tier 1: General Intelligence and Reasoning: 25 questions, 50 marks, 15 min
+- Tier 1: General Awareness: 25 questions, 50 marks, 15 min
+- Tier 1: Quantitative Aptitude: 25 questions, 50 marks, 15 min
+- Tier 1: English Comprehension: 25 questions, 50 marks, 15 min
+- Tier 2 Section I: Mathematical Abilities: 30 questions, 90 marks, 30 min
+- Tier 2 Section I: Reasoning and General Intelligence: 30 questions, 90 marks, 30 min
+- Tier 2 Section II: English Language and Comprehension: 45 questions, 135 marks, 40 min
+- Tier 2 Section II: General Awareness: 25 questions, 75 marks, 20 min
+- Tier 2 Section III: Computer Knowledge (must pass): 20 questions, 60 marks, 15 min
+- Tier 2 Section IV: Data Entry Speed Test (must pass): One typing task questions, Pass or fail marks, 15 min
+- Official site: https://ssc.gov.in
+- Checked: 2027-01-02 against https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf
 
-### IBPS PO (IBPS Probationary Officer (CRP PO/MT))
-- Duration: 60 min (Prelims) · 20 min/section
-- Questions/Marks: 100 Q / 100 M (Prelims)
-- Negative Marking: −¼ (0.25) per wrong answer
-- Official Portal: https://www.ibps.in
-- Quick Summary: IBPS PO Prelims is a 60-minute online CBT with 100 questions for 100 marks across 3 strictly timed 20-minute sections under the revised pattern: English Language (30 Q / 30 M), Quantitative Aptitude (35 Q / 30 M), and Reasoning Ability (35 Q / 40 M). Each incorrect answer incurs −¼ negative marking.
+### IBPS PO (IBPS Probationary Officer and Management Trainee (CRP PO/MT))
+IBPS PO Prelims has 100 questions for 100 marks in 60 minutes: English (30 questions, 30 marks), quantitative aptitude (35 questions, 30 marks) and reasoning (35 questions, 40 marks). Each section gets 20 minutes. A wrong answer costs a quarter of the marks of that question. You must qualify in each of the three sections.
+- Time: 60 min in Prelims, 20 min a section
+- Questions and marks: 100 questions, 100 marks (Prelims)
+- Wrong answer: A wrong answer costs ¼ of its marks
+- Prelims: English Language: 30 questions, 30 marks, 20 min
+- Prelims: Quantitative Aptitude: 35 questions, 30 marks, 20 min
+- Prelims: Reasoning Ability: 35 questions, 40 marks, 20 min
+- Mains: Reasoning: 40 questions, 60 marks, 45 min
+- Mains: General, Economy, Banking and Digital Awareness: 50 questions, 60 marks, 35 min
+- Mains: English Language: 40 questions, 20 marks, 35 min
+- Mains: Data Analysis and Interpretation: 40 questions, 60 marks, 45 min
+- Mains: Descriptive English: 2 questions, 25 marks, 30 min
+- Official site: https://www.ibps.in
+- Checked: 2027-01-02 against https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf
 
-### SBI PO (State Bank of India — Probationary Officer)
-- Duration: 60 min (Prelims) · 20 min/section
-- Questions/Marks: 100 Q / 100 M (Prelims)
-- Negative Marking: −¼ (0.25) per wrong answer
-- Official Portal: https://sbi.co.in/web/careers
-- Quick Summary: SBI PO Prelims is a qualifying 60-minute CBT with 100 questions for 100 marks across 20-minute non-switchable sections: English Language (40 Q / 40 M), Quantitative Aptitude (30 Q / 30 M), and Reasoning Ability (30 Q / 30 M). Negative marking is −0.25 per wrong answer, and SBI PO Prelims has NO sectional cutoffs—only overall merit.
+### SBI PO (State Bank of India: Probationary Officer)
+SBI PO Prelims has 100 questions for 100 marks in 60 minutes: English (40), quantitative aptitude (30) and reasoning (30), with 20 minutes for each. A wrong answer costs 0.25. There is no separate cutoff for a section, so your total decides. Prelims marks are not added later: Mains counts for 75 and the last stage for 25.
+- Time: 60 min in Prelims, 20 min a section
+- Questions and marks: 100 questions, 100 marks (Prelims)
+- Wrong answer: A wrong answer costs ¼ of its marks
+- Prelims: English Language: 40 questions, 40 marks, 20 min
+- Prelims: Quantitative Aptitude: 30 questions, 30 marks, 20 min
+- Prelims: Reasoning Ability: 30 questions, 30 marks, 20 min
+- Mains: Reasoning and Computer Aptitude: 40 questions, 60 marks, 50 min
+- Mains: Data Analysis and Interpretation: 30 questions, 60 marks, 45 min
+- Mains: General, Economy and Banking Knowledge: 60 questions, 60 marks, 45 min
+- Mains: English Language: 40 questions, 20 marks, 40 min
+- Mains: Descriptive English: Written answers questions, 30 marks, 30 min
+- Official site: https://sbi.bank.in/web/careers
+- Checked: 2027-01-02 against https://www.practicemock.com/blog/sbi-po-mains-exam-pattern-2026/
 
-### CAT (Common Admission Test (IIM MBA Entrance))
-- Duration: 120 min · 40 min/section
-- Questions/Marks: 68 Q / 204 M
-- Negative Marking: +3 / −1 (MCQ) · 0 (TITA non-MCQ)
-- Official Portal: https://iimcat.ac.in
-- Quick Summary: CAT is a 120-minute Computer-Based Test with 68 questions (204 marks) across three fixed 40-minute sections in order: VARC (24 Q), DILR (22 Q), and QA (22 Q). Correct answers award +3 marks; wrong MCQs lose −1 mark; TITA (Type-In-The-Answer) non-MCQs carry ZERO negative marking.
+### CAT (Common Admission Test for the IIMs and other business schools)
+The CAT held on 29 November 2026 had 68 questions for 204 marks in 120 minutes: VARC (24), DILR (22) and quantitative ability (22). Each section has its own 40 minutes and the order is fixed. A right answer gives 3 marks. A wrong multiple-choice answer costs 1 mark. A wrong typed answer (TITA) costs nothing.
+- Time: 120 min, 40 min a section
+- Questions and marks: 68 questions, 204 marks
+- Wrong answer: +3, −1 if the question has options. None for typed answers
+- Verbal Ability and Reading Comprehension (VARC): 24 questions, 72 marks, 40 min
+- Data Interpretation and Logical Reasoning (DILR): 22 questions, 66 marks, 40 min
+- Quantitative Ability (QA): 22 questions, 66 marks, 40 min
+- Official site: https://iimcat.ac.in
+- Checked: 2027-01-02 against https://www.mbauniverse.com/cat/analysis
 
-### TCS NQT (TCS National Qualifier Test (Ninja / Digital / Prime))
-- Duration: ~190 min total (Foundation + Advanced)
-- Questions/Marks: Foundation + Advanced + Coding
-- Negative Marking: No negative marking
-- Official Portal: https://learning.tcsionhub.in/hub/national-qualifier-test/
-- Quick Summary: TCS NQT evaluates freshers for Ninja, Digital, and Prime roles across two stages: a Foundation Section (~75 min covering Numerical, Verbal, and Reasoning Ability) and an Advanced Section (~115 min covering Advanced Quant/Reasoning plus 2–3 Coding questions). There is NO negative marking, so attempt every MCQ.
+### TCS NQT (TCS National Qualifier Test for Ninja, Digital and Prime roles)
+TCS NQT takes 190 minutes: a 75-minute foundation part (numerical, verbal and reasoning), 25 minutes of advanced quant and reasoning, and 90 minutes of coding. TCS publishes these timings. The question counts are reported by candidates and prep sites: 20, 25, 20 and about 15. No negative marking is reported, so answer every question.
+- Time: 190 min: 75 foundation, 25 advanced, 90 coding
+- Questions and marks: 80 questions and coding (reported)
+- Wrong answer: None reported
+- Foundation: Numerical Ability: 20 (reported) questions, Not published marks, 25 min
+- Foundation: Verbal Ability: 25 (reported) questions, Not published marks, 25 min
+- Foundation: Reasoning Ability: 20 (reported) questions, Not published marks, 25 min
+- Advanced: Quantitative and Reasoning: 14 to 16 (reported) questions, Not published marks, 25 min
+- Advanced: Coding: Coding problems questions, Test cases marks, 90 min
+- Official site: https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring
+- Checked: 2027-01-02 against https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring
 
-### GATE GA (GATE General Aptitude (All 30 Papers))
-- Duration: Part of 180 min paper (~20–25 min ideal)
-- Questions/Marks: 10 Q / 15 M (out of 100 M)
-- Negative Marking: MCQ: −⅓ (1M), −⅔ (2M) · MSQ/NAT: 0
-- Official Portal: https://gate2026.iitg.ac.in
-- Quick Summary: GATE General Aptitude (GA) is compulsory in all 30 GATE papers and awards 15 out of 100 total marks: 5 questions of 1 mark + 5 questions of 2 marks. For MCQs, negative marking is −⅓ for 1-mark and −⅔ for 2-mark questions; MSQ and NAT questions have ZERO negative marking.
+### GATE GA (GATE General Aptitude, the common section of all 30 papers)
+General Aptitude is in all 30 GATE papers and gives 15 of the 100 marks: 5 questions of 1 mark and 5 questions of 2 marks. A wrong MCQ costs one third of its marks. Multiple-select (MSQ) and numerical (NAT) questions have no negative marking, and an MSQ that is only partly right gets no marks.
+- Time: Part of a 3-hour paper, no separate clock
+- Questions and marks: 10 questions, 15 of 100 marks
+- Wrong answer: MCQ: −⅓ (1 mark), −⅔ (2 marks). MSQ and NAT: none
+- 1-mark aptitude questions: 5 questions, 5 marks, No separate clock
+- 2-mark aptitude questions: 5 questions, 10 marks, No separate clock
+- Official site: https://gate2027.iitm.ac.in
+- Checked: 2027-01-02 against https://gate2027.iitm.ac.in/static/doc/IB/GATE2027-IB.pdf
 
-### UPSC CSAT (UPSC Civil Services Preliminary Exam — Paper II (CSAT))
-- Duration: 120 min (2 hours)
-- Questions/Marks: 80 Q / 200 M (33% qualifying = 66 M)
-- Negative Marking: +2.5 / −0.83 (⅓ penalty)
-- Official Portal: https://upsc.gov.in
-- Quick Summary: UPSC CSAT (Prelims Paper II) is a qualifying 2-hour exam with 80 MCQs worth 200 marks (+2.5 correct, −0.83 wrong). Candidates must score at least 33% (66 out of 200 marks) regardless of their GS Paper I score. Recent papers emphasize Number System, P&C, Logical Reasoning, and inference-heavy Reading Comprehension.
+### UPSC CSAT (UPSC Civil Services Preliminary Examination: General Studies Paper II (CSAT))
+CSAT is Paper II of the UPSC civil services prelims: 80 questions, 200 marks, 2 hours. A right answer gives 2.5 marks and a wrong one costs one third of that, 0.83. You need 33%, which is 66 marks. The marks are not added to your prelims score, but if you get less than 66, Paper I is not counted.
+- Time: 120 min
+- Questions and marks: 80 questions, 200 marks (66 to pass)
+- Wrong answer: +2.5, −0.83 (one third)
+- Comprehension: Not fixed questions, Part of 200 marks, Shared 120 min
+- Basic numeracy and data interpretation: Not fixed questions, Part of 200 marks, Shared 120 min
+- Logical reasoning, analytical ability and mental ability: Not fixed questions, Part of 200 marks, Shared 120 min
+- Official site: https://upsc.gov.in
+- Checked: 2027-01-02 against https://edutap.in/upsc-csat/pattern/
 
-### RRB NTPC (Railway Recruitment Board — Non-Technical Popular Categories)
-- Duration: 90 min (CBT 1)
-- Questions/Marks: 100 Q / 100 M (CBT 1)
-- Negative Marking: +1 / −⅓ per wrong answer
-- Official Portal: https://www.rrbapply.gov.in
-- Quick Summary: RRB NTPC CBT 1 is a 90-minute Computer-Based Test with 100 MCQs for 100 marks: General Awareness (40 Q), Mathematics (30 Q), and General Intelligence & Reasoning (30 Q). Each wrong answer carries −⅓ negative marking. Math and Reasoning together make up 60% of the paper.
+### RRB NTPC (Railway Recruitment Boards: Non-Technical Popular Categories)
+RRB NTPC CBT 1 has 100 questions for 100 marks in 90 minutes: general awareness (40), mathematics (30) and reasoning (30). CBT 2 has 120 questions in 90 minutes: 50, 35 and 35. A wrong answer costs one third of a mark in both, and there is no clock for each section. CBT 1 is a screening test.
+- Time: 90 min in each CBT
+- Questions and marks: 100 questions, 100 marks (CBT 1)
+- Wrong answer: +1, −⅓ for a wrong answer
+- CBT 1: General Awareness: 40 questions, 40 marks, Shared 90 min
+- CBT 1: Mathematics: 30 questions, 30 marks, Shared 90 min
+- CBT 1: General Intelligence and Reasoning: 30 questions, 30 marks, Shared 90 min
+- CBT 2: General Awareness: 50 questions, 50 marks, Shared 90 min
+- CBT 2: Mathematics: 35 questions, 35 marks, Shared 90 min
+- CBT 2: General Intelligence and Reasoning: 35 questions, 35 marks, Shared 90 min
+- Official site: https://www.rrbapply.gov.in
+- Checked: 2027-01-02 against https://www.oliveboard.in/blog/rrb-ntpc-graduate-level-exam-pattern/
 
-### CUET GAT (CUET UG — General Aptitude Test (Code 501))
-- Duration: 60 min
-- Questions/Marks: 50 Q (all compulsory) / 250 M
-- Negative Marking: +5 / −1 per wrong answer
-- Official Portal: https://cuet.nta.nic.in
-- Quick Summary: CUET UG General Aptitude Test (Test Code 501) has 50 compulsory MCQs worth 250 marks in 60 minutes. Each right answer earns +5 marks and each wrong answer deducts −1 mark. It tests General Knowledge, Current Affairs, Mental Ability, Numerical Ability, basic Quant (Class 8–10 level), and Logical Reasoning.
+### CUET GAT (CUET UG: General Aptitude Test (test code 501))
+The CUET UG General Aptitude Test (code 501) has 50 questions for 250 marks in 60 minutes, and all 50 are compulsory. A right answer gives 5 marks and a wrong one costs 1. It covers general knowledge, current affairs, mental ability, numerical ability, basic maths and logical reasoning. NTA does not fix a count for each topic.
+- Time: 60 min
+- Questions and marks: 50 questions, 250 marks, all compulsory
+- Wrong answer: +5, −1 for a wrong answer
+- General knowledge and current affairs: Not fixed questions, Part of 250 marks, Shared 60 min
+- General mental ability and logical reasoning: Not fixed questions, Part of 250 marks, Shared 60 min
+- Numerical ability and quantitative reasoning: Not fixed questions, Part of 250 marks, Shared 60 min
+- Official site: https://cuet.nta.nic.in
+- Checked: 2027-01-02 against https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf
 
-### IBPS Clerk (IBPS Customer Service Associate (CRP Clerk))
-- Duration: 60 min (Prelims) · 20 min/section
-- Questions/Marks: 100 Q / 100 M (Prelims)
-- Negative Marking: −¼ (0.25) per wrong answer
-- Official Portal: https://www.ibps.in
-- Quick Summary: IBPS Clerk has two CBT stages and no interview. Prelims runs 100 Q / 100 M in 60 minutes (English 30 Q, Numerical Ability 35 Q, Reasoning 35 Q; 20 minutes each, −0.25 penalty). Mains carries 160 Q / 200 M in 125 minutes across four timed sections and decides final merit.
+### IBPS Clerk (IBPS Customer Service Associate (CRP CSA, earlier called Clerk))
+IBPS Clerk, now called Customer Service Associate, has two online tests and no interview. Prelims has 100 questions for 100 marks in 60 minutes: English (30), numerical ability (35) and reasoning (35), 20 minutes each. Mains has 160 questions for 200 marks in 125 minutes and decides the result. A wrong answer costs a quarter of its marks.
+- Time: 60 min in Prelims, 20 min a section
+- Questions and marks: 100 questions, 100 marks (Prelims)
+- Wrong answer: A wrong answer costs ¼ of its marks
+- Prelims: English Language: 30 questions, 30 marks, 20 min
+- Prelims: Numerical Ability: 35 questions, 35 marks, 20 min
+- Prelims: Reasoning Ability: 35 questions, 35 marks, 20 min
+- Mains: General and Financial Awareness: 40 questions, 50 marks, 20 min
+- Mains: General English: 40 questions, 40 marks, 35 min
+- Mains: Reasoning Ability: 40 questions, 60 marks, 35 min
+- Mains: Quantitative Aptitude: 40 questions, 50 marks, 35 min
+- Official site: https://www.ibps.in
+- Checked: 2027-01-02 against https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf
 
-### SBI Clerk (State Bank of India — Junior Associate (Customer Support & Sales))
-- Duration: 60 min (Prelims) · 20 min/section
-- Questions/Marks: 100 Q / 100 M (Prelims)
-- Negative Marking: −¼ (0.25) per wrong answer
-- Official Portal: https://sbi.co.in/web/careers
-- Quick Summary: SBI Clerk Prelims runs 100 Q / 100 M in 60 minutes (English 30 Q, Numerical Ability 35 Q, Reasoning 35 Q; 20 min/section, −0.25 penalty). Mains runs 190 Q / 200 M in 160 minutes with zero interview—only a Local Language Proficiency Test (LPT) if applicable.
+### SBI Clerk (State Bank of India: Junior Associate (Customer Support and Sales))
+SBI Clerk Prelims has 100 questions for 100 marks in 60 minutes: English (30), numerical ability (35) and reasoning (35), 20 minutes each. Mains has 190 questions for 200 marks in 160 minutes and decides the result. A wrong answer costs a quarter of its marks. There is no interview, but some candidates must pass a local language test.
+- Time: 60 min in Prelims, 20 min a section
+- Questions and marks: 100 questions, 100 marks (Prelims)
+- Wrong answer: A wrong answer costs ¼ of its marks
+- Prelims: English Language: 30 questions, 30 marks, 20 min
+- Prelims: Numerical Ability: 35 questions, 35 marks, 20 min
+- Prelims: Reasoning Ability: 35 questions, 35 marks, 20 min
+- Mains: General and Financial Awareness: 50 questions, 50 marks, 35 min
+- Mains: General English: 40 questions, 40 marks, 35 min
+- Mains: Quantitative Aptitude: 50 questions, 50 marks, 45 min
+- Mains: Reasoning and Computer Aptitude: 50 questions, 60 marks, 45 min
+- Official site: https://sbi.bank.in/web/careers
+- Checked: 2027-01-02 against https://www.adda247.com/sbi-clerk/syllabus
 
-### RRB Group D (Railway Recruitment Board — Level 1 (Group D))
-- Duration: 90 min (combined CBT)
-- Questions/Marks: 100 Q / 100 M
-- Negative Marking: −⅓ (0.33) per wrong answer
-- Official Portal: https://www.rrbapply.gov.in
-- Quick Summary: RRB Group D CBT asks 100 MCQs for 100 marks in 90 minutes with no sectional timers and −⅓ negative marking: Reasoning (30 Q), Mathematics (25 Q), Class 10 General Science (25 Q), and General Awareness (20 Q). There is no English section. Shortlisted candidates clear PET, DV, and Medical.
+### RRB Group D (Railway Recruitment Boards: Level 1 posts (Group D))
+The RRB Group D computer test has 100 questions for 100 marks in 90 minutes: reasoning (30), mathematics (25), general science (25), and general awareness and current affairs (20). One clock covers the whole paper. A wrong answer costs one third of a mark. There is no English section. A physical test, document check and medical test follow.
+- Time: 90 min, one shared clock
+- Questions and marks: 100 questions, 100 marks
+- Wrong answer: +1, −⅓ for a wrong answer
+- General Intelligence and Reasoning: 30 questions, 30 marks, Shared 90 min
+- Mathematics: 25 questions, 25 marks, Shared 90 min
+- General Science (Class 10 level): 25 questions, 25 marks, Shared 90 min
+- General Awareness and Current Affairs: 20 questions, 20 marks, Shared 90 min
+- Official site: https://www.rrbapply.gov.in
+- Checked: 2027-01-02 against https://www.adda247.com/jobs/rrb-group-d-exam-pattern/
 
-### SSC CHSL (SSC Combined Higher Secondary Level (10+2))
-- Duration: 60 min (Tier 1) · 15 min/section
-- Questions/Marks: 100 Q / 200 M (Tier 1)
-- Negative Marking: +2 / −0.50 (Tier 1) · −1 (Tier 2)
-- Official Portal: https://ssc.gov.in
-- Quick Summary: SSC CHSL Tier 1 is a 60-minute qualifying CBT with 100 Q / 200 M across four 15-minute sections (English, Reasoning, Quant, GA; +2 / −0.50). Tier 2 adds deeper CBT modules (−1 penalty), Computer Knowledge, and a mandatory Skill / Typing Test.
+### SSC CHSL (SSC Combined Higher Secondary (10+2) Level Examination)
+SSC CHSL Tier 1 has 100 questions for 200 marks in 60 minutes: English, reasoning, quantitative aptitude and general awareness, 25 questions and 15 minutes each. A right answer gives 2 marks and a wrong one costs 0.50. Tier 2 decides the merit list. It also has a computer test and a typing or skill test that you must pass.
+- Time: 60 min in Tier 1, 15 min a section
+- Questions and marks: 100 questions, 200 marks (Tier 1)
+- Wrong answer: +2, −0.50 (Tier 1). −1 (Tier 2)
+- Tier 1: English Language: 25 questions, 50 marks, 15 min
+- Tier 1: General Intelligence: 25 questions, 50 marks, 15 min
+- Tier 1: Quantitative Aptitude: 25 questions, 50 marks, 15 min
+- Tier 1: General Awareness: 25 questions, 50 marks, 15 min
+- Tier 2 Section I: Mathematical Abilities: 30 questions, 90 marks, 30 min
+- Tier 2 Section I: Reasoning and General Intelligence: 30 questions, 90 marks, 30 min
+- Tier 2 Section II: English Language: 40 questions, 120 marks, 40 min
+- Tier 2 Section II: General Awareness: 20 questions, 60 marks, 20 min
+- Tier 2 Section III: Computer Knowledge (must pass): 15 questions, 45 marks, 15 min
+- Tier 2 Section III: Skill or typing test (must pass): One task questions, Pass or fail marks, 15 min (DEO), 10 min (LDC, JSA)
+- Official site: https://ssc.gov.in
+- Checked: 2027-01-02 against https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2026.pdf
 
-### SSC MTS (SSC Multi-Tasking (Non-Technical) Staff & Havaldar)
-- Duration: 90 min (2 × 45 min sessions)
-- Questions/Marks: 90 Q / 270 M
-- Negative Marking: Session I: 0 · Session II: −1 (+3 right)
-- Official Portal: https://ssc.gov.in
-- Quick Summary: SSC MTS holds two 45-minute mandatory sessions on the same day (90 Q / 270 M, +3 per correct). Session I (Math 20 Q + Reasoning 20 Q) is qualifying with ZERO negative marking. Session II (GA 25 Q + English 25 Q) carries −1 negative marking and decides final merit.
+### SSC MTS (SSC Multi-Tasking (Non-Technical) Staff and Havaldar)
+SSC MTS has one computer test with two sessions of 45 minutes on the same day, 90 questions for 270 marks in all. Session 1 (maths 20, reasoning 20) has no negative marking and you only need to pass it. Session 2 (general awareness 25, English 25) costs 1 mark for each wrong answer and decides the merit list.
+- Time: 90 min: two sessions of 45 min
+- Questions and marks: 90 questions, 270 marks
+- Wrong answer: Session 1: none. Session 2: −1
+- Session 1: Numerical and Mathematical Ability: 20 questions, 60 marks, Shared 45 min
+- Session 1: Reasoning Ability and Problem Solving: 20 questions, 60 marks, Shared 45 min
+- Session 2: General Awareness: 25 questions, 75 marks, Shared 45 min
+- Session 2: English Language and Comprehension: 25 questions, 75 marks, Shared 45 min
+- Official site: https://ssc.gov.in
+- Checked: 2027-01-02 against https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf
 
-### AFCAT (Air Force Common Admission Test (IAF))
-- Duration: 120 min (AFCAT)
-- Questions/Marks: 100 Q / 300 M (+3 / −1)
-- Negative Marking: −1 mark (⅓) per wrong answer
-- Official Portal: https://afcat.cdac.in
-- Quick Summary: AFCAT is a 2-hour CBT with 100 questions worth 300 marks (+3 correct, −1 wrong) covering General Awareness, Verbal Ability, Numerical Ability, and Reasoning & Military Aptitude. Technical branch applicants also take the 45-minute EKT (50 Q / 150 M).
+### AFCAT (Air Force Common Admission Test (Indian Air Force))
+AFCAT is a 2-hour computer test with 100 questions for 300 marks. A right answer gives 3 marks and a wrong one costs 1. It covers general awareness, verbal ability in English, numerical ability, and reasoning with military aptitude. The paper is in English only. The notification does not give a question count for each subject.
+- Time: 120 min
+- Questions and marks: 100 questions, 300 marks
+- Wrong answer: +3, −1 for a wrong answer
+- General Awareness: Not fixed questions, Part of 300 marks, Shared 120 min
+- Verbal Ability in English: Not fixed questions, Part of 300 marks, Shared 120 min
+- Numerical Ability: Not fixed questions, Part of 300 marks, Shared 120 min
+- Reasoning and Military Aptitude Test: Not fixed questions, Part of 300 marks, Shared 120 min
+- Official site: https://afcat.edcil.co.in
+- Checked: 2027-01-02 against https://afcat.edcil.co.in/assets/images/news/Notification%20for%20AFCAT%2001%20of%202027%20Final.pdf
 
-### XAT (Xavier Aptitude Test (XLRI & 160+ B-Schools))
-- Duration: 180 min (170m Part 1 + 10m GK)
-- Questions/Marks: ~95 Q / 95 M
-- Negative Marking: −0.25 wrong · −0.10 skip > 8
-- Official Portal: https://xatonline.in
-- Quick Summary: XAT is a 180-minute CBT with ~95 questions split into Part 1 (170 min: VALR, Decision Making, QA & DI) and Part 2 (10 min: GK, excluded from percentile). Incorrect Part 1 answers deduct −0.25, and skipping more than 8 consecutive/total Part 1 questions triggers −0.10 per extra unattempted question.
+### XAT (Xavier Aptitude Test for XLRI and other business schools)
+XAT 2027, on 3 January 2027, has 95 questions in 180 minutes. Part 1 gives 170 minutes for verbal (26), decision making (21) and quant with data interpretation (28). Part 2 gives 10 minutes for 20 GK questions. In Part 1 a wrong answer costs 0.25, and each blank after the first 12 costs 0.10. Until last year the limit was 8 blanks.
+- Time: 180 min: Part 1 is 170, Part 2 is 10
+- Questions and marks: 95 questions, 95 marks
+- Wrong answer: −0.25 wrong, −0.10 a blank after 12
+- Part 1: Verbal and Logical Ability: 26 questions, 26 marks, Shared 170 min
+- Part 1: Decision Making: 21 questions, 21 marks, Shared 170 min
+- Part 1: Quantitative Ability and Data Interpretation: 28 questions, 28 marks, Shared 170 min
+- Part 2: General Knowledge: 20 questions, 20 marks, 10 min
+- Official site: https://xatonline.in
+- Checked: 2027-01-02 against https://xatonline.in
 
-### NMAT (NMAT by GMAC (NMIMS & Partner B-Schools))
-- Duration: 120 min (fixed section timers)
-- Questions/Marks: 108 Q · Scaled 36–360
-- Negative Marking: No negative marking
-- Official Portal: https://www.mba.com/exams/nmat
-- Quick Summary: NMAT is a 120-minute adaptive CBT with 108 questions (36 Language in 28 min, 36 Quant in 52 min, 36 Logical in 40 min). Scores scale from 36 to 360 (12–120 per section). There is ZERO negative marking, and you choose your own section order—but you cannot skip questions inside a section.
+### NMAT (NMAT by GMAC for NMIMS and other business schools)
+NMAT has 108 questions in 120 minutes, 36 in each section: language skills (28 minutes), quantitative skills (52) and logical reasoning (40). You choose the order of the sections. The test is adaptive, so the next question depends on your last answers and you cannot go back. Scores run from 36 to 360 and there is no negative marking.
+- Time: 120 min, with a clock for each section
+- Questions and marks: 108 questions, score from 36 to 360
+- Wrong answer: None
+- Language Skills: 36 questions, Score 12 to 120 marks, 28 min
+- Quantitative Skills: 36 questions, Score 12 to 120 marks, 52 min
+- Logical Reasoning: 36 questions, Score 12 to 120 marks, 40 min
+- Official site: https://www.mba.com/exams/nmat
+- Checked: 2027-01-02 against https://www.mbauniverse.com/nmat/pattern
 
 ### SNAP (Symbiosis National Aptitude Test)
-- Duration: 60 min
-- Questions/Marks: 60 Q / 60 M
-- Negative Marking: −¼ (0.25) per wrong answer
-- Official Portal: https://www.snaptest.org
-- Quick Summary: SNAP is a high-speed 60-minute CBT with 60 MCQs for 60 marks (+1 correct, −0.25 wrong) and NO sectional timers. It tests General English, Quantitative–DI–Data Sufficiency, and Analytical & Logical Reasoning—rewarding rapid 1-minute selection.
+SNAP has 60 questions for 60 marks in 60 minutes. The 2026 pattern has four sections: general English (10), analytical and logical reasoning (20), quantitative, data interpretation and data sufficiency (20), and a new one on ethics, morality and values (10). A wrong answer costs 0.25. There is no clock for each section.
+- Time: 60 min, one shared clock
+- Questions and marks: 60 questions, 60 marks
+- Wrong answer: +1, −0.25 for a wrong answer
+- General English: 10 questions, 10 marks, Shared 60 min
+- Analytical and Logical Reasoning: 20 questions, 20 marks, Shared 60 min
+- Quantitative, Data Interpretation and Data Sufficiency: 20 questions, 20 marks, Shared 60 min
+- Ethics, Morality and Values: 10 questions, 10 marks, Shared 60 min
+- Official site: https://www.snaptest.org
+- Checked: 2027-01-02 against https://www.snaptest.org/snap-exam-syllabus
 
-### Infosys SP / PP (Infosys Specialist Programmer / Power Programmer Track)
-- Duration: 180 min (3 hrs pure coding)
-- Questions/Marks: 3 DSA Coding Questions
-- Negative Marking: Hidden test-case scoring
-- Official Portal: https://www.infosys.com/careers.html
-- Quick Summary: Unlike the standard SE aptitude test, Infosys SP/PP candidates write a 3-hour pure coding assessment with 3 algorithmic questions: 1 Easy (arrays/strings), 1 Medium (greedy/sliding window/trees), and 1 Hard (DP/graphs/backtracking). Solving 1.5–2+ qualifies for DSE; cracking Hard/all 3 opens SP/PP interviews (~₹9.5–12+ LPA approx.).
+### Infosys SE and SP (Infosys Systems Engineer, and Specialist Programmer or Digital Specialist Engineer)
+Infosys uses two different tests. The Systems Engineer test is aptitude: 54 multiple-choice questions in 100 minutes across logic, maths, verbal, pseudocode and puzzles. The Specialist Programmer and Digital Specialist Engineer test is coding: 3 problems in 180 minutes and no aptitude. These are reported patterns, because Infosys does not publish its own.
+- Time: Systems Engineer: 100 min. Specialist: 180 min
+- Questions and marks: SE: 54 questions. SP: 3 coding problems
+- Wrong answer: None reported
+- Systems Engineer: Logical Reasoning: 15 questions, Not published marks, 25 min
+- Systems Engineer: Mathematical Ability: 10 questions, Not published marks, 35 min
+- Systems Engineer: Verbal Ability: 20 questions, Not published marks, 20 min
+- Systems Engineer: Pseudocode: 5 questions, Not published marks, 10 min
+- Systems Engineer: Puzzle Solving: 4 questions, Not published marks, 10 min
+- Specialist Programmer and DSE: Coding: 3 problems questions, Test cases marks, 180 min
+- Official site: https://www.infosys.com/careers.html
+- Checked: 2027-01-02 against https://prepinsta.com/infosys-syllabus
 
-### NDA (National Defence Academy & Naval Academy Exam (UPSC))
-- Duration: 5 hrs (2 × 2.5 hr OMR papers)
-- Questions/Marks: 270 Q / 900 M (+ 900 SSB)
-- Negative Marking: −⅓ mark (Math −0.83, GAT −1.33)
-- Official Portal: https://upsc.gov.in
-- Quick Summary: NDA is an offline OMR exam held twice a year with two 2.5-hour papers totaling 900 marks: Paper I Mathematics (120 Q / 300 M, +2.5 / −0.83) and Paper II GAT (150 Q / 600 M, +4 / −1.33). Written qualifiers advance to the 900-mark SSB Interview.
+### NDA (National Defence Academy and Naval Academy Examination (UPSC))
+The NDA written exam has two papers of 2½ hours each: mathematics for 300 marks and the General Ability Test (GAT) for 600 marks. Inside GAT, English gives 200 marks and general knowledge gives 400. A wrong answer costs one third of its marks. Those who pass go to the SSB interview, which is worth another 900 marks.
+- Time: 5 hours: two papers of 2½ hours
+- Questions and marks: 900 marks written, 900 marks SSB
+- Wrong answer: One third of the marks of the question
+- Paper I: Mathematics: 120 in recent papers questions, 300 marks, 150 min
+- Paper II: GAT, English: 50 in recent papers questions, 200 marks, Shared 150 min
+- Paper II: GAT, General Knowledge: 100 in recent papers questions, 400 marks, Shared 150 min
+- Official site: https://upsc.gov.in
+- Checked: 2027-01-02 against https://docs.aglasem.com/view/d7ccdd34-8cd3-11f1-a574-0aa932765c8b
 
 ### CDS (Combined Defence Services Examination (UPSC))
-- Duration: 2 hrs per paper (OMR)
-- Questions/Marks: 300 M (IMA/INA/AFA) · 200 M (OTA)
-- Negative Marking: −⅓ of assigned mark
-- Official Portal: https://upsc.gov.in
-- Quick Summary: CDS is an offline OMR exam by UPSC. IMA, INA, and AFA candidates take three 2-hour papers (English 100 M, GK 100 M, Elementary Math 100 M = 300 M total). OTA candidates skip Math and write only English and GK (200 M). Negative marking is −⅓ of each question’s marks.
+CDS has three written papers of 2 hours and 100 marks each: English, general knowledge and elementary mathematics. Candidates for the Military, Naval and Air Force academies write all three. Candidates for the Officers’ Training Academy (OTA) write only English and general knowledge. A wrong answer costs one third of its marks.
+- Time: 2 hours for each paper
+- Questions and marks: 300 marks (IMA, INA, AFA), 200 (OTA)
+- Wrong answer: One third of the marks of the question
+- English: 120 in recent papers questions, 100 marks, 120 min
+- General Knowledge: 120 in recent papers questions, 100 marks, 120 min
+- Elementary Mathematics (not for OTA): 100 in recent papers questions, 100 marks, 120 min
+- Official site: https://upsc.gov.in
+- Checked: 2027-01-02 against https://docs.aglasem.com/view/c3e4c84a-8cd3-11f1-b750-0aa932765c8b
 
-### SSC GD (SSC GD Constable (CAPFs, SSF, Rifleman GD))
-- Duration: 60 min (no sectional timer)
-- Questions/Marks: 80 Q / 160 M (+2 / −0.25)
-- Negative Marking: −0.25 per wrong answer
-- Official Portal: https://ssc.gov.in
-- Quick Summary: SSC GD Constable CBT runs 80 MCQs for 160 marks in 60 minutes with no sectional timers. Correct answers award +2 marks and wrong answers deduct only −0.25 marks (one-eighth penalty). Sections are Reasoning, GK, Elementary Math, and English or Hindi (20 Q / 40 M each).
+### SSC GD (SSC Constable (GD) in the CAPFs and SSF, and Rifleman (GD) in Assam Rifles)
+The SSC GD Constable computer test has 80 questions for 160 marks in 60 minutes: reasoning, general knowledge, elementary mathematics, and English or Hindi, 20 questions each. A right answer gives 2 marks and a wrong one costs only 0.25. One clock covers all four sections. Physical and medical tests follow.
+- Time: 60 min, one shared clock
+- Questions and marks: 80 questions, 160 marks
+- Wrong answer: +2, −0.25 for a wrong answer
+- General Intelligence and Reasoning: 20 questions, 40 marks, Shared 60 min
+- General Knowledge and General Awareness: 20 questions, 40 marks, Shared 60 min
+- Elementary Mathematics: 20 questions, 40 marks, Shared 60 min
+- English or Hindi: 20 questions, 40 marks, Shared 60 min
+- Official site: https://ssc.gov.in
+- Checked: 2027-01-02 against https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf
 
-### RRB ALP (Railway Recruitment Board — Assistant Loco Pilot)
-- Duration: 60 min (CBT 1) · 150 min (CBT 2)
-- Questions/Marks: 75 Q / 75 M (CBT 1)
-- Negative Marking: −⅓ (0.33) per wrong answer
-- Official Portal: https://www.rrbapply.gov.in
-- Quick Summary: RRB ALP runs four stages: CBT 1 screening (75 Q / 75 M / 60 min, −⅓ penalty covering Math, Mental Ability, Science & GA), CBT 2 Part A merit (100 Q / 90 min, −⅓), CBT 2 Part B trade-qualifying (75 Q / 60 min), and CBAT aptitude testing.
+### RRB ALP (Railway Recruitment Boards: Assistant Loco Pilot)
+RRB ALP has three computer stages. CBT 1 is a screening test: 75 questions in 60 minutes from maths, mental ability and general science, with no general awareness since 2026. CBT 2 has Part A (100 questions, 90 minutes) and Part B on your trade (75 questions, 60 minutes). Then comes CBAT, an aptitude test. A wrong answer in CBT costs one third of a mark.
+- Time: 60 min (CBT 1), 150 min (CBT 2)
+- Questions and marks: 75 questions, 75 marks (CBT 1)
+- Wrong answer: +1, −⅓ for a wrong answer. CBAT: none
+- CBT 1: Mathematics, Mental Ability, General Science: 75 questions, 75 marks, 60 min
+- CBT 2 Part A: Maths, Reasoning, Basic Science and Engineering: 100 questions, 100 marks, 90 min
+- CBT 2 Part B: your trade (must pass, 35%): 75 questions, 75 marks, 60 min
+- Official site: https://www.rrbapply.gov.in
+- Checked: 2027-01-02 against https://www.oliveboard.in/rrb-alp-exam-pattern/
 
 ### LIC AAO (LIC Assistant Administrative Officer (Generalist))
-- Duration: 60 min (Prelims) · 20 min/section
-- Questions/Marks: 100 Q · 70 M counted (English qualifying)
-- Negative Marking: No negative marking
-- Official Portal: https://licindia.in
-- Quick Summary: LIC AAO Prelims runs 100 Q in 60 minutes (20 min per section) with ZERO negative marking. Only Reasoning (35 Q / 35 M) and Quantitative Aptitude (35 Q / 35 M) count toward the 70-mark ranking; English (30 Q / 30 M) is strictly qualifying.
+LIC AAO (Generalist) Prelims has 100 questions in 60 minutes: reasoning (35), quantitative aptitude (35) and English (30), 20 minutes each. English only has to be passed, so the rank is out of 70. The 2025 notification gives no negative marking in Prelims or Mains. Mains has 300 marks and the interview has 60.
+- Time: 60 min in Prelims, 20 min a section
+- Questions and marks: 100 questions, 70 marks count for rank
+- Wrong answer: None for Generalist posts
+- Prelims: Reasoning Ability: 35 questions, 35 marks, 20 min
+- Prelims: Quantitative Aptitude: 35 questions, 35 marks, 20 min
+- Prelims: English Language (must pass): 30 questions, 30, not ranked marks, 20 min
+- Mains: Reasoning Ability: 30 questions, 90 marks, 40 min
+- Mains: General Knowledge and Current Affairs: 30 questions, 60 marks, 20 min
+- Mains: Data Analysis and Interpretation: 30 questions, 90 marks, 40 min
+- Mains: Insurance and Financial Market Awareness: 30 questions, 60 marks, 20 min
+- Mains: Descriptive English (must pass): 2 questions, 25, not ranked marks, 30 min
+- Official site: https://licindia.in
+- Checked: 2027-01-02 against https://licindia.in/documents/d/guest/aao-generalist-notification-2025-final
 
-### CLAT UG (Common Law Admission Test (24 National Law Universities))
-- Duration: 120 min (offline OMR)
-- Questions/Marks: 120 Q / 120 M (+1 / −0.25)
-- Negative Marking: −0.25 per wrong answer
-- Official Portal: https://consortiumofnlus.ac.in
-- Quick Summary: CLAT UG is a 2-hour offline OMR exam with 120 passage-based MCQs for 120 marks (+1 correct, −0.25 wrong). It tests English, Current Affairs/GK, Legal Reasoning, Logical Reasoning, and Quantitative Techniques—rewarding fast, calm reading comprehension over rote memorization.
+### CLAT UG (Common Law Admission Test for the five-year law course at National Law Universities)
+CLAT UG is a 2-hour pen-and-paper test with 120 questions for 120 marks. A wrong answer costs 0.25. The questions come from passages in five subjects: English, current affairs with general knowledge, legal reasoning, logical reasoning and quantitative techniques. The Consortium gives a range for each subject and not a fixed number.
+- Time: 120 min, pen and paper
+- Questions and marks: 120 questions, 120 marks
+- Wrong answer: +1, −0.25 for a wrong answer
+- English Language: 22 to 26 questions, 22 to 26 marks, Shared 120 min
+- Current Affairs and General Knowledge: 28 to 32 questions, 28 to 32 marks, Shared 120 min
+- Legal Reasoning: 28 to 32 questions, 28 to 32 marks, Shared 120 min
+- Logical Reasoning: 22 to 26 questions, 22 to 26 marks, Shared 120 min
+- Quantitative Techniques: 10 to 14 questions, 10 to 14 marks, Shared 120 min
+- Official site: https://consortiumofnlus.ac.in
+- Checked: 2027-01-02 against https://consortiumofnlus.ac.in/clat-2027/ug-question-format.html
 
-### IPMAT Indore (IIM Indore — Integrated Programme in Management Aptitude Test)
-- Duration: 120 min (3 × 40 min locked)
-- Questions/Marks: 90 Q / 360 M (+4 / −1 MCQ)
-- Negative Marking: MCQ: −1 · Short Answer: 0
-- Official Portal: https://www.iimidr.ac.in
-- Quick Summary: IPMAT Indore runs 90 questions (360 marks) in 120 minutes with three locked 40-minute sections: QA Short Answer (15 Q / 60 M, zero negative marking), QA MCQ (30 Q / 120 M, +4/−1), and Verbal Ability (45 Q / 180 M, +4/−1).
+### IPMAT Indore (IIM Indore: aptitude test for the five-year Integrated Programme in Management)
+IPMAT Indore has three sections of 40 minutes each: quantitative ability with short answers, quantitative ability with options, and verbal ability with options. A right answer gives 4 marks. A wrong option costs 1, and a wrong short answer costs nothing. Coaching sites report 15, 30 and 45 questions. The notice itself does not give the counts.
+- Time: 120 min, 40 min a section
+- Questions and marks: 90 questions, 360 marks (reported)
+- Wrong answer: +4, −1 if the question has options. Short answer: none
+- Quantitative Ability: short answer: 15 (reported) questions, 60 marks, 40 min
+- Quantitative Ability: multiple choice: 30 (reported) questions, 120 marks, 40 min
+- Verbal Ability: multiple choice: 45 (reported) questions, 180 marks, 40 min
+- Official site: https://www.iimidr.ac.in
+- Checked: 2027-01-02 against https://iimidr.ac.in/wp-content/uploads/2026/01/AdmissionProcedure_IPM-2026-31_-Domestic-Applicants.pdf
 
-### CUET PG (CUET Postgraduate Entrance Test (NTA))
-- Duration: 90 min (no sectional timer)
-- Questions/Marks: 75 Q / 300 M (+4 / −1)
-- Negative Marking: −1 per wrong answer
-- Official Portal: https://pgcuet.samarth.ac.in
-- Quick Summary: CUET PG runs 75 domain-specific MCQs worth 300 marks in 90 minutes (+4 correct, −1 wrong) with no sectional timers. For General / MBA papers (such as COQP11 and COQP12), questions test Quantitative Aptitude, Logical Reasoning, Verbal Ability, and Data Interpretation.
+### CUET PG (Common University Entrance Test for postgraduate courses (NTA))
+Each CUET PG paper has 75 questions for 300 marks in 90 minutes, and all are compulsory. A right answer gives 4 marks and a wrong one costs 1. Most papers test one subject at degree level. The general paper for management courses (COQP12) tests English, maths, data interpretation and reasoning.
+- Time: 90 min, one shared clock
+- Questions and marks: 75 questions, 300 marks
+- Wrong answer: +4, −1 for a wrong answer
+- One paper: your subject, or the general management paper: 75 questions, 300 marks, 90 min
+- Official site: https://exams.nta.nic.in/cuet-pg/
+- Checked: 2027-01-02 against https://examguidance.in/cuet-pg-exam-pattern/
 
-### GATE CS vs DA (GATE Computer Science (CS) vs Data Science & AI (DA))
-- Duration: 180 min per paper
-- Questions/Marks: 65 Q / 100 M each (incl. 15 M GA)
-- Negative Marking: MCQ: −⅓ (1M), −⅔ (2M) · MSQ/NAT: 0
-- Official Portal: https://gate2026.iitg.ac.in
-- Quick Summary: GATE CS (~2.60 lakh registrations) focuses on core systems—OS, CN, TOC, Compiler, COA, Digital Logic. GATE DA (~91.8k registrations) focuses on math-heavy AI—Machine Learning, AI search, Statistics, Linear Algebra, and Optimization. They share ~30%–40% overlap and are officially permitted together as a two-paper combination.
+### GATE CS vs DA (GATE Computer Science (CS) and Data Science and AI (DA) compared)
+Both papers have 65 questions for 100 marks in 3 hours, with 15 marks of general aptitude. CS has 13 marks of engineering mathematics and 72 of computer science. DA has 85 marks of its own subject, which includes probability, statistics, linear algebra, machine learning and AI. GATE 2027 allows you to write both.
+- Time: 180 min for each paper
+- Questions and marks: 65 questions, 100 marks in each paper
+- Wrong answer: MCQ: −⅓ (1 mark), −⅔ (2 marks). MSQ and NAT: none
+- Both: General Aptitude: 10 questions, 15 marks, Shared 180 min
+- CS: Engineering Mathematics: Not fixed questions, 13 marks, Shared 180 min
+- CS: Computer Science subjects: Not fixed questions, 72 marks, Shared 180 min
+- DA: all subjects, with the maths: 55 questions, 85 marks, Shared 180 min
+- Official site: https://gate2027.iitm.ac.in
+- Checked: 2027-01-02 against https://gate2027.iitm.ac.in/static/doc/IB/GATE2027-IB.pdf
 
-### State PCS (State Public Service Commission Exams (UPPSC, BPSC, MPPSC, RAS, etc.))
-- Duration: 120 min per Prelims paper (typical)
-- Questions/Marks: Varies by state (GS + CSAT)
-- Negative Marking: Varies (0 in BPSC history/updates or −⅓)
-- Official Portal: https://upsc.gov.in
-- Quick Summary: State PCS exams mirror UPSC’s 3-stage format (Prelims → Mains → Interview) for Group A/B state administrative roles (SDM, DSP, BDO). Most states pair a factual GS Paper I with a qualifying CSAT aptitude Paper II (often 33%), while adding 20%–35% state-specific history, geography, schemes, and budget.
+### State PCS (State Public Service Commission exams: UPPSC, BPSC, MPPSC and RPSC RAS)
+State PCS exams have three stages like UPSC: prelims, mains and interview. The prelims are different in each state. UPPSC and MPPSC have a second paper on aptitude that you only need to pass. BPSC and RPSC RAS have one general studies paper and no CSAT. Always use the pattern in the latest notice of your own state.
+- Time: 2 to 3 hours a paper, by state
+- Questions and marks: Differs by state
+- Wrong answer: Mostly one third, check your notice
+- UPPSC Paper I: General Studies: 150 questions, 200 marks, 120 min
+- UPPSC Paper II: CSAT (must pass): 100 questions, 200 marks, 120 min
+- BPSC: General Studies, one paper: 150 questions, 150 marks, 120 min
+- MPPSC Paper I: General Studies: 100 questions, 300 marks, 120 min
+- MPPSC Paper II: General Aptitude (must pass): 100 questions, 300 marks, 120 min
+- RPSC RAS: General Knowledge and Science, one paper: 150 questions, 200 marks, 180 min
+- Official site: https://uppsc.up.nic.in
 
-## Key Aptitude & Reasoning Formulas
-### Quantitative Aptitude Formula Sheet
-**Percentages & Rate Shifts:** Growth factor: `final = base × (1 ± r/100)` | Reverse base: `base = final ÷ (1 ± r/100)` | Offsetting usage drop: `drop% = [r / (100 + r)] × 100`
-**Profit, Loss, Margin & Markup:** Markup vs. discount: `SP = CP × (1 + m) × (1 − d)` | Margin vs. markup: `margin = profit ÷ SP | markup = profit ÷ CP` | Effective free-item discount: `discount% = free ÷ (paid + free) × 100`
-**Simple & Compound Interest:** Simple interest amount: `A = P × (1 + r·t / 100)` | Compound amount: `A = P × (1 + r/n)^(n·t)` | Two-year CI minus SI: `Δ₂ = P × (r / 100)²`
-**Ratios, Partnership & Proportion:** Chain merge: `scale shared term to LCM` | Time-weighted profit: `share ∝ capital × active months` | Mean proportional: `m = √(a × b)`
-**Averages & Age Balances:** Arithmetic sequence mean: `mean = (first + last) ÷ 2` | Replacement shift: `new item = old item + count × Δmean` | Age gap invariant: `A(t) − B(t) = constant`
-**HCF & LCM Identities:** Two-number product: `a × b = HCF(a,b) × LCM(a,b)` | Same remainder divisor: `HCF(|a−b|, |b−c|, |a−c|)` | Minimum common remainder: `LCM(divisors) + r`
-**Number System & Divisibility:** Divisor count: `τ(pᵃqᵇ…) = (a+1)(b+1)…` | Trailing zeros in n!: `⌊n/5⌋ + ⌊n/25⌋ + ⌊n/125⌋ + …` | Divisibility by 11: `(sum odd pos.) − (sum even pos.) ≡ 0 (mod 11)`
-**Speed, Trains & Boats:** Unit conversion: `km/h × 5/18 = m/s` | Equal-distance average: `v_avg = 2ab ÷ (a + b)` | Boat and current: `boat = (D+U)/2 | current = (D−U)/2`
-**Time, Work & Pipes:** LCM unit method: `work = LCM(times) | rate = work ÷ time` | Inlet with drain: `net rate = fill rate − drain rate` | Worker-day balance: `(W₁ × D₁) ÷ O₁ = (W₂ × D₂) ÷ O₂`
-**Mixtures & Alligation:** Alligation ratio: `cheap : dear = (d − m) : (m − c)` | Repeated replacement: `remaining = V × (1 − x/V)ⁿ`
-**Algebra, Roots & Progressions:** Reciprocal square: `x² + x⁻² = (x + x⁻¹)² − 2` | Vieta root relations: `α + β = −b/a | αβ = c/a` | AP sum: `Sₙ = (n/2) × [2a + (n−1)d]`
-**Counting & Probability:** Complement rule: `P(at least one) = 1 − P(none)` | Repeated-letter anagrams: `n! ÷ (r₁! × r₂! × …)`
-**Mensuration (2D & 3D):** Rhombus area: `A = (d₁ × d₂) ÷ 2` | Cylinder volume: `V = πr²h`
-**Geometry Core Theorems:** Regular polygon angles: `exterior = 360°/n | interior = 180° − ext` | Tangent–radius right angle: `r² + t² = d²` | Similar area scaling: `A₁/A₂ = (s₁/s₂)²`
+## Formulas
+### Maths formula sheet
+**Percentages**
+- After a change of r%: new = old × (1 ± r/100)
+- The number before the change: old = new ÷ (1 ± r/100)
+- How much less to use when the price goes up by r%: r ÷ (100 + r) × 100
+**Profit, loss and discount**
+- Selling price after a markup m% and a discount d%: SP = CP × (1 + m/100) × (1 − d/100)
+- Profit per cent: profit ÷ CP × 100
+- Profit as a part of sales: profit ÷ SP × 100
+- Discount in “buy some, get some free”: free ÷ (paid + free) × 100
+**Simple and compound interest**
+- Simple interest: SI = P × r × t ÷ 100
+- Amount with compound interest: A = P × (1 + r/100)ᵗ
+- Compound minus simple, for 2 years: P × (r/100)²
+**Ratio and partnership**
+- Joining A : B and B : C: make B the same in both
+- Share of profit: money × months
+- The number between a and b in proportion: √(a × b)
+**Averages and ages**
+- Average of numbers with equal steps: (first + last) ÷ 2
+- When one item is changed: new item = old item + count × change in average
+- Two ages: the gap never changes
+**HCF and LCM**
+- Product of two numbers: a × b = HCF × LCM
+- Largest divisor that leaves the same remainder: HCF of the gaps between the numbers
+- Number that leaves the remainder r each time: LCM of the divisors + r
+**Number system**
+- How many divisors a number has: (a + 1)(b + 1) …
+- Zeros at the end of n!: n ÷ 5 + n ÷ 25 + n ÷ 125 …
+- Can 11 divide it?: add every second digit, and take one sum from the other
+**Speed, trains and boats**
+- From km/h to m/s: km/h × 5 ÷ 18
+- Average speed for two equal distances: 2ab ÷ (a + b)
+- Speed of the boat: (with the current + against it) ÷ 2
+- Speed of the current: (with the current − against it) ÷ 2
+**Time and work, pipes**
+- Parts of the job: job = LCM of the days
+- Parts done in a day: job ÷ days
+- A pipe and a leak: parts in − parts out
+- More workers, other jobs: W₁ × D₁ ÷ J₁ = W₂ × D₂ ÷ J₂
+**Mixtures**
+- Ratio of cheap to dear: (dear − mean) : (mean − cheap)
+- What is left after taking out and refilling n times: V × (1 − x/V)ⁿ
+**Algebra and progressions**
+- Square with its reciprocal: x² + 1/x² = (x + 1/x)² − 2
+- Sum of the roots: −b/a
+- Product of the roots: c/a
+- Sum of numbers with equal steps: n × (first + last) ÷ 2
+**Counting and probability**
+- At least one: 1 − chance of none
+- Choosing r out of n: n! ÷ (r! × (n − r)!)
+- Arranging letters when some repeat: n! ÷ (repeats!)
+**Areas and volumes**
+- Area of a rhombus: d₁ × d₂ ÷ 2
+- Volume of a cylinder: πr²h
+- When every length becomes k times as large: area × k², volume × k³
+**Geometry**
+- Outer angle of a regular shape: 360° ÷ number of sides
+- Tangent of a circle: radius² + tangent² = distance²
+- Areas of two shapes that look alike: area₁ ÷ area₂ = (side₁ ÷ side₂)²
 
-### Logical Reasoning Formula & Cheat Sheet
-**Number & Letter Series Patterns:** Second-order differences: `Δ₁, Δ₂ = constant or linear` | Interleaved series: `check odd and even positions separately` | Powers near index: `n² ± c  |  n³ ± n`
-**Coding, Directions & Blood Relations:** Alphabet position sum: `opposite letters sum to 27 (A↔Z)` | Pythagoras shortest distance: `d = √(ΔEW² + ΔNS²)` | Morning vs evening shadow: `AM: shadow points W · PM: shadow points E`
-**Clocks & Calendars:** Hand angle: `θ = |30H − 5.5M|` | Mirror clock time: `actual = 11:60 − seen` | Gregorian leap rule: `÷ 4, except centuries unless ÷ 400`
-**Syllogisms, Ranking & Logic:** Line total from both ends: `N = left + right − 1` | All-A-are-B trap: `All A are B ↛ All B are A`
-**Data Sufficiency Checklist:** Test each alone first: `I alone → II alone → I + II` | Uniqueness rule: `1 exact value = sufficient; ±k = NOT sufficient`
+### Reasoning sheet
+**Number and letter series**
+- First look: write the gap between neighbours
+- Numbers that go up and down: read every second number
+- Near a square or a cube: n² ± 1, n³ ± n
+**Coding and directions**
+- Places of the letters: E 5, J 10, O 15, T 20, Y 25
+- Opposite letters: the two places add up to 27
+- Straight way back to the start: √(east–west² + north–south²)
+- Shadow in the morning: points west
+**Clocks and calendars**
+- Angle between the hands: 30 × hours − 5.5 × minutes
+- Clock in a mirror: 11:60 − the time you see
+- Leap year: 4 divides it
+**Syllogisms and rows**
+- People in a row: place from the left + place from the right − 1
+- “All A are B”: some B are A
+- “Only a few A are B”: some are, and some are not
+**Data sufficiency**
+- Order of work: I alone, then II alone, then both
+- What is enough: exactly one answer
 
-### Verbal Ability & Grammar Rules Sheet
-**Grammar & Sentence Correction:** Neither…nor agreement: `verb matches the nearer subject` | Indefinite singular subjects: `each, every, either, neither → singular verb` | Parallelism & comparisons: `match gerund/infinitive & like-with-like`
-**Para-Jumbles & Coherence:** Mandatory pairs: `full noun → pronoun ("he/they/this")` | Contrast & result pivots: `however/yet = shift · therefore/thus = effect`
-**Synonyms, Antonyms & Analogies:** Tone and polarity test: `predict (+ / − / neutral) before options` | Bridge sentence: `define "A [verb] B", apply to C : D`
-**Reading Comprehension Strategy:** Main idea scope: `covers all paragraphs, not one example` | Inference boundary: `supported strictly by passage text`
+### English grammar and reading sheet
+**Find the mistake**
+- Neither … nor, either … or: the verb follows the nearer word
+- Each, every, either, neither: singular verb
+- Words in a list: the same form for all
+- Comparing: a thing with the same kind of thing
+**Putting sentences in order**
+- Names and the words that replace them: the name comes first
+- However, yet, but: goes against the sentence before
+- The first sentence: points back to nothing
+**Words and pairs**
+- Before you read the options: think of your own word
+- A is to B as C is to ?: make a sentence with A and B
+**Reading passages**
+- Main idea: covers the whole passage
+- What follows: the passage must support it
 
-### Data Interpretation, Spatial & CS/Geo Essentials
-**Data Interpretation Ratios:** Pie sector angle: `angle = share% × 3.6°` | Percentage growth: `(new − old) ÷ old × 100`
-**Painted Cube Breakdown (n×n×n):** 3 painted faces (corners): `8 (for n ≥ 2)` | 2 painted faces (edges): `12 × (n − 2)` | 1 / 0 painted faces: `6(n−2)² | (n−2)³`
-**Computing Essentials:** Transfer time: `seconds = (MB × 8) ÷ Mbps` | Binary search bound: `O(log n)`
-**Accounting Essentials:** Balance sheet identity: `Assets = Liabilities + Equity` | Gross margin: `(Net Sales − COGS) ÷ Net Sales`
-**Maps & Solar Time:** Ground distance: `map cm × scale ÷ 100,000 = km` | Longitude clock shift: `Δt = Δlongitude × 4 min`
+### Data, shapes, computers and maps
+**Charts and tables**
+- Angle in a pie chart: per cent × 3.6°
+- Growth: (new − old) ÷ old × 100
+**Painted cube, cut into n × n × n**
+- 3 painted faces: 8
+- 2 painted faces: 12 × (n − 2)
+- 1 painted face: 6 × (n − 2)²
+- No paint: (n − 2)³
+**Computers**
+- Time to download: MB × 8 ÷ Mbps
+- Searching in a sorted list: about log₂ n steps
+**Accounts**
+- Balance sheet: assets = liabilities + capital
+- Gross margin: (net sales − cost of goods sold) ÷ net sales
+**Maps and time**
+- Distance on the ground: cm on the map × scale ÷ 1,00,000
+- Difference in time: degrees of longitude × 4 minutes
 
-## Blog Quick Answers
-### How to Stay More Focused During Exams (and While Studying)
-URL: https://dailyreasoning.app/blog/how-to-focus-more-on-exams.html
-To focus better on exams, switch from long passive reading to 50-minute active-recall blocks (with 10-minute screen-free breaks), keep your phone in another room during study sessions, and train with timed mock sections. Inside the exam hall, use a 2-minute reset—deep exhale, scan easy questions first, and read the last sentence of every prompt twice.
+## Short answers from the blog
+### Choosing a learning app for a child under 13: a ten-minute check
+https://dailyreasoning.app/blog/choose-learning-app-child-under-13
+Use the app yourself for ten minutes before your child does. Look for ads, chat with strangers, questions about personal details, and a way to pay. Then get one answer wrong on purpose and see what the app does. A good learning app explains the mistake. A poor one only shows a red cross, or sells you something.
 
-### How to Save Time in Competitive & Aptitude Exams (10 Proven Tactics)
-URL: https://dailyreasoning.app/blog/how-to-save-time-in-competitive-exams.html
-To save time in competitive exams, attempt every section in three passes (Easy → Medium → Hard), enforce a strict bailout rule if a question shows zero path in 30 seconds, eliminate options by unit digits and bounds before computing exact answers, and memorize core fraction-to-percentage and speed-conversion pairs.
+### SSC CGL Tier 1 in 30 days: a plan for two hours a day
+https://dailyreasoning.app/blog/ssc-cgl-30-day-plan-with-dailyreasoning
+Sit one full Tier 1 paper on day 1, before you study anything. It shows where your marks are lost. Then give each day two hours: 20 minutes for old mistakes, 50 for one maths topic, 30 for reasoning or general awareness, and 20 for English. Sit three more full papers, on days 14, 21 and 27. Keep the last three days for revision only.
 
-### How to Score High in Aptitude & Reasoning Exams (Accuracy-First Playbook)
-URL: https://dailyreasoning.app/blog/how-to-score-high-in-aptitude-exams.html
-High scores in aptitude exams come from balancing selective attempts with 85–90%+ accuracy rather than blindly attempting every question. Master the 20% of high-weightage topics first, understand exact negative-marking break-even odds before guessing, keep a weekly mistake notebook, and practice short daily timed drills rather than weekend cramming.
+### हिंदी माध्यम से SSC CGL: 150 अंक हिंदी में, 50 अंक अंग्रेज़ी के
+https://dailyreasoning.app/blog/ssc-cgl-taiyari-hindi-medium
+SSC CGL टियर 1 में अंग्रेज़ी को छोड़कर सारे प्रश्न हिंदी और अंग्रेज़ी, दोनों में छपते हैं। यानी 200 में से 150 अंक आप हिंदी में पढ़कर ला सकते हैं। बाकी 50 अंकों की अंग्रेज़ी के लिए रोज़ 30 मिनट अलग रखिए, क्योंकि टियर 2 में अंग्रेज़ी 135 अंकों की है। पहले दिन एक पूरा पेपर दीजिए, फिर नीचे दी गई योजना पर चलिए।
 
-### Best Websites for Campus Placement Preparation in India (2026 Guide)
-URL: https://dailyreasoning.app/blog/best-websites-for-campus-placements.html
-No single website covers every campus placement round. Build a lean 4-tool stack: IndiaBIX or DailyReasoning (offline) for daily aptitude & reasoning, GeeksforGeeks for core CS (OS, DBMS, CN, OOPs), LeetCode plus takeUforward (Striver A2Z) for DSA coding rounds, and Unstop / Internshala for off-campus drives and internships.
+### TCS NQT: 80 questions, 100 minutes, and no way back
+https://dailyreasoning.app/blog/tcs-nqt-pattern-80-questions-100-minutes
+Before the coding round, TCS NQT has four sections of 25 minutes each. About 80 questions are reported in them. Each section has its own clock, and you cannot return to one that is finished. No penalty for a wrong answer is reported, so no question should be blank when the clock ends.
 
-### Best Topics to Cover Before Exams: High-Weightage Revision Checklist
-URL: https://dailyreasoning.app/blog/best-topics-to-cover-before-exams.html
-Before any aptitude or competitive exam, prioritize high-weightage core chapters first: Percentages, Ratio & Proportion, Profit & Loss, Averages, Time & Work, and Time-Speed-Distance in Quant; Seating/Puzzles, Coding-Decoding, Series, Syllogisms, and Blood Relations in Reasoning; Reading Comprehension and Grammar Spot-the-Error in Verbal; and Tables/Pie/Bar Data Interpretation.
+### Infosys has two tests. Find out which one is yours
+https://dailyreasoning.app/blog/infosys-systems-engineer-vs-specialist-programmer
+Look at the role in your invitation. For Systems Engineer you get an aptitude test: 54 questions in 100 minutes, in five timed sections. For Specialist Programmer or Digital Specialist Engineer you get three coding problems in 180 minutes and no aptitude. Preparing for the wrong one is the costliest mistake. Infosys does not publish its pattern, so these numbers are reported ones.
 
-### How to Stop Making Silly Mistakes in Mock Tests & Real Exams
-URL: https://dailyreasoning.app/blog/how-to-stop-making-silly-mistakes-in-exams.html
-To stop making silly mistakes, classify every wrong answer into Reading Slips (missed "NOT", wrong units, wrong variable asked), Calculation Slips (sign error, wrong table recall), or Premature Rounding. Build a micro-checklist for the final 3 seconds before clicking Save & Next: re-read the asked quantity, verify units, and sanity-check the sign/magnitude.
+### Blood relation questions: draw the family, do not imagine it
+https://dailyreasoning.app/blog/blood-relation-questions-family-tree-method
+Draw it. Put parents above children, and brothers, sisters, husband and wife on the same line. Use a square for a man, a circle for a woman and a dotted shape when the question does not say. Then read the answer from the drawing, in the direction that the question asks.
 
-### 30-Day Placement & Aptitude Study Plan (Day-by-Day Roadmap)
-URL: https://dailyreasoning.app/blog/30-day-placement-aptitude-study-plan.html
-To prepare for placement aptitude in 30 days, dedicate 60–90 minutes daily across four weekly sprints: Week 1 builds Number System, Percentages, Ratios & Verbal basics; Week 2 tackles Profit/Loss, Time & Work, TSD & Reasoning puzzles; Week 3 adds P&C, Probability, DI & sectional timers; and Week 4 runs full-length TCS NQT-style mocks plus error-log revision.
+### Coding-decoding: five checks that find the rule
+https://dailyreasoning.app/blog/coding-decoding-questions-find-the-rule
+Write the word and its code one above the other, and count the gap between the first letters and between the last letters. If both gaps are equal, it is a plain shift. If the two letters add up to 27, it is the opposite-letter code. If neither works, write the code backwards and count again.
 
-### SSC CGL vs IBPS PO vs CAT: Aptitude Pattern & Strategy Compared
-URL: https://dailyreasoning.app/blog/ssc-cgl-vs-ibps-po-vs-cat-aptitude-guide.html
-SSC CGL rewards formula fluency and fast Advanced Math (Geometry, Algebra, Trig) in 15-minute Tier 1 sprints. IBPS PO rewards rapid Data Interpretation, Speed Math, and complex Seating Puzzles in strict 20-minute sections. CAT gives more time per question (40 min/section) but tests deeper conceptual reasoning in VARC, DILR sets, and Arithmetic/Algebra.
+### Percentage questions: ask "percent of what?" first
+https://dailyreasoning.app/blog/percentage-questions-what-is-the-base
+Before you calculate, name the base: the thing that is 100%. The same ₹25 is 25% of ₹100 but 20% of ₹125. When the base changes in the middle of a question, multiply instead of adding. And when you are given the result, divide to go back.
 
-### 15 Mental Math Shortcuts That Actually Save Time in Exams
-URL: https://dailyreasoning.app/blog/mental-math-shortcuts-for-competitive-exams.html
-The best exam math shortcuts are reliable, easy to verify, and work on real exam numbers: swap percentages (x% of y = y% of x), use fraction equivalents (12.5% = 1/8), square numbers ending in 5 with n(n+1)25, convert km/h to m/s with ×5/18, and compute 2-year CI−SI directly as P×(r/100)².
+### Pseudocode questions in campus tests, solved line by line
+https://dailyreasoning.app/blog/pseudocode-questions-campus-tests-solved
+Be the computer. Make one column for each variable, go line by line, and write the new value each time one changes. Most wrong options are made from four slips: one loop too many or too few, mod and div mixed up, multiplication done after addition, and an array counted from 1 when it starts at 0.
 
-### How to Solve Logical Reasoning & Seating Puzzles 2x Faster
-URL: https://dailyreasoning.app/blog/how-to-solve-logical-reasoning-puzzles-faster.html
-To solve logical reasoning puzzles 2x faster, read clues once while writing compact visual shorthand, lock definite ("anchor") clues into a grid first, link related clues into one chain, run at most two parallel cases side-by-side instead of erasing, and verify every constraint once at the end before answering the 4–5 linked questions.
+### समय और कार्य: बिना भिन्न के हल करने का तरीका
+https://dailyreasoning.app/blog/samay-aur-karya-bina-fraction
+दिनों का LCM लीजिए और उसे पूरा काम मानिए। A को 12 दिन और B को 18 दिन लगते हैं, तो काम 36 यूनिट है। A रोज़ 3 यूनिट और B रोज़ 2 यूनिट करता है। दोनों मिलकर रोज़ 5 यूनिट करेंगे, इसलिए 36 ÷ 5 = 7.2 दिन लगेंगे।
 
-### How to Analyze Mock Tests Properly (The Error-Log Method)
-URL: https://dailyreasoning.app/blog/mock-test-analysis-error-log-method.html
-Analyze every mock test within 24 hours by spending 45–60 minutes sorting every wrong, skipped, and slow question into 4 buckets: Concept Gap, Silly Slip, Time Trap, or Lucky Guess. Record the exact fix—not the whole solution—in a Mistake Notebook, and re-attempt all missed questions untimed every Sunday.
+### Syllogism questions: try to break the conclusion
+https://dailyreasoning.app/blog/syllogism-questions-method-with-examples
+Draw the statements as circles, then try to draw them again so that the conclusion is false. If you manage it, the conclusion does not follow. If it stays true in every drawing that fits, it follows. What you know about real buses, roses or doctors does not count.
 
-### How to Beat Exam Anxiety and Avoid Blanking Out in the Test Hall
-URL: https://dailyreasoning.app/blog/beat-exam-anxiety-and-stay-calm.html
-To stop exam anxiety and blanking out, desensitize your nervous system with realistic timed mocks at the same hour as your exam, lock down the night-before logistics so morning brings zero surprises, use 4-4-4-4 box breathing if your heart races, and deliberately pick 2 easy warm-up questions in the first 3 minutes to break initial panic.
+### Time and work without fractions: the unit method
+https://dailyreasoning.app/blog/time-and-work-unit-method-solved
+Take the LCM of the days as the size of the job. If A needs 12 days and B needs 18, call the job 36 units. A then does 3 units a day and B does 2. Together they do 5 units a day, so they need 36 ÷ 5 = 7.2 days. Every other kind of question uses the same two numbers: units in the job and units a day.
 
-### How to Use AI (ChatGPT & Gemini) for Exam Prep Without Hurting Your Score
-URL: https://dailyreasoning.app/blog/use-ai-chatgpt-gemini-for-exam-prep.html
-Use ChatGPT or Gemini to test you—not to read for you. Tell the AI explicitly: "Do not give me the answer first; quiz me one question at a time and wait for my reply." Use AI for Socratic drills, Feynman gap checks, PYQ trap breakdowns, and custom weakness sets—while always cross-checking dates, formulas, and rules against verified textbooks.
+### Active recall, spaced repetition and the Feynman technique
+https://dailyreasoning.app/blog/active-recall-spaced-repetition-feynman-guide
+Explain a new topic in simple words to find the gaps (the Feynman technique). Then close the book and write what you remember (active recall). Then do it again after about 1, 3, 7 and 14 days (spaced repetition). Testing yourself feels harder than reading your notes again, and that effort is what makes the memory last.
 
-### Best Free YouTube Channels for SSC CGL, IBPS PO & CAT Aptitude (2026)
-URL: https://dailyreasoning.app/blog/best-free-youtube-channels-ssc-ibps-cat.html
-For free exam-specific aptitude prep on YouTube, stick to one primary teacher per subject: Gagan Pratap Maths, Aditya Ranjan (Rankers Gurukul), Pawan Rao, or Piyush Varshney for SSC CGL; Aashish Arora (Studified/YesOfficer), Banking Chronicle (Ankush Lamba), and Adda247 for IBPS/SBI PO; and Rodha, MBA Pathshala, or Elites Grid for CAT.
+### 8 fresher resume mistakes in campus placements, and how to fix them
+https://dailyreasoning.app/blog/ats-fresher-resume-mistakes-placements
+Use one page, one column and plain headings (Education, Skills, Projects, Internships). Show your Class 10, Class 12 and degree marks clearly, because many campus drives set a minimum for each. Write project lines that say what you did, how well it worked and how you did it. Save it as a PDF whose text can be selected. Software that stores applications can then read it, and so can a busy recruiter.
 
-### 8 ATS Resume Mistakes Freshers Make in Campus Placements (and Exact Fixes)
-URL: https://dailyreasoning.app/blog/ats-fresher-resume-mistakes-placements.html
-To pass campus placement ATS filters, use a clean single-column text-selectable PDF with standard headings (Education, Technical Skills, Projects, Internships, Achievements), list exact 10th/12th/CGPA marks clearly, drop photos and skill progress bars, replace generic Objectives with a 2-line targeted summary, and rewrite project bullets using the XYZ impact formula.
+### Free YouTube channels for SSC CGL, IBPS PO and CAT aptitude
+https://dailyreasoning.app/blog/best-free-youtube-channels-ssc-ibps-cat
+For SSC maths, try Gagan Pratap Maths, Maths Wizard Aditya Ranjan or Maths with Pawan Rao, and Piyush Varshney for reasoning. For bank exams, try Studified (Aashish Arora) for quant and Banking Chronicle (Ankush Lamba) for reasoning. For CAT, try Rodha, 2IIM, Elites Grid or MBA Pathshala. Choose one teacher for each subject, finish one playlist, and spend more time solving than watching.
 
-### Infosys, Wipro, Accenture & Capgemini Assessment Patterns Compared (2026)
-URL: https://dailyreasoning.app/blog/infosys-wipro-accenture-capgemini-exam-patterns.html
-All four major IT recruiters test Aptitude + Reasoning + Verbal, with distinct twist rounds: Infosys adds Pseudocode and 2 analytical puzzles; Accenture adds gamified cognitive tests, Technical MCQs, Coding, and a spoken Communication test; Wipro adds a timed Essay plus 2 coding questions; and Capgemini puts heavy weight on Pseudocode and 4 game-based aptitude modules.
+### Is DailyReasoning free? What you get in this release
+https://dailyreasoning.app/blog/dailyreasoning-free-vs-exam-pack-worth-it
+Yes. In this release every lesson, level, puzzle and mock paper in DailyReasoning is open, and there is nothing to buy. There are no ads and you do not need an account. We may charge for some parts in a later release. If we do, we will announce the price before it applies.
 
-### Active Recall, Spaced Repetition & Feynman Technique: Complete Revision System
-URL: https://dailyreasoning.app/blog/active-recall-spaced-repetition-feynman-guide.html
-Combine three evidence-backed methods into one revision loop: use the Feynman Technique to understand a new topic simply (patching gaps immediately), convert key facts/formulas into Leitner-box flashcards for Active Recall (blurting from memory instead of re-reading), and review them on a 1-3-7-14 day Spaced Repetition schedule to beat the forgetting curve.
+### Should you take a drop year for JEE, NEET or CUET?
+https://dailyreasoning.app/blog/drop-year-gap-year-jee-neet-cuet-guide
+Take a drop year if you know exactly what went wrong, you can fix it in a year, and you have a seat or a second exam to fall back on. Do not take one because you are tired or unsure what else to do. Check the rules first: JEE Advanced allows only two attempts in two years in a row, and a student who has joined an IIT cannot write it again.
 
-### How to Stop Doomscrolling & Beat Phone Addiction During Exam Prep
-URL: https://dailyreasoning.app/blog/stop-doomscrolling-while-studying.html
-Stop doomscrolling during exam prep by changing your environment instead of relying on willpower: keep your phone in another room while books are open, schedule automatic app blockers during study hours, switch your display to greyscale, ban scrolling during 5-to-10-minute breaks, and guard the first and last 30 minutes of your day completely phone-free.
+### How normalization works in SSC, RRB and IBPS exams
+https://dailyreasoning.app/blog/how-normalization-works-ssc-rrb-ibps
+When an exam runs in many shifts, each shift gets a different paper. Normalization makes the marks fair to compare. SSC finds your percentile in your own shift, finds the marks with the same percentile in every other shift, and takes the average. RRB ranks people by their percentile in the shift. IBPS also uses an equipercentile method. In all three, what counts is how you did against the people in your own shift.
 
-### Top HR Interview Questions for Freshers (with STAR Method Sample Answers)
-URL: https://dailyreasoning.app/blog/hr-interview-questions-freshers-star-method.html
-Answer fresher HR behavioral questions using the STAR method: Situation (1–2 sentences of context), Task (your specific responsibility), Action (50% of the answer explaining what YOU did), and Result (concrete outcome, metric, or lesson). Use college projects, hackathons, clubs, or internships—and memorize story outlines, never robotic word-for-word scripts.
+### HR interview questions for freshers, with STAR sample answers
+https://dailyreasoning.app/blog/hr-interview-questions-freshers-star-method
+When an interviewer says “tell me about a time when…”, answer with STAR: the Situation, your Task, the Action you took and the Result. Spend more than half the answer on what you did. Prepare five true stories from college, such as a team disagreement, a deadline, a mistake, something you learnt fast and something you started yourself. Most questions fit one of them.
 
-### How to Prepare for Competitive Exams With College or a Full-Time Job
-URL: https://dailyreasoning.app/blog/prepare-competitive-exams-with-college-or-job.html
-To crack competitive exams while attending college or working 9-to-6, protect 2 fresh morning hours for heavy concepts, use commute/lunch gaps for light vocab or formula cards, spend 1–1.5 tired evening hours on practice MCQs/revision (not brand-new tough theory), and reserve Saturday–Sunday for full mocks, error analysis, and weekly backlog catch-up.
+### Applicants per seat in SSC CGL, UPSC, GATE, CAT and RRB exams
+https://dailyreasoning.app/blog/india-competitive-exam-competition-ratio-data
+SSC CGL 2025 had about 28 lakh applicants for 14,582 posts, which is about 192 for each post. Only about 13.5 lakh sat the exam, so about 93 for each post. UPSC CSE 2025 had about 602 people in the exam hall for each person selected. In the 2024 railway cycle, RRB Group D had about 334 candidates for each post and NTPC had 720 to 1,837.
 
-### SSC CGL, UPSC, IBPS PO, CAT, GATE & RRB NTPC: Real Applicants, Vacancies & Selection Ratios (2025–2026 Data)
-URL: https://dailyreasoning.app/blog/india-competitive-exam-competition-ratio-data.html
-India’s major competitive exams draw massive headline registration counts—from ~2.84 lakh in CAT and ~8.2–9.4 lakh in UPSC CSE to ~10.1 lakh in GATE, ~11 lakh+ in IBPS PO, ~28.5–31 lakh in SSC CGL, and multi-million pools in RRB NTPC. However, actual test-day attendance typically drops 15%–40%, and serious consistent candidates represent a much smaller fraction of the pool.
+### Infosys, Wipro, Accenture and Capgemini test patterns compared
+https://dailyreasoning.app/blog/infosys-wipro-accenture-capgemini-exam-patterns
+Infosys (Systems Engineer) and Wipro still set a full aptitude paper: about 54 questions in 100 minutes and about 52 in 48 minutes. Accenture, Cognizant and Capgemini have cut aptitude and now give most of the time to technical questions, games, coding and communication. Infosys Specialist Programmer is a different test with three coding problems and no aptitude. These are reported patterns: the companies do not publish full question counts.
 
-### How Normalization Works in SSC CGL, RRB NTPC & IBPS PO (Equipercentile Formula Explained)
-URL: https://dailyreasoning.app/blog/how-normalization-works-ssc-rrb-ibps.html
-SSC, RRB, and IBPS use normalization so multi-shift difficulty differences don’t unfairly punish tough-shift candidates. SSC retired its older Mean/SD formula and now uses the Equipercentile Method—ranking each candidate by shift percentile (m/N), matching equivalent scores across all shifts via linear interpolation, and averaging them. RRB computes shift percentiles to 5 decimal places, while IBPS uses equipercentile equating.
+### Inside DailyReasoning: a tour of every tab
+https://dailyreasoning.app/blog/inside-dailyreasoning-complete-app-tour
+DailyReasoning has five tabs. Home shows what to do today. Lessons has notes, formulas, saved questions and a review list. Practice has quick sets, mock papers and brain puzzles. The fourth tab has your exam or class levels and all the puzzles. Progress shows your accuracy and your weak topics. It works offline once it has loaded, in Hindi and English.
 
-### Self-Study vs Coaching for Competitive Exams in India: Real Cost, Success Rates & Hybrid Blueprint
-URL: https://dailyreasoning.app/blog/self-study-vs-coaching-competitive-exams-data.html
-Offline coaching in major hubs costs ₹1,00,000–₹3,00,000+ per year including rent and food, compared to ₹10,000–₹35,000 for online/hybrid prep and ₹4,500–₹9,000 for pure self-study. Coaching contributes structure and shortcuts (~15%–20% of success), while 80%–85% depends on self-revision, mocks, and discipline. Increasingly, 65%–70% of successful candidates use a Hybrid Approach: self-study core + affordable test series.
+### How to prepare for competitive exams with college or a job
+https://dailyreasoning.app/blog/prepare-competitive-exams-with-college-or-job
+Study for about two hours before college or work, when your mind is fresh, and use that time for new and difficult topics. Keep the evening hour for practice questions and revision. Take one full mock on Saturday, study your mistakes the same day, and use Sunday to catch up. Start two or three months earlier than someone who studies all day, and sleep at least seven hours.
 
-### Should You Take a Drop Year for JEE, NEET or CUET? Real Data, Risks & Partial-Drop Guide
-URL: https://dailyreasoning.app/blog/drop-year-gap-year-jee-neet-cuet-guide.html
-A drop year makes sense only when you have a clear gap diagnosis (incomplete syllabus or illness—not burnout), strict attempt-limit awareness (JEE Advanced allows only 2 consecutive years), and a firm backup plan. For JEE (15L+ unique Main candidates, top 2.5L qualify Advanced) and NEET (~1.4L MBBS seats), a single focused drop can jump ranks strongly; for CUET, gap years carry lower upside because NCERT gaps close quickly.
+### Self-study or coaching for competitive exams: how to decide
+https://dailyreasoning.app/blog/self-study-vs-coaching-competitive-exams-data
+Coaching is not compulsory for any of these exams. It gives you a timetable, a teacher for doubts and other students around you. It does not do your practice or revision for you. If you can keep a routine, start with self-study and a mock test series. If you have tried that for a month and could not keep it, pay for a class, and read the refund terms first.
 
-### Best Daily Study Timetable for UPSC, SSC CGL, IBPS PO & CAT Toppers (With 7–8 Hr Sleep Plan)
-URL: https://dailyreasoning.app/blog/topper-daily-timetable-sleep-schedule-exams.html
-Consistent toppers rarely pull reckless 16-hour all-nighters. They protect 7 to 8 hours of uninterrupted sleep (e.g., 10:30 PM–6:00 AM) plus an optional 30–45 minute afternoon nap, run two heavy morning deep-work blocks on their hardest subject, dedicate afternoons strictly to active output (MCQs, PYQs, answer writing, mocks), and follow an 80/20 split: 20% theory reading, 80% solving and revision.
+### SSC CHSL vs RRB Group D vs IBPS Clerk vs SBI Clerk compared
+https://dailyreasoning.app/blog/ssc-chsl-rrb-group-d-ibps-sbi-clerk-guide
+You need Class 10 for RRB Group D, Class 12 for SSC CHSL, and a degree for IBPS Clerk and SBI Clerk. None of the four has an interview. Group D asks science and no English. CHSL gives 15 minutes for each section and the clerk exams give 20. After the first paper comes a physical test in Group D, a typing test in CHSL, and Mains with a local language check in the two bank exams.
 
-### SSC CHSL vs RRB Group D vs IBPS Clerk vs SBI Clerk: Complete 2026 Exam Pattern & Difficulty Guide
-URL: https://dailyreasoning.app/blog/ssc-chsl-rrb-group-d-ibps-sbi-clerk-guide.html
-All four exams share strong Arithmetic and Reasoning overlap and carry zero personal interviews for final merit: SSC CHSL Tier 1 runs 100 Q / 200 M / 60 min (15 min/section, −0.50); RRB Group D runs 100 Q / 100 M / 90 min (−⅓, no sectional timer); IBPS Clerk and SBI Clerk Prelims both run 100 Q / 100 M / 60 min (20 min/section, −0.25), differing mainly in Mains question totals (160 Q vs 190 Q).
+### How to stop scrolling on your phone while studying
+https://dailyreasoning.app/blog/stop-doomscrolling-while-studying
+Make the phone hard to reach and the book easy to start. Keep the phone in another room while you study, block social apps during fixed hours, write down the first question before you sit, and take breaks without a screen. If you slip, do not write off the day. Put the phone away and solve five easy questions.
 
-### Why DailyReasoning Is Better Than Typical Aptitude & Brain-Training Apps (Honest Breakdown)
-URL: https://dailyreasoning.app/blog/why-dailyreasoning-is-better-than-other-aptitude-apps.html
-DailyReasoning stands out from typical aptitude and brain-game apps by combining 1,200 solver-verified puzzles, 3,600 exam question levels per track, 127 structured study chapters, and a built-in squared-paper Rough Sheet inside one calm app whose core practice works offline—with zero required accounts, multi-profile family saves, and no forced monthly subscription. Internet is used only for optional features such as Play Store purchases/restore, rewarded ads, updates, or optional 18+ Google Drive backup when enabled.
+### A realistic daily study timetable for SSC, bank, CAT and UPSC exams
+https://dailyreasoning.app/blog/topper-daily-timetable-sleep-schedule-exams
+A full-time day that you can repeat has about 7 to 8 hours of real study and at least 7 hours of sleep. Put the hardest subject in the first morning block, questions and mocks in the afternoon, and mistakes and revision in the evening. This is our own sample plan, not one taken from a topper. Change the times to fit your home and your exam.
 
-### DailyReasoning Free vs Exam Pack (One-Time ₹99): Exact Breakdown — Is It Worth Buying?
-URL: https://dailyreasoning.app/blog/dailyreasoning-free-vs-exam-pack-worth-it.html
-Almost all of DailyReasoning—all 127 lessons, 1,200 puzzles, 3,600 exam levels per track, class tests, Mock 1 of every exam, TCS sample, Rough Sheet, and Mind DNA—stays free forever. The optional one-time Exam Pack (indicative price ₹99; Google Play shows your exact local price) adds every remaining exam & company mock with worked answers and 5 daily hints instead of 1, with no monthly subscription and offline access to bought content after Play confirms it.
+### How to use ChatGPT and Gemini for exam preparation
+https://dailyreasoning.app/blog/use-ai-chatgpt-gemini-for-exam-prep
+Ask the AI to test you, not to read for you. Tell it to ask one question at a time, wait for your answer, and give a hint before the solution. ChatGPT has a study mode and Gemini has Guided Learning that work this way. Attempt every problem on paper first, and check dates, rules and calculations in a book or on the official website, because AI still makes mistakes.
 
-### Inside DailyReasoning: Complete Tour of 1,200 Puzzles, 127 Lessons, Rough Sheet & Mind DNA
-URL: https://dailyreasoning.app/blog/inside-dailyreasoning-complete-app-tour.html
-DailyReasoning organizes everything into five clean tabs—Home (daily plan & streak), Lessons (127 chapters, formulas, saved & review), Practice (timed drills & rough sheet), Aptitude (3,600 exam levels/track + 1,200 brain puzzles across 12 worlds), and Progress (rank, accuracy, Mind DNA). It runs offline with 8-section accessibility-first Settings.
+### What to check before you pay for any exam app
+https://dailyreasoning.app/blog/why-choose-one-time-payment-offline-exam-app
+Before you pay, use the free part for a week. Then find out four things: the total cost until your exam, if the plan renews by itself, how to get your money back, and if the mock papers match the latest official notice. If the seller cannot answer these clearly, do not pay yet.
 
-### Why Choosing a One-Time, Offline, Privacy-First Study App Beats Monthly Subscriptions
-URL: https://dailyreasoning.app/blog/why-choose-one-time-payment-offline-exam-app.html
-A ₹299/month study or brain-game subscription drains ₹3,588 in one year and ₹7,176 over two years—even during months you barely open the app. A one-time, offline, privacy-first app like DailyReasoning costs ₹0 for its full core (or an indicative ₹99 once for the Exam Pack), works without mobile data, keeps your progress on your own device, and removes algorithmic distractions.
+### Which kind of aptitude app do you need? Four kinds compared
+https://dailyreasoning.app/blog/why-dailyreasoning-is-better-than-other-aptitude-apps
+No single app is best for everyone. If a chapter is new to you, use a video course. If you know the chapter but are slow, use a question-bank app every day. In the last two or three months, use a test-series site for full papers and an all-India rank. Brain games are good for a break, but they will not prepare you for an exam.
+
+### How to beat exam anxiety and stop going blank in the exam
+https://dailyreasoning.app/blog/beat-exam-anxiety-and-stay-calm
+If your mind goes blank, stop reading, breathe out slowly two or three times, write down the numbers you know, and then do an easy question before you return. To make it less likely, take timed mocks at a desk at the same hour as your exam, pack everything the night before, and decide in advance how you will begin the paper.
+
+### How to solve seating and logical reasoning puzzles faster
+https://dailyreasoning.app/blog/how-to-solve-logical-reasoning-puzzles-faster
+Read all the clues once and write each in a short form. Place the clues that fix a seat or a floor first, then join the clues that share a name. When a clue leaves two places, draw both cases side by side instead of erasing. A "not" clue usually removes one of them. Check every clue once before you answer.
+
+### How to analyse mock tests with an error log
+https://dailyreasoning.app/blog/mock-test-analysis-error-log-method
+Review each mock on the same day. Solve every wrong and skipped question again before you look at the solution. Then sort each one into four groups: you did not know it, you slipped, it took too long, or you guessed. Write one line for each with the rule that would have saved you, and solve those questions again on Sunday.
+
+### 15 mental maths shortcuts for competitive exams, with examples
+https://dailyreasoning.app/blog/mental-math-shortcuts-for-competitive-exams
+Learn the shortcuts that work on any number, not the ones that need a special number. The most useful are: x% of y equals y% of x, fractions for common percentages (12.5% = 1/8), squares of numbers ending in 5, multiplying by 5/18 to turn km/h into m/s, and P × (r/100)² for the gap between compound and simple interest over two years.
+
+### SSC CGL vs IBPS PO vs CAT: pattern, maths and how to choose
+https://dailyreasoning.app/blog/ssc-cgl-vs-ibps-po-vs-cat-aptitude-guide
+SSC CGL Tier 1 asks for quick formula maths, grammar and general awareness, with 15 minutes for each section. IBPS PO Prelims asks for fast calculation, data interpretation and seating puzzles, with 20 minutes for each section. CAT gives 40 minutes for each section, but the questions are harder and the reading is longer. Arithmetic, basic reasoning and reading help in all three.
+
+### 30-day placement aptitude study plan, day by day
+https://dailyreasoning.app/blog/30-day-placement-aptitude-study-plan
+Study for about 75 minutes a day. In week 1 do number system, percentages, ratio and averages. In week 2 do profit, interest, time and work, and speed. In week 3 do algebra, permutations, probability and data interpretation with a clock. In week 4 take full mocks for your company and repair what goes wrong. Keep every seventh day for review.
+
+### How to stop making silly mistakes in mock tests and exams
+https://dailyreasoning.app/blog/how-to-stop-making-silly-mistakes-in-exams
+Most silly mistakes are one of three kinds: you misread what was asked, mixed up units or the base of a percentage, or slipped in the calculation. Find which kind you make most. Before you press Save and Next, take three seconds to check what was asked, the unit, and whether the size of the answer makes sense.
+
+### Best topics to cover before aptitude exams, and in what order
+https://dailyreasoning.app/blog/best-topics-to-cover-before-exams
+Start with percentages and ratio, because profit and loss, interest and data interpretation all use them. Then do averages, time and work, and speed. In reasoning, start with series, coding, directions, blood relations and syllogisms, then seating puzzles. In English, do reading comprehension and grammar errors. After that, add the topics that only your exam asks.
+
+### Best websites for campus placement preparation in India
+https://dailyreasoning.app/blog/best-websites-for-campus-placements
+No single website covers every placement round. Pick one for aptitude (IndiaBIX, or our own app DailyReasoning), one for company patterns (PrepInsta), one for coding (takeUforward or LeetCode) and one for core computer science (GeeksforGeeks). Add Unstop and Internshala for off-campus openings. All of them have enough free material to start with.
+
+### How to score high in aptitude exams: accuracy, guessing and a plan
+https://dailyreasoning.app/blog/how-to-score-high-in-aptitude-exams
+Get more of the questions you already attempt right before you try to attempt more. Under negative marking, guess only when you can rule out options: on a one-fourth penalty you need to be right more than 1 time in 5, and on a one-third penalty more than 1 time in 4. Build the score with a weekly loop of one chapter, timed practice, a mock and a review.
+
+### How to save time in competitive exams: rounds, skipping and options
+https://dailyreasoning.app/blog/how-to-save-time-in-competitive-exams
+Go through each section in three rounds: easy questions first, then the ones you can solve with a little work, then one or two hard ones. If you have no first step after 30 seconds, mark the question and move on. Look at the options before you calculate, because they often show you how little you need to work out.
+
+### How to focus on your studies and during the exam
+https://dailyreasoning.app/blog/how-to-focus-more-on-exams
+Study in blocks of about 50 minutes with a 10-minute break, give each block one clear task, and keep your phone where you cannot pick it up. Test yourself instead of re-reading. In the exam, write facts down instead of holding them in your head, and when you get stuck, breathe out, mark the question and solve an easy one.

@@ -1,277 +1,53 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>10 Solved Permutations, Combinations &amp; Probability Questions</title>
-  <meta name="description" content="Practice factorials, anagram counts, nCr selection, coin/dice odds, and the complement rule P(at least one) = 1 − P(none).">
-  <meta name="keywords" content="permutations and combinations solved questions, probability MCQ with answers, anagram factorial formula, TCS NQT P&amp;C questions">
-  <meta name="author" content="MRAPPS">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-  <link rel="canonical" href="https://dailyreasoning.app/questions/permutations-and-probability.html">
-  <meta name="theme-color" content="#2b3bff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
-  <meta property="og:site_name" content="DailyReasoning">
-  <meta property="og:locale" content="en_IN">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="10 Solved Permutations, Combinations &amp; Probability Questions">
-  <meta property="og:description" content="Practice factorials, anagram counts, nCr selection, coin/dice odds, and the complement rule P(at least one) = 1 − P(none).">
-  <meta property="og:url" content="https://dailyreasoning.app/questions/permutations-and-probability.html">
-  <meta property="og:image" content="https://dailyreasoning.app/assets/images/og-banner.png">
-  <meta property="og:image:width" content="1024">
-  <meta property="og:image:height" content="500">
-  <meta property="og:image:alt" content="DailyReasoning — Aptitude, Logic Puzzles & Exam Guides">
-  
-  
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="10 Solved Permutations, Combinations &amp; Probability Questions">
-  <meta name="twitter:description" content="Practice factorials, anagram counts, nCr selection, coin/dice odds, and the complement rule P(at least one) = 1 − P(none).">
-  <meta name="twitter:image" content="https://dailyreasoning.app/assets/images/og-banner.png">
-  <meta name="twitter:image:alt" content="DailyReasoning — Aptitude, Logic Puzzles & Exam Guides">
-  <link rel="icon" type="image/svg+xml" href="../assets/images/icon.svg">
-  <link rel="apple-touch-icon" href="../assets/images/icon-512.png">
-  <link rel="alternate" type="application/rss+xml" title="DailyReasoning Blog RSS" href="../rss.xml">
-  <link rel="preload" href="../assets/fonts/rethink-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dailyreasoning.app/"},{"@type":"ListItem","position":2,"name":"Solved Questions","item":"https://dailyreasoning.app/questions/"},{"@type":"ListItem","position":3,"name":"P&C & Probability","item":"https://dailyreasoning.app/questions/permutations-and-probability.html"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Permutations, Combinations & Probability — 10 Solved MCQs","isAccessibleForFree":true,"url":"https://dailyreasoning.app/questions/permutations-and-probability.html"}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"10 Solved Permutations, Combinations & Probability Questions","url":"https://dailyreasoning.app/questions/permutations-and-probability.html","inLanguage":"en-IN","speakable":{"@type":"SpeakableSpecification","cssSelector":["h1",".quick-answer",".lead"]}}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permutation and probability questions, solved</title>
+<meta name="description" content="10 solved questions on counting and probability. Starts with coins and books on a shelf, and ends with choosing a team. Choose an answer, then read">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://dailyreasoning.app/questions/permutations-and-probability">
+<meta name="theme-color" content="#eceff5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c11" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="DailyReasoning">
+<meta property="og:locale" content="en_IN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Permutation and probability questions, solved">
+<meta property="og:description" content="10 solved questions on counting and probability. Starts with coins and books on a shelf, and ends with choosing a team. Choose an answer, then read">
+<meta property="og:url" content="https://dailyreasoning.app/questions/permutations-and-probability">
+<meta property="og:image" content="https://dailyreasoning.app/assets/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DailyReasoning: a question with its answer and the method">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/images/icon.svg">
+<link rel="apple-touch-icon" href="../assets/images/icon-512.png">
+<link rel="alternate" type="application/rss+xml" title="DailyReasoning blog" href="../rss.xml">
+<link rel="preload" href="../assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem('dr.site.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dailyreasoning.app/"},{"@type":"ListItem","position":2,"name":"Solved questions","item":"https://dailyreasoning.app/questions/"},{"@type":"ListItem","position":3,"name":"Counting and probability","item":"https://dailyreasoning.app/questions/permutations-and-probability"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Counting and probability","learningResourceType":"Practice problems","isAccessibleForFree":true,"url":"https://dailyreasoning.app/questions/permutations-and-probability","publisher":{"@type":"Organization","name":"MRAPPS","url":"https://dailyreasoning.app/","logo":{"@type":"ImageObject","url":"https://dailyreasoning.app/assets/images/icon-512.png"}}}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <div class="read-progress" aria-hidden="true"><div class="read-progress-fill"></div></div>
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a class="brand" href="../index.html">
-        <img src="../assets/images/icon.svg" alt="DailyReasoning logo" width="36" height="36">
-        <span><span class="brand-daily">Daily</span><span class="brand-reasoning">Reasoning</span></span>
-      </a>
-      <nav aria-label="Primary">
-        <ul class="nav-links" data-nav-links>
-          <li><a href="../index.html">Home</a></li>
-          <li><a href="../blog/index.html">Blog</a></li>
-          <li><a href="../exams/index.html">Exams</a></li>
-          <li><a href="../formulas/index.html">Formulas</a></li>
-          <li><a href="../tools/index.html">Tools</a></li>
-          <li><a href="../about.html">About</a></li>
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"></button>
-        <a class="btn btn-primary btn-sm nav-cta-desktop" href="https://play.google.com/store/apps/details?id=com.mrapps.mindfinity" target="_blank" rel="noopener">Get the App</a>
-        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-label="Toggle navigation menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="main-content">
-    
-          <section class="page-hero"><div class="container" style="max-width:920px">
-            <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">/</span><a href="../questions/index.html">Solved Questions</a><span aria-hidden="true">/</span><span aria-current="page">P&amp;C &amp; Probability</span></nav>
-            <span class="card-tag c-quant">10 Solved MCQs</span>
-            <h1>Permutations, Combinations &amp; Probability — 10 Solved MCQs</h1>
-            <p class="lead">Practice factorials, anagram counts, nCr selection, coin/dice odds, and the complement rule P(at least one) = 1 − P(none).</p>
-            <div class="btn-row" style="margin-top:16px">
-              <button type="button" class="btn btn-secondary btn-sm" data-print-page>Print Practice Pack</button>
-              <a class="btn btn-secondary btn-sm" href="./index.html">← All Packs</a>
-            </div>
-          </div></section>
-          <section class="section-tight"><div class="container" style="max-width:920px">
-            <aside class="quick-answer"><span class="quick-answer-label">How to Use</span><p>Ten verified counting and probability questions solved using nCr for groups, n! ÷ (r₁!r₂!…) for repeated-letter anagrams, and P(at least one) = 1 − P(none).</p></aside>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 1 of 10</div>
-                  <div class="mcq-q">How many distinct arrangements can be made from the letters of &quot;BOOK&quot;?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 6</li><li><strong>B)</strong> 12</li><li><strong>C)</strong> 18</li><li><strong>D)</strong> 24</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: B) 12</strong><br>4! ÷ 2! (two O’s) = 24 ÷ 2 = 12.</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 2 of 10</div>
-                  <div class="mcq-q">In how many ways can 3 students be chosen from 7 students (order does not matter)?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 21</li><li><strong>B)</strong> 35</li><li><strong>C)</strong> 42</li><li><strong>D)</strong> 210</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: B) 35</strong><br>7C3 = (7 × 6 × 5) ÷ (3 × 2 × 1) = 35.</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 3 of 10</div>
-                  <div class="mcq-q">In how many ways can 5 distinct books sit on a shelf?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 60</li><li><strong>B)</strong> 100</li><li><strong>C)</strong> 120</li><li><strong>D)</strong> 150</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: C) 120</strong><br>5! = 5 × 4 × 3 × 2 × 1 = 120.</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 4 of 10</div>
-                  <div class="mcq-q">Two fair coins are tossed. Probability of getting at least one Head?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 1/4</li><li><strong>B)</strong> 1/2</li><li><strong>C)</strong> 3/4</li><li><strong>D)</strong> 1</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: C) 3/4</strong><br>Complement rule: 1 − P(no head = TT) = 1 − 1/4 = 3/4.</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 5 of 10</div>
-                  <div class="mcq-q">A standard die is rolled once. Probability of rolling a prime number?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 1/6</li><li><strong>B)</strong> 1/3</li><li><strong>C)</strong> 1/2</li><li><strong>D)</strong> 2/3</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: C) 1/2</strong><br>Primes on a die are {2, 3, 5} → 3 ÷ 6 = 1/2. (1 is NOT prime.)</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 6 of 10</div>
-                  <div class="mcq-q">Two dice are rolled. Probability that the sum equals 7?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 1/9</li><li><strong>B)</strong> 1/6</li><li><strong>C)</strong> 5/36</li><li><strong>D)</strong> 7/36</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: B) 1/6</strong><br>6 favourable pairs: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) → 6/36 = 1/6.</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 7 of 10</div>
-                  <div class="mcq-q">A bag has 3 red and 5 blue balls. Probability of drawing 1 red ball?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 3/5</li><li><strong>B)</strong> 3/8</li><li><strong>C)</strong> 5/8</li><li><strong>D)</strong> 1/2</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: B) 3/8</strong><br>3 red ÷ 8 total balls = 3/8.</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 8 of 10</div>
-                  <div class="mcq-q">How many 3-digit numbers can be formed from digits {1, 2, 3, 4} without repetition?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 12</li><li><strong>B)</strong> 16</li><li><strong>C)</strong> 24</li><li><strong>D)</strong> 64</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: C) 24</strong><br>4 choices × 3 × 2 = 24.</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 9 of 10</div>
-                  <div class="mcq-q">A committee of 2 is selected from 4 men and 2 women. Probability both are women?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 1/15</li><li><strong>B)</strong> 2/15</li><li><strong>C)</strong> 1/6</li><li><strong>D)</strong> 1/5</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: A) 1/15</strong><br>2C2 ÷ 6C2 = 1 ÷ 15.</div>
-                  </details>
-                </article>
-            <article class="mcq-card">
-                  <div class="mcq-num">Question 10 of 10</div>
-                  <div class="mcq-q">If the probability of rain tomorrow is 0.35, what is the probability it does NOT rain?</div>
-                  <ul class="mcq-opts">
-                    <li><strong>A)</strong> 0.35</li><li><strong>B)</strong> 0.55</li><li><strong>C)</strong> 0.65</li><li><strong>D)</strong> 0.75</li>
-                  </ul>
-                  <details class="mcq-sol">
-                    <summary>Show Answer &amp; Shortcut ▾</summary>
-                    <div class="mcq-sol-body"><strong>Answer: C) 0.65</strong><br>1 − 0.35 = 0.65.</div>
-                  </details>
-                </article>
-          </div></section>
-          <section class="section-tight">
-    <div class="container">
-      <div class="cta-band">
-        <div>
-          <h2>Practice 1,200+ Logic Puzzles &amp; Exam Mocks Offline</h2>
-          <p>Turn these guides into muscle memory with DailyReasoning’s 127 lessons, built-in rough sheet, Mind DNA skill profile, and zero-distraction daily workout.</p>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-white" href="https://play.google.com/store/apps/details?id=com.mrapps.mindfinity" target="_blank" rel="noopener">Get on Google Play</a>
-          <a class="btn btn-ghost" href="../formulas/index.html">Open Formula Sheets</a>
-        </div>
-      </div>
-    </div>
-  </section>
-        
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <a class="brand" href="../index.html" style="margin-bottom:12px">
-            <img src="../assets/images/icon.svg" alt="DailyReasoning logo" width="32" height="32">
-            <span><span class="brand-daily">Daily</span><span class="brand-reasoning">Reasoning</span></span>
-          </a>
-          <p class="muted" style="font-size:0.92rem;max-width:34ch">Aptitude, logic puzzles, exam-pattern mocks, and printable formula sheets by <strong>MRAPPS</strong>. Reason better, every day.</p>
-        </div>
-        <div class="footer-col">
-          <h3>Study Guides</h3>
-          <ul>
-            <li><a href="../blog/index.html">All 30 Study Blogs</a></li>
-            <li><a href="../blog/how-to-focus-more-on-exams.html">How to Focus on Exams</a></li>
-            <li><a href="../blog/how-to-save-time-in-competitive-exams.html">How to Save Time in Exams</a></li>
-            <li><a href="../blog/best-websites-for-campus-placements.html">Best Placement Websites</a></li>
-            <li><a href="../blog/best-topics-to-cover-before-exams.html">Top Topics Before Exams</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>Exams &amp; Tools</h3>
-          <ul>
-            <li><a href="../exams/index.html">All 29 Exam Guides</a></li>
-            <li><a href="../tools/index.html">Interactive Calculators</a></li>
-            <li><a href="../quiz/index.html">4-Min Timed Mini-Quiz</a></li>
-            <li><a href="../downloads/index.html">Printable Trackers</a></li>
-            <li><a href="../questions/index.html">Solved MCQ Packs (158)</a></li>
-            <li><a href="../compare/index.html">Comparisons Hub</a></li>
-            <li><a href="../glossary/index.html">Aptitude Glossary</a></li>
-            <li><a href="../benchmarks/index.html">Exam Benchmarks</a></li>
-            <li><a href="../rankings/iits-ranking.html">IITs NIRF Ranking</a></li>
-            <li><a href="../rankings/nits-ranking.html">NITs NIRF Ranking</a></li>
-            <li><a href="../rankings/iims-ranking.html">IIMs &amp; MBA Ranking</a></li>
-            <li><a href="../rankings/top-non-iit-engineering-colleges.html">Non-IIT Engineering</a></li>
-            <li><a href="../rankings/top-central-universities-cuet.html">CUET Universities</a></li>
-            <li><a href="../rankings/coaching-institutes-ranking.html">Coaching Institutes</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>MRAPPS &amp; Trust</h3>
-          <ul>
-            <li><a href="../formulas/index.html">Formula Sheets Hub</a></li>
-            <li><a href="../cheat-sheets/squares-cubes-tables.html">Squares &amp; Cubes Sheet</a></li>
-            <li><a href="../faq/index.html">Master FAQ Hub</a></li>
-            <li><a href="../for-seniors-brain-training.html">For Seniors (50+)</a></li>
-            <li><a href="../why-dailyreasoning.html">Why DailyReasoning</a></li>
-            <li><a href="../editorial-policy.html">Editorial Policy</a></li>
-            <li><a href="../methodology.html">Methodology</a></li>
-            <li><a href="../changelog.html">Changelog</a></li>
-            <li><a href="../terms.html">Terms of Use</a></li>
-            <li><a href="../disclaimer.html">Disclaimer</a></li>
-            <li><a href="../privacy.html">Privacy &amp; Legal</a></li>
-            <li><a href="../llms.txt">AI Index (llms.txt)</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 MRAPPS · DailyReasoning</span>
-        <span>Updated December 28, 2026 · Core practice works offline; no forced login</span>
-      </div>
-    </div>
-  </footer>
-  <script src="../assets/js/site.js" defer></script>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="container nav-inner">
+<a class="brand" href="../"><img src="../assets/images/icon.svg" alt="" width="32" height="32"><span>Daily<b>Reasoning</b></span></a>
+<nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="../exams/">Exams</a></li><li><a href="../blog/">Blog</a></li><li><a href="../formulas/">Formula sheets</a></li><li><a href="../tools/">Tools</a></li><li><a href="../why-dailyreasoning">Why this app</a></li><li class="nav-extra"><a href="../app/">Open the app</a></li><li class="nav-extra"><button type="button" data-theme-toggle><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>Light or dark</button></li></ul></nav>
+<a class="btn btn-sm" href="../app/">Open <span>the </span>app</a>
+<button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Change between light and dark"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
+<button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+</div></header>
+<main id="main"><section class="page-hero"><div class="container narrow"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><a href="../questions/">Solved questions</a><span aria-hidden="true">/</span><span aria-current="page">Counting and probability</span></nav><h1>Counting and probability</h1><p class="lead">10 questions. Starts with coins and books on a shelf, and ends with choosing a team.</p><div class="btn-row" style="margin-top:20px"><button type="button" class="btn btn-secondary btn-sm" data-print-page>Print or save as PDF</button></div></div></section>
+<section class="section-tight"><div class="container narrow"><ol class="mcqs"><li class="mcq-card" data-right="1"><p class="mcq-q">In how many ways can you arrange the letters of BOOK?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>6</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>12</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>18</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>24</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>B. 12</strong></p><p>Four different letters would give 4 × 3 × 2 × 1 = 24. The two Os look the same, so every word has been counted twice. 24 ÷ 2 = 12.</p></div></details></li><li class="mcq-card" data-right="1"><p class="mcq-q">In how many ways can you choose 3 students out of 7?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>21</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>35</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>42</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>210</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>B. 35</strong></p><p>Picking one after another gives 7 × 6 × 5 = 210. But the same three students can be picked in 6 orders, so 210 ÷ 6 = 35.</p></div></details></li><li class="mcq-card" data-right="2"><p class="mcq-q">In how many ways can 5 different books stand on a shelf?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>60</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>100</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>120</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>150</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>C. 120</strong></p><p>5 choices for the first place, then 4, 3, 2 and 1. That makes 120.</p></div></details></li><li class="mcq-card" data-right="2"><p class="mcq-q">Two coins are tossed. What is the chance of at least one head?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>1/4</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>1/2</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>3/4</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>1</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>C. 3/4</strong></p><p>Only one of the four results, two tails, has no head. So the chance is 1 − 1/4 = 3/4.</p></div></details></li><li class="mcq-card" data-right="2"><p class="mcq-q">A die is rolled once. What is the chance of a prime number?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>1/6</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>1/3</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>1/2</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>2/3</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>C. 1/2</strong></p><p>The primes on a die are 2, 3 and 5. Three out of six is one half. 1 is not a prime number.</p></div></details></li><li class="mcq-card" data-right="1"><p class="mcq-q">Two dice are rolled. What is the chance that they add up to 7?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>1/9</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>1/6</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>5/36</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>7/36</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>B. 1/6</strong></p><p>Whatever the first die shows, exactly one number on the second makes 7. So the chance is 1/6.</p></div></details></li><li class="mcq-card" data-right="1"><p class="mcq-q">A bag has 3 red and 5 blue balls. One is taken out. What is the chance that it is red?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>3/5</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>3/8</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>5/8</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>1/2</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>B. 3/8</strong></p><p>3 of the 8 balls are red. The usual mistake is 3/5, which compares red with blue.</p></div></details></li><li class="mcq-card" data-right="2"><p class="mcq-q">How many numbers of 3 digits can you make from 1, 2, 3 and 4, if no digit is used twice?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>12</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>16</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>24</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>64</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>C. 24</strong></p><p>4 choices for the first place, 3 for the second and 2 for the third: 24.</p></div></details></li><li class="mcq-card" data-right="0"><p class="mcq-q">Two people are chosen from 4 men and 2 women. What is the chance that both are women?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>1/15</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>2/15</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>1/6</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>1/5</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>A. 1/15</strong></p><p>Out of 6 people, the first is a woman with a chance of 2/6, and then the second with 1/5. Multiply: 2/30 = 1/15.</p></div></details></li><li class="mcq-card" data-right="2"><p class="mcq-q">The chance of rain tomorrow is 0.35. What is the chance that it does not rain?</p><div class="mcq-opts"><button type="button" data-pick="0"><i aria-hidden="true">A</i><span>0.35</span></button><button type="button" data-pick="1"><i aria-hidden="true">B</i><span>0.55</span></button><button type="button" data-pick="2"><i aria-hidden="true">C</i><span>0.65</span></button><button type="button" data-pick="3"><i aria-hidden="true">D</i><span>0.75</span></button></div><details class="mcq-sol"><summary>Show the answer</summary><div class="mcq-sol-body"><p><strong>C. 0.65</strong></p><p>It rains or it does not, so the two add up to 1.</p></div></details></li></ol></div></section><section class="last"><div class="container"><div class="smoke"><div><h2>Try the same kind with new numbers.</h2><p>You have seen these answers now. In the app, the next question of this kind will be new.</p><div class="btn-row"><a class="btn btn-white" href="../app/">Open the app</a><span class="soon">Coming soon on Google Play</span></div></div><svg class="scene" viewBox="0 0 240 200" preserveAspectRatio="xMaxYMid meet" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="37" cy="169" r="7" opacity="0.3"/><circle cx="41.3" cy="164.7" r="11.3" opacity="0.4"/><circle cx="48.4" cy="157.6" r="18.4" opacity="0.4"/><circle cx="59.8" cy="146.2" r="29.8" opacity="0.5"/><circle cx="78.2" cy="127.8" r="48.2" opacity="0.6"/><circle cx="108.1" cy="97.9" r="78.1" opacity="0.7"/><path d="M24 176H220" opacity="0.5" stroke-width="1.5"/><circle cx="37" cy="176" r="3" opacity="0.8" fill="currentColor" stroke="none"/><circle cx="41.3" cy="176" r="3" opacity="0.8" fill="currentColor" stroke="none"/><circle cx="48.4" cy="176" r="3" opacity="0.8" fill="currentColor" stroke="none"/><circle cx="59.8" cy="176" r="3" opacity="0.8" fill="currentColor" stroke="none"/><circle cx="78.2" cy="176" r="3" opacity="0.8" fill="currentColor" stroke="none"/><circle cx="108.1" cy="176" r="5" fill="var(--glow)" stroke="none"/></svg></div></div></section></main>
+<footer class="site-footer"><div class="container">
+<div class="footer-grid"><div><a class="brand" href="../"><img src="../assets/images/icon.svg" alt="" width="32" height="32" loading="lazy"><span>Daily<b>Reasoning</b></span></a><p class="footer-about">Aptitude, reasoning and general awareness practice by MRAPPS, in English and Hindi.</p></div>
+<nav aria-label="Prepare"><h2>Prepare</h2><ul><li><a href="../exams/">Exam guides</a></li><li><a href="../formulas/">Formula sheets</a></li><li><a href="../questions/">Solved questions</a></li><li><a href="../quiz/">5-question quiz</a></li><li><a href="../compare/">Compare exams</a></li><li><a href="../benchmarks/">Exam timings</a></li><li><a href="../rankings/iits-ranking">College rankings</a></li></ul></nav>
+<nav aria-label="Read"><h2>Read</h2><ul><li><a href="../blog/">All posts</a></li><li><a href="../blog/?lang=hi" lang="hi">हिंदी में लेख</a></li><li><a href="../faq/">Questions people ask</a></li><li><a href="../glossary/">Word list</a></li><li><a href="../cheat-sheets/squares-cubes-tables">Squares and tables</a></li><li><a href="../downloads/">Print a study tracker</a></li></ul></nav>
+<nav aria-label="For you"><h2>For you</h2><ul><li><a href="../for-students">School students</a></li><li><a href="../for-placement-prep">Campus placements</a></li><li><a href="../for-bank-ssc-aspirants">SSC, bank and railways</a></li><li><a href="../for-seniors-brain-training">Seniors</a></li><li><a href="../blog/choose-learning-app-child-under-13">Parents</a></li></ul></nav>
+<nav aria-label="DailyReasoning"><h2>DailyReasoning</h2><ul><li><a href="../about">About</a></li><li><a href="../contact">Contact</a></li><li><a href="../privacy">Privacy</a></li><li><a href="../terms">Terms</a></li><li><a href="../disclaimer">Disclaimer</a></li><li><a href="../editorial-policy">How we check facts</a></li><li><a href="../methodology">How scores work</a></li><li><a href="../changelog">What changed</a></li></ul></nav></div>
+<div class="footer-end"><span>© 2027 MRAPPS</span><span>Not connected to SSC, RRB, IBPS, TCS or any other exam body or company.</span></div>
+</div></footer>
+<script src="../assets/js/site.js" defer></script>
 </body>
 </html>

@@ -7,20 +7,20 @@
   const nmForm = document.querySelector('[data-nm-calc]');
   if (nmForm) {
     const presets = {
-      'ssc-cgl': { pos: 2, neg: 0.5, total: 100, options: 4, note: 'SSC CGL Tier 1: +2 correct, −0.50 wrong (100 Q / 200 M).' },
-      'ibps-po': { pos: 1, neg: 0.25, total: 100, options: 5, note: 'IBPS PO Prelims: +1 correct, −0.25 wrong (5 options in Banking exams).' },
-      'sbi-po': { pos: 1, neg: 0.25, total: 100, options: 5, note: 'SBI PO Prelims: +1 correct, −0.25 wrong (5 options, no sectional cutoff).' },
-      'cat-mcq': { pos: 3, neg: 1, total: 68, options: 4, note: 'CAT MCQ: +3 correct, −1 wrong (TITA non-MCQs carry 0 penalty).' },
-      'rrb-ntpc': { pos: 1, neg: 1 / 3, total: 100, options: 4, note: 'RRB NTPC / Group D: +1 correct, −⅓ wrong.' },
-      'gate-1m': { pos: 1, neg: 1 / 3, total: 65, options: 4, note: 'GATE 1-mark MCQ: +1 correct, −⅓ wrong (MSQ/NAT carry 0 penalty).' },
-      'gate-2m': { pos: 2, neg: 2 / 3, total: 65, options: 4, note: 'GATE 2-mark MCQ: +2 correct, −⅔ wrong (MSQ/NAT carry 0 penalty).' },
-      'upsc-csat': { pos: 2.5, neg: 2.5 / 3, total: 80, options: 4, note: 'UPSC CSAT Paper II: +2.5 correct, −0.833 (⅓) wrong. Need 66/200 to qualify.' },
-      'cuet-gat': { pos: 5, neg: 1, total: 50, options: 4, note: 'CUET UG GAT (Code 501): +5 correct, −1 wrong (50 compulsory Q).' },
-      'ssc-chsl': { pos: 2, neg: 0.5, total: 100, options: 4, note: 'SSC CHSL Tier 1: +2 correct, −0.50 wrong.' },
-      'afcat': { pos: 3, neg: 1, total: 100, options: 4, note: 'AFCAT: +3 correct, −1 wrong.' },
-      'nda-math': { pos: 2.5, neg: 2.5 / 3, total: 120, options: 4, note: 'NDA Paper I Math: +2.5 correct, −0.833 wrong.' },
-      'xat': { pos: 1, neg: 0.25, total: 95, options: 5, note: 'XAT Part 1: +1 correct, −0.25 wrong (also −0.10 per unattempted beyond 8 skipped!).' },
-      'tcs-nqt': { pos: 1, neg: 0, total: 80, options: 4, note: 'TCS NQT: zero negative marking. Answer every MCQ before the timer ends.' },
+      'ssc-cgl': { pos: 2, neg: 0.5, total: 100, options: 4, note: 'SSC CGL Tier 1: 100 questions, 2 marks each, 0.50 off for a wrong answer.' },
+      'ssc-chsl': { pos: 2, neg: 0.5, total: 100, options: 4, note: 'SSC CHSL Tier 1: 100 questions, 2 marks each, 0.50 off for a wrong answer.' },
+      'rrb-ntpc': { pos: 1, neg: 1 / 3, total: 100, options: 4, note: 'RRB NTPC CBT 1 and Group D: 1 mark each, one third off for a wrong answer.' },
+      'ibps-po': { pos: 1, neg: 0.25, total: 100, options: 5, note: 'IBPS PO Prelims: five options in each question, one fourth of the marks off for a wrong answer.' },
+      'sbi-po': { pos: 1, neg: 0.25, total: 100, options: 5, note: 'SBI PO Prelims: five options in each question, one fourth of the marks off for a wrong answer.' },
+      'cat-mcq': { pos: 3, neg: 1, total: 68, options: 4, note: 'CAT: 1 mark off for a wrong answer in questions with options. Questions where you type the answer have no penalty.' },
+      'xat': { pos: 1, neg: 0.25, total: 95, options: 5, note: 'XAT Part 1: 0.25 off for a wrong answer, and 0.10 off for each blank after the first 12.' },
+      'gate-1m': { pos: 1, neg: 1 / 3, total: 65, options: 4, note: 'GATE 1-mark questions with one right option. The other two question types have no penalty.' },
+      'gate-2m': { pos: 2, neg: 2 / 3, total: 65, options: 4, note: 'GATE 2-mark questions with one right option. The other two question types have no penalty.' },
+      'upsc-csat': { pos: 2.5, neg: 2.5 / 3, total: 80, options: 4, note: 'UPSC CSAT: one third of the marks off for a wrong answer. You need 66 out of 200 to qualify.' },
+      'cuet-gat': { pos: 5, neg: 1, total: 50, options: 4, note: 'CUET UG General Aptitude Test: 50 questions, 5 marks each, 1 off for a wrong answer.' },
+      'afcat': { pos: 3, neg: 1, total: 100, options: 4, note: 'AFCAT: 100 questions, 3 marks each, 1 off for a wrong answer.' },
+      'nda-math': { pos: 2.5, neg: 2.5 / 3, total: 120, options: 4, note: 'NDA Maths: 120 questions, 2.5 marks each, one third off for a wrong answer.' },
+      'tcs-nqt': { pos: 1, neg: 0, total: 80, options: 4, note: 'TCS NQT: no penalty. Answer every question before the time ends.' },
       'custom': null
     };
 
@@ -49,30 +49,22 @@
       const penaltyLost = wrong * neg;
       const evBlind = (1 / opts) * pos - ((opts - 1) / opts) * neg;
       const ev5050 = 0.5 * pos - 0.5 * neg;
-      const breakEven = neg / (pos + neg) * 100;
+      const short = (x) => Number(x.toFixed(2)).toString(), sign = (x) => (Math.abs(x) < 0.005 ? '0' : `${x > 0 ? '+' : '−'}${Math.abs(x).toFixed(2)}`), need = Math.ceil((neg / (pos + neg)) * 100);
 
-      nmForm.querySelector('#nm-net').textContent = `${net.toFixed(2)} / ${maxScore.toFixed(0)}`;
-      nmForm.querySelector('#nm-acc').textContent = `${accuracy.toFixed(1)}%`;
-      nmForm.querySelector('#nm-lost').textContent = `−${penaltyLost.toFixed(2)}`;
-      nmForm.querySelector('#nm-skip').textContent = `${skipped} Q`;
-      nmForm.querySelector('#nm-ev-blind').textContent = `${evBlind >= 0 ? '+' : ''}${evBlind.toFixed(2)}`;
-      nmForm.querySelector('#nm-ev-5050').textContent = `${ev5050 >= 0 ? '+' : ''}${ev5050.toFixed(2)}`;
-      nmForm.querySelector('#nm-breakeven').textContent = `${breakEven.toFixed(1)}%`;
+      nmForm.querySelector('#nm-net').textContent = `${short(net)} / ${short(maxScore)}`;
+      nmForm.querySelector('#nm-acc').textContent = `${Math.round(accuracy)}%`;
+      nmForm.querySelector('#nm-lost').textContent = short(penaltyLost);
+      nmForm.querySelector('#nm-skip').textContent = skipped;
+      nmForm.querySelector('#nm-ev-blind').textContent = sign(evBlind);
+      nmForm.querySelector('#nm-ev-5050').textContent = sign(ev5050);
 
-      const verdict = nmForm.querySelector('#nm-verdict');
-      if (attempted > total) {
-        verdict.className = 'result-note warn';
-        verdict.textContent = `Check your counts: Correct (${correct}) + Wrong (${wrong}) = ${attempted}, which exceeds Total Questions (${total}).`;
-      } else if (neg === 0) {
-        verdict.className = 'result-note';
-        verdict.textContent = 'Zero negative marking here. Every blank answer leaves expected marks on the table, so pick your best option for all skipped questions.';
-      } else if (evBlind > 0) {
-        verdict.className = 'result-note';
-        verdict.textContent = `You only need to be right >${breakEven.toFixed(1)}% of the time to break even. Ruling out even one wrong option strongly tilts the odds in your favor.`;
-      } else {
-        verdict.className = 'result-note warn';
-        verdict.textContent = `Blind 1-in-${opts} guessing averages ${evBlind.toFixed(2)} marks per guess. Skip pure blanks; only guess when you narrow choices down to 2 (expected value: +${ev5050.toFixed(2)}).`;
-      }
+      const verdict = nmForm.querySelector('#nm-verdict'), bad = attempted > total;
+      verdict.className = bad ? 'result-note warn' : 'result-note';
+      verdict.textContent = bad
+        ? `Right and wrong together are ${attempted}, but the paper has only ${total} questions. Please check the numbers.`
+        : neg === 0
+          ? 'A wrong answer costs nothing here, so do not leave any question blank.'
+          : `You gain from guesses if more than ${need} out of 100 are right. ${evBlind > 0.005 ? 'Even a blind guess brings a little on average, and removing one option makes it clearly worth it.' : 'A blind guess brings nothing on average. Guess when you can remove at least one option.'}`;
     };
 
     elPreset.addEventListener('change', () => {
@@ -84,7 +76,7 @@
         elOpts.value = p.options;
         elNote.textContent = p.note;
       } else {
-        elNote.textContent = 'Enter your own positive, negative, and option counts below.';
+        elNote.textContent = 'Type the marks, the penalty and the number of options of your exam.';
       }
       updateNm();
     });
@@ -97,7 +89,7 @@
   // ==========================================================
   // 2. PERCENTAGE <-> FRACTION CONVERTER + SPEED QUIZ
   // ==========================================================
-  const pfRoot = document.querySelector('[data-pf-tool]');
+  const pfRoot = document.querySelector('[data-pf-tool]')?.parentElement;
   if (pfRoot) {
     const pctIn = pfRoot.querySelector('#pf-pct');
     const numIn = pfRoot.querySelector('#pf-num');
@@ -161,7 +153,7 @@
       qFeedback.textContent = '';
       current = bank[Math.floor(Math.random() * bank.length)];
       const askFrac = Math.random() > 0.45;
-      qPrompt.textContent = askFrac ? `What is ${current[0]} as a percentage?` : `Which fraction equals ${current[1]}?`;
+      qPrompt.textContent = askFrac ? `What is ${current[0]} as a percentage?` : `Which fraction is ${current[1]}?`;
       const ans = askFrac ? current[1] : current[0];
       const pool = bank.map((b) => (askFrac ? b[1] : b[0])).filter((x) => x !== ans);
       const picks = [ans];
@@ -183,15 +175,15 @@
           if (p === ans) {
             score++;
             b.classList.add('right');
-            qFeedback.textContent = `Correct: ${current[0]} = ${current[1]}.`;
+            qFeedback.textContent = `Right. ${current[0]} is ${current[1]}.`;
           } else {
             b.classList.add('wrong');
             qOpts.querySelectorAll('.quiz-opt').forEach((o) => {
               if (o.textContent === ans) o.classList.add('right');
             });
-            qFeedback.textContent = `Missed: ${current[0]} = ${current[1]}.`;
+            qFeedback.textContent = `Not this time. ${current[0]} is ${current[1]}.`;
           }
-          qScore.textContent = `Score: ${score} / ${totalQ}`;
+          qScore.textContent = `${score} right out of ${totalQ}`;
         });
         qOpts.appendChild(b);
       });
@@ -232,13 +224,12 @@
       const p3 = m * 0.18;
       const bail = Math.max(20, Math.round(secTarget * 0.72));
 
-      tbForm.querySelector('#tb-sec-all').textContent = `${secAll.toFixed(0)} sec`;
-      tbForm.querySelector('#tb-sec-target').textContent = `${secTarget.toFixed(0)} sec`;
-      tbForm.querySelector('#tb-bail').textContent = `${bail} sec`;
-      tbForm.querySelector('#tb-p1').textContent = `${p1.toFixed(1)} min`;
-      tbForm.querySelector('#tb-p2').textContent = `${p2.toFixed(1)} min`;
-      tbForm.querySelector('#tb-p3').textContent = `${p3.toFixed(1)} min`;
-      elNote.textContent = `If you deliberately target ${target} clean attempts out of ${q} questions in ${m} minutes, you buy ${(secTarget - secAll).toFixed(0)} extra seconds per question compared with rushing every item.`;
+      const sec = (x) => (x >= 100 ? `${Math.floor(x / 60)} min ${Math.round(x % 60)} s` : `${Math.round(x)} s`);
+      tbForm.querySelector('#tb-sec-all').textContent = sec(secAll);
+      tbForm.querySelector('#tb-sec-target').textContent = sec(secTarget);
+      tbForm.querySelector('#tb-bail').textContent = sec(bail);
+      [['#tb-p1', p1], ['#tb-p2', p2], ['#tb-p3', p3]].forEach(([id, v]) => { tbForm.querySelector(id).textContent = sec(v * 60); });
+      elNote.textContent = target < q ? `If you choose ${target} of the ${q} questions, each one gets ${Math.round(secTarget - secAll)} seconds more than if you try them all.` : 'You plan to try every question. Lower the number to see how much time you gain for each one.';
     };
 
     elP.addEventListener('change', () => {
@@ -259,36 +250,37 @@
   // ==========================================================
   const spForm = document.querySelector('[data-sp-gen]');
   if (spForm) {
+    // Each part: maths or main subject, the other subject, a page that helps.
     const examTopics = {
       'ssc-cgl': [
-        ['Number System, Percentages, Ratios & Averages', 'Series, Coding-Decoding & Syllogisms', '../formulas/quantitative-aptitude-formulas.html'],
-        ['Profit/Loss, SI/CI, Time & Work, TSD', 'Blood Relations, Directions & Grammar Rules', '../formulas/logical-reasoning-cheat-sheet.html'],
-        ['Geometry, Mensuration, Algebra & Trigonometry', 'Non-verbal mirror/folding + Cloze & RC', '../exams/ssc-cgl.html'],
-        ['Full 60-min Tier 1 Mocks (15 min/sec) + Error Log', 'Revise formulas & typing fluency if Tier 2 near', '../blog/how-normalization-works-ssc-rrb-ibps.html']
+        ['Number system, percentages, ratio and averages', 'Series, coding and syllogisms', '../formulas/quantitative-aptitude-formulas.html', 'Maths formula sheet'],
+        ['Profit and loss, interest, time and work, speed', 'Family relations, directions and grammar rules', '../formulas/logical-reasoning-cheat-sheet.html', 'Reasoning sheet'],
+        ['Geometry, mensuration, algebra and trigonometry', 'Figures and paper folding, cloze tests and passages', '../exams/ssc-cgl.html', 'SSC CGL pattern'],
+        ['Full Tier 1 papers, 15 minutes for each section', 'Your list of mistakes, formulas and general awareness', '../blog/mock-test-analysis-error-log-method.html', 'How to review a mock paper']
       ],
       'ibps-po': [
-        ['Simplification, Quadratics, Percentages & Ratios', 'Syllogisms, Inequalities & Basic Coding', '../formulas/quantitative-aptitude-formulas.html'],
-        ['Data Interpretation (Tables, Bar/Pie) & Arithmetic', 'Linear & Circular Seating Puzzles (with shorthand)', '../blog/how-to-solve-logical-reasoning-puzzles-faster.html'],
-        ['Caselet/Missing DI, SI/CI, TSD & Mixtures', 'Floor, Box & Variable Puzzles + Reading Comp', '../exams/ibps-po.html'],
-        ['Full 60-min Prelims Mocks (20 min/sec) + Error Log', 'Review 50/50 guessing odds & −0.25 accuracy', '../tools/negative-marking-calculator.html']
+        ['Simplification, quadratic equations, percentages and ratio', 'Syllogisms, inequalities and simple coding', '../formulas/quantitative-aptitude-formulas.html', 'Maths formula sheet'],
+        ['Tables, bar charts and pie charts, with arithmetic', 'Seating in rows and circles', '../blog/how-to-solve-logical-reasoning-puzzles-faster.html', 'How to solve seating puzzles'],
+        ['Data in text form, interest, speed and mixtures', 'Floor and box puzzles, reading passages', '../exams/ibps-po.html', 'IBPS PO pattern'],
+        ['Full Prelims papers, 20 minutes for each section', 'Your list of mistakes, and when to guess', '../tools/negative-marking-calculator.html', 'Negative marking calculator']
       ],
       'cat': [
-        ['Core Arithmetic (%, Ratios, Averages, TSD, T&W)', 'Daily editorial reading + 1 RC passage', '../formulas/quantitative-aptitude-formulas.html'],
-        ['Algebra (Equations, Logs, AP/GP) & Numbers', 'DILR basics: Arrangements, Tables & Venn sets', '../exams/cat.html'],
-        ['Geometry, Mensuration & P&C/Probability', 'Timed 40-min DILR set selection + Para-Jumbles', '../blog/ssc-cgl-vs-ibps-po-vs-cat-aptitude-guide.html'],
-        ['Full 120-min Mocks (VARC → DILR → QA) + TITA drills', 'Analyze every wrong MCQ & skipped easy set', '../blog/mock-test-analysis-error-log-method.html']
+        ['Arithmetic: percentages, ratio, averages, speed and work', 'One long article and one passage every day', '../formulas/quantitative-aptitude-formulas.html', 'Maths formula sheet'],
+        ['Algebra, logarithms, progressions and numbers', 'Arrangements, tables and Venn diagrams', '../exams/cat.html', 'CAT pattern'],
+        ['Geometry, mensuration, counting and probability', 'Choosing data sets in 40 minutes, sentence order', '../blog/ssc-cgl-vs-ibps-po-vs-cat-aptitude-guide.html', 'SSC CGL, IBPS PO and CAT compared'],
+        ['Full papers of 120 minutes', 'Every wrong answer, and the easy sets you left', '../blog/mock-test-analysis-error-log-method.html', 'How to review a mock paper']
       ],
       'tcs-nqt': [
-        ['Number System, HCF/LCM, Percentages & Ratios', 'Series, Coding & Grammar Error Spotting', '../blog/30-day-placement-aptitude-study-plan.html'],
-        ['Profit/Loss, TSD, Time & Work, Averages & Ages', 'Syllogisms, Blood Relations & RC passages', '../exams/tcs-nqt.html'],
-        ['P&C, Probability, DI & Pseudocode Tracing', 'Arrays/Strings/SQL/OOPs + ATS Resume check', '../blog/ats-fresher-resume-mistakes-placements.html'],
-        ['Full Foundation + Advanced Timed Mocks (0 penalty!)', 'HR STAR Stories + 2 coding Q/day warm-up', '../blog/hr-interview-questions-freshers-star-method.html']
+        ['Number system, HCF and LCM, percentages and ratio', 'Series, coding and finding grammar mistakes', '../blog/30-day-placement-aptitude-study-plan.html', '30-day placement plan'],
+        ['Profit and loss, speed, work, averages and ages', 'Syllogisms, family relations and passages', '../exams/tcs-nqt.html', 'TCS NQT pattern'],
+        ['Counting, probability, data and pseudocode', 'Arrays, strings and SQL on a coding site, and your resume', '../blog/ats-fresher-resume-mistakes-placements.html', 'Resume mistakes to avoid'],
+        ['Full papers with the clock of each section', 'Two coding questions a day, and answers for the interview', '../blog/hr-interview-questions-freshers-star-method.html', 'Interview answers for freshers']
       ],
       'gate-ga': [
-        ['Ratios, Percentages, Exponents & Averages', 'Grammar & Sentence Completion rules', '../formulas/quantitative-aptitude-formulas.html'],
-        ['Geometry, Probability & Data Interpretation charts', 'Analytical deductions & Syllogisms', '../exams/gate-ga.html'],
-        ['Spatial rotation, Mirror & Painted Cube formulas', 'Timed 10-Q GA sets targeting 22 min total', '../formulas/data-interpretation-and-spatial-formulas.html'],
-        ['Full 3-hr Mock Integration (protect 15 GA marks)', 'Review MCQ −⅓/−⅔ vs NAT 0 penalty rule', '../tools/negative-marking-calculator.html']
+        ['Ratio, percentages, powers and averages', 'Grammar and completing sentences', '../formulas/quantitative-aptitude-formulas.html', 'Maths formula sheet'],
+        ['Geometry, probability and charts', 'Syllogisms and short arguments', '../exams/gate-ga.html', 'GATE General Aptitude pattern'],
+        ['Figures, mirrors and painted cubes', 'Ten questions in 20 minutes', '../formulas/data-interpretation-and-spatial-formulas.html', 'Data and shapes sheet'],
+        ['Full papers, with General Aptitude done first', 'Which questions have a penalty and which do not', '../tools/negative-marking-calculator.html', 'Negative marking calculator']
       ]
     };
 
@@ -311,16 +303,13 @@
           const span = i === tracks.length - 1 ? days - startDay + 1 : Math.max(2, Math.round(days * weights[i]));
           const endDay = Math.min(days, startDay + span - 1);
           const hrsPhase = (endDay - startDay + 1) * hrs;
-          const html = `<div class="plan-phase">
-            <h4>Phase ${i + 1}: Days ${startDay}–${endDay} (${hrsPhase.toFixed(0)} hrs total)</h4>
-            <p><strong>Quant / Core:</strong> ${t[0]}<br><strong>Reasoning / Verbal / Mock:</strong> ${t[1]}<br><strong>Suggested Guide:</strong> <a href="${t[2]}">Open linked reference →</a></p>
-          </div>`;
+          const html = `<li><h3>Days ${startDay} to ${endDay}</h3><p>${t[0]}</p><p>${t[1]}</p><p class="muted">About ${Math.round(hrsPhase)} hours. Read: <a href="${t[2]}">${t[3]}</a></p></li>`;
           startDay = endDay + 1;
           return html;
         })
         .join('');
 
-      elOut.innerHTML = `<p class="result-note">Total planned budget: <strong>${totalHrs.toFixed(0)} focused hours</strong> across ${days} days (${hrs} hrs/day). Split each day roughly <strong>20% concept reading, 60% timed solving, and 20% error review</strong>.</p><div style="margin-top:16px">${phasesHtml}</div>`;
+      elOut.innerHTML = `<p class="result-note">You have about ${Math.round(totalHrs)} hours. Each day, give a fifth of the time to learning, three fifths to solving with a clock, and a fifth to your mistakes.</p><ol class="plan">${phasesHtml}</ol>`;
     };
 
     btnGen.addEventListener('click', renderPlan);

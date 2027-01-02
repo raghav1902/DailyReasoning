@@ -1,127 +1,132 @@
-// 4 persona/use-case landing pages + 2 E-E-A-T trust pages (clean human prose).
+// Four pages for groups of learners, and two pages on how the site is made. Plain text: the template escapes every field.
+// Numbers about the app are written as names in double braces and filled at build time (see facts.mjs).
 export const PERSONA_PAGES = [
   {
     slug: 'for-students',
-    eyebrow: 'For Classes 6–12 & Curious Learners',
+    eyebrow: 'For Classes 1 to 12',
     color: 'puzzles',
-    title: 'DailyReasoning for School Students: Build Logic Without Screen Noise',
-    seoTitle: 'DailyReasoning for Students (Classes 6–12): Offline Math & Logic | DailyReasoning',
-    description: '92 school lessons, 1,380 practice questions, 1,200 logic puzzles, and kid-safe ad protections—with core study working offline and zero forced accounts.',
-    keywords: 'reasoning app for students, offline math puzzle app kids teens, Olympiad logic practice app, school aptitude lessons',
-    lead: 'Sharp number sense and logical thinking are easier to build in 10 quiet minutes a day than by cramming before exams. DailyReasoning gives school learners 92 guided chapters and 1,200 progressive puzzles with no social feed and no forced login.',
+    title: 'DailyReasoning for school students, Class 1 to Class 12',
+    seoTitle: 'Maths and reasoning practice for Classes 1 to 12',
+    description: 'Lessons, questions and puzzles for each class from 1 to 12, in Hindi and English. No account, no ads, and it works without internet after the first load.',
+    keywords: 'reasoning app for students, maths practice for school, logic puzzles for children, reasoning questions class 6, offline study app Hindi',
+    lead: 'Tell the app your age and class, and it shows lessons and questions at that level. There are {{classLessons}} class lessons, {{classLevels}} questions for each class, and puzzles for the days when you want a change from sums.',
     points: [
-      ['92 School Lessons & 1,380 Practice Questions', 'Structured chapters paired with worked examples and clear visual diagrams, grouped by age and class level.'],
-      ['Kid-Safe Privacy & Ad Protections', 'Learners under 18 (or without an age entered) see only child-directed, non-personalised, G-rated ads—never full-screen ads between levels.'],
-      ['Kids Comfort Mode & Accessibility', 'One-tap font scaling, larger touch targets, color-vision palettes, and optional voice read-aloud for younger learners.'],
-      ['Works Offline Anywhere', 'Bus rides, study halls, or home Wi-Fi outages never interrupt lessons or puzzles.']
+      ['Lessons in small steps', 'A lesson shows one idea at a time. You see the rule, try an example, learn the usual mistake, and then answer new questions.'],
+      ['Questions for your class', 'Each class has {{classLevels}} questions of its own. One you missed waits in Review, and comes back after 3, 10 and 30 days once you get it right.'],
+      ['{{puzzles}} puzzles of {{puzzleTypes}} types', 'Number grids, patterns, mazes, memory and word puzzles in {{worlds}} worlds. A new daily puzzle comes every day.'],
+      ['No account, no chat, no ads', 'A child can start without signing up, and this version shows no ads. Progress stays on the device. The app cannot replace a teacher, and it has no video lessons.']
     ],
-    recommended: [['Square, Cube & Table Cheat Sheet', './cheat-sheets/squares-cubes-tables.html'], ['Focus Tips Without Phone Distraction', './blog/how-to-focus-more-on-exams.html'], ['Active Recall Revision Guide', './blog/active-recall-spaced-repetition-feynman-guide.html']]
+    recommended: [['Squares, cubes and tables', './cheat-sheets/squares-cubes-tables.html'], ['How to focus while studying', './blog/how-to-focus-more-on-exams.html'], ['How to revise and remember', './blog/active-recall-spaced-repetition-feynman-guide.html']]
   },
   {
     slug: 'for-placement-prep',
-    eyebrow: 'For Final-Year Engineering & Campus Placements',
+    eyebrow: 'For campus placements',
     color: 'subjects',
-    title: 'DailyReasoning for Campus Placements: Clear the Aptitude Gate First',
-    seoTitle: 'DailyReasoning for Campus Placements (TCS NQT, Infosys, Wipro) | DailyReasoning',
-    description: 'Daily offline aptitude, reasoning, rough-sheet practice, and TCS NQT-style mocks to clear screening tests without losing focus in browser tabs.',
-    keywords: 'campus placement aptitude app, TCS NQT offline mock app, Infosys Capgemini reasoning prep, engineering placement prep',
-    lead: 'Before a company looks at your React app or DSA streak, you have to pass the aptitude screening filter. DailyReasoning trains quantitative speed, logical puzzles, verbal accuracy, and visual cognitive games in one offline tool.',
+    title: 'DailyReasoning for campus placement aptitude tests',
+    seoTitle: 'Campus placement aptitude practice: TCS, Infosys, Wipro',
+    description: 'Practise the multiple-choice part of TCS NQT, Infosys, Wipro, Accenture, Cognizant and Capgemini tests at full length, with a clock for each section.',
+    keywords: 'campus placement aptitude practice, TCS NQT mock test, Infosys Systems Engineer mock, Wipro NLTH practice, Accenture technical assessment practice',
+    lead: 'Most campus drives begin with an online test. DailyReasoning has full papers for the multiple-choice part of six companies, and questions for aptitude, reasoning and verbal. Coding, essay, speaking and game rounds are not in the app.',
     points: [
-      ['TCS NQT-Style Pattern Mocks', 'Practice Foundation and Advanced aptitude pacing under zero negative marking—mirroring the exact screening tempo.'],
-      ['Built-In Squared-Paper Rough Sheet', 'Work out trains, ratios, and seating clues directly on screen with pen, eraser, and undo controls.'],
-      ['Cognitive Game Readiness', 'Worlds like Recall, Labyrinths, Geometry, and Sequences directly sharpen the memory and spatial logic tested in Accenture and Capgemini games.'],
-      ['Learn From Mistakes Queue', 'Every missed or hinted item returns automatically for focused review before drive day.']
+      ['Full papers in the reported patterns', 'TCS NQT, Infosys Systems Engineer and Wipro run section by section, and you cannot go back, as in the real test. There are also papers for Accenture, Cognizant and Capgemini.'],
+      ['{{examLevels}} questions of your track', 'Questions on percentages, ratio, speed and work, series, seating, data, grammar and more, from easy to hard.'],
+      ['A rough sheet on the screen', 'Draw your working beside the question with a pen, an eraser and undo. In the real test you will have paper or a similar tool.'],
+      ['What you must practise elsewhere', 'Use a coding site for programming, and speak aloud for the communication round. Memory and grid puzzles in the app are useful exercise, but they are not copies of any company’s games.']
     ],
-    recommended: [['30-Day Placement Plan', './blog/30-day-placement-aptitude-study-plan.html'], ['TCS Ninja vs Digital vs Prime', './compare/tcs-ninja-vs-digital-vs-prime.html'], ['ATS Resume Fixes', './blog/ats-fresher-resume-mistakes-placements.html']]
+    recommended: [['30-day placement plan', './blog/30-day-placement-aptitude-study-plan.html'], ['TCS Ninja, Digital and Prime compared', './compare/tcs-ninja-vs-digital-vs-prime.html'], ['Resume mistakes to avoid', './blog/ats-fresher-resume-mistakes-placements.html']]
   },
   {
     slug: 'for-bank-ssc-aspirants',
-    eyebrow: 'For SSC, IBPS, SBI, CAT, GATE & Railways',
+    eyebrow: 'For SSC, bank and railway exams',
     color: 'quant',
-    title: 'DailyReasoning for Competitive Exam Aspirants: Speed, Accuracy & Calm',
-    seoTitle: 'DailyReasoning for SSC CGL, IBPS PO, CAT & GATE Aspirants | DailyReasoning',
-    description: 'Offline timed aptitude mocks modeled on SSC CGL, IBPS PO, CAT, RRB Group D, and GATE GA—with real negative-marking math and mistake tracking.',
-    keywords: 'SSC CGL offline practice app, IBPS PO reasoning app, CAT aptitude puzzle app, competitive exam preparation offline',
-    lead: 'Competitive exams punish distractions and careless slips. DailyReasoning pairs official-pattern aptitude cores with 3-tier chapter drills (Basics, Exam, Speed), formula sheets, and Mind DNA skill snapshots—so spare commute minutes actually move your score.',
+    title: 'DailyReasoning for SSC, bank, railway, CAT and GATE aptitude',
+    seoTitle: 'SSC, bank and railway practice with full mock papers',
+    description: 'Full timed papers for SSC CGL, IBPS PO, RRB Group D, CAT and GATE aptitude, with negative marking, formula sheets and a list of your wrong answers.',
+    keywords: 'SSC CGL mock paper offline, IBPS PO prelims mock, RRB Group D practice, bank exam reasoning practice, aptitude practice in Hindi',
+    lead: 'Learn a topic, practise it question by question, then sit a full paper with the clock and the penalty of the exam. The screens, the lessons and the maths, reasoning and awareness questions are in Hindi and English. Questions that test English stay in English. It works without internet once it has loaded.',
     points: [
-      ['Verified Exam-Pattern Cores', 'Timed mocks aligned with SSC CGL Tier 1, IBPS PO Prelims, CAT, RRB Group D, and GATE GA—displaying real negative-marking impact.'],
-      ['25 Core Aptitude Chapters (3 Tiers Each)', 'Move cleanly from untimed Basics to Exam level and 4-minute Speed sprints across Quant, Logic, Verbal, and DI.'],
-      ['Mind DNA Weak-Topic Radar', 'See accuracy, clean no-hint solves, difficulty, and pacing across six reasoning areas so you stop revising chapters you already know.'],
-      ['Zero Ad-Spam Distractions', 'Core practice runs offline with zero popups interrupting a timed calculation block.']
+      ['Full papers, timed by section', 'SSC CGL Tier 1, IBPS PO Prelims, RRB Group D, CAT and GATE aptitude follow the latest pattern. Your score counts negative marking.'],
+      ['{{aptitudeLessons}} aptitude lessons and {{formulaSheets}} formula sheets', 'Each lesson covers one topic in quant, reasoning or verbal. The sheets are for quick revision before a paper.'],
+      ['Your mistakes come back', 'Each wrong answer goes to a review list and returns after 3, 10 and 30 days. A skill breakdown over six areas shows where you lose marks.'],
+      ['General awareness, but no news', 'The SSC and railway papers include general awareness: history, polity, geography, economy and science. The app has no current affairs and no previous-year papers, so add a monthly news summary and the official old papers.']
     ],
-    recommended: [['Negative Marking Calculator', './tools/negative-marking-calculator.html'], ['How Normalization Works', './blog/how-normalization-works-ssc-rrb-ibps.html'], ['Exam Benchmarks Table', './benchmarks/index.html']]
+    recommended: [['Negative marking calculator', './tools/negative-marking-calculator.html'], ['How normalisation works', './blog/how-normalization-works-ssc-rrb-ibps.html'], ['Time per question in each exam', './benchmarks/index.html']]
   },
   {
     slug: 'for-seniors-brain-training',
-    eyebrow: 'For Adults & Seniors (50+)',
+    eyebrow: 'For adults and seniors',
     color: 'visual',
-    title: 'DailyReasoning for Seniors: Calm Daily Puzzles Built for Comfort',
-    seoTitle: 'DailyReasoning for Seniors: Accessible Offline Brain Puzzles | DailyReasoning',
-    description: 'Five-minute daily logic, word, and memory workouts with large text (1.3×), high contrast, bigger touch targets, color-vision support, and read-aloud.',
-    keywords: 'brain puzzle app for seniors, accessible offline Sudoku word games, daily memory puzzles large text, ad-free gentle brain games',
-    lead: 'Good brain puzzles should be relaxing to read, easy to tap, and free of flashing timers. DailyReasoning includes dedicated Senior Comfort accessibility controls and a calm Five-Minute Mind routine designed for daily enjoyment.',
+    title: 'Daily puzzles for seniors, with large text and no timer',
+    seoTitle: 'Daily puzzles for seniors: large text and no timer',
+    description: 'Number, word and memory puzzles for older adults. Turn on large text, bigger buttons, high contrast and read aloud, and switch the timer off. No account.',
+    keywords: 'puzzles for seniors, large text puzzle app, daily sudoku for elders, memory puzzles without timer, puzzles in Hindi',
+    lead: 'A daily puzzle should be easy to read and calm to play. You can make the text and buttons larger, turn the timer off, and choose Hindi or English for the screens and the puzzles.',
     points: [
-      ['Senior Comfort One-Tap Preset', 'Switches on larger readable typography (up to 1.3× scale), high-contrast lines, and ≥50 px touch targets in a single tap.'],
-      ['Relaxed Untimed Mode', 'Turn off countdown timers anytime so Sudoku, word chains, matching pairs, and pattern grids feel enjoyable, not stressful.'],
-      ['Color-Vision & Voice Support', 'Includes deuteranopia/tritanopia-friendly palettes, symbol coding labels, and adjustable-speed text-to-speech read-aloud.'],
-      ['100% Private Local Storage', 'No email signup, no public leaderboards, and no personal data sent to developer servers.']
+      ['Easier to see and touch', 'Settings has separate switches for large text, larger buttons and tiles, high contrast, and less movement on the screen. Another switch adds bold borders to coloured pieces, for people who find colours hard to tell apart.'],
+      ['No hurry', 'Relaxed mode turns timed rounds off everywhere, so you can stop, think and come back.'],
+      ['Read aloud', 'A speaker button can read the rules and hints of a puzzle. You can make the voice slower or faster.'],
+      ['Simple and private', 'There is no account and no ad in this version, and your progress stays on your device. These puzzles are for enjoyment. They do not test, treat or prevent any illness.']
     ],
-    recommended: [['About DailyReasoning', './about.html'], ['Privacy & Local-Only Design', './privacy.html'], ['Frequently Asked Questions', './faq/index.html']]
+    recommended: [['About DailyReasoning', './about.html'], ['Privacy', './privacy.html'], ['Common questions', './faq/index.html']]
   }
 ];
 
 export const TRUST_PAGES = [
   {
     slug: 'editorial-policy',
-    title: 'Editorial Policy & Fact-Checking Standards',
-    seoTitle: 'Editorial Policy & Fact-Checking Standards | DailyReasoning',
-    description: 'How DailyReasoning researches exam patterns, verifies mathematical formulas, attributes approximate statistics, prevents misleading claims, and handles corrections.',
-    lead: 'Competitive exam rules and placement patterns change every year. Here is how MRAPPS keeps guides, calculators, and formula sheets accurate, readable, and transparent.',
+    title: 'How we check what we write',
+    seoTitle: 'Editorial policy: how we check exam facts',
+    description: 'Where the exam patterns on this site come from, how each formula and answer is checked, what we do not publish, and how to tell us about a mistake.',
+    lead: 'Exam rules change every year. This page says where our facts come from, and what we do when something is wrong.',
     sections: [
       {
-        h: '1. Official Sources First',
-        p: 'Exam patterns, marks splits, sectional timers, and negative-marking rules are checked directly against conducting-body portals (ssc.gov.in, ibps.in, sbi.co.in, iimcat.ac.in, upsc.gov.in, cuet.nta.nic.in, gate2026.iitg.ac.in, xatonline.in, snaptest.org, and TCS iON) before publication. Where coaching estimates or rolling-cycle figures are shown—such as applicant counts, revised vacancies, or approximate CTC bands—we mark them plainly as approximate and note that official bulletins take priority.'
+        h: 'Where exam patterns come from',
+        p: 'We read the official notice first: SSC, IBPS, LIC, NTA, UPSC, the IITs and the other bodies that hold the exams. When a notice was not open to us, we used exam-preparation sites that agree with each other. Each exam guide names the page it was checked against and the day we checked it. A guide that we could not check fully has no date.'
       },
       {
-        h: '2. Mathematical Verification',
-        p: 'Every formula sheet entry and worked MCQ solution is derived from first principles and checked numerically (often with two independent paths—such as both multiplier factors and direct arithmetic) before going live. No third-party question banks or copyrighted test PDFs are copied.'
+        h: 'Company tests are reported patterns',
+        p: 'TCS publishes the timing of its test. Most other companies publish no pattern. What we write about them comes from candidates and preparation sites, and we call it a reported pattern. It can change from one college drive to the next.'
       },
       {
-        h: '3. Plain-Language Writing Standard',
-        p: 'We avoid inflated hype, filler introductions, fake testimonials, and invented Play Store ratings. Guides aim to answer the student’s exact question cleanly in the first paragraph, back recommendations with concrete numbers, and note honest trade-offs.'
+        h: 'Numbers that go out of date',
+        p: 'Rankings, applicant counts and dates are given with the year and a link to the source. We do not publish cutoffs, salaries or success rates that we cannot trace to a source.'
       },
       {
-        h: '4. Update Dates & Correction Policy',
-        p: 'Every blog article, exam guide, and tool displays its last updated date. When a board revises a pattern—such as SSC’s shift to Equipercentile Normalization or IBPS PO’s revised Prelims mark split—we update the affected guide, comparison table, calculator preset, and sitemap together. Readers can report typos or updates via DailyReasoning → Settings → Help & Support.'
+        h: 'Formulas and solved questions',
+        p: 'The questions and solutions are written for this site. They are not copied from other websites, books or test papers. If a step or an answer looks wrong to you, tell us.'
       },
       {
-        h: '5. Independence & No Fake Endorsements',
-        p: 'DailyReasoning by MRAPPS is an independent learning app and informational website. We are not affiliated with SSC, IBPS, SBI, IIMs, IITs, NTA, UPSC, RRB, TCS, Infosys, Wipro, Accenture, or Capgemini. All company and exam names appear strictly for factual educational reference.'
+        h: 'If you find a mistake',
+        p: 'Please tell us through the contact page, or from Settings, then Help and support, in the app. We correct the page and change its date. The official notice is always right, so check it before you fill a form or pay a fee.'
+      },
+      {
+        h: 'We are independent',
+        p: 'DailyReasoning is made by MRAPPS. It is not connected with SSC, IBPS, SBI, LIC, the IIMs, the IITs, NTA, UPSC, the Railway Recruitment Boards or any company named on this site. Their names are used only to describe their exams.'
       }
     ]
   },
   {
     slug: 'methodology',
-    title: 'Methodology: Formulas, Break-Even Math & Mind DNA',
-    seoTitle: 'Methodology: Exam Math, Calculators & Mind DNA | DailyReasoning',
-    description: 'Exact mathematical formulas behind our Negative Marking Calculator, Exam Time Budget tool, Equipercentile examples, and DailyReasoning’s 6-axis Mind DNA radar.',
-    lead: 'This page documents the exact formulas and assumptions used across our website tools and inside the DailyReasoning Android/PWA app.',
+    title: 'How our calculators and scores work',
+    seoTitle: 'How our calculators and skill scores work',
+    description: 'The formulas behind the negative marking and exam time calculators, how the app checks its puzzles, and what the six-area skill breakdown can tell you.',
+    lead: 'These are the exact formulas behind the tools on this site, and a plain account of what the skill scores in the app mean.',
     sections: [
       {
-        h: '1. Negative Marking & Guessing Expected Value (EV)',
-        p: 'For an exam awarding +P marks per correct answer and deducting −N marks per wrong answer across K total options: Net Score = (Correct × P) − (Wrong × N). Break-Even Accuracy = N ÷ (P + N). Blind-guess Expected Value = (1 ÷ K) × P − ((K − 1) ÷ K) × N. A 50/50 eliminated guess yields 0.5 × P − 0.5 × N. Remember that zero-penalty tests (N = 0) always yield positive expected value on every unanswered question.'
+        h: 'Negative marking and guessing',
+        p: 'Say a right answer gives P marks, a wrong answer costs N marks, and each question has K options. Your score is (right × P) − (wrong × N). You break even when your share of right answers is N ÷ (P + N). A blind guess gains (1 ÷ K) × P − ((K − 1) ÷ K) × N on average. If you have removed all but two options, a guess gains 0.5 × P − 0.5 × N on average. Example: with +2 and −0.50 and four options, a blind guess gains 0.125 marks on average.'
       },
       {
-        h: '2. Exam Time Budget & Bailout Formula',
-        p: 'Average seconds per question across the full paper = (Minutes × 60) ÷ Total Questions. Adjusted pace for selective attempts = (Minutes × 60) ÷ Target Attempts. Our Pass 1 / Pass 2 / Pass 3 split allocates 42% / 40% / 18% of available minutes so easy questions are secured before medium setups and hard puzzles. Suggested bailout threshold sits around 72% of target pace per question.'
+        h: 'Exam time calculator',
+        p: 'Seconds for each question = (minutes × 60) ÷ questions. If you plan to attempt fewer questions, divide by that number. The tool splits the paper into three rounds: 42% of the time for easy questions, 40% for medium ones and 18% for the hard ones left. This split is our suggestion. Change it after you have seen your own mock papers.'
       },
       {
-        h: '3. How DailyReasoning Verifies Its 1,200 Puzzles & Question Banks',
-        p: 'Automated checks inside the app repository (`validate.mjs`, `validate-content.mjs`, and `question-supply-test.mjs`) run deterministic solver verification on all 1,200 campaign puzzles across 84 mechanics, confirm unique answers on number-grid puzzles, and cross-check generated math answers with secondary calculations.'
+        h: 'How the app checks its puzzles',
+        p: 'Before each release, a program builds all {{puzzles}} puzzles of the {{puzzleTypes}} types, checks that every one can be solved, and checks that no puzzle appears twice. A second program checks the questions and their answers.'
       },
       {
-        h: '4. What Mind DNA Measures (and What It Does Not)',
-        p: 'Inside the app, Mind DNA plots six practice areas: Math & Numbers, Words & Language, Focus & Speed, Visual & Patterns, Logic & Reasoning, and Memory & Strategy. Scores reflect in-game accuracy, clean no-hint clears, star rating, difficulty, and pacing. Mind DNA is strictly a personal practice guide—it is not an IQ score, standardized psychological test, or medical diagnosis.'
+        h: 'What the skill breakdown means',
+        p: 'The app shows a score in six areas: maths and numbers, words, focus and speed, patterns, logic, and memory and strategy. It comes from your own rounds: right answers, hints used, how hard the question was, and the time you took. It tells you what to practise next. It is not an IQ score, a psychological test or a medical test, and it cannot predict an exam result.'
       }
     ]
   }

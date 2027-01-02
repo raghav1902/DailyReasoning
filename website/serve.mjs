@@ -1,105 +1,54 @@
+// Looks at the site on this computer: npm start, then open http://127.0.0.1:4174
+// node serve.mjs 127.0.0.1 4175 --public shows the packed site, exactly as it will go online.
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { HEADERS, REDIRECTS } from './src/headers.mjs';
 
-const root = fileURLToPath(new URL('./', import.meta.url));
-const blockedPrefixes = ['/src/', '/package.json', '/serve.mjs', '/.git'];
-const types = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.woff2': 'font/woff2',
-  '.ico': 'image/x-icon',
-  '.webmanifest': 'application/manifest+json; charset=utf-8'
-};
+const args = process.argv.slice(2), packed = args.includes('--public'), [hostArg, portArg] = args.filter((a) => !a.startsWith('--'));
+const ROOT = fileURLToPath(new URL(packed ? './public/' : './', import.meta.url));
+const APP = packed ? path.join(ROOT, 'app/') : fileURLToPath(new URL('../dist/', import.meta.url));
+// Working files that never go online.
+const PRIVATE = packed ? /^\/_(headers|redirects)$/ : /^\/(src|public|node_modules|\.[^/]*)(\/|$)|^\/[^/]+\.(mjs|json|md)$|^\/_(headers|redirects)$/;
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml', '.txt': 'text/plain', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+const TEXT = /\.(html|css|js|json|webmanifest|xml|txt|svg)$/;
 
-const securityHeaders = {
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Cache-Control': 'no-cache'
-};
-
-async function tryReadFile(filePath) {
-  try {
-    const stat = await fs.stat(filePath);
-    if (stat.isDirectory()) return null;
-    const data = await fs.readFile(filePath);
-    return { data, filePath };
-  } catch {
-    return null;
+async function find(pathname) {
+  const inApp = pathname.startsWith('/app/'), base = inApp ? APP : ROOT, file = path.join(base, inApp ? pathname.slice(5) : pathname.slice(1));
+  if (!file.startsWith(base)) return null;
+  // The same order as the hosts: the file, the folder's index.html, then name.html.
+  for (const f of pathname.endsWith('/') ? [path.join(file, 'index.html')] : [file, `${file}.html`]) {
+    try { if ((await fs.stat(f)).isFile()) return f; } catch { /* try the next one */ }
   }
+  return null;
 }
+const isFolder = async (p) => { try { return (await fs.stat(p)).isDirectory(); } catch { return false; } };
 
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url || '/', 'http://127.0.0.1');
-    const pathname = decodeURIComponent(url.pathname);
-    if (pathname.includes('\0')) throw new Error('Bad path');
-    if (blockedPrefixes.some((p) => pathname === p || pathname.startsWith(p))) {
-      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', ...securityHeaders });
-      const nf = await tryReadFile(path.join(root, '404.html'));
-      res.end(nf ? nf.data : 'Not Found');
-      return;
+    const pathname = decodeURIComponent(new URL(req.url, 'http://local').pathname);
+    if (pathname.includes('\0') || pathname.includes('..')) throw new Error('Bad path');
+    const moved = REDIRECTS.find(([from]) => from === pathname);
+    if (moved || pathname === '/app' || (!PRIVATE.test(pathname) && !pathname.endsWith('/') && (await isFolder(path.join(ROOT, pathname))))) {
+      res.writeHead(302, { Location: moved ? moved[1] : `${pathname}/` });
+      return res.end();
     }
-
-    let candidate = path.resolve(root, '.' + pathname);
-    const rel = path.relative(root, candidate);
-    if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error('Traversal');
-
-    let result = await tryReadFile(candidate);
-    if (!result && pathname.endsWith('/')) {
-      result = await tryReadFile(path.join(candidate, 'index.html'));
-    }
-    if (!result && !path.extname(candidate)) {
-      result = await tryReadFile(path.join(candidate, 'index.html'));
-      if (!result) result = await tryReadFile(candidate + '.html');
-    }
-
-    if (!result) {
-      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', ...securityHeaders });
-      const nf = await tryReadFile(path.join(root, '404.html'));
-      res.end(nf ? nf.data : '404 — Page not found');
-      return;
-    }
-
-    const ext = path.extname(result.filePath).toLowerCase();
-    res.writeHead(200, {
-      ...securityHeaders,
-      'Content-Type': types[ext] || 'application/octet-stream'
-    });
-    res.end(result.data);
+    const file = PRIVATE.test(pathname) ? null : await find(pathname), send = file || path.join(ROOT, '404.html'), ext = path.extname(send);
+    const headers = {};
+    for (const [p, h] of HEADERS) if (p.endsWith('*') ? pathname.startsWith(p.slice(0, -1)) : pathname === p) Object.assign(headers, h);
+    delete headers['Strict-Transport-Security'];
+    res.writeHead(file ? 200 : 404, { ...headers, 'Cache-Control': 'no-cache', 'Content-Type': (TYPES[ext] || 'application/octet-stream') + (TEXT.test(send) ? '; charset=utf-8' : '') });
+    res.end(await fs.readFile(send));
   } catch {
-    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8', ...securityHeaders });
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
     res.end('Bad request');
   }
 });
-
-const host = process.argv[2] || process.env.HOST || '127.0.0.1';
-const port = Number(process.argv[3] || process.env.PORT || 4174);
-
-server.listen(port, host, () => {
-  const actualPort = server.address().port;
-  console.log(`DailyReasoning Website at http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${actualPort}`);
-  if (host === '0.0.0.0') {
-    for (const list of Object.values(os.networkInterfaces())) {
-      for (const info of list || []) {
-        if (info.family === 'IPv4' && !info.internal) {
-          console.log(`Network URL: http://${info.address}:${actualPort}`);
-        }
-      }
-    }
-  }
+const host = hostArg || process.env.HOST || '127.0.0.1';
+server.listen(Number(portArg || process.env.PORT || 4174), host, () => {
+  const { port } = server.address();
+  console.log(`Website: http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}   App: http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}/app/`);
+  if (host === '0.0.0.0') for (const info of Object.values(os.networkInterfaces()).flat()) if (info?.family === 'IPv4' && !info.internal) console.log(`On your phone, same Wi-Fi: http://${info.address}:${port}`);
 });

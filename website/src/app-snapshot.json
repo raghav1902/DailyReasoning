@@ -1,0 +1,3532 @@
+{
+ "counts": {
+  "puzzles": "6,000",
+  "puzzleTypes": "84",
+  "worlds": "12",
+  "puzzlesPerWorld": "500",
+  "lessons": "127",
+  "aptitudeLessons": "25",
+  "classLessons": "92",
+  "examLevels": "3,600",
+  "examSections": "12",
+  "levelsPerSection": "300",
+  "examTracks": "13",
+  "classLevels": "1,600",
+  "formulaSheets": "28",
+  "paperMocks": "22",
+  "bank": "5,760",
+  "handWritten": "870",
+  "gaQuestions": "1,216",
+  "dailyTypes": "90",
+  "streakShields": "3",
+  "freeHints": "1",
+  "minAge": "5"
+ },
+ "worlds": [
+  {
+   "name": "Numbers",
+   "kind": "Number logic"
+  },
+  {
+   "name": "Patterns",
+   "kind": "Pattern recognition"
+  },
+  {
+   "name": "Grids",
+   "kind": "Sudoku & grids"
+  },
+  {
+   "name": "Deduction",
+   "kind": "Logical reasoning"
+  },
+  {
+   "name": "Recall",
+   "kind": "Memory challenges"
+  },
+  {
+   "name": "Geometry",
+   "kind": "Spatial reasoning"
+  },
+  {
+   "name": "Circuits",
+   "kind": "Connection puzzles"
+  },
+  {
+   "name": "Labyrinths",
+   "kind": "Maze & pathfinding"
+  },
+  {
+   "name": "Sequences",
+   "kind": "Sorting & sliding"
+  },
+  {
+   "name": "Mastermind",
+   "kind": "Advanced mixed puzzles"
+  },
+  {
+   "name": "Lexicon",
+   "kind": "Words & language"
+  },
+  {
+   "name": "Focus",
+   "kind": "Attention & everyday math"
+  }
+ ],
+ "gaTopics": [
+  "Physics",
+  "Chemistry",
+  "Biology",
+  "Geography",
+  "Computer",
+  "Polity",
+  "History",
+  "Economy",
+  "Art and culture",
+  "Sports and awards"
+ ],
+ "hasHindi": true,
+ "hasAdSdk": false,
+ "onSale": false,
+ "googleBackup": false,
+ "papers": [
+  {
+   "id": "ssc-cgl-t1",
+   "name": "SSC CGL",
+   "kind": "government",
+   "minutes": 60,
+   "questions": 100,
+   "marking": "+2, and −0.50 for a wrong answer",
+   "locked": true,
+   "sections": [
+    {
+     "name": "General Intelligence and Reasoning",
+     "count": 25,
+     "minutes": 15
+    },
+    {
+     "name": "General Awareness",
+     "count": 25,
+     "minutes": 15
+    },
+    {
+     "name": "Quantitative Aptitude",
+     "count": 25,
+     "minutes": 15
+    },
+    {
+     "name": "English Comprehension",
+     "count": 25,
+     "minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "ssc-chsl-t1",
+   "name": "SSC CHSL",
+   "kind": "government",
+   "minutes": 60,
+   "questions": 100,
+   "marking": "+2, and −0.50 for a wrong answer",
+   "locked": true,
+   "sections": [
+    {
+     "name": "English Language",
+     "count": 25,
+     "minutes": 15
+    },
+    {
+     "name": "General Intelligence and Reasoning",
+     "count": 25,
+     "minutes": 15
+    },
+    {
+     "name": "Quantitative Aptitude",
+     "count": 25,
+     "minutes": 15
+    },
+    {
+     "name": "General Awareness",
+     "count": 25,
+     "minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "ssc-mts",
+   "name": "SSC MTS",
+   "kind": "government",
+   "minutes": 90,
+   "questions": 90,
+   "marking": "+3. A wrong answer costs 1 mark in session 2 only",
+   "locked": true,
+   "sections": [
+    {
+     "name": "Session 1: Maths and Reasoning",
+     "count": 40,
+     "minutes": 45
+    },
+    {
+     "name": "Session 2: General Awareness and English",
+     "count": 50,
+     "minutes": 45
+    }
+   ]
+  },
+  {
+   "id": "ssc-gd",
+   "name": "SSC GD",
+   "kind": "government",
+   "minutes": 60,
+   "questions": 80,
+   "marking": "+2, and −0.25 for a wrong answer",
+   "locked": false,
+   "sections": [
+    {
+     "name": "General Intelligence and Reasoning",
+     "count": 20,
+     "minutes": 0
+    },
+    {
+     "name": "General Knowledge",
+     "count": 20,
+     "minutes": 0
+    },
+    {
+     "name": "Elementary Mathematics",
+     "count": 20,
+     "minutes": 0
+    },
+    {
+     "name": "English",
+     "count": 20,
+     "minutes": 0
+    }
+   ]
+  },
+  {
+   "id": "rrb-ntpc-cbt1",
+   "name": "RRB NTPC",
+   "kind": "railways",
+   "minutes": 90,
+   "questions": 100,
+   "marking": "+1, and −⅓ for a wrong answer",
+   "locked": false,
+   "sections": [
+    {
+     "name": "General Awareness",
+     "count": 40,
+     "minutes": 0
+    },
+    {
+     "name": "Mathematics",
+     "count": 30,
+     "minutes": 0
+    },
+    {
+     "name": "General Intelligence and Reasoning",
+     "count": 30,
+     "minutes": 0
+    }
+   ]
+  },
+  {
+   "id": "rrb-group-d-cbt",
+   "name": "RRB Group D",
+   "kind": "railways",
+   "minutes": 90,
+   "questions": 100,
+   "marking": "+1, and −⅓ for a wrong answer",
+   "locked": false,
+   "sections": [
+    {
+     "name": "General Science",
+     "count": 25,
+     "minutes": 0
+    },
+    {
+     "name": "Mathematics",
+     "count": 25,
+     "minutes": 0
+    },
+    {
+     "name": "General Intelligence and Reasoning",
+     "count": 30,
+     "minutes": 0
+    },
+    {
+     "name": "General Awareness",
+     "count": 20,
+     "minutes": 0
+    }
+   ]
+  },
+  {
+   "id": "rrb-alp-cbt1",
+   "name": "RRB ALP",
+   "kind": "railways",
+   "minutes": 60,
+   "questions": 75,
+   "marking": "+1, and −⅓ for a wrong answer",
+   "locked": false,
+   "sections": [
+    {
+     "name": "Mathematics",
+     "count": 30,
+     "minutes": 0
+    },
+    {
+     "name": "Mental Ability",
+     "count": 39,
+     "minutes": 0
+    },
+    {
+     "name": "General Science",
+     "count": 6,
+     "minutes": 0
+    }
+   ]
+  },
+  {
+   "id": "ibps-po-prelims",
+   "name": "IBPS PO",
+   "kind": "bank",
+   "minutes": 60,
+   "questions": 100,
+   "marking": "A wrong answer costs a quarter of its marks",
+   "locked": true,
+   "sections": [
+    {
+     "name": "English Language",
+     "count": 30,
+     "minutes": 20
+    },
+    {
+     "name": "Quantitative Aptitude",
+     "count": 35,
+     "minutes": 20
+    },
+    {
+     "name": "Reasoning Ability",
+     "count": 35,
+     "minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "ibps-clerk-prelims",
+   "name": "IBPS Clerk",
+   "kind": "bank",
+   "minutes": 60,
+   "questions": 100,
+   "marking": "+1, and −¼ for a wrong answer",
+   "locked": true,
+   "sections": [
+    {
+     "name": "English Language",
+     "count": 30,
+     "minutes": 20
+    },
+    {
+     "name": "Numerical Ability",
+     "count": 35,
+     "minutes": 20
+    },
+    {
+     "name": "Reasoning Ability",
+     "count": 35,
+     "minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "sbi-po-prelims",
+   "name": "SBI PO",
+   "kind": "bank",
+   "minutes": 60,
+   "questions": 100,
+   "marking": "+1, and −¼ for a wrong answer",
+   "locked": true,
+   "sections": [
+    {
+     "name": "English Language",
+     "count": 40,
+     "minutes": 20
+    },
+    {
+     "name": "Quantitative Aptitude",
+     "count": 30,
+     "minutes": 20
+    },
+    {
+     "name": "Reasoning Ability",
+     "count": 30,
+     "minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "cat-official",
+   "name": "CAT",
+   "kind": "management",
+   "minutes": 120,
+   "questions": 68,
+   "marking": "+3, and −1 for a wrong answer",
+   "locked": true,
+   "sections": [
+    {
+     "name": "Verbal Ability and Reading",
+     "count": 24,
+     "minutes": 40
+    },
+    {
+     "name": "Data Interpretation and Logic",
+     "count": 22,
+     "minutes": 40
+    },
+    {
+     "name": "Quantitative Ability",
+     "count": 22,
+     "minutes": 40
+    }
+   ]
+  },
+  {
+   "id": "gate-ga-official",
+   "name": "GATE",
+   "kind": "engineering",
+   "minutes": 20,
+   "questions": 10,
+   "marking": "A wrong answer costs a third of its marks",
+   "locked": false,
+   "sections": [
+    {
+     "name": "One mark each",
+     "count": 5,
+     "minutes": 0
+    },
+    {
+     "name": "Two marks each",
+     "count": 5,
+     "minutes": 0
+    }
+   ]
+  },
+  {
+   "id": "tcs-nqt-mock-1",
+   "name": "TCS NQT",
+   "kind": "placement",
+   "minutes": 100,
+   "questions": 80,
+   "marking": "No negative marking",
+   "locked": true,
+   "sections": [
+    {
+     "name": "Numerical Ability",
+     "count": 20,
+     "minutes": 25
+    },
+    {
+     "name": "Verbal Ability",
+     "count": 25,
+     "minutes": 25
+    },
+    {
+     "name": "Reasoning Ability",
+     "count": 20,
+     "minutes": 25
+    },
+    {
+     "name": "Advanced Quant and Reasoning",
+     "count": 15,
+     "minutes": 25
+    }
+   ]
+  },
+  {
+   "id": "infosys-sp-mock-1",
+   "name": "Infosys Systems Engineer",
+   "kind": "placement",
+   "minutes": 100,
+   "questions": 54,
+   "marking": "No negative marking",
+   "locked": true,
+   "sections": [
+    {
+     "name": "Logical Reasoning",
+     "count": 15,
+     "minutes": 25
+    },
+    {
+     "name": "Mathematical Ability",
+     "count": 10,
+     "minutes": 35
+    },
+    {
+     "name": "Verbal Ability",
+     "count": 20,
+     "minutes": 20
+    },
+    {
+     "name": "Pseudocode",
+     "count": 5,
+     "minutes": 10
+    },
+    {
+     "name": "Puzzle Solving",
+     "count": 4,
+     "minutes": 10
+    }
+   ]
+  },
+  {
+   "id": "wipro-nlth-mock-1",
+   "name": "Wipro Elite NLTH",
+   "kind": "placement",
+   "minutes": 48,
+   "questions": 52,
+   "marking": "No negative marking",
+   "locked": true,
+   "sections": [
+    {
+     "name": "Quantitative Ability",
+     "count": 16,
+     "minutes": 16
+    },
+    {
+     "name": "Logical Ability",
+     "count": 14,
+     "minutes": 14
+    },
+    {
+     "name": "Verbal Ability",
+     "count": 22,
+     "minutes": 18
+    }
+   ]
+  },
+  {
+   "id": "accenture-mock-1",
+   "name": "Accenture technical assessment",
+   "kind": "placement",
+   "minutes": 45,
+   "questions": 45,
+   "marking": "No negative marking",
+   "locked": false,
+   "sections": [
+    {
+     "name": "MS Office",
+     "count": 12,
+     "minutes": 0
+    },
+    {
+     "name": "Pseudocode and Programming",
+     "count": 22,
+     "minutes": 0
+    },
+    {
+     "name": "Networking, Security and Cloud",
+     "count": 11,
+     "minutes": 0
+    }
+   ]
+  },
+  {
+   "id": "accenture-cognitive-mock-1",
+   "name": "Accenture cognitive test, older pattern",
+   "kind": "placement",
+   "minutes": 90,
+   "questions": 90,
+   "marking": "No negative marking",
+   "locked": false,
+   "sections": [
+    {
+     "name": "English Ability",
+     "count": 17,
+     "minutes": 0
+    },
+    {
+     "name": "Critical Reasoning",
+     "count": 18,
+     "minutes": 0
+    },
+    {
+     "name": "Abstract Reasoning",
+     "count": 15,
+     "minutes": 0
+    },
+    {
+     "name": "MS Office",
+     "count": 12,
+     "minutes": 0
+    },
+    {
+     "name": "Pseudocode",
+     "count": 18,
+     "minutes": 0
+    },
+    {
+     "name": "Networking, Security and Cloud",
+     "count": 10,
+     "minutes": 0
+    }
+   ]
+  },
+  {
+   "id": "cognizant-genc-mock-1",
+   "name": "Cognizant GenC quant round",
+   "kind": "placement",
+   "minutes": 30,
+   "questions": 30,
+   "marking": "No negative marking",
+   "locked": false,
+   "sections": [
+    {
+     "name": "Quantitative Aptitude",
+     "count": 30,
+     "minutes": 30
+    }
+   ]
+  },
+  {
+   "id": "cognizant-genc-mock-2",
+   "name": "Cognizant GenC three-part test",
+   "kind": "placement",
+   "minutes": 100,
+   "questions": 80,
+   "marking": "No negative marking",
+   "locked": true,
+   "sections": [
+    {
+     "name": "Numerical Ability",
+     "count": 25,
+     "minutes": 35
+    },
+    {
+     "name": "Logical Ability",
+     "count": 35,
+     "minutes": 45
+    },
+    {
+     "name": "Verbal Ability",
+     "count": 20,
+     "minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "capgemini-mock-1",
+   "name": "Capgemini AI and technical module",
+   "kind": "placement",
+   "minutes": 45,
+   "questions": 40,
+   "marking": "No negative marking",
+   "locked": false,
+   "sections": [
+    {
+     "name": "AI Literacy",
+     "count": 20,
+     "minutes": 0
+    },
+    {
+     "name": "Technical",
+     "count": 20,
+     "minutes": 0
+    }
+   ]
+  },
+  {
+   "id": "capgemini-mock-2",
+   "name": "Capgemini technical and English",
+   "kind": "placement",
+   "minutes": 75,
+   "questions": 70,
+   "marking": "No negative marking",
+   "locked": true,
+   "sections": [
+    {
+     "name": "Technical and Pseudocode",
+     "count": 40,
+     "minutes": 45
+    },
+    {
+     "name": "English",
+     "count": 30,
+     "minutes": 30
+    }
+   ]
+  },
+  {
+   "id": "product-hard-mock-1",
+   "name": "Hard mixed aptitude",
+   "kind": "placement",
+   "minutes": 60,
+   "questions": 40,
+   "marking": "No negative marking",
+   "locked": false,
+   "sections": [
+    {
+     "name": "Quantitative",
+     "count": 16,
+     "minutes": 0
+    },
+    {
+     "name": "Deduction",
+     "count": 14,
+     "minutes": 0
+    },
+    {
+     "name": "Code and Data",
+     "count": 10,
+     "minutes": 0
+    }
+   ]
+  }
+ ],
+ "tries": [
+  {
+   "id": "percent",
+   "name": "Percentages",
+   "subject": "quant",
+   "figure": "pie",
+   "questions": [
+    {
+     "q": "12% of a number is 102. What is the number?",
+     "c": [
+      "800",
+      "850",
+      "750",
+      "825"
+     ],
+     "a": 1,
+     "e": "Number = 102 × 100 ÷ 12 = 850."
+    },
+    {
+     "q": "In a survey of 500 students, 50% read a newspaper, 60% listen to the radio and 20% do both. How many do neither?",
+     "c": [
+      "100",
+      "75",
+      "450",
+      "50"
+     ],
+     "a": 3,
+     "e": "At least one: 50 + 60 − 20 = 90%. Neither: 10% of 500 = 50."
+    },
+    {
+     "q": "A town has 27,000 people and grows by 10% every year. What will its population be after 2 years?",
+     "c": [
+      "35,937",
+      "32,400",
+      "29,403",
+      "32,670"
+     ],
+     "a": 3,
+     "e": "Multiply by 1.1 twice: 27,000 × 1.1 × 1.1 = 32,670."
+    },
+    {
+     "q": "72% of a number is 324. What is the number?",
+     "c": [
+      "400",
+      "350",
+      "450",
+      "500"
+     ],
+     "a": 2,
+     "e": "Number = 324 × 100 ÷ 72 = 450."
+    },
+    {
+     "q": "A student must score 36% to pass. The student gets 135 marks and fails by 9 marks. What are the maximum marks?",
+     "c": [
+      "300",
+      "500",
+      "350",
+      "400"
+     ],
+     "a": 3,
+     "e": "Pass mark = 135 + 9 = 144, which is 36% of the maximum. Maximum = 144 × 100 ÷ 36 = 400."
+    },
+    {
+     "q": "A price is increased by 10% and then reduced by 20%. What is the net percentage change?",
+     "c": [
+      "10% decrease",
+      "14% decrease",
+      "12% increase",
+      "12% decrease"
+     ],
+     "a": 3,
+     "e": "Net change = 10 − 20 − (10 × 20) ÷ 100 = −12%."
+    },
+    {
+     "q": "A town has 12,000 people and grows by 20% every year. What will its population be after 2 years?",
+     "c": [
+      "17,400",
+      "17,760",
+      "14,400",
+      "17,280"
+     ],
+     "a": 3,
+     "e": "Multiply by 1.2 twice: 12,000 × 1.2 × 1.2 = 17,280."
+    },
+    {
+     "q": "A town has 5,000 people and grows by 10% every year. What will its population be after 2 years?",
+     "c": [
+      "6,100",
+      "6,600",
+      "6,150",
+      "6,050"
+     ],
+     "a": 3,
+     "e": "Multiply by 1.1 twice: 5,000 × 1.1 × 1.1 = 6,050."
+    },
+    {
+     "q": "The price of cooking oil rises by 20%. By what percentage must a family cut its use so that the amount spent stays the same?",
+     "c": [
+      "10%",
+      "20%",
+      "16 2/3%",
+      "25%"
+     ],
+     "a": 2,
+     "e": "The price becomes 120% of the old one, so use can be 100/120 of the old amount. The change is 20/120 of 100%."
+    },
+    {
+     "q": "A school trip has 160 children, of whom 25% are girls. If 10% of the girls and 60% of the boys brought a camera, how many cameras are there?",
+     "c": [
+      "80",
+      "96",
+      "148",
+      "76"
+     ],
+     "a": 3,
+     "e": "Girls: 40, with 4 cameras. Boys: 120, with 72. Total 76."
+    },
+    {
+     "q": "In a survey of 400 students, 50% read a newspaper, 80% listen to the radio and 40% do both. How many do neither?",
+     "c": [
+      "30",
+      "33",
+      "40",
+      "20"
+     ],
+     "a": 2,
+     "e": "At least one: 50 + 80 − 40 = 90%. Neither: 10% of 400 = 40."
+    },
+    {
+     "q": "A price is increased by 40% and then reduced by 10%. What is the net percentage change?",
+     "c": [
+      "24% increase",
+      "22% increase",
+      "28% increase",
+      "26% increase"
+     ],
+     "a": 3,
+     "e": "Net change = 40 − 10 − (40 × 10) ÷ 100 = 26%."
+    },
+    {
+     "q": "24% of a number is 192. What is the number?",
+     "c": [
+      "800",
+      "750",
+      "700",
+      "775"
+     ],
+     "a": 0,
+     "e": "Number = 192 × 100 ÷ 24 = 800."
+    },
+    {
+     "q": "A price is increased by 50% and then reduced by 10%. What is the net percentage change?",
+     "c": [
+      "30% increase",
+      "35% increase",
+      "37% increase",
+      "33% increase"
+     ],
+     "a": 1,
+     "e": "Net change = 50 − 10 − (50 × 10) ÷ 100 = 35%."
+    }
+   ]
+  },
+  {
+   "id": "series",
+   "name": "Number series",
+   "subject": "logic",
+   "figure": "steps",
+   "questions": [
+    {
+     "q": "Find the next number: 4, 21, 38, 55, 72, ?",
+     "c": [
+      "72",
+      "89",
+      "87",
+      "88"
+     ],
+     "a": 1,
+     "e": "Each term increases by 17, so the next is 72 + 17 = 89."
+    },
+    {
+     "q": "Which number comes next: 124, 215, 342, 511, ?",
+     "c": [
+      "730",
+      "728",
+      "733",
+      "729"
+     ],
+     "a": 1,
+     "e": "The terms are cubes minus 1: 5³, 6³, … Next: 9³ − 1 = 728."
+    },
+    {
+     "q": "Find the next number: 5, 6, 11, 17, 28, 45, ?",
+     "c": [
+      "71",
+      "62",
+      "74",
+      "73"
+     ],
+     "a": 3,
+     "e": "Each term is the sum of the two before it: 28 + 45 = 73."
+    },
+    {
+     "q": "Find the next term: D2, H6, L10, P14, ?",
+     "c": [
+      "S18",
+      "T18",
+      "T14",
+      "T19"
+     ],
+     "a": 1,
+     "e": "Letters move 4 places and numbers rise by 4, giving T18."
+    },
+    {
+     "q": "One number does not fit this series: 2, 6, 14, 20, 26, 32. Which one?",
+     "c": [
+      "26",
+      "14",
+      "2",
+      "6"
+     ],
+     "a": 3,
+     "e": "The series rises by 6. In place of 6 there should be 8."
+    },
+    {
+     "q": "Find the next number: 33, 66, 64, 128, 126, ?",
+     "c": [
+      "252",
+      "250",
+      "124",
+      "254"
+     ],
+     "a": 0,
+     "e": "The steps alternate: double, then subtract 2. After 126 comes doubling: 252."
+    },
+    {
+     "q": "Find the next term: H4, K6, N8, Q10, ?",
+     "c": [
+      "T10",
+      "S12",
+      "T12",
+      "T13"
+     ],
+     "a": 2,
+     "e": "Letters move 3 places and numbers rise by 2, giving T12."
+    },
+    {
+     "q": "Find the next number: 38, 76, 72, 144, 140, ?",
+     "c": [
+      "280",
+      "136",
+      "276",
+      "272"
+     ],
+     "a": 0,
+     "e": "The steps alternate: double, then subtract 4. After 140 comes doubling: 280."
+    },
+    {
+     "q": "In each group the third number comes from the first two by the same rule: (7, 6, 55), (3, 9, 18), (7, 8, ?). Find the missing number.",
+     "c": [
+      "15",
+      "59",
+      "57",
+      "60"
+     ],
+     "a": 2,
+     "e": "The rule is a² + b, where a and b are the first two numbers. For 7 and 8 it gives 57."
+    },
+    {
+     "q": "Find the next term: C6, G8, K10, O12, ?",
+     "c": [
+      "R14",
+      "S15",
+      "S14",
+      "S12"
+     ],
+     "a": 2,
+     "e": "Letters move 4 places and numbers rise by 2, giving S14."
+    },
+    {
+     "q": "One number does not fit this series: 7, 14, 23, 28, 35, 42. Which one?",
+     "c": [
+      "42",
+      "14",
+      "23",
+      "28"
+     ],
+     "a": 2,
+     "e": "The series rises by 7. In place of 23 there should be 21."
+    },
+    {
+     "q": "One number does not fit this series: 15, 19, 24, 27, 31, 35. Which one?",
+     "c": [
+      "31",
+      "35",
+      "24",
+      "19"
+     ],
+     "a": 2,
+     "e": "The series rises by 4. In place of 24 there should be 23."
+    },
+    {
+     "q": "Which letter comes next: G, K, N, P, ?",
+     "c": [
+      "P",
+      "R",
+      "Q",
+      "S"
+     ],
+     "a": 2,
+     "e": "The jumps are +4, +3, +2, +1. From P move 1 to reach Q."
+    },
+    {
+     "q": "Which letter comes next: H, I, K, N, ?",
+     "c": [
+      "T",
+      "R",
+      "Q",
+      "S"
+     ],
+     "a": 1,
+     "e": "The jumps are +1, +2, +3, +4. From N move 4 to reach R."
+    }
+   ]
+  },
+  {
+   "id": "coding",
+   "name": "Coding",
+   "subject": "logic",
+   "figure": "letters",
+   "questions": [
+    {
+     "q": "In a code, CHAIR is written as BGZHQ. How is BLOCK written in that code?",
+     "c": [
+      "JBNKA",
+      "AKNBJ",
+      "CMPDL",
+      "ZJMAI"
+     ],
+     "a": 1,
+     "e": "Each letter moves 1 place back, so BLOCK becomes AKNBJ."
+    },
+    {
+     "q": "Three of these numbers share a property. Which one does not belong: 343, 512, 125, 100?",
+     "c": [
+      "343",
+      "100",
+      "512",
+      "125"
+     ],
+     "a": 1,
+     "e": "125, 343, 512 are perfect cubes. 100 is not."
+    },
+    {
+     "q": "6 : 37 :: 2 : ?",
+     "c": [
+      "3",
+      "5",
+      "6",
+      "7"
+     ],
+     "a": 1,
+     "e": "The second numbers are one more than squares: 6 gives 37, so 2 gives 5."
+    },
+    {
+     "q": "In a code, WHEAT is written as VGDZS. How is SMART written in that code?",
+     "c": [
+      "QKYPR",
+      "TNBSU",
+      "SQZLR",
+      "RLZQS"
+     ],
+     "a": 3,
+     "e": "Each letter moves 1 place back, so SMART becomes RLZQS."
+    },
+    {
+     "q": "If A = 1, B = 2, C = 3 and so on, CRO = 36. What is STON?",
+     "c": [
+      "72",
+      "70",
+      "69",
+      "68"
+     ],
+     "a": 3,
+     "e": "Add the letter positions: 19 + 20 + 15 + 14 = 68."
+    },
+    {
+     "q": "In a code, CLOUD becomes EVPMD. What does STONE become?",
+     "c": [
+      "TUPOF",
+      "ENOTS",
+      "GPQVU",
+      "FOPUT"
+     ],
+     "a": 3,
+     "e": "Move each letter one place forward, then reverse the word: STONE → TUPOF → FOPUT."
+    },
+    {
+     "q": "Odometer : Distance :: Clock : ?",
+     "c": [
+      "Time",
+      "River",
+      "Window",
+      "Metal"
+     ],
+     "a": 0,
+     "e": "The pair shows what each device shows, so Clock goes with Time."
+    },
+    {
+     "q": "4 : 16 :: 3 : ?",
+     "c": [
+      "8",
+      "7",
+      "6",
+      "9"
+     ],
+     "a": 3,
+     "e": "The second numbers are squares: 4 gives 16, so 3 gives 9."
+    },
+    {
+     "q": "Complete the pattern: PZ, QW, RT, ?",
+     "c": [
+      "SR",
+      "SQ",
+      "RQ",
+      "TQ"
+     ],
+     "a": 1,
+     "e": "First letters move +1 and second letters move −3, giving SQ."
+    },
+    {
+     "q": "4 : 64 :: 7 : ?",
+     "c": [
+      "341",
+      "344",
+      "343",
+      "345"
+     ],
+     "a": 2,
+     "e": "The second numbers are cubes: 4 gives 64, so 7 gives 343."
+    },
+    {
+     "q": "Three of these numbers share a property. Which one does not belong: 125, 100, 27, 216?",
+     "c": [
+      "216",
+      "125",
+      "100",
+      "27"
+     ],
+     "a": 2,
+     "e": "216, 125, 27 are perfect cubes. 100 is not."
+    },
+    {
+     "q": "Three of these numbers share a property. Which one does not belong: 125, 144, 8, 64?",
+     "c": [
+      "125",
+      "64",
+      "8",
+      "144"
+     ],
+     "a": 3,
+     "e": "64, 125, 8 are perfect cubes. 144 is not."
+    },
+    {
+     "q": "Dog : Bark :: Lion : ?",
+     "c": [
+      "Metal",
+      "Roar",
+      "Colour",
+      "Paper"
+     ],
+     "a": 1,
+     "e": "The pair shows the sound each animal makes, so Lion goes with Roar."
+    },
+    {
+     "q": "If LEMON is coded as OVNLM, how is BRAIN coded?",
+     "c": [
+      "XHYQL",
+      "MRZIY",
+      "ZJASN",
+      "YIZRM"
+     ],
+     "a": 3,
+     "e": "Each letter is swapped with its opposite in the alphabet (A–Z, B–Y), so BRAIN becomes YIZRM."
+    }
+   ]
+  },
+  {
+   "id": "syllogism",
+   "name": "Syllogism",
+   "subject": "logic",
+   "figure": "table",
+   "questions": [
+    {
+     "q": "“If the shop is open, then the lights are on.” Which statement means the same thing?",
+     "c": [
+      "If the shop is not open, then the lights are not on",
+      "If the lights are not on, then the shop is not open",
+      "If the shop is open, then the lights are not on",
+      "If the lights are on, then the shop is open"
+     ],
+     "a": 1,
+     "e": "Turn the statement around and deny both halves. The converse and the inverse do not follow from it."
+    },
+    {
+     "q": "“If the battery is flat, then the torch stays off.” Which statement means the same thing?",
+     "c": [
+      "If the battery is flat, then the torch comes on",
+      "If the battery is not flat, then the torch comes on",
+      "If the torch stays off, then the battery is flat",
+      "If the torch comes on, then the battery is not flat"
+     ],
+     "a": 3,
+     "e": "Turn the statement around and deny both halves. The converse and the inverse do not follow from it."
+    },
+    {
+     "q": "Statements: All phones are tablets. All tablets are laptops. Conclusions: I. Some phones are laptops. II. All tablets are phones. Which conclusion follows?",
+     "c": [
+      "Only conclusion I follows",
+      "Only conclusion II follows",
+      "Both conclusions follow",
+      "Neither conclusion follows"
+     ],
+     "a": 0,
+     "e": "Conclusion I is true in every arrangement that fits the statements. Conclusion II can be false even when both statements are true."
+    },
+    {
+     "q": "Statements: All singers are teachers. All teachers are doctors. Conclusions: I. Some singers are not doctors. II. Some teachers are not singers. Which conclusion follows?",
+     "c": [
+      "Only conclusion I follows",
+      "Only conclusion II follows",
+      "Both conclusions follow",
+      "Neither conclusion follows"
+     ],
+     "a": 3,
+     "e": "Conclusion I can be false even when both statements are true. Conclusion II can be false even when both statements are true."
+    },
+    {
+     "q": "Statements: Some managers are engineers. All engineers are leaders. Conclusions: I. No managers are leaders. II. All engineers are managers. Which conclusion follows?",
+     "c": [
+      "Only conclusion I follows",
+      "Only conclusion II follows",
+      "Both conclusions follow",
+      "Neither conclusion follows"
+     ],
+     "a": 3,
+     "e": "Conclusion I can be false even when both statements are true. Conclusion II can be false even when both statements are true."
+    },
+    {
+     "q": "“If a file is saved, then a tick appears.” Which statement must also be true?",
+     "c": [
+      "If no tick appears, then a file is not saved",
+      "If a file is saved, then no tick appears",
+      "If a file is not saved, then no tick appears",
+      "If a tick appears, then a file is saved"
+     ],
+     "a": 0,
+     "e": "Turn the statement around and deny both halves. The converse and the inverse do not follow from it."
+    },
+    {
+     "q": "“If a number is divisible by 6, then it is divisible by 3.” Which of these follows for certain?",
+     "c": [
+      "If a number is divisible by 6, then it is not divisible by 3",
+      "If it is not divisible by 3, then a number is not divisible by 6",
+      "If it is divisible by 3, then a number is divisible by 6",
+      "If a number is not divisible by 6, then it is not divisible by 3"
+     ],
+     "a": 1,
+     "e": "Turn the statement around and deny both halves. The converse and the inverse do not follow from it."
+    },
+    {
+     "q": "“If the shop is open, then the lights are on.” Which statement must also be true?",
+     "c": [
+      "If the shop is not open, then the lights are not on",
+      "If the shop is open, then the lights are not on",
+      "If the lights are on, then the shop is open",
+      "If the lights are not on, then the shop is not open"
+     ],
+     "a": 3,
+     "e": "Turn the statement around and deny both halves. The converse and the inverse do not follow from it."
+    },
+    {
+     "q": "“If the shop is open, then the lights are on.” Which conclusion is guaranteed?",
+     "c": [
+      "If the lights are on, then the shop is open",
+      "If the shop is not open, then the lights are not on",
+      "If the lights are not on, then the shop is not open",
+      "If the shop is open, then the lights are not on"
+     ],
+     "a": 2,
+     "e": "Turn the statement around and deny both halves. The converse and the inverse do not follow from it."
+    },
+    {
+     "q": "Statements: All poets are artists. All artists are writers. Conclusions: I. No poets are writers. II. All writers are poets. Which conclusion follows?",
+     "c": [
+      "Only conclusion I follows",
+      "Only conclusion II follows",
+      "Both conclusions follow",
+      "Neither conclusion follows"
+     ],
+     "a": 3,
+     "e": "Conclusion I can be false even when both statements are true. Conclusion II can be false even when both statements are true."
+    },
+    {
+     "q": "Statements: Some managers are engineers. All engineers are leaders. Conclusions: I. Some managers are leaders. II. Some leaders are not managers. Which conclusion follows?",
+     "c": [
+      "Only conclusion I follows",
+      "Only conclusion II follows",
+      "Both conclusions follow",
+      "Neither conclusion follows"
+     ],
+     "a": 0,
+     "e": "Conclusion I is true in every arrangement that fits the statements. Conclusion II can be false even when both statements are true."
+    },
+    {
+     "q": "Statements: All engineers are managers. No managers are leaders. Conclusions: I. Some engineers are leaders. II. All managers are engineers. Which conclusion follows?",
+     "c": [
+      "Only conclusion I follows",
+      "Only conclusion II follows",
+      "Both conclusions follow",
+      "Neither conclusion follows"
+     ],
+     "a": 3,
+     "e": "Conclusion I can be false even when both statements are true. Conclusion II can be false even when both statements are true."
+    }
+   ]
+  },
+  {
+   "id": "ga",
+   "name": "General awareness",
+   "subject": "subjects",
+   "figure": "book",
+   "questions": [
+    {
+     "q": "Who was the founder of the Brahmo Samaj?",
+     "c": [
+      "Swami Vivekananda",
+      "Raja Ram Mohan Roy",
+      "Atmaram Pandurang",
+      "V. D. Savarkar"
+     ],
+     "a": 1,
+     "e": "The Brahmo Samaj: Raja Ram Mohan Roy."
+    },
+    {
+     "q": "Which saint is linked with the Ramcharitmanas?",
+     "c": [
+      "Moinuddin Chishti",
+      "Tulsidas",
+      "Sankardev",
+      "Chaitanya Mahaprabhu"
+     ],
+     "a": 1,
+     "e": "Tulsidas wrote it in Awadhi in the time of Akbar."
+    },
+    {
+     "q": "In which state is Kaziranga National Park, a UNESCO World Heritage Site?",
+     "c": [
+      "Sikkim",
+      "Maharashtra",
+      "West Bengal",
+      "Assam"
+     ],
+     "a": 3,
+     "e": "Kaziranga is famous for the one-horned rhinoceros."
+    },
+    {
+     "q": "With which state is the dance Kathakali mainly linked?",
+     "c": [
+      "Mizoram",
+      "Tamil Nadu",
+      "Maharashtra",
+      "Keralam (Kerala)"
+     ],
+     "a": 3,
+     "e": "Kathakali is known for its heavy face make-up and large costumes."
+    },
+    {
+     "q": "Which quantity has the volt as its SI unit?",
+     "c": [
+      "Power",
+      "The power of a lens",
+      "Electric charge",
+      "Potential difference"
+     ],
+     "a": 3,
+     "e": "One volt means one joule of work for each coulomb of charge moved."
+    },
+    {
+     "q": "Which instrument is used to measure potential difference?",
+     "c": [
+      "Seismograph",
+      "Hygrometer",
+      "Voltmeter",
+      "Fathometer"
+     ],
+     "a": 2,
+     "e": "A voltmeter is joined in parallel and has a very high resistance."
+    },
+    {
+     "q": "What does the Seventh Schedule of the Constitution deal with?",
+     "c": [
+      "Disqualification for defection",
+      "The sharing of Rajya Sabha seats",
+      "The division of subjects between Union and States",
+      "The recognised languages"
+     ],
+     "a": 2,
+     "e": "It holds the Union List, the State List and the Concurrent List."
+    },
+    {
+     "q": "Which committee or commission is linked with three-tier Panchayati Raj?",
+     "c": [
+      "Swaran Singh Committee",
+      "Kothari Commission",
+      "Balwant Rai Mehta Committee",
+      "Ashok Mehta Committee"
+     ],
+     "a": 2,
+     "e": "It reported in 1957, and Rajasthan started Panchayati Raj at Nagaur in 1959."
+    },
+    {
+     "q": "In which mountains or hills is Kangchenjunga?",
+     "c": [
+      "Satpura Range",
+      "Himalayas",
+      "Karakoram Range",
+      "Caucasus"
+     ],
+     "a": 1,
+     "e": "It stands on the border of Sikkim and Nepal."
+    },
+    {
+     "q": "Which organ or part of the body handles thinking, memory and speech?",
+     "c": [
+      "Liver",
+      "Cerebrum",
+      "Small intestine",
+      "Large intestine"
+     ],
+     "a": 1,
+     "e": "It is the largest part of the brain."
+    },
+    {
+     "q": "Who is known for designing the Analytical Engine?",
+     "c": [
+      "Linus Torvalds",
+      "Charles Babbage",
+      "Douglas Engelbart",
+      "Guido van Rossum"
+     ],
+     "a": 1,
+     "e": "He is called the father of the computer."
+    },
+    {
+     "q": "In which city is the headquarters of the Asian Development Bank?",
+     "c": [
+      "Manila",
+      "Kathmandu",
+      "Paris",
+      "Vienna"
+     ],
+     "a": 0,
+     "e": "The Asian Development Bank was set up in 1966."
+    },
+    {
+     "q": "What is the atomic number of carbon?",
+     "c": [
+      "8",
+      "7",
+      "6",
+      "11"
+     ],
+     "a": 2,
+     "e": "Its electrons are arranged as 2, 4, so its valency is 4."
+    },
+    {
+     "q": "How many players of one team play at a time in basketball?",
+     "c": [
+      "5",
+      "4",
+      "11",
+      "7"
+     ],
+     "a": 0,
+     "e": "Basketball: 5."
+    }
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "topic": "Physics",
+   "en": {
+    "q": "What is the SI unit of pressure?",
+    "c": [
+     "newton",
+     "pascal",
+     "watt",
+     "joule"
+    ]
+   },
+   "hi": {
+    "q": "दाब का SI मात्रक क्या है?",
+    "c": [
+     "न्यूटन",
+     "पास्कल",
+     "वाट",
+     "जूल"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Physics",
+   "en": {
+    "q": "Which instrument is used to measure potential difference?",
+    "c": [
+     "ammeter",
+     "voltmeter",
+     "barometer",
+     "hygrometer"
+    ]
+   },
+   "hi": {
+    "q": "विभवांतर मापने के लिए किस यंत्र का उपयोग होता है?",
+    "c": [
+     "अमीटर",
+     "वोल्टमीटर",
+     "बैरोमीटर",
+     "हाइग्रोमीटर"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Physics",
+   "en": {
+    "q": "Which law or principle tells us that force equals mass multiplied by acceleration?",
+    "c": [
+     "Newton’s first law",
+     "Newton’s second law",
+     "Newton’s third law",
+     "Newton’s law of gravitation"
+    ]
+   },
+   "hi": {
+    "q": "कौन-सा नियम या सिद्धांत बताता है कि बल द्रव्यमान और त्वरण के गुणनफल के बराबर होता है?",
+    "c": [
+     "न्यूटन का पहला नियम",
+     "न्यूटन का दूसरा नियम",
+     "न्यूटन का तीसरा नियम",
+     "न्यूटन का गुरुत्वाकर्षण नियम"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Physics",
+   "en": {
+    "q": "Which device changes mechanical energy into electrical energy?",
+    "c": [
+     "electric motor",
+     "electric generator",
+     "dry cell",
+     "solar cell"
+    ]
+   },
+   "hi": {
+    "q": "किस युक्ति में यांत्रिक ऊर्जा का विद्युत ऊर्जा में रूपांतरण होता है?",
+    "c": [
+     "विद्युत मोटर",
+     "विद्युत जनित्र",
+     "शुष्क सेल",
+     "सौर सेल"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Physics",
+   "en": {
+    "q": "Who is credited with the discovery of radioactivity?",
+    "c": [
+     "Wilhelm Roentgen",
+     "Henri Becquerel",
+     "J. J. Thomson",
+     "James Chadwick"
+    ]
+   },
+   "hi": {
+    "q": "रेडियोसक्रियता की खोज का श्रेय किस वैज्ञानिक को दिया जाता है?",
+    "c": [
+     "विल्हेम रॉन्टजन",
+     "हेनरी बेकरेल",
+     "जे. जे. टॉमसन",
+     "जेम्स चैडविक"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Physics",
+   "en": {
+    "q": "Which effect is the main reason that a clear sky looks blue?",
+    "c": [
+     "dispersion of light",
+     "scattering of light",
+     "total internal reflection",
+     "refraction of light"
+    ]
+   },
+   "hi": {
+    "q": "किस परिघटना के कारण साफ़ आकाश नीला दिखता है?",
+    "c": [
+     "प्रकाश का वर्ण-विक्षेपण",
+     "प्रकाश का प्रकीर्णन",
+     "पूर्ण आंतरिक परावर्तन",
+     "प्रकाश का अपवर्तन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "What is the chemical symbol of potassium?",
+    "c": [
+     "Na",
+     "K",
+     "Fe",
+     "Cu"
+    ]
+   },
+   "hi": {
+    "q": "पोटैशियम का रासायनिक प्रतीक क्या है?",
+    "c": [
+     "Na",
+     "K",
+     "Fe",
+     "Cu"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "What is the atomic number of carbon?",
+    "c": [
+     "2",
+     "6",
+     "7",
+     "8"
+    ]
+   },
+   "hi": {
+    "q": "कार्बन का परमाणु क्रमांक क्या है?",
+    "c": [
+     "2",
+     "6",
+     "7",
+     "8"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "What is the common name of sodium carbonate decahydrate (Na₂CO₃·10H₂O)?",
+    "c": [
+     "baking soda",
+     "washing soda",
+     "caustic soda",
+     "bleaching powder"
+    ]
+   },
+   "hi": {
+    "q": "सोडियम कार्बोनेट डेकाहाइड्रेट (Na₂CO₃·10H₂O) का सामान्य नाम क्या है?",
+    "c": [
+     "खाने का सोडा",
+     "धोने का सोडा",
+     "कास्टिक सोडा",
+     "विरंजक चूर्ण"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "Which acid is mainly found in tamarind?",
+    "c": [
+     "citric acid",
+     "tartaric acid",
+     "acetic acid",
+     "lactic acid"
+    ]
+   },
+   "hi": {
+    "q": "इमली में मुख्य रूप से कौन-सा अम्ल पाया जाता है?",
+    "c": [
+     "सिट्रिक अम्ल",
+     "टार्टरिक अम्ल",
+     "ऐसीटिक अम्ल",
+     "लैक्टिक अम्ल"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "Which alloy is a mixture of copper and tin?",
+    "c": [
+     "brass",
+     "bronze",
+     "solder",
+     "steel"
+    ]
+   },
+   "hi": {
+    "q": "किस मिश्रधातु के घटक ताँबा और टिन हैं?",
+    "c": [
+     "पीतल",
+     "काँसा",
+     "सोल्डर",
+     "इस्पात"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "Of which metal is haematite an ore?",
+    "c": [
+     "aluminium",
+     "iron",
+     "lead",
+     "mercury"
+    ]
+   },
+   "hi": {
+    "q": "हेमेटाइट किस धातु का अयस्क है?",
+    "c": [
+     "ऐलुमिनियम",
+     "लोहा",
+     "सीसा",
+     "पारा"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "Which gas is commonly used with oxygen in gas welding?",
+    "c": [
+     "carbon dioxide",
+     "acetylene",
+     "helium",
+     "neon"
+    ]
+   },
+   "hi": {
+    "q": "गैस वेल्डिंग में ऑक्सीजन के साथ सामान्यतः किस गैस का उपयोग होता है?",
+    "c": [
+     "कार्बन डाइऑक्साइड",
+     "ऐसीटिलीन",
+     "हीलियम",
+     "निऑन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "Which gas has no smell and relights a glowing splint?",
+    "c": [
+     "carbon dioxide",
+     "oxygen",
+     "hydrogen",
+     "hydrogen sulphide"
+    ]
+   },
+   "hi": {
+    "q": "कौन-सी गैस गंधहीन है और सुलगती तीली को फिर जला देती है?",
+    "c": [
+     "कार्बन डाइऑक्साइड",
+     "ऑक्सीजन",
+     "हाइड्रोजन",
+     "हाइड्रोजन सल्फाइड"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "What type of reaction is this: heated limestone breaks into quicklime and carbon dioxide?",
+    "c": [
+     "combination",
+     "decomposition",
+     "single displacement",
+     "double displacement"
+    ]
+   },
+   "hi": {
+    "q": "यह किस प्रकार की अभिक्रिया है: गर्म करने पर चूना पत्थर बिना बुझे चूने और कार्बन डाइऑक्साइड में टूटता है?",
+    "c": [
+     "संयोजन",
+     "अपघटन",
+     "एकल विस्थापन",
+     "द्विविस्थापन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Chemistry",
+   "en": {
+    "q": "Which method is best for separating the dyes present in black ink?",
+    "c": [
+     "fractional distillation",
+     "chromatography",
+     "centrifugation",
+     "sublimation"
+    ]
+   },
+   "hi": {
+    "q": "काली स्याही के रंगों को अलग करने की सबसे अच्छी विधि कौन-सी है?",
+    "c": [
+     "प्रभाजी आसवन",
+     "क्रोमैटोग्राफी",
+     "अपकेंद्रण",
+     "ऊर्ध्वपातन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "Which part of a cell makes proteins?",
+    "c": [
+     "mitochondrion",
+     "ribosome",
+     "lysosome",
+     "nucleus"
+    ]
+   },
+   "hi": {
+    "q": "कोशिका का कौन-सा भाग प्रोटीन बनाता है?",
+    "c": [
+     "माइटोकॉन्ड्रिया",
+     "राइबोसोम",
+     "लाइसोसोम",
+     "केंद्रक"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "Which tissue carries food from the leaves to other parts?",
+    "c": [
+     "xylem",
+     "phloem",
+     "meristem",
+     "sclerenchyma"
+    ]
+   },
+   "hi": {
+    "q": "कौन-सा ऊतक पत्तियों से भोजन अन्य भागों तक ले जाता है?",
+    "c": [
+     "जाइलम",
+     "फ्लोएम",
+     "विभज्योतक",
+     "दृढ़ोतक"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "The lack of which nutrient causes beriberi?",
+    "c": [
+     "vitamin A",
+     "vitamin B₁",
+     "vitamin B₃",
+     "vitamin B₁₂"
+    ]
+   },
+   "hi": {
+    "q": "बेरी-बेरी रोग किस पोषक तत्व की कमी से होता है?",
+    "c": [
+     "विटामिन A",
+     "विटामिन B₁",
+     "विटामिन B₃",
+     "विटामिन B₁₂"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "What is the chemical name of vitamin B₁?",
+    "c": [
+     "retinol",
+     "thiamine",
+     "riboflavin",
+     "niacin"
+    ]
+   },
+   "hi": {
+    "q": "विटामिन B₁ का रासायनिक नाम क्या है?",
+    "c": [
+     "रेटिनॉल",
+     "थायमिन",
+     "राइबोफ्लेविन",
+     "नायसिन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "Which organism causes kala-azar?",
+    "c": [
+     "Plasmodium",
+     "Leishmania",
+     "Trypanosoma",
+     "Wuchereria"
+    ]
+   },
+   "hi": {
+    "q": "कौन-सा जीव कालाज़ार उत्पन्न करता है?",
+    "c": [
+     "प्लाज्मोडियम",
+     "लीशमैनिया",
+     "ट्रिपैनोसोमा",
+     "वुचेरेरिया"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "Which hormone prepares the body to face sudden danger?",
+    "c": [
+     "insulin",
+     "adrenaline",
+     "thyroxine",
+     "testosterone"
+    ]
+   },
+   "hi": {
+    "q": "कौन-सा हार्मोन शरीर को अचानक आए खतरे के लिए तैयार करता है?",
+    "c": [
+     "इंसुलिन",
+     "एड्रीनेलिन",
+     "थायरॉक्सिन",
+     "टेस्टोस्टेरॉन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "What is the study of insects called?",
+    "c": [
+     "ornithology",
+     "entomology",
+     "ichthyology",
+     "herpetology"
+    ]
+   },
+   "hi": {
+    "q": "कीटों के अध्ययन को क्या कहते हैं?",
+    "c": [
+     "ऑर्निथोलॉजी",
+     "एंटोमोलॉजी",
+     "इक्थियोलॉजी",
+     "हर्पेटोलॉजी"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "What is the scientific name of the tiger?",
+    "c": [
+     "Homo sapiens",
+     "Panthera tigris",
+     "Panthera leo",
+     "Elephas maximus"
+    ]
+   },
+   "hi": {
+    "q": "बाघ का वैज्ञानिक नाम क्या है?",
+    "c": [
+     "Homo sapiens",
+     "Panthera tigris",
+     "Panthera leo",
+     "Elephas maximus"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "Which organ or part of the body takes in oxygen and gives out carbon dioxide?",
+    "c": [
+     "kidney",
+     "lung",
+     "liver",
+     "stomach"
+    ]
+   },
+   "hi": {
+    "q": "शरीर का कौन-सा अंग ऑक्सीजन लेता है और कार्बन डाइऑक्साइड छोड़ता है?",
+    "c": [
+     "वृक्क",
+     "फेफड़ा",
+     "यकृत",
+     "आमाशय"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "By which method does yeast usually reproduce?",
+    "c": [
+     "binary fission",
+     "budding",
+     "multiple fission",
+     "spore formation"
+    ]
+   },
+   "hi": {
+    "q": "यीस्ट में जनन सामान्यतः किस विधि से होता है?",
+    "c": [
+     "द्विखंडन",
+     "मुकुलन",
+     "बहुखंडन",
+     "बीजाणु निर्माण"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Biology",
+   "en": {
+    "q": "Who is known for the first vaccine against smallpox?",
+    "c": [
+     "Alexander Fleming",
+     "Edward Jenner",
+     "Louis Pasteur",
+     "William Harvey"
+    ]
+   },
+   "hi": {
+    "q": "चेचक के पहले टीके के लिए कौन-से वैज्ञानिक जाने जाते हैं?",
+    "c": [
+     "अलेक्जेंडर फ्लेमिंग",
+     "एडवर्ड जेनर",
+     "लुई पाश्चर",
+     "विलियम हार्वे"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "On the bank of which river does Lucknow stand?",
+    "c": [
+     "Sabarmati",
+     "Gomti",
+     "Tapi",
+     "Musi"
+    ]
+   },
+   "hi": {
+    "q": "लखनऊ किस नदी के किनारे बसा है?",
+    "c": [
+     "साबरमती",
+     "गोमती",
+     "तापी",
+     "मूसी"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "Which river rises near Mahabaleshwar in Maharashtra?",
+    "c": [
+     "Godavari",
+     "Krishna",
+     "Kaveri",
+     "Narmada"
+    ]
+   },
+   "hi": {
+    "q": "महाराष्ट्र के महाबलेश्वर से कौन-सी नदी निकलती है?",
+    "c": [
+     "गोदावरी",
+     "कृष्णा",
+     "कावेरी",
+     "नर्मदा"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "On which river is the Tehri Dam?",
+    "c": [
+     "Sutlej",
+     "Bhagirathi",
+     "Mahanadi",
+     "Narmada"
+    ]
+   },
+   "hi": {
+    "q": "टिहरी बाँध किस नदी पर है?",
+    "c": [
+     "सतलुज",
+     "भागीरथी",
+     "महानदी",
+     "नर्मदा"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "In which state or union territory is the Rohtang Pass?",
+    "c": [
+     "Sikkim",
+     "Himachal Pradesh",
+     "Uttarakhand",
+     "Arunachal Pradesh"
+    ]
+   },
+   "hi": {
+    "q": "रोहतांग दर्रा किस राज्य या केंद्र शासित प्रदेश में है?",
+    "c": [
+     "सिक्किम",
+     "हिमाचल प्रदेश",
+     "उत्तराखंड",
+     "अरुणाचल प्रदेश"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "In which state or union territory does Wular Lake lie?",
+    "c": [
+     "Odisha",
+     "Jammu and Kashmir",
+     "Manipur",
+     "Keralam (Kerala)"
+    ]
+   },
+   "hi": {
+    "q": "वुलर झील किस राज्य या केंद्र शासित प्रदेश में स्थित है?",
+    "c": [
+     "ओडिशा",
+     "जम्मू और कश्मीर",
+     "मणिपुर",
+     "केरलम (केरल)"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "In which state is Kaziranga National Park?",
+    "c": [
+     "Uttarakhand",
+     "Assam",
+     "Gujarat",
+     "Rajasthan"
+    ]
+   },
+   "hi": {
+    "q": "काजीरंगा राष्ट्रीय उद्यान किस राज्य में है?",
+    "c": [
+     "उत्तराखंड",
+     "असम",
+     "गुजरात",
+     "राजस्थान"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "What is the capital of Assam?",
+    "c": [
+     "Itanagar",
+     "Dispur",
+     "Imphal",
+     "Shillong"
+    ]
+   },
+   "hi": {
+    "q": "असम की राजधानी क्या है?",
+    "c": [
+     "ईटानगर",
+     "दिसपुर",
+     "इंफाल",
+     "शिलांग"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "In which state is the port of Haldia?",
+    "c": [
+     "Gujarat",
+     "West Bengal",
+     "Odisha",
+     "Andhra Pradesh"
+    ]
+   },
+   "hi": {
+    "q": "हल्दिया बंदरगाह किस राज्य में है?",
+    "c": [
+     "गुजरात",
+     "पश्चिम बंगाल",
+     "ओडिशा",
+     "आंध्र प्रदेश"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "In which state or union territory does the Khasi tribe mainly live?",
+    "c": [
+     "Tamil Nadu",
+     "Meghalaya",
+     "Nagaland",
+     "Rajasthan"
+    ]
+   },
+   "hi": {
+    "q": "खासी जनजाति मुख्य रूप से किस राज्य या केंद्र शासित प्रदेश में रहती है?",
+    "c": [
+     "तमिलनाडु",
+     "मेघालय",
+     "नागालैंड",
+     "राजस्थान"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "Which planet of the solar system is the hottest?",
+    "c": [
+     "Planet Mercury",
+     "Planet Venus",
+     "Planet Earth",
+     "Planet Mars"
+    ]
+   },
+   "hi": {
+    "q": "सौरमंडल का कौन-सा ग्रह सबसे गर्म है?",
+    "c": [
+     "बुध ग्रह",
+     "शुक्र ग्रह",
+     "पृथ्वी ग्रह",
+     "मंगल ग्रह"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "In which country does the Great Victoria Desert mainly lie?",
+    "c": [
+     "Chile",
+     "Australia",
+     "Argentina",
+     "China"
+    ]
+   },
+   "hi": {
+    "q": "ग्रेट विक्टोरिया मरुस्थल मुख्य रूप से किस देश में है?",
+    "c": [
+     "चिली",
+     "ऑस्ट्रेलिया",
+     "अर्जेंटीना",
+     "चीन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "Which strait lies between Spain and Morocco?",
+    "c": [
+     "Palk Strait",
+     "Strait of Gibraltar",
+     "Bering Strait",
+     "Strait of Malacca"
+    ]
+   },
+   "hi": {
+    "q": "स्पेन और मोरक्को के बीच कौन-सा जलडमरूमध्य है?",
+    "c": [
+     "पाक जलडमरूमध्य",
+     "जिब्राल्टर जलडमरूमध्य",
+     "बेरिंग जलडमरूमध्य",
+     "मलक्का जलडमरूमध्य"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Geography",
+   "en": {
+    "q": "In which mountains or hills is Dhupgarh?",
+    "c": [
+     "Aravalli Range",
+     "Satpura Range",
+     "Nilgiri Hills",
+     "Karakoram Range"
+    ]
+   },
+   "hi": {
+    "q": "धूपगढ़ किस पर्वत या पहाड़ी शृंखला में है?",
+    "c": [
+     "अरावली",
+     "सतपुड़ा",
+     "नीलगिरि पहाड़ियाँ",
+     "काराकोरम"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Computer",
+   "en": {
+    "q": "Which shortcut is used to cut the selected text on a Windows computer?",
+    "c": [
+     "Ctrl + Z",
+     "Ctrl + X",
+     "Ctrl + V",
+     "Ctrl + A"
+    ]
+   },
+   "hi": {
+    "q": "Windows कंप्यूटर में चुने हुए पाठ को कट करने के लिए कौन-सी शॉर्टकट कुंजी है?",
+    "c": [
+     "Ctrl + Z",
+     "Ctrl + X",
+     "Ctrl + V",
+     "Ctrl + A"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Computer",
+   "en": {
+    "q": "Which file extension belongs to a Microsoft Excel workbook?",
+    "c": [
+     ".docx",
+     ".xlsx",
+     ".pptx",
+     ".mp3"
+    ]
+   },
+   "hi": {
+    "q": "माइक्रोसॉफ्ट एक्सेल की वर्कबुक का फ़ाइल एक्सटेंशन कौन-सा है?",
+    "c": [
+     ".docx",
+     ".xlsx",
+     ".pptx",
+     ".mp3"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Computer",
+   "en": {
+    "q": "What is the term for a device that changes digital signals for a telephone line and back?",
+    "c": [
+     "router",
+     "modem",
+     "firewall",
+     "browser"
+    ]
+   },
+   "hi": {
+    "q": "डिजिटल संकेतों को टेलीफ़ोन लाइन के योग्य बनाने और वापस बदलने वाली युक्ति के लिए कौन-सा शब्द प्रयोग होता है?",
+    "c": [
+     "राउटर",
+     "मॉडेम",
+     "फ़ायरवॉल",
+     "ब्राउज़र"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Computer",
+   "en": {
+    "q": "Who is known for writing the first computer program?",
+    "c": [
+     "Charles Babbage",
+     "Ada Lovelace",
+     "Tim Berners-Lee",
+     "Douglas Engelbart"
+    ]
+   },
+   "hi": {
+    "q": "पहला कंप्यूटर प्रोग्राम लिखने के लिए किसे जाना जाता है?",
+    "c": [
+     "चार्ल्स बैबेज",
+     "एडा लवलेस",
+     "टिम बर्नर्स-ली",
+     "डगलस एंगेलबार्ट"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Polity",
+   "en": {
+    "q": "Which Article of the Constitution deals with the abolition of untouchability?",
+    "c": [
+     "Article 14",
+     "Article 17",
+     "Article 18",
+     "Article 19"
+    ]
+   },
+   "hi": {
+    "q": "भारतीय संविधान के किस अनुच्छेद में ‘अस्पृश्यता का अंत’ का उल्लेख है?",
+    "c": [
+     "अनुच्छेद 14",
+     "अनुच्छेद 17",
+     "अनुच्छेद 18",
+     "अनुच्छेद 19"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Polity",
+   "en": {
+    "q": "Which Article of the Constitution provides for the President’s power to pardon?",
+    "c": [
+     "Article 61",
+     "Article 72",
+     "Article 76",
+     "Article 108"
+    ]
+   },
+   "hi": {
+    "q": "भारतीय संविधान के किस अनुच्छेद में ‘राष्ट्रपति की क्षमादान शक्ति’ का प्रावधान है?",
+    "c": [
+     "अनुच्छेद 61",
+     "अनुच्छेद 72",
+     "अनुच्छेद 76",
+     "अनुच्छेद 108"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Polity",
+   "en": {
+    "q": "Which Schedule of the Constitution deals with the salaries and allowances of high offices?",
+    "c": [
+     "First Schedule",
+     "Second Schedule",
+     "Third Schedule",
+     "Fourth Schedule"
+    ]
+   },
+   "hi": {
+    "q": "भारतीय संविधान की किस अनुसूची का संबंध ‘उच्च पदाधिकारियों के वेतन एवं भत्ते’ से है?",
+    "c": [
+     "पहली अनुसूची",
+     "दूसरी अनुसूची",
+     "तीसरी अनुसूची",
+     "चौथी अनुसूची"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Polity",
+   "en": {
+    "q": "Which Part of the Constitution covers fundamental rights?",
+    "c": [
+     "Part II",
+     "Part III",
+     "Part IV",
+     "Part IVA"
+    ]
+   },
+   "hi": {
+    "q": "भारतीय संविधान के किस भाग का विषय ‘मूल अधिकार’ है?",
+    "c": [
+     "भाग II",
+     "भाग III",
+     "भाग IV",
+     "भाग IVA"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Polity",
+   "en": {
+    "q": "Which Constitutional Amendment is linked with the reorganisation of states?",
+    "c": [
+     "1st Amendment",
+     "7th Amendment",
+     "42nd Amendment",
+     "44th Amendment"
+    ]
+   },
+   "hi": {
+    "q": "किस संविधान संशोधन का संबंध ‘राज्यों का पुनर्गठन’ से है?",
+    "c": [
+     "पहला संशोधन",
+     "7वाँ संशोधन",
+     "42वाँ संशोधन",
+     "44वाँ संशोधन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Polity",
+   "en": {
+    "q": "From which country’s constitution did India borrow the idea of fundamental rights?",
+    "c": [
+     "United Kingdom",
+     "United States",
+     "Ireland",
+     "Canada"
+    ]
+   },
+   "hi": {
+    "q": "भारतीय संविधान में ‘मूल अधिकार’ का विचार किस देश के संविधान से लिया गया है?",
+    "c": [
+     "ब्रिटेन",
+     "संयुक्त राज्य अमेरिका",
+     "आयरलैंड",
+     "कनाडा"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Polity",
+   "en": {
+    "q": "Which committee or commission is linked with two-tier Panchayati Raj?",
+    "c": [
+     "Balwant Rai Mehta Committee",
+     "Ashok Mehta Committee",
+     "L. M. Singhvi Committee",
+     "Sarkaria Commission"
+    ]
+   },
+   "hi": {
+    "q": "किस समिति या आयोग का संबंध ‘द्विस्तरीय पंचायती राज’ से है?",
+    "c": [
+     "बलवंत राय मेहता समिति",
+     "अशोक मेहता समिति",
+     "एल. एम. सिंघवी समिति",
+     "सरकारिया आयोग"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Polity",
+   "en": {
+    "q": "Which parliamentary term means the minimum number of members needed to hold a sitting?",
+    "c": [
+     "Zero Hour",
+     "Quorum",
+     "Adjournment",
+     "Prorogation"
+    ]
+   },
+   "hi": {
+    "q": "संसदीय भाषा में ‘बैठक चलाने के लिए सदस्यों की न्यूनतम संख्या’ को क्या कहते हैं?",
+    "c": [
+     "शून्यकाल",
+     "गणपूर्ति",
+     "स्थगन",
+     "सत्रावसान"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Which Indus Valley site is known for the burial ground called Cemetery R-37?",
+    "c": [
+     "Mohenjo-daro",
+     "Harappa",
+     "Lothal",
+     "Kalibangan"
+    ]
+   },
+   "hi": {
+    "q": "सिंधु घाटी सभ्यता का कौन-सा स्थल ‘R-37 नामक कब्रिस्तान’ के लिए जाना जाता है?",
+    "c": [
+     "मोहनजोदड़ो",
+     "हड़प्पा",
+     "लोथल",
+     "कालीबंगा"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Which city was the capital of the Mahajanapada of Anga?",
+    "c": [
+     "Rajagriha",
+     "Champa",
+     "Kaushambi",
+     "Ujjayini"
+    ]
+   },
+   "hi": {
+    "q": "अंग महाजनपद की राजधानी कौन-सी थी?",
+    "c": [
+     "राजगृह",
+     "चंपा",
+     "कौशांबी",
+     "उज्जयिनी"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Which place is linked with the enlightenment of Gautama Buddha?",
+    "c": [
+     "Lumbini",
+     "Bodh Gaya",
+     "Sarnath",
+     "Kushinagar"
+    ]
+   },
+   "hi": {
+    "q": "किस स्थान का संबंध ‘गौतम बुद्ध की ज्ञान-प्राप्ति’ से है?",
+    "c": [
+     "लुंबिनी",
+     "बोधगया",
+     "सारनाथ",
+     "कुशीनगर"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Which ruler is linked with the Prayag Prashasti?",
+    "c": [
+     "Ashoka",
+     "Samudragupta",
+     "Kumaragupta I",
+     "Skandagupta"
+    ]
+   },
+   "hi": {
+    "q": "किस शासक का संबंध ‘प्रयाग प्रशस्ति’ से है?",
+    "c": [
+     "अशोक",
+     "समुद्रगुप्त",
+     "कुमारगुप्त प्रथम",
+     "स्कंदगुप्त"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who founded the Pala dynasty?",
+    "c": [
+     "Simuka",
+     "Gopala",
+     "Dantidurga",
+     "Vijayalaya"
+    ]
+   },
+   "hi": {
+    "q": "पाल वंश की स्थापना किसने की थी?",
+    "c": [
+     "सिमुक",
+     "गोपाल",
+     "दंतिदुर्ग",
+     "विजयालय"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "In which year was the Second Battle of Tarain fought?",
+    "c": [
+     "1191",
+     "1192",
+     "1526",
+     "1527"
+    ]
+   },
+   "hi": {
+    "q": "तराइन का द्वितीय युद्ध किस वर्ष हुआ था?",
+    "c": [
+     "1191",
+     "1192",
+     "1526",
+     "1527"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Which Sultan of Delhi is linked with the silver tanka and the copper jital?",
+    "c": [
+     "Qutb-ud-din Aibak",
+     "Iltutmish",
+     "Balban",
+     "Alauddin Khalji"
+    ]
+   },
+   "hi": {
+    "q": "दिल्ली के किस सुल्तान का संबंध ‘चाँदी का टंका एवं ताँबे का जीतल’ से है?",
+    "c": [
+     "कुतुबुद्दीन ऐबक",
+     "इल्तुतमिश",
+     "बलबन",
+     "अलाउद्दीन खिलजी"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who had the Jama Masjid of Delhi built?",
+    "c": [
+     "Akbar",
+     "Shah Jahan",
+     "Aurangzeb",
+     "Nur Jahan"
+    ]
+   },
+   "hi": {
+    "q": "‘दिल्ली की जामा मस्जिद’ का निर्माण किसने करवाया था?",
+    "c": [
+     "अकबर",
+     "शाहजहाँ",
+     "औरंगज़ेब",
+     "नूरजहाँ"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Which saint is linked with the Ramcharitmanas?",
+    "c": [
+     "Kabir",
+     "Tulsidas",
+     "Surdas",
+     "Guru Nanak"
+    ]
+   },
+   "hi": {
+    "q": "किस संत का संबंध ‘रामचरितमानस’ से है?",
+    "c": [
+     "कबीर",
+     "तुलसीदास",
+     "सूरदास",
+     "गुरु नानक"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Which Governor-General or Viceroy is linked with the Subsidiary Alliance?",
+    "c": [
+     "Lord Cornwallis",
+     "Lord Wellesley",
+     "Lord William Bentinck",
+     "Sir Charles Metcalfe"
+    ]
+   },
+   "hi": {
+    "q": "किस गवर्नर-जनरल या वायसराय का संबंध ‘सहायक संधि’ से है?",
+    "c": [
+     "लॉर्ड कॉर्नवालिस",
+     "लॉर्ड वेलेज़ली",
+     "लॉर्ड विलियम बेंटिक",
+     "सर चार्ल्स मेटकाफ"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Which year is linked with Pitt’s India Act?",
+    "c": [
+     "1773",
+     "1784",
+     "1829",
+     "1856"
+    ]
+   },
+   "hi": {
+    "q": "‘पिट्स इंडिया एक्ट’ का संबंध किस वर्ष से है?",
+    "c": [
+     "1773",
+     "1784",
+     "1829",
+     "1856"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who led the Revolt of 1857 at Lucknow?",
+    "c": [
+     "Nana Saheb",
+     "Begum Hazrat Mahal",
+     "Rani Lakshmibai",
+     "Bahadur Shah Zafar"
+    ]
+   },
+   "hi": {
+    "q": "लखनऊ में 1857 के विद्रोह का नेतृत्व किसने किया था?",
+    "c": [
+     "नाना साहेब",
+     "बेगम हज़रत महल",
+     "रानी लक्ष्मीबाई",
+     "बहादुर शाह ज़फ़र"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who presided over the Madras Congress of 1887?",
+    "c": [
+     "W. C. Bonnerjee",
+     "Badruddin Tyabji",
+     "Rash Behari Ghosh",
+     "Annie Besant"
+    ]
+   },
+   "hi": {
+    "q": "‘कांग्रेस का मद्रास अधिवेशन, 1887’ की अध्यक्षता किसने की थी?",
+    "c": [
+     "व्योमेश चंद्र बनर्जी",
+     "बदरुद्दीन तैयबजी",
+     "रास बिहारी घोष",
+     "एनी बेसेंट"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who started the newspaper Harijan?",
+    "c": [
+     "Bal Gangadhar Tilak",
+     "Mahatma Gandhi",
+     "James Augustus Hicky",
+     "Raja Ram Mohan Roy"
+    ]
+   },
+   "hi": {
+    "q": "हरिजन समाचार-पत्र किसने शुरू किया था?",
+    "c": [
+     "बाल गंगाधर तिलक",
+     "महात्मा गांधी",
+     "जेम्स ऑगस्टस हिकी",
+     "राजा राममोहन राय"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who wrote the book Hind Swaraj?",
+    "c": [
+     "Dadabhai Naoroji",
+     "Mahatma Gandhi",
+     "Jawaharlal Nehru",
+     "Bal Gangadhar Tilak"
+    ]
+   },
+   "hi": {
+    "q": "हिंद स्वराज पुस्तक के लेखक कौन हैं?",
+    "c": [
+     "दादाभाई नौरोजी",
+     "महात्मा गांधी",
+     "जवाहरलाल नेहरू",
+     "बाल गंगाधर तिलक"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who gave the slogan ‘Swaraj is my birthright’?",
+    "c": [
+     "Mahatma Gandhi",
+     "Bal Gangadhar Tilak",
+     "Subhas Chandra Bose",
+     "Dayananda Saraswati"
+    ]
+   },
+   "hi": {
+    "q": "‘स्वराज मेरा जन्मसिद्ध अधिकार है’ का नारा किसने दिया था?",
+    "c": [
+     "महात्मा गांधी",
+     "बाल गंगाधर तिलक",
+     "सुभाष चंद्र बोस",
+     "दयानंद सरस्वती"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who led the Ulgulan of 1899–1900?",
+    "c": [
+     "Sidhu and Kanhu",
+     "Birsa Munda",
+     "Alluri Sitarama Raju",
+     "Tirot Singh"
+    ]
+   },
+   "hi": {
+    "q": "‘1899–1900 का उलगुलान’ का नेतृत्व किसने किया था?",
+    "c": [
+     "सिद्धू और कान्हू",
+     "बिरसा मुंडा",
+     "अल्लूरी सीताराम राजू",
+     "तिरोत सिंह"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "History",
+   "en": {
+    "q": "Who was the founder of the Arya Samaj?",
+    "c": [
+     "Raja Ram Mohan Roy",
+     "Dayananda Saraswati",
+     "Swami Vivekananda",
+     "Atmaram Pandurang"
+    ]
+   },
+   "hi": {
+    "q": "‘आर्य समाज’ के संस्थापक कौन थे?",
+    "c": [
+     "राजा राममोहन राय",
+     "दयानंद सरस्वती",
+     "स्वामी विवेकानंद",
+     "आत्माराम पांडुरंग"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Economy",
+   "en": {
+    "q": "Which economic term means a general fall in prices over time?",
+    "c": [
+     "Inflation",
+     "Deflation",
+     "Stagflation",
+     "Devaluation"
+    ]
+   },
+   "hi": {
+    "q": "अर्थशास्त्र में ‘समय के साथ कीमतों में सामान्य गिरावट’ को क्या कहते हैं?",
+    "c": [
+     "मुद्रास्फीति",
+     "अपस्फीति",
+     "स्टैगफ्लेशन",
+     "अवमूल्यन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Economy",
+   "en": {
+    "q": "Which banking term means the rate the RBI pays when it borrows from banks?",
+    "c": [
+     "Repo rate",
+     "Reverse repo rate",
+     "Cash reserve ratio",
+     "Statutory liquidity ratio"
+    ]
+   },
+   "hi": {
+    "q": "बैंकिंग में ‘बैंकों से उधार लेने पर RBI द्वारा दी जाने वाली ब्याज दर’ को क्या कहते हैं?",
+    "c": [
+     "रेपो दर",
+     "रिवर्स रेपो दर",
+     "नकद आरक्षित अनुपात",
+     "सांविधिक तरलता अनुपात"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Economy",
+   "en": {
+    "q": "Which Five-Year Plan is linked with heavy industry and the Mahalanobis model?",
+    "c": [
+     "First Plan",
+     "Second Plan",
+     "Third Plan",
+     "Fourth Plan"
+    ]
+   },
+   "hi": {
+    "q": "किस पंचवर्षीय योजना का संबंध ‘भारी उद्योग एवं महालनोबिस मॉडल’ से है?",
+    "c": [
+     "पहली योजना",
+     "दूसरी योजना",
+     "तीसरी योजना",
+     "चौथी योजना"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Economy",
+   "en": {
+    "q": "Which revolution is linked with milk?",
+    "c": [
+     "Green Revolution",
+     "White Revolution",
+     "Blue Revolution",
+     "Yellow Revolution"
+    ]
+   },
+   "hi": {
+    "q": "किस क्रांति का संबंध ‘दूध’ से है?",
+    "c": [
+     "हरित क्रांति",
+     "श्वेत क्रांति",
+     "नीली क्रांति",
+     "पीली क्रांति"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Economy",
+   "en": {
+    "q": "In which city is the headquarters of the World Trade Organization?",
+    "c": [
+     "Washington, D.C.",
+     "Geneva",
+     "Manila",
+     "Paris"
+    ]
+   },
+   "hi": {
+    "q": "विश्व व्यापार संगठन का मुख्यालय किस शहर में है?",
+    "c": [
+     "वॉशिंगटन डी.सी.",
+     "जिनेवा",
+     "मनीला",
+     "पेरिस"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Economy",
+   "en": {
+    "q": "In which year did the nationalisation of the Reserve Bank take place?",
+    "c": [
+     "1935",
+     "1949",
+     "1950",
+     "1955"
+    ]
+   },
+   "hi": {
+    "q": "रिज़र्व बैंक का राष्ट्रीयकरण किस वर्ष की घटना है?",
+    "c": [
+     "1935",
+     "1949",
+     "1950",
+     "1955"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Economy",
+   "en": {
+    "q": "Which curve or law is about inflation and unemployment?",
+    "c": [
+     "Lorenz curve",
+     "Phillips curve",
+     "Laffer curve",
+     "Indifference curve"
+    ]
+   },
+   "hi": {
+    "q": "किस वक्र या नियम का संबंध ‘महँगाई एवं बेरोज़गारी’ से है?",
+    "c": [
+     "लॉरेंज वक्र",
+     "फिलिप्स वक्र",
+     "लैफर वक्र",
+     "तटस्थता वक्र"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Economy",
+   "en": {
+    "q": "Which committee or commission is linked with the measurement of poverty?",
+    "c": [
+     "Narasimham Committee",
+     "Tendulkar Committee",
+     "Raja Chelliah Committee",
+     "Malhotra Committee"
+    ]
+   },
+   "hi": {
+    "q": "किस समिति या आयोग का संबंध ‘गरीबी का आकलन’ से है?",
+    "c": [
+     "नरसिम्हम समिति",
+     "तेंदुलकर समिति",
+     "राजा चेलैया समिति",
+     "मल्होत्रा समिति"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Art and culture",
+   "en": {
+    "q": "With which state is the dance Kuchipudi mainly linked?",
+    "c": [
+     "Tamil Nadu",
+     "Andhra Pradesh",
+     "Keralam (Kerala)",
+     "Assam"
+    ]
+   },
+   "hi": {
+    "q": "कुचिपुड़ी नृत्य का संबंध मुख्यतः किस राज्य से है?",
+    "c": [
+     "तमिलनाडु",
+     "आंध्र प्रदेश",
+     "केरलम (केरल)",
+     "असम"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Art and culture",
+   "en": {
+    "q": "With which state is the festival Pongal mainly linked?",
+    "c": [
+     "Keralam (Kerala)",
+     "Tamil Nadu",
+     "Assam",
+     "Nagaland"
+    ]
+   },
+   "hi": {
+    "q": "त्योहार ‘पोंगल’ का संबंध मुख्यतः किस राज्य से है?",
+    "c": [
+     "केरलम (केरल)",
+     "तमिलनाडु",
+     "असम",
+     "नागालैंड"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Art and culture",
+   "en": {
+    "q": "Which instrument is Bismillah Khan famous for?",
+    "c": [
+     "Sitar",
+     "Shehnai",
+     "Tabla",
+     "Flute"
+    ]
+   },
+   "hi": {
+    "q": "बिस्मिल्लाह खाँ का संबंध किस वाद्य यंत्र से है?",
+    "c": [
+     "सितार",
+     "शहनाई",
+     "तबला",
+     "बाँसुरी"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Art and culture",
+   "en": {
+    "q": "With which state is Warli painting mainly linked?",
+    "c": [
+     "Bihar",
+     "Maharashtra",
+     "Odisha",
+     "Andhra Pradesh"
+    ]
+   },
+   "hi": {
+    "q": "वारली चित्रकला का संबंध मुख्यतः किस राज्य से है?",
+    "c": [
+     "बिहार",
+     "महाराष्ट्र",
+     "ओडिशा",
+     "आंध्र प्रदेश"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Art and culture",
+   "en": {
+    "q": "Where is the Lingaraja Temple?",
+    "c": [
+     "Madurai",
+     "Bhubaneswar",
+     "Mount Abu",
+     "Hampi"
+    ]
+   },
+   "hi": {
+    "q": "लिंगराज मंदिर कहाँ स्थित है?",
+    "c": [
+     "मदुरै",
+     "भुवनेश्वर",
+     "माउंट आबू",
+     "हम्पी"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Art and culture",
+   "en": {
+    "q": "In which state is the Sanchi Stupa, a UNESCO World Heritage Site?",
+    "c": [
+     "Maharashtra",
+     "Madhya Pradesh",
+     "Karnataka",
+     "Odisha"
+    ]
+   },
+   "hi": {
+    "q": "यूनेस्को विश्व धरोहर ‘साँची का स्तूप’ किस राज्य में है?",
+    "c": [
+     "महाराष्ट्र",
+     "मध्य प्रदेश",
+     "कर्नाटक",
+     "ओडिशा"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Art and culture",
+   "en": {
+    "q": "Who is the author of Mudrarakshasa?",
+    "c": [
+     "Kalidasa",
+     "Vishakhadatta",
+     "Shudraka",
+     "Banabhatta"
+    ]
+   },
+   "hi": {
+    "q": "मुद्राराक्षस के रचयिता कौन हैं?",
+    "c": [
+     "कालिदास",
+     "विशाखदत्त",
+     "शूद्रक",
+     "बाणभट्ट"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Art and culture",
+   "en": {
+    "q": "Which town is famous for brassware?",
+    "c": [
+     "Lucknow",
+     "Moradabad",
+     "Bhadohi",
+     "Firozabad"
+    ]
+   },
+   "hi": {
+    "q": "कौन-सा शहर ‘पीतल के बर्तन’ के लिए प्रसिद्ध है?",
+    "c": [
+     "लखनऊ",
+     "मुरादाबाद",
+     "भदोही",
+     "फिरोज़ाबाद"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Sports and awards",
+   "en": {
+    "q": "With which sport is the Santosh Trophy linked?",
+    "c": [
+     "Cricket",
+     "Football",
+     "Tennis",
+     "Badminton"
+    ]
+   },
+   "hi": {
+    "q": "संतोष ट्रॉफी का संबंध किस खेल से है?",
+    "c": [
+     "क्रिकेट",
+     "फुटबॉल",
+     "टेनिस",
+     "बैडमिंटन"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Sports and awards",
+   "en": {
+    "q": "How many players of one team play at a time in basketball?",
+    "c": [
+     "4",
+     "5",
+     "6",
+     "7"
+    ]
+   },
+   "hi": {
+    "q": "बास्केटबॉल में एक टीम के कितने खिलाड़ी एक साथ खेलते हैं?",
+    "c": [
+     "4",
+     "5",
+     "6",
+     "7"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Sports and awards",
+   "en": {
+    "q": "In which sport is the term castling used?",
+    "c": [
+     "Cricket",
+     "Chess",
+     "Golf",
+     "Polo"
+    ]
+   },
+   "hi": {
+    "q": "किस खेल में ‘कैसलिंग’ शब्द का प्रयोग होता है?",
+    "c": [
+     "क्रिकेट",
+     "शतरंज",
+     "गोल्फ",
+     "पोलो"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Sports and awards",
+   "en": {
+    "q": "In which field is the Dadasaheb Phalke Award given?",
+    "c": [
+     "Literature",
+     "Films",
+     "Music",
+     "Mathematics"
+    ]
+   },
+   "hi": {
+    "q": "दादासाहेब फाल्के पुरस्कार किस क्षेत्र में दिया जाता है?",
+    "c": [
+     "साहित्य",
+     "फ़िल्म",
+     "संगीत",
+     "गणित"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Sports and awards",
+   "en": {
+    "q": "Who is known as the first Indian woman to swim the English Channel?",
+    "c": [
+     "Bachendri Pal",
+     "Arati Saha",
+     "Karnam Malleswari",
+     "Kiran Bedi"
+    ]
+   },
+   "hi": {
+    "q": "इंग्लिश चैनल तैरकर पार करने वाली प्रथम भारतीय महिला के रूप में किसे जाना जाता है?",
+    "c": [
+     "बछेंद्री पाल",
+     "आरती साहा",
+     "कर्णम मल्लेश्वरी",
+     "किरण बेदी"
+    ]
+   },
+   "a": 1
+  },
+  {
+   "topic": "Sports and awards",
+   "en": {
+    "q": "Who was the first Indian to travel in space?",
+    "c": [
+     "Rabindranath Tagore",
+     "Rakesh Sharma",
+     "Abhinav Bindra",
+     "Viswanathan Anand"
+    ]
+   },
+   "hi": {
+    "q": "अंतरिक्ष में जाने वाले प्रथम भारतीय कौन हैं?",
+    "c": [
+     "रवींद्रनाथ टैगोर",
+     "राकेश शर्मा",
+     "अभिनव बिंद्रा",
+     "विश्वनाथन आनंद"
+    ]
+   },
+   "a": 1
+  }
+ ],
+ "figures": {
+  "train": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M30 20V176H220\" opacity=\"0.6\" stroke-width=\"1.5\"/><path d=\"M60 176v5M25 26h5M90 176v5M25 54h5M120 176v5M25 82h5M150 176v5M25 110h5M180 176v5M25 138h5M210 176v5M25 166h5\" opacity=\"0.4\" stroke-width=\"1.5\"/><path d=\"M30 176L210 40\" opacity=\"0.6\" stroke-width=\"1.5\"/><path d=\"M30 52L210 160\" opacity=\"0.6\" stroke-width=\"1.5\"/><path d=\"M129 176V101H30\" opacity=\"0.35\" stroke-width=\"1.5\"/><circle cx=\"129\" cy=\"101.3\" r=\"6\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "pie": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"100\" r=\"74\" opacity=\"0.35\"/><circle cx=\"120\" cy=\"100\" r=\"46\" opacity=\"0.35\"/><path d=\"M200,100L209,100M196.1,124.7L199.9,126M184.7,147L192,152.3M167,164.7L169.4,168M144.7,176.1L147.5,184.6M120,180L120,184M95.3,176.1L92.5,184.6M73,164.7L70.6,168M55.3,147L48,152.3M43.9,124.7L40.1,126M40,100L31,100M43.9,75.3L40.1,74M55.3,53L48,47.7M73,35.3L70.6,32M95.3,23.9L92.5,15.4M120,20L120,16M144.7,23.9L147.5,15.4M167,35.3L169.4,32M184.7,53L192,47.7M196.1,75.3L199.9,74\" opacity=\"0.45\" stroke-width=\"1.5\"/><path d=\"M120,40A60 60 0 0 1 168.5,135.3\" stroke=\"var(--glow)\" stroke-width=\"22\" stroke-linecap=\"butt\" opacity=\".9\"/></svg>",
+  "scales": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M120 176V74M92 176h56\" opacity=\"0.6\" stroke-width=\"1.5\"/><path d=\"M34 92L214 54\" opacity=\"0.7\" stroke-width=\"1.5\"/><circle cx=\"120\" cy=\"74\" r=\"6\" opacity=\"0.7\"/><path d=\"M34 92l-18 44h36zM214 54l-14 34h28z\" opacity=\"0.45\" stroke-width=\"1.5\"/><path d=\"M10 136h48M194 88h40\" opacity=\"0.6\" stroke-width=\"1.5\"/><circle cx=\"34\" cy=\"124\" r=\"7\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"214\" cy=\"79\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "coins": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M30 20V176H220\" opacity=\"0.6\" stroke-width=\"1.5\"/><path d=\"M60 176v5M25 26h5M90 176v5M25 54h5M120 176v5M25 82h5M150 176v5M25 110h5M180 176v5M25 138h5M210 176v5M25 166h5\" opacity=\"0.4\" stroke-width=\"1.5\"/><path d=\"M48 176V141M78 176V135.4M108 176V126.4M138 176V111.7M168 176V88M198 176V49.6\" opacity=\"0.3\" stroke-width=\"9\"/><path d=\"M30 150L216 92\" opacity=\"0.4\" stroke-width=\"1.5\"/><path d=\"M42 141.8L48 141L54 140.1L60 139.1L66 138L72 136.8L78 135.4L84 133.9L90 132.3L96 130.5L102 128.6L108 126.4L114 124L120 121.4L126 118.5L132 115.3L138 111.7L144 107.9L150 103.6L156 98.9L162 93.7L168 88L174 81.7L180 74.8L186 67.2L192 58.8L198 49.6L204 39.4\" stroke=\"var(--glow)\" stroke-width=\"2.5\"/><circle cx=\"204\" cy=\"43.6\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "clock": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"100\" r=\"80\" opacity=\"0.5\"/><path d=\"M194,100L184,100M193.6,107.7L190.6,107.4M192.4,115.4L189.4,114.8M190.4,122.9L187.5,121.9M187.6,130.1L184.9,128.9M184.1,137L175.4,132M179.9,143.5L177.4,141.7M175,149.5L172.8,147.5M169.5,155L167.5,152.8M163.5,159.9L161.7,157.4M157,164.1L152,155.4M150.1,167.6L148.9,164.9M142.9,170.4L141.9,167.5M135.4,172.4L134.8,169.4M127.7,173.6L127.4,170.6M120,174L120,164M112.3,173.6L112.6,170.6M104.6,172.4L105.2,169.4M97.1,170.4L98.1,167.5M89.9,167.6L91.1,164.9M83,164.1L88,155.4M76.5,159.9L78.3,157.4M70.5,155L72.5,152.8M65,149.5L67.2,147.5M60.1,143.5L62.6,141.7M55.9,137L64.6,132M52.4,130.1L55.1,128.9M49.6,122.9L52.5,121.9M47.6,115.4L50.6,114.8M46.4,107.7L49.4,107.4M46,100L56,100M46.4,92.3L49.4,92.6M47.6,84.6L50.6,85.2M49.6,77.1L52.5,78.1M52.4,69.9L55.1,71.1M55.9,63L64.6,68M60.1,56.5L62.6,58.3M65,50.5L67.2,52.5M70.5,45L72.5,47.2M76.5,40.1L78.3,42.6M83,35.9L88,44.6M89.9,32.4L91.1,35.1M97.1,29.6L98.1,32.5M104.6,27.6L105.2,30.6M112.3,26.4L112.6,29.4M120,26L120,36M127.7,26.4L127.4,29.4M135.4,27.6L134.8,30.6M142.9,29.6L141.9,32.5M150.1,32.4L148.9,35.1M157,35.9L152,44.6M163.5,40.1L161.7,42.6M169.5,45L167.5,47.2M175,50.5L172.8,52.5M179.9,56.5L177.4,58.3M184.1,63L175.4,68M187.6,69.9L184.9,71.1M190.4,77.1L187.5,78.1M192.4,84.6L189.4,85.2M193.6,92.3L190.6,92.6\" opacity=\"0.45\" stroke-width=\"1.5\"/><path d=\"M120 100L85.4,80\" opacity=\"0.9\" stroke-width=\"3\"/><path d=\"M120 100L172,70\" opacity=\"0.9\" stroke-width=\"2\"/><path d=\"M97.5,87A26 26 0 0 1 142.5,87\" stroke=\"var(--glow)\" stroke-width=\"2.5\"/><circle cx=\"120\" cy=\"100\" r=\"4\" opacity=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+  "shapes": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"100\" r=\"78\" opacity=\"0.4\"/><path d=\"M42 100H198\" opacity=\"0.5\" stroke-width=\"1.5\"/><path d=\"M42 100L159 32.500L198 100\" opacity=\"0.8\" stroke-width=\"1.5\"/><path d=\"M150.5 37.500l5 8.700l8.6-5\" stroke=\"var(--glow)\" stroke-width=\"2.5\"/><path d=\"M159 32.500V100\" opacity=\"0.35\" stroke-width=\"1.5\"/><circle cx=\"120\" cy=\"100\" r=\"3\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"159\" cy=\"32.5\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"42\" cy=\"100\" r=\"3.5\" opacity=\"0.9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"198\" cy=\"100\" r=\"3.5\" opacity=\"0.9\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+  "blocks": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"22\" r=\"3.5\" opacity=\"0.35\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"108.5\" cy=\"43\" r=\"3.5\" opacity=\"0.39999999999999997\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"131.5\" cy=\"43\" r=\"3.5\" opacity=\"0.39999999999999997\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"97\" cy=\"64\" r=\"3.5\" opacity=\"0.44999999999999996\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"120\" cy=\"64\" r=\"3.5\" opacity=\"0.44999999999999996\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"143\" cy=\"64\" r=\"3.5\" opacity=\"0.44999999999999996\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"85.5\" cy=\"85\" r=\"3.5\" opacity=\"0.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"108.5\" cy=\"85\" r=\"3.5\" opacity=\"0.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"131.5\" cy=\"85\" r=\"3.5\" opacity=\"0.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"154.5\" cy=\"85\" r=\"3.5\" opacity=\"0.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"74\" cy=\"106\" r=\"3.5\" opacity=\"0.55\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"97\" cy=\"106\" r=\"3.5\" opacity=\"0.55\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"120\" cy=\"106\" r=\"3.5\" opacity=\"0.55\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"143\" cy=\"106\" r=\"3.5\" opacity=\"0.55\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"166\" cy=\"106\" r=\"3.5\" opacity=\"0.55\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"62.5\" cy=\"127\" r=\"3.5\" opacity=\"0.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"85.5\" cy=\"127\" r=\"3.5\" opacity=\"0.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"108.5\" cy=\"127\" r=\"3.5\" opacity=\"0.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"131.5\" cy=\"127\" r=\"3.5\" opacity=\"0.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"154.5\" cy=\"127\" r=\"3.5\" opacity=\"0.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"177.5\" cy=\"127\" r=\"3.5\" opacity=\"0.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"51\" cy=\"148\" r=\"3.5\" opacity=\"0.65\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"74\" cy=\"148\" r=\"3.5\" opacity=\"0.65\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"97\" cy=\"148\" r=\"3.5\" opacity=\"0.65\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"120\" cy=\"148\" r=\"3.5\" opacity=\"0.65\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"143\" cy=\"148\" r=\"3.5\" opacity=\"0.65\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"166\" cy=\"148\" r=\"3.5\" opacity=\"0.65\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"189\" cy=\"148\" r=\"3.5\" opacity=\"0.65\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"39.5\" cy=\"169\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"62.5\" cy=\"169\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"85.5\" cy=\"169\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"108.5\" cy=\"169\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"131.5\" cy=\"169\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"154.5\" cy=\"169\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"177.5\" cy=\"169\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"200.5\" cy=\"169\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><path d=\"M28 190H212\" opacity=\"0.3\" stroke-width=\"1.5\"/></svg>",
+  "bars": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M30 20V176H220\" opacity=\"0.6\" stroke-width=\"1.5\"/><path d=\"M60 176v5M25 26h5M90 176v5M25 54h5M120 176v5M25 82h5M150 176v5M25 110h5M180 176v5M25 138h5M210 176v5M25 166h5\" opacity=\"0.4\" stroke-width=\"1.5\"/><path d=\"M50 175V88M80 175V124M110 175V64M140 175V106M170 175V48M200 175V80\" opacity=\"0.35\" stroke-width=\"12\"/><path d=\"M30 85H216\" stroke=\"var(--glow)\" stroke-width=\"2.5\"/><circle cx=\"216\" cy=\"85\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "algebra": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 128H220M120 14V188\" opacity=\"0.5\" stroke-width=\"1.5\"/><path d=\"M40 125v6M60 125v6M80 125v6M100 125v6M120 125v6M140 125v6M160 125v6M180 125v6M200 125v6\" opacity=\"0.4\" stroke-width=\"1.5\"/><path d=\"M30 27.1L36 45.2L42 62.1L48 77.8L54 92.2L60 105.4L66 117.3L72 127.9L78 137.3L84 145.4L90 152.3L96 158L102 162.4L108 165.5L114 167.4L120 168L126 167.4L132 165.5L138 162.4L144 158L150 152.3L156 145.4L162 137.3L168 127.9L174 117.3L180 105.4L186 92.2L192 77.8L198 62.1L204 45.2L210 27.1\" stroke=\"var(--glow)\" stroke-width=\"2.5\"/><circle cx=\"72\" cy=\"128\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"168\" cy=\"128\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "table": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"100\" r=\"44\" opacity=\"0.4\"/><path d=\"M196,100L66.3,153.7M196,100L120,24M173.7,153.7L44,100M173.7,153.7L173.7,46.3M120,176L66.3,46.3M66.3,153.7L120,24M44,100L173.7,46.3\" opacity=\"0.28\" stroke-width=\"1.5\"/><circle cx=\"196\" cy=\"100\" r=\"7\" opacity=\"0.75\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"173.7\" cy=\"153.7\" r=\"7\" opacity=\"0.75\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"120\" cy=\"176\" r=\"7\" opacity=\"0.75\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"66.3\" cy=\"153.7\" r=\"7\" opacity=\"0.75\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"44\" cy=\"100\" r=\"7\" opacity=\"0.75\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"66.3\" cy=\"46.3\" r=\"7\" opacity=\"0.75\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"120\" cy=\"24\" r=\"9\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"173.7\" cy=\"46.3\" r=\"7\" opacity=\"0.75\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+  "steps": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"37\" cy=\"169\" r=\"7\" opacity=\"0.3\"/><circle cx=\"41.3\" cy=\"164.7\" r=\"11.3\" opacity=\"0.4\"/><circle cx=\"48.4\" cy=\"157.6\" r=\"18.4\" opacity=\"0.4\"/><circle cx=\"59.8\" cy=\"146.2\" r=\"29.8\" opacity=\"0.5\"/><circle cx=\"78.2\" cy=\"127.8\" r=\"48.2\" opacity=\"0.6\"/><circle cx=\"108.1\" cy=\"97.9\" r=\"78.1\" opacity=\"0.7\"/><path d=\"M24 176H220\" opacity=\"0.5\" stroke-width=\"1.5\"/><circle cx=\"37\" cy=\"176\" r=\"3\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"41.3\" cy=\"176\" r=\"3\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"48.4\" cy=\"176\" r=\"3\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"59.8\" cy=\"176\" r=\"3\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"78.2\" cy=\"176\" r=\"3\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"108.1\" cy=\"176\" r=\"5\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "signpost": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M30 20V180M30 20H210M60 20V180M30 46.6H210M90 20V180M30 73.2H210M120 20V180M30 99.80000000000001H210M150 20V180M30 126.4H210M180 20V180M30 153H210M210 20V180M30 179.60000000000002H210\" opacity=\"0.16\" stroke-width=\"1.5\"/><path d=\"M60 153V46.600H150V100H180\" opacity=\"0.8\" stroke-width=\"2\"/><path d=\"M180 100L60 153\" stroke=\"var(--glow)\" stroke-width=\"2.5\" stroke-dasharray=\"2 8\"/><circle cx=\"60\" cy=\"153\" r=\"5\" opacity=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"180\" cy=\"100\" r=\"6\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "book": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M52 28H206M34 50H206M34 72H178M34 116H206M34 138H196M34 160H120\" opacity=\"0.38\" stroke-width=\"4\"/><path d=\"M34 94H164\" stroke=\"var(--glow)\" stroke-width=\"5\"/><path d=\"M22 86V102\" opacity=\"0.9\" stroke-width=\"2\"/></svg>",
+  "letters": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 46H224M16 92H224M16 150H224\" opacity=\"0.3\" stroke-width=\"1.5\"/><path d=\"M16 178H224\" opacity=\"0.18\" stroke-width=\"1.5\"/><text x=\"112\" y=\"150\" font-size=\"146\" font-weight=\"500\" text-anchor=\"middle\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" opacity=\".75\">Aa</text><circle cx=\"224\" cy=\"92\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"224\" cy=\"150\" r=\"4.5\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "cube": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M120 118L180 152L120 186L60 152ZM60 84L120 118L120 186L60 152ZM180 84L120 118L120 186L180 152ZM120 50L180 84L120 118L60 84Z\" opacity=\"0.6\" stroke-width=\"1.5\"/><path d=\"M90 169L90 101L150 67M60 118L120 152L180 118M150 169L150 101L90 67\" opacity=\"0.35\" stroke-width=\"1.5\"/><path d=\"M120 84L150 101L120 118L90 101Z\" fill=\"var(--glow)\" stroke=\"none\" opacity=\".85\"/></svg>",
+  "computer": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M120 28L60 78M120 28L180 78M60 78L30 130M60 78L90 130M180 78L150 130M180 78L210 130M90 130L72 176M90 130L108 176M150 130L132 176M150 130L168 176\" opacity=\"0.42\" stroke-width=\"1.5\"/><path d=\"M120 28L180 78L150 130L168 176\" stroke=\"var(--glow)\" stroke-width=\"2.5\"/><circle cx=\"60\" cy=\"78\" r=\"5\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"30\" cy=\"130\" r=\"5\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"90\" cy=\"130\" r=\"5\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"210\" cy=\"130\" r=\"5\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"72\" cy=\"176\" r=\"5\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"108\" cy=\"176\" r=\"5\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"132\" cy=\"176\" r=\"5\" opacity=\"0.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"120\" cy=\"28\" r=\"5.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"180\" cy=\"78\" r=\"5.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"150\" cy=\"130\" r=\"5.5\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"168\" cy=\"176\" r=\"5.5\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "mountain": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M24 112C28 42 94 16 150 26S234 84 226 134S138 196 84 184S22 160 24 112Z\" opacity=\"0.3\" stroke-width=\"1.5\"/><path d=\"M41.2 110.7C44.5 52.2 99.6 30.5 146.4 38.9S216.5 87.3 209.8 129.1S136.4 180.8 91.3 170.8S39.5 150.8 41.2 110.7Z\" opacity=\"0.3\" stroke-width=\"1.5\"/><path d=\"M58.3 109.4C61 62.5 105.2 45 142.7 51.7S199 90.6 193.7 124.1S134.7 165.6 98.5 157.6S57 141.5 58.3 109.4Z\" opacity=\"0.4\" stroke-width=\"1.5\"/><path d=\"M75.5 108C77.5 72.7 110.8 59.6 139.1 64.6S181.5 93.9 177.5 119.2S133.1 150.5 105.8 144.4S74.5 132.3 75.5 108Z\" opacity=\"0.5\" stroke-width=\"1.5\"/><path d=\"M92.6 106.7C94 82.9 116.4 74.1 135.5 77.5S164 97.2 161.3 114.2S131.4 135.3 113 131.2S92 123 92.6 106.7Z\" opacity=\"0.6\" stroke-width=\"1.5\"/><path d=\"M109.8 105.4C110.5 93.2 122.1 88.6 131.9 90.4S146.5 100.5 145.2 109.3S129.8 120.1 120.3 118S109.5 113.8 109.8 105.4Z\" opacity=\"0.7\" stroke-width=\"1.5\"/><path d=\"M34 176C70 150 58 124 92 124S118 108 130 101\" stroke=\"var(--glow)\" stroke-width=\"2.5\" stroke-dasharray=\"2 8\"/><circle cx=\"130\" cy=\"101\" r=\"6\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "cards": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"92\" cy=\"82\" r=\"58\" opacity=\"0.5\"/><circle cx=\"148\" cy=\"82\" r=\"58\" opacity=\"0.5\"/><circle cx=\"120\" cy=\"128\" r=\"58\" opacity=\"0.5\"/><path d=\"M120 31.200A58 58 0 0 1 148.3 77.200A58 58 0 0 1 176.6 121A58 58 0 0 1 120 133.200A58 58 0 0 1 63.4 121A58 58 0 0 1 91.7 77.200A58 58 0 0 1 120 31.200Z\" fill=\"currentColor\" stroke=\"none\" opacity=\".05\"/><path d=\"M120 133.200A58 58 0 0 1 91.4 77.500A58 58 0 0 1 148.6 77.500A58 58 0 0 1 120 133.200Z\" fill=\"var(--glow)\" stroke=\"none\" opacity=\".9\"/></svg>",
+  "tiles": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M39 19V181M39 19H201M57 19V181M39 37H201M75 19V181M39 55H201M93 19V181M39 73H201M111 19V181M39 91H201M129 19V181M39 109H201M147 19V181M39 127H201M165 19V181M39 145H201M183 19V181M39 163H201M201 19V181M39 181H201\" opacity=\"0.2\" stroke-width=\"1\"/><path d=\"M39 19H201V181H39ZM93 19V181M147 19V181M39 73H201M39 127H201\" opacity=\"0.6\" stroke-width=\"1.5\"/><text x=\"66\" y=\"32.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">5</text><text x=\"120\" y=\"50.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">9</text><text x=\"174\" y=\"68.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">3</text><text x=\"84\" y=\"86.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">8</text><text x=\"48\" y=\"104.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">2</text><text x=\"156\" y=\"122.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">7</text><text x=\"102\" y=\"140.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">1</text><text x=\"192\" y=\"158.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">6</text><text x=\"138\" y=\"176.5\" font-size=\"12\" opacity=\"0.7\" fill=\"currentColor\" stroke=\"none\" text-anchor=\"middle\" font-weight=\"500\">4</text><rect x=\"111\" y=\"91\" width=\"18\" height=\"18\" fill=\"var(--glow)\" stroke=\"none\"/></svg>",
+  "again": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M100 100A20 20 0 0 1 140 100A29 29 0 0 1 82 100M82 100A38 38 0 0 1 158 100A47 47 0 0 1 64 100M64 100A56 56 0 0 1 176 100A65 65 0 0 1 46 100M46 100A74 74 0 0 1 194 100A83 83 0 0 1 28 100\" opacity=\"0.45\" stroke-width=\"1.5\"/><path d=\"M30 100A90 90 0 0 1 120 10\" stroke=\"var(--glow)\" stroke-width=\"2.5\"/><circle cx=\"120\" cy=\"10\" r=\"6\" fill=\"var(--glow)\" stroke=\"none\"/><circle cx=\"100\" cy=\"100\" r=\"4\" opacity=\"0.9\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+  "trophy": "<svg class=\"scene\" viewBox=\"0 0 240 200\" preserveAspectRatio=\"xMaxYMid meet\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"100\" r=\"22\" opacity=\"0.6\"/><circle cx=\"120\" cy=\"100\" r=\"37\" opacity=\"0.5\"/><circle cx=\"120\" cy=\"100\" r=\"52\" opacity=\"0.4\"/><circle cx=\"120\" cy=\"100\" r=\"67\" opacity=\"0.3\"/><circle cx=\"120\" cy=\"100\" r=\"82\" opacity=\"0.2\"/><path d=\"M208,100L213,100M206.7,115.3L211.6,116.1M202.7,130.1L207.4,131.8M196.2,144L200.5,146.5M187.4,156.6L191.2,159.8M176.6,167.4L179.8,171.2M164,176.2L166.5,180.5M150.1,182.7L151.8,187.4M135.3,186.7L136.1,191.6M120,188L120,193M104.7,186.7L103.9,191.6M89.9,182.7L88.2,187.4M76,176.2L73.5,180.5M63.4,167.4L60.2,171.2M52.6,156.6L48.8,159.8M43.8,144L39.5,146.5M37.3,130.1L32.6,131.8M33.3,115.3L28.4,116.1M32,100L27,100M33.3,84.7L28.4,83.9M37.3,69.9L32.6,68.2M43.8,56L39.5,53.5M52.6,43.4L48.8,40.2M63.4,32.6L60.2,28.8M76,23.8L73.5,19.5M89.9,17.3L88.2,12.6M104.7,13.3L103.9,8.4M120,12L120,7M135.3,13.3L136.1,8.4M150.1,17.3L151.8,12.6M164,23.8L166.5,19.5M176.6,32.6L179.8,28.8M187.4,43.4L191.2,40.2M196.2,56L200.5,53.5M202.7,69.9L207.4,68.2M206.7,84.7L211.6,83.9\" opacity=\"0.4\" stroke-width=\"1.5\"/><path d=\"M104 101l11 11l22-24\" stroke=\"var(--glow)\" stroke-width=\"4\"/></svg>"
+ },
+ "marks": {
+  "quant": "<svg class=\"subMark\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V4M4 20H20M7 16c5 0 7-3 8.5-10.5\"/><circle cx=\"16\" cy=\"5\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/></svg>",
+  "logic": "<svg class=\"subMark\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"18\" cy=\"8\" r=\"2.5\"/><circle cx=\"9\" cy=\"18\" r=\"2.5\"/><path d=\"M8.5 6.400l7 1.200M6.6 8.500l1.8 7.100M16.2 9.900l-5.5 6.2\"/></svg>",
+  "verbal": "<svg class=\"subMark\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 18L8.5 5L14 18M5 13.500h7\"/><circle cx=\"18\" cy=\"14.8\" r=\"3.2\"/><path d=\"M21.2 11.500V18\"/></svg>",
+  "visual": "<svg class=\"subMark\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500l8-4.500M12 12v9\"/></svg>",
+  "subjects": "<svg class=\"subMark\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9s.8-6 3.8-9z\"/></svg>",
+  "puzzles": "<svg class=\"subMark\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h16v16H4zM4 9.330h16M4 14.670h16M9.33 4v16M14.67 4v16\"/><path d=\"M9.33 9.330h5.340v5.340H9.330z\" fill=\"currentColor\" stroke=\"none\"/></svg>"
+ }
+}

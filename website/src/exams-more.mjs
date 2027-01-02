@@ -1,279 +1,318 @@
-// 12 additional verified exam guides (bringing Exams Hub from 9 → 21 guides).
+// Exam guides, part 2. Every pattern was checked against the page named in `source` on the day in `checked`.
+// A guide with no `checked` could not be checked well enough. Plain text only: the template escapes every field.
+const DAY = '2027-01-02';
+
 export const EXAMS_MORE = [
   {
     slug: 'ibps-clerk',
     name: 'IBPS Clerk',
-    fullName: 'IBPS Customer Service Associate (CRP Clerk)',
+    fullName: 'IBPS Customer Service Associate (CRP CSA, earlier called Clerk)',
     category: 'banking',
     categoryLabel: 'Banking',
     color: 'logic',
     conductingBody: 'Institute of Banking Personnel Selection (IBPS)',
     officialUrl: 'https://www.ibps.in',
-    duration: '60 min (Prelims) · 20 min/section',
-    questionsMarks: '100 Q / 100 M (Prelims)',
-    negativeMarking: '−¼ (0.25) per wrong answer',
-    avgTime: '34–40 sec / Q',
-    seoTitle: 'IBPS Clerk Exam Pattern, Prelims & Mains Marks | DailyReasoning',
-    description: 'IBPS Clerk Prelims (100 Q / 60 min) and Mains (160 Q / 200 M / 125 min) exam pattern, sectional timers, no-interview rule, and speed strategy.',
-    keywords: 'IBPS Clerk exam pattern 2026, IBPS Clerk mains marks, IBPS Clerk syllabus, bank clerk no interview',
-    quickAnswer: 'IBPS Clerk has two CBT stages and no interview. Prelims runs 100 Q / 100 M in 60 minutes (English 30 Q, Numerical Ability 35 Q, Reasoning 35 Q; 20 minutes each, −0.25 penalty). Mains carries 160 Q / 200 M in 125 minutes across four timed sections and decides final merit.',
+    checked: DAY,
+    source: { name: 'IBPS CRP CSA XVI notification (PDF)', url: 'https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf' },
+    duration: '60 min in Prelims, 20 min a section',
+    questionsMarks: '100 questions, 100 marks (Prelims)',
+    negativeMarking: 'A wrong answer costs ¼ of its marks',
+    avgTime: '34 to 40 sec a question',
+    seoTitle: 'IBPS Clerk exam pattern: Prelims and Mains marks, timing',
+    description: 'IBPS Clerk (Customer Service Associate) 2026 pattern: 100 questions in Prelims, 160 in Mains, the time for each section, the penalty and language test.',
+    keywords: 'IBPS Clerk exam pattern 2026, IBPS CSA exam pattern, IBPS Clerk mains marks, IBPS Clerk syllabus, IBPS clerk interview',
+    quickAnswer: 'IBPS Clerk, now called Customer Service Associate, has two online tests and no interview. Prelims has 100 questions for 100 marks in 60 minutes: English (30), numerical ability (35) and reasoning (35), 20 minutes each. Mains has 160 questions for 200 marks in 125 minutes and decides the result. A wrong answer costs a quarter of its marks.',
     sections: [
-      { name: 'English Language (Prelims)', questions: '30', marks: '30', time: '20 min' },
-      { name: 'Numerical Ability (Prelims)', questions: '35', marks: '35', time: '20 min' },
-      { name: 'Reasoning Ability (Prelims)', questions: '35', marks: '35', time: '20 min' }
+      { name: 'Prelims: English Language', questions: '30', marks: '30', time: '20 min' },
+      { name: 'Prelims: Numerical Ability', questions: '35', marks: '35', time: '20 min' },
+      { name: 'Prelims: Reasoning Ability', questions: '35', marks: '35', time: '20 min' },
+      { name: 'Mains: General and Financial Awareness', questions: '40', marks: '50', time: '20 min' },
+      { name: 'Mains: General English', questions: '40', marks: '40', time: '35 min' },
+      { name: 'Mains: Reasoning Ability', questions: '40', marks: '60', time: '35 min' },
+      { name: 'Mains: Quantitative Aptitude', questions: '40', marks: '50', time: '35 min' }
     ],
-    stages: 'Prelims (Qualifying) → Mains (160 Q / 200 M / 125 min, Final Merit). No interview.',
+    stages: 'Prelims (screening), then Mains (merit), then a local language test that you must pass. There is no interview.',
     highWeightage: [
-      'Quant: Simplification/Approximation (10–15 Q), Number Series, basic DI, Arithmetic word problems.',
-      'Reasoning: Straightforward Linear/Circular/Floor Puzzles, Syllogisms, Inequalities, Coding, Blood Relations.',
-      'English: Reading Comprehension, Error Spotting, Cloze Test, Fillers.'
+      'Numerical ability: simplification, approximation, number series, simple data interpretation and arithmetic.',
+      'Reasoning: seating and floor puzzles, syllogism, inequality, coding, blood relations and directions.',
+      'English: reading comprehension, error spotting, cloze test and fill in the blanks.',
+      'Mains awareness: banking terms, the economy and recent news.'
     ],
-    strategy: 'Clerk Prelims cutoffs sit high because questions stay direct. Aim for rapid simplification (under 20 sec/Q) and near-zero careless errors under −0.25 negative marking.',
+    strategy: 'The Prelims questions are short, so speed with small sums matters. Practise simplification until most of them take under 20 seconds, and learn squares, cubes and fraction values. You must qualify in each of the three sections, so give your weakest one extra time every day. In Mains, 40 awareness questions come in 20 minutes: read banking news from the start. DailyReasoning has a full Prelims paper with the three 20-minute clocks.',
     faqs: [
-      { q: 'Does IBPS Clerk conduct an interview?', a: 'No. Selection rests strictly on Mains examination merit.' },
-      { q: 'How many questions are in IBPS Clerk Mains?', a: '160 MCQs for 200 marks across 125 minutes with individual sectional timers (GA 40/50, English 40/40, Reasoning 40/60, Quant 40/50).' }
+      { q: 'Does IBPS Clerk have an interview?', a: 'No. The result comes from Mains, and you must also pass the local language test.' },
+      { q: 'Do Prelims marks count in the final result?', a: 'No. Prelims only decides who writes Mains.' }
     ]
   },
   {
     slug: 'sbi-clerk',
     name: 'SBI Clerk',
-    fullName: 'State Bank of India — Junior Associate (Customer Support & Sales)',
+    fullName: 'State Bank of India: Junior Associate (Customer Support and Sales)',
     category: 'banking',
     categoryLabel: 'Banking',
     color: 'logic',
     conductingBody: 'State Bank of India (SBI)',
-    officialUrl: 'https://sbi.co.in/web/careers',
-    duration: '60 min (Prelims) · 20 min/section',
-    questionsMarks: '100 Q / 100 M (Prelims)',
-    negativeMarking: '−¼ (0.25) per wrong answer',
-    avgTime: '34–40 sec / Q',
-    seoTitle: 'SBI Clerk Exam Pattern, Mains 190 Q & LPT Guide | DailyReasoning',
-    description: 'SBI Clerk (Junior Associate) Prelims and Mains pattern (190 Q / 200 M / 160 min), no interview rule, Local Language Proficiency Test, and prep priorities.',
-    keywords: 'SBI Clerk exam pattern 2026, SBI Junior Associate mains marks, SBI Clerk syllabus, SBI Clerk LPT',
-    quickAnswer: 'SBI Clerk Prelims runs 100 Q / 100 M in 60 minutes (English 30 Q, Numerical Ability 35 Q, Reasoning 35 Q; 20 min/section, −0.25 penalty). Mains runs 190 Q / 200 M in 160 minutes with zero interview—only a Local Language Proficiency Test (LPT) if applicable.',
+    officialUrl: 'https://sbi.bank.in/web/careers',
+    checked: DAY,
+    source: { name: 'Adda247: SBI Clerk syllabus and pattern', url: 'https://www.adda247.com/sbi-clerk/syllabus' },
+    duration: '60 min in Prelims, 20 min a section',
+    questionsMarks: '100 questions, 100 marks (Prelims)',
+    negativeMarking: 'A wrong answer costs ¼ of its marks',
+    avgTime: '34 to 40 sec a question',
+    seoTitle: 'SBI Clerk exam pattern: Prelims, Mains, language test',
+    description: 'SBI Clerk (Junior Associate) pattern: 100 questions in Prelims, 190 in Mains for 200 marks, minutes for each section, the penalty and the language test.',
+    keywords: 'SBI Clerk exam pattern 2026, SBI Junior Associate mains marks, SBI Clerk syllabus, SBI Clerk language test',
+    quickAnswer: 'SBI Clerk Prelims has 100 questions for 100 marks in 60 minutes: English (30), numerical ability (35) and reasoning (35), 20 minutes each. Mains has 190 questions for 200 marks in 160 minutes and decides the result. A wrong answer costs a quarter of its marks. There is no interview, but some candidates must pass a local language test.',
     sections: [
-      { name: 'English Language (Prelims)', questions: '30', marks: '30', time: '20 min' },
-      { name: 'Numerical Ability (Prelims)', questions: '35', marks: '35', time: '20 min' },
-      { name: 'Reasoning Ability (Prelims)', questions: '35', marks: '35', time: '20 min' }
+      { name: 'Prelims: English Language', questions: '30', marks: '30', time: '20 min' },
+      { name: 'Prelims: Numerical Ability', questions: '35', marks: '35', time: '20 min' },
+      { name: 'Prelims: Reasoning Ability', questions: '35', marks: '35', time: '20 min' },
+      { name: 'Mains: General and Financial Awareness', questions: '50', marks: '50', time: '35 min' },
+      { name: 'Mains: General English', questions: '40', marks: '40', time: '35 min' },
+      { name: 'Mains: Quantitative Aptitude', questions: '50', marks: '50', time: '45 min' },
+      { name: 'Mains: Reasoning and Computer Aptitude', questions: '50', marks: '60', time: '45 min' }
     ],
-    stages: 'Prelims (Qualifying) → Mains (190 Q / 200 M / 160 min) → Local Language Proficiency Test (LPT). No interview.',
+    stages: 'Prelims (screening), then Mains (merit), then a language test for those who did not study the local language in Class 10 or 12. There is no interview.',
     highWeightage: [
-      'Mains Reasoning & Computer Aptitude carries 60 marks (50 Q × 1.2 M).',
-      'Prelims rewards rapid Speed Math, Tables/Bar DI, and clean 2-minute basic seating puzzles.',
-      'Check state language proficiency rules carefully before submitting your state preference.'
+      'Numerical ability: simplification, number series, tables and bar charts, and arithmetic.',
+      'Reasoning: linear and circular seating, floor puzzles, syllogism, inequality and coding.',
+      'English: reading, error spotting, cloze test and vocabulary.',
+      'Mains: reasoning with computer aptitude gives 60 marks for 50 questions, the most of any section.'
     ],
-    strategy: 'Build speed on Prelims simplifications first, then layer financial awareness and moderate Mains DI sets once mock accuracy crosses 88%.',
+    strategy: 'Use the same base for SBI Clerk and IBPS Clerk, because the Prelims paper is the same size. Get fast at simplification first, then add data interpretation and puzzles. SBI has no cutoff for each Prelims section, so your total decides. Before you apply, check that you can read, write and speak the language of the state you choose. Vacancies are for one state only.',
     faqs: [
-      { q: 'What is the difference between SBI Clerk and IBPS Clerk Mains?', a: 'SBI Clerk Mains has 190 Q in 160 minutes (200 marks), while IBPS Clerk Mains has 160 Q in 125 minutes (200 marks).' },
-      { q: 'Who must take the SBI Clerk LPT?', a: 'Candidates who did not study the selected state’s specified local language in Class 10 or Class 12 must pass the qualifying language test before final joining.' }
+      { q: 'How is SBI Clerk Mains different from IBPS Clerk Mains?', a: 'SBI has 190 questions in 160 minutes and IBPS has 160 questions in 125 minutes. Both are for 200 marks.' },
+      { q: 'Who has to take the SBI Clerk language test?', a: 'Selected candidates who did not study the local language of their state in Class 10 or Class 12. It must be passed before joining.' }
     ]
   },
   {
     slug: 'rrb-group-d',
     name: 'RRB Group D',
-    fullName: 'Railway Recruitment Board — Level 1 (Group D)',
+    fullName: 'Railway Recruitment Boards: Level 1 posts (Group D)',
     category: 'railways',
     categoryLabel: 'Railways',
     color: 'subjects',
     conductingBody: 'Railway Recruitment Boards (RRBs)',
     officialUrl: 'https://www.rrbapply.gov.in',
-    duration: '90 min (combined CBT)',
-    questionsMarks: '100 Q / 100 M',
-    negativeMarking: '−⅓ (0.33) per wrong answer',
-    avgTime: '54 sec / Q',
-    seoTitle: 'RRB Group D Exam Pattern, CBT Marks & Science Weightage | DailyReasoning',
-    description: 'RRB Group D CBT pattern: Reasoning 30 Q, Math 25 Q, General Science 25 Q, GA 20 Q (90 min, −⅓ penalty), PET stage, and zero-English advantage.',
-    keywords: 'RRB Group D exam pattern 2026, RRB Group D syllabus, railway group D negative marking, RRB Group D PET',
-    quickAnswer: 'RRB Group D CBT asks 100 MCQs for 100 marks in 90 minutes with no sectional timers and −⅓ negative marking: Reasoning (30 Q), Mathematics (25 Q), Class 10 General Science (25 Q), and General Awareness (20 Q). There is no English section. Shortlisted candidates clear PET, DV, and Medical.',
+    checked: DAY,
+    source: { name: 'Adda247: RRB Group D exam pattern', url: 'https://www.adda247.com/jobs/rrb-group-d-exam-pattern/' },
+    duration: '90 min, one shared clock',
+    questionsMarks: '100 questions, 100 marks',
+    negativeMarking: '+1, −⅓ for a wrong answer',
+    avgTime: '54 sec a question',
+    seoTitle: 'RRB Group D exam pattern: subjects, marks, physical test',
+    description: 'RRB Group D has one computer test of 100 questions in 90 minutes: science, maths, reasoning and general awareness. Marks, penalty and the physical test.',
+    keywords: 'RRB Group D exam pattern 2026, RRB Group D syllabus, railway group D negative marking, RRB Group D physical test',
+    quickAnswer: 'The RRB Group D computer test has 100 questions for 100 marks in 90 minutes: reasoning (30), mathematics (25), general science (25), and general awareness and current affairs (20). One clock covers the whole paper. A wrong answer costs one third of a mark. There is no English section. A physical test, document check and medical test follow.',
     sections: [
-      { name: 'General Intelligence & Reasoning', questions: '30', marks: '30', time: 'Shared 90 min' },
+      { name: 'General Intelligence and Reasoning', questions: '30', marks: '30', time: 'Shared 90 min' },
       { name: 'Mathematics', questions: '25', marks: '25', time: 'Shared 90 min' },
-      { name: 'General Science (Class 10)', questions: '25', marks: '25', time: 'Shared 90 min' },
-      { name: 'General Awareness & Current Affairs', questions: '20', marks: '20', time: 'Shared 90 min' }
+      { name: 'General Science (Class 10 level)', questions: '25', marks: '25', time: 'Shared 90 min' },
+      { name: 'General Awareness and Current Affairs', questions: '20', marks: '20', time: 'Shared 90 min' }
     ],
-    stages: 'CBT (100 Q / 90 min) → Physical Efficiency Test (PET) → Document Verification & Medical.',
+    stages: 'Computer test (merit), then a physical efficiency test that you must pass, document check and medical test.',
     highWeightage: [
-      'Reasoning (30%): Series, Analogy, Coding, Syllogism, Venn, Directions, Mathematical Operations.',
-      'Math (25%): Number System, BODMAS, HCF/LCM, Ratios, Percentages, Mensuration, TSD, Time & Work.',
-      'Science (25%): NCERT Class 9–10 Physics numericals, Chemistry reactions, Biology basics.'
+      'Reasoning: series, analogy, coding, syllogism, Venn diagrams, directions and mathematical operations.',
+      'Mathematics: number system, BODMAS, LCM and HCF, ratio, percentages, mensuration, speed, time and work.',
+      'Science: Class 9 and 10 physics, chemistry and biology from the NCERT books.',
+      'General awareness: in recent papers almost all of it was current affairs.'
     ],
-    strategy: 'Finish GA and Science in 22–25 minutes so you enjoy 65+ calm minutes for the 55 Math & Reasoning questions. Train running stamina early for PET alongside CBT mocks.',
+    strategy: 'Science and awareness questions take less time than sums, so answer those 45 first, in about 25 minutes. That leaves 65 minutes for 55 maths and reasoning questions. Start running early, because the physical test removes people who scored well: men run 1,000 m in 4 minutes 15 seconds and women in 5 minutes 40 seconds. DailyReasoning has a full Group D paper. It has no current affairs, so use a monthly news summary for those 20 questions.',
     faqs: [
-      { q: 'Does RRB Group D have an English section?', a: 'No. The CBT covers only Reasoning, Math, General Science, and General Awareness.' },
-      { q: 'What is the negative marking penalty in RRB Group D?', a: 'Each incorrect answer deducts ⅓ (0.33) marks.' }
+      { q: 'Is there an English section in RRB Group D?', a: 'No. The paper has reasoning, mathematics, general science and general awareness, and you can choose Hindi, English or another listed language.' },
+      { q: 'Will the next Group D exam use the same pattern?', a: 'It is not certain. This is the pattern of the CEN 09/2025 exam. The first notice for CEN 10/2026 came on 30 December 2026 and gives no pattern, so check the full notice.' }
     ]
   },
   {
     slug: 'ssc-chsl',
     name: 'SSC CHSL',
-    fullName: 'SSC Combined Higher Secondary Level (10+2)',
+    fullName: 'SSC Combined Higher Secondary (10+2) Level Examination',
     category: 'government',
     categoryLabel: 'Government',
     color: 'quant',
     conductingBody: 'Staff Selection Commission (SSC)',
     officialUrl: 'https://ssc.gov.in',
-    duration: '60 min (Tier 1) · 15 min/section',
-    questionsMarks: '100 Q / 200 M (Tier 1)',
-    negativeMarking: '+2 / −0.50 (Tier 1) · −1 (Tier 2)',
-    avgTime: '36 sec / Q',
-    seoTitle: 'SSC CHSL Tier 1 & Tier 2 Exam Pattern, Timing & Typing | DailyReasoning',
-    description: 'Complete SSC CHSL pattern for LDC/JSA/DEO: 15-minute sectional timing in Tier 1, Tier 2 marks, Computer test, typing speed requirements, and prep guide.',
-    keywords: 'SSC CHSL exam pattern 2026, SSC CHSL syllabus, SSC CHSL negative marking, SSC CHSL typing test',
-    quickAnswer: 'SSC CHSL Tier 1 is a 60-minute qualifying CBT with 100 Q / 200 M across four 15-minute sections (English, Reasoning, Quant, GA; +2 / −0.50). Tier 2 adds deeper CBT modules (−1 penalty), Computer Knowledge, and a mandatory Skill / Typing Test.',
+    checked: DAY,
+    source: { name: 'SSC CHSL 2026 notice (PDF)', url: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2026.pdf' },
+    duration: '60 min in Tier 1, 15 min a section',
+    questionsMarks: '100 questions, 200 marks (Tier 1)',
+    negativeMarking: '+2, −0.50 (Tier 1). −1 (Tier 2)',
+    avgTime: '36 sec a question',
+    seoTitle: 'SSC CHSL exam pattern: Tier 1, Tier 2 and typing test',
+    description: 'SSC CHSL 2026 pattern from the official notice: four 15-minute sections in Tier 1, every part of Tier 2, negative marking and the typing or skill test.',
+    keywords: 'SSC CHSL exam pattern 2026, SSC CHSL syllabus, SSC CHSL negative marking, SSC CHSL typing test, SSC CHSL tier 2',
+    quickAnswer: 'SSC CHSL Tier 1 has 100 questions for 200 marks in 60 minutes: English, reasoning, quantitative aptitude and general awareness, 25 questions and 15 minutes each. A right answer gives 2 marks and a wrong one costs 0.50. Tier 2 decides the merit list. It also has a computer test and a typing or skill test that you must pass.',
     sections: [
-      { name: 'English Language', questions: '25', marks: '50', time: '15 min' },
-      { name: 'General Intelligence & Reasoning', questions: '25', marks: '50', time: '15 min' },
-      { name: 'Quantitative Aptitude', questions: '25', marks: '50', time: '15 min' },
-      { name: 'General Awareness', questions: '25', marks: '50', time: '15 min' }
+      { name: 'Tier 1: English Language', questions: '25', marks: '50', time: '15 min' },
+      { name: 'Tier 1: General Intelligence', questions: '25', marks: '50', time: '15 min' },
+      { name: 'Tier 1: Quantitative Aptitude', questions: '25', marks: '50', time: '15 min' },
+      { name: 'Tier 1: General Awareness', questions: '25', marks: '50', time: '15 min' },
+      { name: 'Tier 2 Section I: Mathematical Abilities', questions: '30', marks: '90', time: '30 min' },
+      { name: 'Tier 2 Section I: Reasoning and General Intelligence', questions: '30', marks: '90', time: '30 min' },
+      { name: 'Tier 2 Section II: English Language', questions: '40', marks: '120', time: '40 min' },
+      { name: 'Tier 2 Section II: General Awareness', questions: '20', marks: '60', time: '20 min' },
+      { name: 'Tier 2 Section III: Computer Knowledge (must pass)', questions: '15', marks: '45', time: '15 min' },
+      { name: 'Tier 2 Section III: Skill or typing test (must pass)', questions: 'One task', marks: 'Pass or fail', time: '15 min (DEO), 10 min (LDC, JSA)' }
     ],
-    stages: 'Tier 1 (Qualifying CBT) → Tier 2 (Merit CBT + Computer Knowledge + Typing/Skill Test).',
+    stages: 'Tier 1 (screening), then Tier 2 (merit, with the computer and typing tests), then document check.',
     highWeightage: [
-      'Quant: Percentage, Profit/Loss, Ratio, TSD, Geometry triangles/circles, Algebra, Trig basics.',
-      'Reasoning: Coding, Number/Letter Series, Analogies, Mirror/Paper fold, Syllogism.',
-      'English: Grammar Error Spotting, Active/Passive, Narration, Cloze Test, Idioms.'
+      'Quantitative aptitude: percentages, profit and loss, ratio, speed, work, geometry, algebra and basic trigonometry.',
+      'Reasoning: coding, series, analogy, syllogism, paper folding and mirror images.',
+      'English: error spotting, voice and narration, cloze test, idioms and vocabulary.',
+      'General awareness: history, polity, geography, science and some recent events.'
     ],
-    strategy: 'Start 15 minutes of typing practice twice a week months before Tier 2. On Tier 1, protect near-90% accuracy in Reasoning and English to stay comfortably above normalized shift cutoffs.',
+    strategy: 'Practise sets of 25 questions in 15 minutes, because the clock for a section does not carry over. Many people find English and reasoning faster than maths, so use those two sections to collect marks. Begin typing practice as soon as you apply: fifteen minutes, three or four days a week, is enough to build speed slowly. DailyReasoning has a full Tier 1 paper, with general awareness but no current affairs.',
     faqs: [
-      { q: 'Does SSC CHSL Tier 1 have sectional timers?', a: 'Yes, each of the 4 sections gets an individual 15-minute timer (60 min total).' },
-      { q: 'Is the typing test optional in SSC CHSL?', a: 'No, passing the Skill/Typing Test in Tier 2 is mandatory for LDC/JSA/DEO appointments.' }
+      { q: 'Is the typing test compulsory in SSC CHSL?', a: 'Yes. LDC and JSA posts need the typing test and DEO posts need the skill test. Both are pass or fail and add no marks.' },
+      { q: 'What does a wrong answer cost in Tier 2?', a: 'One mark, out of the 3 marks for a right answer. This applies to the multiple-choice sections of Tier 2.' }
     ]
   },
   {
     slug: 'ssc-mts',
     name: 'SSC MTS',
-    fullName: 'SSC Multi-Tasking (Non-Technical) Staff & Havaldar',
+    fullName: 'SSC Multi-Tasking (Non-Technical) Staff and Havaldar',
     category: 'government',
     categoryLabel: 'Government',
     color: 'quant',
     conductingBody: 'Staff Selection Commission (SSC)',
     officialUrl: 'https://ssc.gov.in',
-    duration: '90 min (2 × 45 min sessions)',
-    questionsMarks: '90 Q / 270 M',
-    negativeMarking: 'Session I: 0 · Session II: −1 (+3 right)',
-    avgTime: '67.5 sec (S1) · 54 sec (S2)',
-    seoTitle: 'SSC MTS Exam Pattern, Session I vs Session II Marking | DailyReasoning',
-    description: 'SSC MTS CBT pattern explained clearly: why Session I (Math + Reasoning) has NO negative marking while Session II (GA + English) carries −1 penalty.',
-    keywords: 'SSC MTS exam pattern 2026, SSC MTS negative marking session 1 2, SSC MTS syllabus',
-    quickAnswer: 'SSC MTS holds two 45-minute mandatory sessions on the same day (90 Q / 270 M, +3 per correct). Session I (Math 20 Q + Reasoning 20 Q) is qualifying with ZERO negative marking. Session II (GA 25 Q + English 25 Q) carries −1 negative marking and decides final merit.',
+    checked: DAY,
+    source: { name: 'SSC MTS and Havaldar 2025 notice (PDF)', url: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf' },
+    duration: '90 min: two sessions of 45 min',
+    questionsMarks: '90 questions, 270 marks',
+    negativeMarking: 'Session 1: none. Session 2: −1',
+    avgTime: '68 sec in session 1, 54 sec in session 2',
+    seoTitle: 'SSC MTS exam pattern: Session 1, Session 2 and marks',
+    description: 'SSC MTS has two 45-minute sessions. Session 1 has no negative marking, and Session 2 costs 1 mark for a wrong answer and decides the merit list.',
+    keywords: 'SSC MTS exam pattern 2026, SSC MTS negative marking session 1 session 2, SSC MTS syllabus, SSC Havaldar exam pattern',
+    quickAnswer: 'SSC MTS has one computer test with two sessions of 45 minutes on the same day, 90 questions for 270 marks in all. Session 1 (maths 20, reasoning 20) has no negative marking and you only need to pass it. Session 2 (general awareness 25, English 25) costs 1 mark for each wrong answer and decides the merit list.',
     sections: [
-      { name: 'Session I — Numerical & Math Ability', questions: '20', marks: '60', time: 'Shared 45 min' },
-      { name: 'Session I — Reasoning & Problem Solving', questions: '20', marks: '60', time: 'Shared 45 min' },
-      { name: 'Session II — General Awareness', questions: '25', marks: '75', time: 'Shared 45 min' },
-      { name: 'Session II — English Language', questions: '25', marks: '75', time: 'Shared 45 min' }
+      { name: 'Session 1: Numerical and Mathematical Ability', questions: '20', marks: '60', time: 'Shared 45 min' },
+      { name: 'Session 1: Reasoning Ability and Problem Solving', questions: '20', marks: '60', time: 'Shared 45 min' },
+      { name: 'Session 2: General Awareness', questions: '25', marks: '75', time: 'Shared 45 min' },
+      { name: 'Session 2: English Language and Comprehension', questions: '25', marks: '75', time: 'Shared 45 min' }
     ],
-    stages: 'Session I (Qualifying) → Session II (Merit-determining) → PET/PST (Havaldar posts only).',
+    stages: 'Session 1 (must pass), Session 2 (merit). Havaldar posts also have a physical efficiency test and a physical standard test.',
     highWeightage: [
-      'Session I (Zero penalty!): Basic arithmetic, HCF/LCM, Percentages, Ratios, Series, Coding, Directions.',
-      'Session II (Merit!): Static GK, Current Affairs, English Grammar, Vocab, Idioms & Cloze Test.'
+      'Session 1: whole numbers, fractions, LCM and HCF, percentages, ratio, averages, interest, series, coding and directions.',
+      'Session 2: science, history, geography, polity, grammar, vocabulary and short reading.'
     ],
-    strategy: 'Never leave a single Session I question blank since there is zero negative marking. Save your tightest elimination discipline strictly for Session II where every wrong answer drops −1 mark.',
+    strategy: 'Answer all 40 questions in Session 1, because a wrong answer costs nothing there. In Session 2 each right answer gives 3 marks and each wrong one takes 1, so guess only when you can remove at least one option. Since Session 2 makes the merit list, give general awareness and English more of your study time than maths. DailyReasoning has a full MTS paper with both sessions.',
     faqs: [
-      { q: 'Which session decides the final SSC MTS merit list?', a: 'Session II (General Awareness + English Language) determines final merit once you qualify Session I.' },
-      { q: 'Is there negative marking in SSC MTS Session I?', a: 'No, Session I has zero negative marking.' }
+      { q: 'Which session decides the SSC MTS merit list?', a: 'Session 2, general awareness and English, for everyone who passes Session 1.' },
+      { q: 'Is this the 2026 pattern?', a: 'It comes from the 2025 notice, the latest one we could open on 2 January 2027. Check the new notice on ssc.gov.in before you start.' }
     ]
   },
   {
     slug: 'afcat',
     name: 'AFCAT',
-    fullName: 'Air Force Common Admission Test (IAF)',
+    fullName: 'Air Force Common Admission Test (Indian Air Force)',
     category: 'defence',
     categoryLabel: 'Defence',
     color: 'puzzles',
     conductingBody: 'Indian Air Force (IAF)',
-    officialUrl: 'https://afcat.cdac.in',
-    duration: '120 min (AFCAT)',
-    questionsMarks: '100 Q / 300 M (+3 / −1)',
-    negativeMarking: '−1 mark (⅓) per wrong answer',
-    avgTime: '72 sec / Q',
-    seoTitle: 'AFCAT Exam Pattern, Marking Scheme & Reasoning Topics | DailyReasoning',
-    description: 'Complete AFCAT guide: 100 Q / 300 M in 2 hours (+3 / −1), Verbal, Numerical, Reasoning & Military Aptitude, GA, and optional EKT for technical branches.',
-    keywords: 'AFCAT exam pattern 2026, AFCAT syllabus, AFCAT negative marking, AFCAT EKT',
-    quickAnswer: 'AFCAT is a 2-hour CBT with 100 questions worth 300 marks (+3 correct, −1 wrong) covering General Awareness, Verbal Ability, Numerical Ability, and Reasoning & Military Aptitude. Technical branch applicants also take the 45-minute EKT (50 Q / 150 M).',
+    officialUrl: 'https://afcat.edcil.co.in',
+    checked: DAY,
+    source: { name: 'AFCAT 01/2027 notification (PDF)', url: 'https://afcat.edcil.co.in/assets/images/news/Notification%20for%20AFCAT%2001%20of%202027%20Final.pdf' },
+    duration: '120 min',
+    questionsMarks: '100 questions, 300 marks',
+    negativeMarking: '+3, −1 for a wrong answer',
+    avgTime: '72 sec a question',
+    seoTitle: 'AFCAT exam pattern 2027: marks, time and topics',
+    description: 'AFCAT 01/2027 pattern from the official notification: 100 questions, 300 marks, 2 hours, +3 and −1. The four subjects, the AFSB stage and how to prepare.',
+    keywords: 'AFCAT exam pattern 2027, AFCAT syllabus, AFCAT negative marking, AFCAT 1 2027, AFCAT military aptitude',
+    quickAnswer: 'AFCAT is a 2-hour computer test with 100 questions for 300 marks. A right answer gives 3 marks and a wrong one costs 1. It covers general awareness, verbal ability in English, numerical ability, and reasoning with military aptitude. The paper is in English only. The notification does not give a question count for each subject.',
     sections: [
-      { name: 'General Awareness', questions: '~25', marks: '~75', time: 'Shared 120 min' },
-      { name: 'Verbal Ability in English', questions: '~30', marks: '~90', time: 'Shared 120 min' },
-      { name: 'Numerical Ability', questions: '~20', marks: '~60', time: 'Shared 120 min' },
-      { name: 'Reasoning & Military Aptitude', questions: '~25', marks: '~75', time: 'Shared 120 min' }
+      { name: 'General Awareness', questions: 'Not fixed', marks: 'Part of 300', time: 'Shared 120 min' },
+      { name: 'Verbal Ability in English', questions: 'Not fixed', marks: 'Part of 300', time: 'Shared 120 min' },
+      { name: 'Numerical Ability', questions: 'Not fixed', marks: 'Part of 300', time: 'Shared 120 min' },
+      { name: 'Reasoning and Military Aptitude Test', questions: 'Not fixed', marks: 'Part of 300', time: 'Shared 120 min' }
     ],
-    stages: 'AFCAT CBT (+ EKT if technical) → AFSB Interview (5 days) → Medical.',
+    stages: 'AFCAT, then the AFSB interview and a medical test. The final list uses the marks of AFCAT and AFSB.',
     highWeightage: [
-      'Spatial & Visual Reasoning: Embedded figures, dot situation, odd figure out, Venn diagrams.',
-      'Numerical Ability: Decimals, Fractions, Time & Work, Averages, Profit/Loss, Percentages, SI/CI, TSD.',
-      'English: Reading Comprehension, Synonyms/Antonyms, Idioms, Error Detection.'
+      'Reasoning and military aptitude: hidden figures, dot position, odd figure out, analogy and Venn diagrams.',
+      'Numerical ability: fractions, percentages, averages, ratio, profit and loss, interest, speed, work.',
+      'English: reading, error spotting, synonyms and antonyms, idioms and sentence completion.',
+      'General awareness: defence, history, geography, sports and recent events.'
     ],
-    strategy: 'Because there are no sectional timers and Military Aptitude carries predictable visual questions, clear English and spatial items first to push calmly above the 160–180+/300 safe cushion.',
+    strategy: 'There is one clock for all four subjects, so decide your order before the day. Figure questions are quick after practice, and a fast reader can finish English early, which leaves time for maths. With +3 and −1, a guess between four options gains and loses the same on average. Guess only when you can remove an option. AFCAT 01/2027 is on 31 January 2027.',
     faqs: [
-      { q: 'What is the negative marking in AFCAT?', a: '+3 for each correct answer and −1 for each wrong answer.' },
-      { q: 'Who takes the EKT exam?', a: 'Candidates applying for Ground Duty (Technical) branches take the 45-minute Engineering Knowledge Test.' }
+      { q: 'Does AFCAT still have a separate test for engineers (EKT)?', a: 'The AFCAT 01/2027 notification does not mention an Engineering Knowledge Test. Older notices did, so follow the notice of the cycle you apply for.' },
+      { q: 'Where is the AFCAT website now?', a: 'The 2027 notification is at afcat.edcil.co.in. The older address was afcat.cdac.in.' }
     ]
   },
   {
     slug: 'xat',
     name: 'XAT',
-    fullName: 'Xavier Aptitude Test (XLRI & 160+ B-Schools)',
+    fullName: 'Xavier Aptitude Test for XLRI and other business schools',
     category: 'management',
     categoryLabel: 'MBA',
     color: 'verbal',
     conductingBody: 'XLRI Jamshedpur',
     officialUrl: 'https://xatonline.in',
-    duration: '180 min (170m Part 1 + 10m GK)',
-    questionsMarks: '~95 Q / 95 M',
-    negativeMarking: '−0.25 wrong · −0.10 skip > 8',
-    avgTime: '~2 min / Q (Part 1)',
-    seoTitle: 'XAT Exam Pattern, Decision Making & Skip Penalty Rule | DailyReasoning',
-    description: 'XAT exam pattern explained: VALR, Decision Making (DM), QA & DI, GK (Part 2), −0.25 wrong penalty, and the unique −0.10 unattempted penalty after 8 skips.',
-    keywords: 'XAT exam pattern 2026, XAT unattempted penalty 8 questions, XAT decision making, XLRI entrance',
-    quickAnswer: 'XAT is a 180-minute CBT with ~95 questions split into Part 1 (170 min: VALR, Decision Making, QA & DI) and Part 2 (10 min: GK, excluded from percentile). Incorrect Part 1 answers deduct −0.25, and skipping more than 8 consecutive/total Part 1 questions triggers −0.10 per extra unattempted question.',
+    checked: DAY,
+    source: { name: 'XAT 2027 official website', url: 'https://xatonline.in' },
+    duration: '180 min: Part 1 is 170, Part 2 is 10',
+    questionsMarks: '95 questions, 95 marks',
+    negativeMarking: '−0.25 wrong, −0.10 a blank after 12',
+    avgTime: 'About 2 min 15 sec in Part 1',
+    seoTitle: 'XAT exam pattern 2027: 12 free skips, marks and time',
+    description: 'XAT 2027 pattern: 75 questions in Part 1 and 20 in GK, −0.25 for a wrong answer, and a penalty for blanks that now starts after 12 and not after 8.',
+    keywords: 'XAT exam pattern 2027, XAT unattempted penalty 12 questions, XAT decision making, XAT negative marking, XLRI entrance',
+    quickAnswer: 'XAT 2027, on 3 January 2027, has 95 questions in 180 minutes. Part 1 gives 170 minutes for verbal (26), decision making (21) and quant with data interpretation (28). Part 2 gives 10 minutes for 20 GK questions. In Part 1 a wrong answer costs 0.25, and each blank after the first 12 costs 0.10. Until last year the limit was 8 blanks.',
     sections: [
-      { name: 'Verbal & Logical Ability (VALR)', questions: '~26', marks: '~26', time: 'Shared 170 min' },
-      { name: 'Decision Making (DM)', questions: '~21', marks: '~21', time: 'Shared 170 min' },
-      { name: 'Quantitative Ability & DI', questions: '~28', marks: '~28', time: 'Shared 170 min' },
-      { name: 'General Knowledge (Part 2)', questions: '~20', marks: '~20', time: '10 min (not in %ile)' }
+      { name: 'Part 1: Verbal and Logical Ability', questions: '26', marks: '26', time: 'Shared 170 min' },
+      { name: 'Part 1: Decision Making', questions: '21', marks: '21', time: 'Shared 170 min' },
+      { name: 'Part 1: Quantitative Ability and Data Interpretation', questions: '28', marks: '28', time: 'Shared 170 min' },
+      { name: 'Part 2: General Knowledge', questions: '20', marks: '20', time: '10 min' }
     ],
-    stages: 'XAT CBT → Shortlisting (XLRI / XIMB / IMT / GIM etc.) → GD / WAT / Personal Interview.',
+    stages: 'XAT, then a shortlist by each institute, then a group discussion or written test and a personal interview.',
     highWeightage: [
-      'Decision Making: Ethical dilemmas, business trade-offs, stakeholder balance (unique to XAT!).',
-      'VALR: Dense inference RC, poems, critical reasoning.',
-      'QA & DI: Arithmetic, Algebra, Geometry, multi-chart caselets.'
+      'Decision making: short business or ethics cases where you weigh fairness, rules and results. CAT does not have this section.',
+      'Verbal: dense reading passages, poems, critical reasoning and sentence order.',
+      'Quant and data interpretation: arithmetic, algebra, geometry and charts.',
+      'GK: about 8 questions from general facts and 12 from recent events.'
     ],
-    strategy: 'Manage the 8-skip allowance intentionally—if you leave 18 blanks, you lose −1.00 automatic penalty. Take educated 50/50 guesses on narrow options rather than leaving huge blank blocks.',
+    strategy: 'Part 1 has no clock for each section, so set your own, for example 55 minutes for verbal, 45 for decision making and 70 for quant. You may leave 12 of the 75 questions blank for free. If you would leave 20 blank, the last 8 cost 0.80 in all. XAT gives five options, so a pure guess neither gains nor loses on average. Past the 12 blanks, a guess is better than a blank. Solve past decision making papers and compare your reasons with the answers.',
     faqs: [
-      { q: 'Does GK count toward the XAT percentile?', a: 'No. Part 2 GK scores are not included in XAT percentile calculation, though XLRI considers them during interview shortlisting.' },
-      { q: 'How does the XAT unattempted question penalty work?', a: 'After 8 unattempted Part 1 questions, each extra skipped question incurs −0.10 negative marks.' }
+      { q: 'Does GK count in the XAT percentile?', a: 'No, and it has no negative marking. XLRI can still use the GK score later in selection.' },
+      { q: 'How many questions can I leave blank in XAT 2027?', a: 'Twelve in Part 1 without a penalty. After that each blank costs 0.10. One older part of the XAT website still says 8, so read the rules on your test screen too.' }
     ]
   },
   {
     slug: 'nmat',
     name: 'NMAT',
-    fullName: 'NMAT by GMAC (NMIMS & Partner B-Schools)',
+    fullName: 'NMAT by GMAC for NMIMS and other business schools',
     category: 'management',
     categoryLabel: 'MBA',
     color: 'verbal',
     conductingBody: 'GMAC (Graduate Management Admission Council)',
     officialUrl: 'https://www.mba.com/exams/nmat',
-    duration: '120 min (fixed section timers)',
-    questionsMarks: '108 Q · Scaled 36–360',
-    negativeMarking: 'No negative marking',
-    avgTime: '47–87 sec / Q by section',
-    seoTitle: 'NMAT Exam Pattern, Adaptive Scoring & Zero Penalty Strategy | DailyReasoning',
-    description: 'NMAT by GMAC complete guide: 108 questions across Language (28m), Quant (52m), and Logical (40m), scaled 36–360 score, adaptive rules, and zero negative marking.',
-    keywords: 'NMAT exam pattern 2026, NMAT adaptive scoring, NMAT negative marking, NMAT section order',
-    quickAnswer: 'NMAT is a 120-minute adaptive CBT with 108 questions (36 Language in 28 min, 36 Quant in 52 min, 36 Logical in 40 min). Scores scale from 36 to 360 (12–120 per section). There is ZERO negative marking, and you choose your own section order—but you cannot skip questions inside a section.',
+    checked: DAY,
+    source: { name: 'MBAUniverse: NMAT 2026 pattern', url: 'https://www.mbauniverse.com/nmat/pattern' },
+    duration: '120 min, with a clock for each section',
+    questionsMarks: '108 questions, score from 36 to 360',
+    negativeMarking: 'None',
+    avgTime: '47 to 87 sec, by section',
+    seoTitle: 'NMAT exam pattern: sections, timing and adaptive scoring',
+    description: 'NMAT by GMAC has 108 questions in 120 minutes: language 28, quant 52 and logic 40 minutes. How the adaptive test works, the score range and attempts.',
+    keywords: 'NMAT exam pattern 2026, NMAT adaptive scoring, NMAT negative marking, NMAT section order, NMAT attempts',
+    quickAnswer: 'NMAT has 108 questions in 120 minutes, 36 in each section: language skills (28 minutes), quantitative skills (52) and logical reasoning (40). You choose the order of the sections. The test is adaptive, so the next question depends on your last answers and you cannot go back. Scores run from 36 to 360 and there is no negative marking.',
     sections: [
-      { name: 'Language Skills', questions: '36', marks: '12–120 scaled', time: '28 min' },
-      { name: 'Quantitative Skills', questions: '36', marks: '12–120 scaled', time: '52 min' },
-      { name: 'Logical Reasoning', questions: '36', marks: '12–120 scaled', time: '40 min' }
+      { name: 'Language Skills', questions: '36', marks: 'Score 12 to 120', time: '28 min' },
+      { name: 'Quantitative Skills', questions: '36', marks: 'Score 12 to 120', time: '52 min' },
+      { name: 'Logical Reasoning', questions: '36', marks: 'Score 12 to 120', time: '40 min' }
     ],
-    stages: 'NMAT CBT (up to 3 attempts in window) → B-School Shortlisting → Interview / WAT.',
+    stages: 'NMAT (up to three attempts in one cycle), then a shortlist by each institute and its own interview round.',
     highWeightage: [
-      'Language: Speed RC, analogies, para-jumbles, error identification (only 46 sec/Q!).',
-      'Quant: Arithmetic, Number properties, Probability, DI tables/graphs.',
-      'Logical: Input-output, assumptions/conclusions, arrangements, coding.'
+      'Language: short reading, analogies, error spotting, prepositions and sentence order, at 47 seconds a question.',
+      'Quant: arithmetic, number properties, probability, geometry and data interpretation.',
+      'Logic: statements and conclusions, arrangements, coding, series and input-output.'
     ],
-    strategy: 'Because NMAT is computer-adaptive with NO going back and zero negative marking, never leave a question unanswered at the end of a timer—unattempted questions carry heavy scaling drag.',
+    strategy: 'You must answer a question to see the next one, and you cannot mark it for later. If a question has taken twice its share of time, choose the best option and move on. Answer all 36 in every section, because there is no penalty. Language is the tightest section, so many people begin with the section they are strongest in to settle down. Try each order once in practice before the test day.',
     faqs: [
-      { q: 'Can I pick my section order in NMAT?', a: 'Yes, candidates pick their preferred order among the 3 sections before beginning.' },
-      { q: 'Is there negative marking in NMAT?', a: 'No, zero negative marking for wrong answers—just be sure to answer every question before time runs out.' }
+      { q: 'Can I go back to an earlier question in NMAT?', a: 'No. The test picks each question from your earlier answers, so there is no review button.' },
+      { q: 'How many times can I take NMAT in a year?', a: 'Up to three times in one cycle: the first test and two retakes.' }
     ]
   },
   {
@@ -283,97 +322,111 @@ export const EXAMS_MORE = [
     category: 'management',
     categoryLabel: 'MBA',
     color: 'verbal',
-    conductingBody: 'Symbiosis International University (SIU)',
+    conductingBody: 'Symbiosis International (Deemed University)',
     officialUrl: 'https://www.snaptest.org',
-    duration: '60 min',
-    questionsMarks: '60 Q / 60 M',
-    negativeMarking: '−¼ (0.25) per wrong answer',
-    avgTime: '60 sec / Q',
-    seoTitle: 'SNAP Exam Pattern, 60-Min Sprint & Marking Scheme | DailyReasoning',
-    description: 'SNAP complete guide: 60 MCQs in 60 minutes (+1 / −0.25), no sectional timers, English, Quant-DI-DS, Analytical Reasoning, and speed-first tactics.',
-    keywords: 'SNAP exam pattern 2026, SNAP syllabus, SNAP negative marking, SIBM Pune cutoff',
-    quickAnswer: 'SNAP is a high-speed 60-minute CBT with 60 MCQs for 60 marks (+1 correct, −0.25 wrong) and NO sectional timers. It tests General English, Quantitative–DI–Data Sufficiency, and Analytical & Logical Reasoning—rewarding rapid 1-minute selection.',
+    checked: DAY,
+    source: { name: 'SNAP official syllabus page', url: 'https://www.snaptest.org/snap-exam-syllabus' },
+    duration: '60 min, one shared clock',
+    questionsMarks: '60 questions, 60 marks',
+    negativeMarking: '+1, −0.25 for a wrong answer',
+    avgTime: '60 sec a question',
+    seoTitle: 'SNAP exam pattern 2026: new ethics section and marks',
+    description: 'SNAP 2026 has a new pattern: English 10, analytical and logical 20, quant 20 and a new ethics section of 10. 60 questions, 60 minutes, −0.25 if wrong.',
+    keywords: 'SNAP exam pattern 2026, SNAP syllabus, SNAP negative marking, SNAP ethics section, SNAP attempts',
+    quickAnswer: 'SNAP has 60 questions for 60 marks in 60 minutes. The 2026 pattern has four sections: general English (10), analytical and logical reasoning (20), quantitative, data interpretation and data sufficiency (20), and a new one on ethics, morality and values (10). A wrong answer costs 0.25. There is no clock for each section.',
     sections: [
-      { name: 'General English', questions: '~15', marks: '~15', time: 'Shared 60 min' },
-      { name: 'Analytical & Logical Reasoning', questions: '~25', marks: '~25', time: 'Shared 60 min' },
-      { name: 'Quant, DI & Data Sufficiency', questions: '~20', marks: '~20', time: 'Shared 60 min' }
+      { name: 'General English', questions: '10', marks: '10', time: 'Shared 60 min' },
+      { name: 'Analytical and Logical Reasoning', questions: '20', marks: '20', time: 'Shared 60 min' },
+      { name: 'Quantitative, Data Interpretation and Data Sufficiency', questions: '20', marks: '20', time: 'Shared 60 min' },
+      { name: 'Ethics, Morality and Values', questions: '10', marks: '10', time: 'Shared 60 min' }
     ],
-    stages: 'SNAP CBT (best score across up to 3 slots) → GE / PI at Symbiosis institutes.',
+    stages: 'SNAP (up to three attempts, the best score counts), then a group exercise and personal interview at each Symbiosis institute.',
     highWeightage: [
-      'Logical Reasoning (~42% of total paper!): Clocks, calendars, coding, series, syllogisms, arrangements.',
-      'Quant: Percentages, Ratios, TSD, Time & Work, P&C, Probability, Mensuration.',
-      'English: Grammar, Idioms, Figures of speech, Vocab (short passages or none).'
+      'Reasoning: series, coding, clocks and calendars, blood relations, syllogism and arrangements.',
+      'Quant: percentages, ratio, speed, work, counting, probability, and data sufficiency.',
+      'English: grammar, vocabulary, idioms and sentence correction.',
+      'Ethics, morality and values: new in 2026, so few practice papers exist. Read the official syllabus page for it.'
     ],
-    strategy: 'Finish the 15 English questions inside 8–10 minutes first to bank ~50 full minutes for the 45 Reasoning and Quant problems.',
+    strategy: 'You have one minute a question and no section clock, so the order is your choice. Start with the 20 quick ones, English and ethics, and try to finish them in 14 or 15 minutes. That leaves 45 minutes for 40 reasoning and quant questions. Skip any sum that needs more than 90 seconds. Older books and mocks use the 15-25-20 split, which is out of date.',
     faqs: [
-      { q: 'Does SNAP have sectional timing or sectional cutoffs?', a: 'No. SNAP uses one shared 60-minute clock and evaluates total overall score.' },
-      { q: 'Can I take more than one SNAP attempt?', a: 'Yes, candidates can typically take up to 3 slots in a cycle; your best score counts.' }
+      { q: 'What changed in SNAP 2026?', a: 'English has 10 questions and reasoning has 20, and there is a new 10-question section on ethics, morality and values.' },
+      { q: 'Can I take SNAP more than once?', a: 'Yes, up to three times in a cycle. Your best score is used and the scores are not normalised.' }
     ]
   },
   {
     slug: 'infosys-sp',
-    name: 'Infosys SP / PP',
-    fullName: 'Infosys Specialist Programmer / Power Programmer Track',
+    name: 'Infosys SE and SP',
+    fullName: 'Infosys Systems Engineer, and Specialist Programmer or Digital Specialist Engineer',
     category: 'placement',
     categoryLabel: 'Placements',
     color: 'subjects',
-    conductingBody: 'Infosys (incl. HackWithInfy pipeline)',
+    conductingBody: 'Infosys',
     officialUrl: 'https://www.infosys.com/careers.html',
-    duration: '180 min (3 hrs pure coding)',
-    questionsMarks: '3 DSA Coding Questions',
-    negativeMarking: 'Hidden test-case scoring',
-    avgTime: '30m / 60m / 90m split',
-    seoTitle: 'Infosys SP & PP Exam Pattern, DSA Topics & Package Guide | DailyReasoning',
-    description: 'Infosys Specialist Programmer (SP), Power Programmer (PP), and DSE tracks explained: 3-hour coding assessment (Easy/Medium/Hard DP & Graphs), packages & prep roadmap.',
-    keywords: 'Infosys SP exam pattern 2026, Infosys specialist programmer syllabus, HackWithInfy coding rounds, DSE vs SP',
-    quickAnswer: 'Unlike the standard SE aptitude test, Infosys SP/PP candidates write a 3-hour pure coding assessment with 3 algorithmic questions: 1 Easy (arrays/strings), 1 Medium (greedy/sliding window/trees), and 1 Hard (DP/graphs/backtracking). Solving 1.5–2+ qualifies for DSE; cracking Hard/all 3 opens SP/PP interviews (~₹9.5–12+ LPA approx.).',
+    checked: DAY,
+    source: { name: 'PrepInsta: Infosys syllabus and test pattern', url: 'https://prepinsta.com/infosys-syllabus' },
+    duration: 'Systems Engineer: 100 min. Specialist: 180 min',
+    questionsMarks: 'SE: 54 questions. SP: 3 coding problems',
+    negativeMarking: 'None reported',
+    avgTime: '1 to 3.5 min, by section (SE)',
+    seoTitle: 'Infosys exam pattern: Systems Engineer and SP tests',
+    description: 'Infosys has two tests. Systems Engineer: 54 aptitude questions in 100 minutes. Specialist Programmer: 3 coding problems in 3 hours. Both explained.',
+    keywords: 'Infosys exam pattern 2026, Infosys Systems Engineer test pattern, Infosys specialist programmer exam, Infosys DSE, Infosys pseudocode',
+    quickAnswer: 'Infosys uses two different tests. The Systems Engineer test is aptitude: 54 multiple-choice questions in 100 minutes across logic, maths, verbal, pseudocode and puzzles. The Specialist Programmer and Digital Specialist Engineer test is coding: 3 problems in 180 minutes and no aptitude. These are reported patterns, because Infosys does not publish its own.',
     sections: [
-      { name: 'Question 1 — Easy (Implementation / Arrays)', questions: '1', marks: 'Partial/Full', time: '~25–30 min' },
-      { name: 'Question 2 — Medium (Greedy / Trees / Two Pointer)', questions: '1', marks: 'Partial/Full', time: '~55–60 min' },
-      { name: 'Question 3 — Hard (DP / Graphs / Backtracking)', questions: '1', marks: 'Partial/Full', time: '~90 min' }
+      { name: 'Systems Engineer: Logical Reasoning', questions: '15', marks: 'Not published', time: '25 min' },
+      { name: 'Systems Engineer: Mathematical Ability', questions: '10', marks: 'Not published', time: '35 min' },
+      { name: 'Systems Engineer: Verbal Ability', questions: '20', marks: 'Not published', time: '20 min' },
+      { name: 'Systems Engineer: Pseudocode', questions: '5', marks: 'Not published', time: '10 min' },
+      { name: 'Systems Engineer: Puzzle Solving', questions: '4', marks: 'Not published', time: '10 min' },
+      { name: 'Specialist Programmer and DSE: Coding', questions: '3 problems', marks: 'Test cases', time: '180 min' }
     ],
-    stages: 'Coding Assessment (or HackWithInfy) → Rigorous Technical DSA + CS Interview → HR.',
+    stages: 'Systems Engineer: aptitude test, then an interview. Specialist Programmer and DSE: coding test, then a technical interview on your code and core subjects.',
     highWeightage: [
-      'Dynamic Programming (1D/2D knapsack, subsequences, bitmask basics).',
-      'Graphs (BFS/DFS, Dijkstra, MST, topological sort).',
-      'Greedy intervals, Prefix Sums, Hashing, Binary Search on Answer.'
+      'Systems Engineer, logic and puzzles: arrangements, syllogism, data sufficiency, series and short number puzzles.',
+      'Systems Engineer, maths: number system, counting, probability, ratio, speed and work, with 3.5 minutes a question.',
+      'Systems Engineer, pseudocode: loops, conditions, recursion and arrays. Trace the values by hand.',
+      'Specialist Programmer: arrays, strings, greedy methods, trees, graphs and dynamic programming.'
     ],
-    strategy: 'Secure 100% test cases on Q1 quickly, lock partial brute-force/memoized passes on Q2 and Q3 if stuck, and watch strict time/space constraints (`O(n log n)` vs `O(n²)`).',
+    strategy: 'Find out first which role your college drive is for, because the preparation is different. For Systems Engineer, practise one section at a time: the sections are timed separately and you cannot go back. No penalty is reported, so fill every answer. Some candidates also report 5 grammar questions and a 10-minute essay. For Specialist Programmer, start with the easiest of the three problems and get all its test cases, then collect partial marks on the others. DailyReasoning has the Systems Engineer test as a full paper. It has no coding practice.',
     faqs: [
-      { q: 'Does Infosys SP include standard aptitude MCQs?', a: 'No. SP/PP hiring tracks focus on the 3-hour pure DSA coding assessment, though strong reasoning speed helps enormously in spotting patterns.' },
-      { q: 'What is the approximate package difference between SE, DSE, and SP?', a: 'Approximate historical CTC bands: SE ~₹3.6–4.0 LPA, DSE ~₹6.25–8.0 LPA, and SP/PP ~₹9.5–12+ LPA (varies by drive/campus).' }
+      { q: 'Does the Infosys Specialist Programmer test have aptitude questions?', a: 'No. It is reported as three coding problems in three hours. Aptitude is in the Systems Engineer test.' },
+      { q: 'Why do websites give different Infosys patterns?', a: 'Some mix the two tests, and the count can change between drives. Your college invitation is the final word.' }
     ]
   },
   {
     slug: 'nda',
     name: 'NDA',
-    fullName: 'National Defence Academy & Naval Academy Exam (UPSC)',
+    fullName: 'National Defence Academy and Naval Academy Examination (UPSC)',
     category: 'defence',
     categoryLabel: 'Defence',
     color: 'puzzles',
     conductingBody: 'Union Public Service Commission (UPSC)',
     officialUrl: 'https://upsc.gov.in',
-    duration: '5 hrs (2 × 2.5 hr OMR papers)',
-    questionsMarks: '270 Q / 900 M (+ 900 SSB)',
-    negativeMarking: '−⅓ mark (Math −0.83, GAT −1.33)',
-    avgTime: '75 sec (Math) · 60 sec (GAT)',
-    seoTitle: 'NDA Exam Pattern, Math & GAT Negative Marking | DailyReasoning',
-    description: 'UPSC NDA offline OMR exam guide: Paper I Math (120 Q / 300 M), Paper II GAT (150 Q / 600 M), −⅓ negative marking, SSB 900 marks, and prep strategy.',
-    keywords: 'NDA exam pattern 2026, NDA syllabus maths GAT, NDA negative marking, UPSC NDA written',
-    quickAnswer: 'NDA is an offline OMR exam held twice a year with two 2.5-hour papers totaling 900 marks: Paper I Mathematics (120 Q / 300 M, +2.5 / −0.83) and Paper II GAT (150 Q / 600 M, +4 / −1.33). Written qualifiers advance to the 900-mark SSB Interview.',
+    checked: DAY,
+    source: { name: 'UPSC NDA and NA (II) 2026 notice, copy on AglaSem', url: 'https://docs.aglasem.com/view/d7ccdd34-8cd3-11f1-a574-0aa932765c8b' },
+    duration: '5 hours: two papers of 2½ hours',
+    questionsMarks: '900 marks written, 900 marks SSB',
+    negativeMarking: 'One third of the marks of the question',
+    avgTime: '75 sec (maths), 60 sec (GAT)',
+    seoTitle: 'NDA exam pattern: maths, GAT, SSB, negative marking',
+    description: 'NDA written exam pattern: mathematics 300 marks and General Ability Test 600 marks, 2½ hours each, one-third negative marking and a 900-mark SSB interview.',
+    keywords: 'NDA exam pattern 2026, NDA syllabus maths GAT, NDA negative marking, NDA SSB marks, UPSC NDA written exam',
+    quickAnswer: 'The NDA written exam has two papers of 2½ hours each: mathematics for 300 marks and the General Ability Test (GAT) for 600 marks. Inside GAT, English gives 200 marks and general knowledge gives 400. A wrong answer costs one third of its marks. Those who pass go to the SSB interview, which is worth another 900 marks.',
     sections: [
-      { name: 'Paper I — Mathematics', questions: '120', marks: '300', time: '150 min' },
-      { name: 'Paper II — GAT (English 50 Q + GK/Science 100 Q)', questions: '150', marks: '600', time: '150 min' }
+      { name: 'Paper I: Mathematics', questions: '120 in recent papers', marks: '300', time: '150 min' },
+      { name: 'Paper II: GAT, English', questions: '50 in recent papers', marks: '200', time: 'Shared 150 min' },
+      { name: 'Paper II: GAT, General Knowledge', questions: '100 in recent papers', marks: '400', time: 'Shared 150 min' }
     ],
-    stages: 'Written OMR (900 M) → 5-Day SSB Interview (900 M) → Medical Exam.',
+    stages: 'Written exam (900 marks), then the SSB intelligence and personality test (900 marks), then a medical test. UPSC holds the exam twice a year.',
     highWeightage: [
-      'Math: Matrices/Determinants, Trigonometry, Algebra, Vector/3D, Calculus, Probability & Statistics.',
-      'GAT: English (200 M — huge ROI!), Physics, Chemistry, General Science, History, Geography & Current Events.'
+      'Mathematics: algebra, trigonometry, matrices and determinants, calculus, vectors, statistics and probability.',
+      'GAT English: grammar, vocabulary, comprehension and sentence order.',
+      'GAT general knowledge: physics, chemistry, general science, history, geography and current events.'
     ],
-    strategy: 'Remember both papers carry separate qualifying cutoffs (often ~25% per paper) plus overall merit—never ignore Math or English while chasing GK facts.',
+    strategy: 'GAT carries twice the marks of maths, and many students spend nearly all their time on maths. Give English a fixed half hour every day: 200 marks come from it. In maths a wrong answer costs 0.83, and in GAT it costs 1.33, so mark only what you can support. UPSC can set a minimum for each paper, so do not leave either one weak.',
     faqs: [
-      { q: 'Is NDA conducted online or offline?', a: 'NDA is an offline pen-and-paper OMR exam conducted twice annually by UPSC.' },
-      { q: 'How much negative marking applies in NDA?', a: 'One-third of each question’s value: −0.83 per wrong Math MCQ and −1.33 per wrong GAT MCQ.' }
+      { q: 'How much does one wrong answer cost in NDA?', a: 'With 120 questions for 300 marks, a maths question is worth 2.5 and a wrong one costs 0.83. In GAT a question is worth 4 and a wrong one costs 1.33.' },
+      { q: 'Is there a fixed minimum mark in each NDA paper?', a: 'The notice gives no number. It says UPSC can decide the minimum marks for any paper.' }
     ]
   },
   {
@@ -385,29 +438,31 @@ export const EXAMS_MORE = [
     color: 'puzzles',
     conductingBody: 'Union Public Service Commission (UPSC)',
     officialUrl: 'https://upsc.gov.in',
-    duration: '2 hrs per paper (OMR)',
-    questionsMarks: '300 M (IMA/INA/AFA) · 200 M (OTA)',
-    negativeMarking: '−⅓ of assigned mark',
-    avgTime: '60 sec (Eng/GK) · 72 sec (Math)',
-    seoTitle: 'CDS Exam Pattern, IMA/INA/AFA vs OTA Marks & Marking | DailyReasoning',
-    description: 'UPSC CDS offline exam guide: English, GK, and Elementary Math (100 M each, 2 hrs each), OTA exemption from Math, −⅓ penalty, and SSB stage.',
-    keywords: 'CDS exam pattern 2026, CDS OTA vs IMA syllabus, CDS elementary mathematics, CDS negative marking',
-    quickAnswer: 'CDS is an offline OMR exam by UPSC. IMA, INA, and AFA candidates take three 2-hour papers (English 100 M, GK 100 M, Elementary Math 100 M = 300 M total). OTA candidates skip Math and write only English and GK (200 M). Negative marking is −⅓ of each question’s marks.',
+    checked: DAY,
+    source: { name: 'UPSC CDS (II) 2026 notice, copy on AglaSem', url: 'https://docs.aglasem.com/view/c3e4c84a-8cd3-11f1-b750-0aa932765c8b' },
+    duration: '2 hours for each paper',
+    questionsMarks: '300 marks (IMA, INA, AFA), 200 (OTA)',
+    negativeMarking: 'One third of the marks of the question',
+    avgTime: '60 sec (English, GK), 72 sec (maths)',
+    seoTitle: 'CDS exam pattern: IMA, INA, AFA and OTA papers, marks',
+    description: 'CDS pattern for IMA, INA, AFA and OTA: English, general knowledge and elementary maths, 100 marks and 2 hours each, penalty and the SSB interview marks.',
+    keywords: 'CDS exam pattern 2026, CDS OTA vs IMA papers, CDS elementary mathematics, CDS negative marking, CDS SSB marks',
+    quickAnswer: 'CDS has three written papers of 2 hours and 100 marks each: English, general knowledge and elementary mathematics. Candidates for the Military, Naval and Air Force academies write all three. Candidates for the Officers’ Training Academy (OTA) write only English and general knowledge. A wrong answer costs one third of its marks.',
     sections: [
-      { name: 'English', questions: '~120', marks: '100', time: '120 min' },
-      { name: 'General Knowledge', questions: '~120', marks: '100', time: '120 min' },
-      { name: 'Elementary Mathematics (skip for OTA)', questions: '~100', marks: '100', time: '120 min' }
+      { name: 'English', questions: '120 in recent papers', marks: '100', time: '120 min' },
+      { name: 'General Knowledge', questions: '120 in recent papers', marks: '100', time: '120 min' },
+      { name: 'Elementary Mathematics (not for OTA)', questions: '100 in recent papers', marks: '100', time: '120 min' }
     ],
-    stages: 'Written OMR → SSB Interview → Medical & Merit.',
+    stages: 'Written exam, then the SSB interview (300 marks for IMA, INA and AFA, 200 marks for OTA), then a medical test.',
     highWeightage: [
-      'Elementary Math: Arithmetic, Algebra, Trigonometry, Geometry, Mensuration, Statistics (Class 10–11 core).',
-      'English: Grammar, Spotting Errors, Ordering of Sentences, Comprehension, Idioms.',
-      'GK: NCERT Science (huge share!), Polity, Modern History, Geography & Defence Current Affairs.'
+      'Mathematics: arithmetic, algebra, trigonometry, geometry, mensuration and statistics, at Class 10 level.',
+      'English: error spotting, order of words and sentences, comprehension, idioms and synonyms.',
+      'General knowledge: science, polity, history, geography, defence and current events.'
     ],
-    strategy: 'Every paper demands clearing a sectional minimum (~20% typically). Push English and Elementary Math cleanly to offset unpredictable GK shifts.',
+    strategy: 'English and maths are the papers you can prepare most surely, because the topics repeat. General knowledge is wide, so read the NCERT books for science, history and geography first and add the news daily. UPSC can set a minimum mark in each paper, so no paper can be ignored. If maths is your weak point, OTA is a real option, because it has no maths paper.',
     faqs: [
-      { q: 'Do OTA candidates need to write Mathematics in CDS?', a: 'No. Officers’ Training Academy (OTA) candidates write only English and General Knowledge (200 marks total).' },
-      { q: 'What is the negative marking in CDS?', a: 'One-third (⅓) of the marks allotted to the wrong question are deducted.' }
+      { q: 'Do OTA candidates write the maths paper in CDS?', a: 'No. They write English and general knowledge, 200 marks in all.' },
+      { q: 'What does a wrong answer cost in the CDS maths paper?', a: 'In recent papers there were 100 questions for 100 marks, so a wrong answer costs 0.33 of a mark.' }
     ]
   }
 ];
